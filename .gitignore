@@ -1,0 +1,14 @@
+# Compiled C++ executables
+/kcenter
+*.o
+*.out
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# VS Code local settings
+.vscode/
