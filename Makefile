@@ -1,6 +1,5 @@
-
 CXX = g++
-CXXFLAGS = -O2 -std=c++17 -Wall -Wextra
+CXXFLAGS = -O2 -std=c++17 -Wall -Wextra -I$(shell brew --prefix nlohmann-json)/include
 PYTHON = python
 
 BUILD_DIR = build
@@ -9,23 +8,12 @@ TARGET = $(BUILD_DIR)/kcenter
 EXP_TARGET = $(BUILD_DIR)/experiments
 DELTA_TARGET = $(BUILD_DIR)/try_clusterfucks_deltas
 
-TRIALS ?= 30
-MODE ?= n
-K ?= 10
-POINTS_PER_DISK ?= 200
-SIZES ?=
-R ?= 0.08
-D ?= 0.12
-SEED ?= 42
-FRACTIONS ?= 0.05,0.1,0.2,0.25,0.333333333333,0.4,0.5,0.6,0.75
-
 .PHONY: all run exp deltas plot plot-deltas clean
 
-# Run main and scaling experiments, then plot results
+# Run main and scaling experiments, then plot
 all: run exp
 	$(MAKE) plot
 
-# Create build directory
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
@@ -43,20 +31,22 @@ $(DELTA_TARGET): try_clusterfucks_deltas.cpp algorithms.cpp algorithms.h | $(BUI
 run: $(TARGET)
 	./$(TARGET)
 
-# Run scaling experiments
+# Run scaling experiments (reads config.json)
 exp: $(EXP_TARGET)
-	./$(EXP_TARGET) --mode $(MODE) --trials $(TRIALS) --clusters $(K) --points-per-disk $(POINTS_PER_DISK) --R $(R) --d $(D) --seed $(SEED) $(if $(SIZES),--sizes $(SIZES),) $(if $(DELTA),--delta $(DELTA),)
+	./$(EXP_TARGET)
 
-# Run delta experiments
+# Run delta experiments (still uses command-line arguments)
 deltas: $(DELTA_TARGET)
-	./$(DELTA_TARGET) --clusters $(K) --trials $(TRIALS) --sizes $(if $(SIZES),$(SIZES),200,500,1000,2000) --R $(R) --d $(D) --seed $(SEED) --fractions $(FRACTIONS)
+	./$(DELTA_TARGET) --clusters $(K) --trials $(TRIALS) --sizes $(SIZES) --R $(R) --d $(D) --seed $(SEED) --fractions $(FRACTIONS)
 	$(PYTHON) plotting_deltas.py
 
 # Plot existing results without rerunning experiments
 plot:
 	$(PYTHON) plotting.py
-	$(PYTHON) plotting_scaling.py --mode $(MODE)
+	$(PYTHON) plotting_scaling.py --mode $(shell python -c 'import json; print(json.load(open("config.json"))["scaling"]["mode"])')
 
-# Remove compiled executables
+plot-deltas:
+	$(PYTHON) plotting_deltas.py
+
 clean:
 	rm -rf $(BUILD_DIR)
