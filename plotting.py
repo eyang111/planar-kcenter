@@ -108,11 +108,7 @@ def plot_results(filename):
 
         for col in algorithms:
             values = [float(row[col]) for row in data]
-            name = (
-                col.removesuffix(suffix)
-                .replace("_", " ")
-                .title()
-            )
+            name = col.removesuffix(suffix)
 
             plt.plot(d, values, "o-", label=name)
 

@@ -133,6 +133,144 @@ int sampledMaxCoverage(const vector<Point>& points, double d, int sampleSize, mt
     return clusters;
 }
 
+
+// CLUSTERing via Fixed-offset Uncovered Candidate K-center Selection (Leftmost)
+int CLUSTERFUCKS_L(const vector<Point>& points, double d, double delta) {
+    if (delta < 0)
+        throw invalid_argument("delta must be nonnegative");
+
+    int n = (int)points.size();
+    vector<bool> uncovered(n, true);
+    int remaining = n, clusters = 0;
+
+    double d2 = d * d;
+    double delta2 = delta * delta;
+
+    // Sort once by x-coordinate, breaking ties by y-coordinate.
+    vector<int> order(n);
+    for (int i = 0; i < n; ++i)
+        order[i] = i;
+
+    sort(order.begin(), order.end(), [&](int i, int j) {
+        if (points[i].x != points[j].x)
+            return points[i].x < points[j].x;
+        return points[i].y < points[j].y;
+    });
+
+    int first = 0;
+
+    while (remaining > 0) {
+        // Leftmost uncovered point p.
+        while (first < n && !uncovered[order[first]])
+            ++first;
+
+        int p = order[first];
+
+        // q is distance d to the right of p.
+        Point q = {points[p].x + d, points[p].y};
+
+        // Leftmost uncovered point within delta of q.
+        int center = p;  // Fallback if no candidate exists.
+
+        for (int i : order) {
+            if (!uncovered[i])
+                continue;
+
+            if (dist2(points[i], q) <= delta2) {
+                center = i;
+                break;
+            }
+        }
+
+        // Remove all uncovered points covered by center.
+        for (int i = 0; i < n; ++i) {
+            if (uncovered[i] &&
+                dist2(points[i], points[center]) <= d2) {
+                uncovered[i] = false;
+                --remaining;
+            }
+        }
+
+        ++clusters;
+    }
+
+    return clusters;
+}
+
+
+// CLUSTERing via Fixed-offset Uncovered Candidate K-center Selection (Max coverage)
+int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta) {
+    if (delta < 0)
+        throw invalid_argument("delta must be nonnegative");
+
+    int n = (int)points.size();
+    vector<bool> uncovered(n, true);
+    int remaining = n, clusters = 0;
+
+    double d2 = d * d;
+    double delta2 = delta * delta;
+
+    // Sort once by x-coordinate, breaking ties by y-coordinate.
+    vector<int> order(n);
+    for (int i = 0; i < n; ++i)
+        order[i] = i;
+
+    sort(order.begin(), order.end(), [&](int i, int j) {
+        if (points[i].x != points[j].x)
+            return points[i].x < points[j].x;
+        return points[i].y < points[j].y;
+    });
+
+    int first = 0;
+
+    while (remaining > 0) {
+        // Leftmost uncovered point p.
+        while (first < n && !uncovered[order[first]])
+            ++first;
+
+        int p = order[first];
+
+        // q is distance d to the right of p.
+        Point q = {points[p].x + d, points[p].y};
+
+        // Find the maximum-coverage candidate within delta of q.
+        int center = p;  // Fallback if no candidate exists.
+        int bestCoverage = -1;
+
+        for (int i : order) {
+            if (!uncovered[i] || dist2(points[i], q) > delta2)
+                continue;
+
+            // Count uncovered points within distance d of candidate i.
+            int coverage = 0;
+            for (int j = 0; j < n; ++j) {
+                if (uncovered[j] && dist2(points[i], points[j]) <= d2)
+                    ++coverage;
+            }
+
+            if (coverage > bestCoverage) {
+                bestCoverage = coverage;
+                center = i;
+            }
+        }
+
+        // Remove all uncovered points covered by center.
+        for (int i = 0; i < n; ++i) {
+            if (uncovered[i] &&
+                dist2(points[i], points[center]) <= d2) {
+                uncovered[i] = false;
+                --remaining;
+            }
+        }
+
+        ++clusters;
+    }
+
+    return clusters;
+}
+
+
+
 struct Algorithm {
     string name;
     function<int(const vector<Point>&, double, mt19937&)> run;
@@ -245,18 +383,36 @@ int main() {
     ExperimentConfig config;
 
     vector<Algorithm> algorithms = {
-        {"random", randomGreedy},
-        {"max_coverage", maxCoverage}
+        {"Random", randomGreedy},
+        {"Max Coverage", maxCoverage}
     };
 
-    for (int s : {5, 20}) {
+    for (int s : {20}) {
         algorithms.push_back({
-            "sampled_" + to_string(s),
+            "Sampled " + to_string(s),
             [s](const vector<Point>& points, double d, mt19937& rng) {
                 return sampledMaxCoverage(points, d, s, rng);
             }
         });
     }
+
+    algorithms.push_back({
+        "CLUSTERFUCKS-L",
+        [](const vector<Point>& points, double d, mt19937& rng) {
+            (void)rng;
+            return CLUSTERFUCKS_L(points, d, d / 2.0);
+        }
+    });
+
+    algorithms.push_back({
+        "CLUSTERFUCKS-M",
+        [](const vector<Point>& points, double d, mt19937& rng) {
+            (void)rng;
+            return CLUSTERFUCKS_M(points, d, d / 2.0);
+        }
+    });
+
+
 
     // Choose which distributions to test.
     vector<string> distributions = {
