@@ -131,5 +131,5 @@ def plot_results(filename):
         print(f"Saved {output_file}")
 
 
-for filename in sorted(RESULTS_DIR.glob("*.csv")):
+for filename in sorted(RESULTS_DIR.glob("*_results.csv")):
     plot_results(filename)
