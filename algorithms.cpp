@@ -168,7 +168,7 @@ Result maxCoverageR(const vector<Point>& pts, double d) {
     return res;
 }
 
-Result gridMaxCoverageR(const vector<Point>& pts, double d) {
+Result gridMaxCoverageR(const vector<Point>& pts, double d, bool anyCenter) {
     // cov[i] = number of uncovered points within d of i. When a point gets
     // covered, its neighbors' counts drop by one. A lazy max-heap on
     // (count, -index) returns the same center as the brute-force version.
@@ -186,7 +186,7 @@ Result gridMaxCoverageR(const vector<Point>& pts, double d) {
         auto [c, neg] = heap.top();
         heap.pop();
         int i = -neg;
-        if (covered[i] || c != cov[i]) continue;   // stale heap entry
+        if ((covered[i] && !anyCenter) || c != cov[i] || c == 0) continue;   // stale heap entry
         res.centers.push_back(i);
         newly.clear();
         grid.near(pts[i], 1, [&](int j) {
@@ -196,7 +196,7 @@ Result gridMaxCoverageR(const vector<Point>& pts, double d) {
         });
         for (int j : newly)
             grid.near(pts[j], 1, [&](int t) {
-                if (covered[t]) return;
+                if (covered[t] && !anyCenter) return;
                 ++res.dists;
                 if (dist2(pts[j], pts[t]) <= d * d) heap.push({--cov[t], -t});
             });
@@ -282,7 +282,7 @@ Result shiftSweepR(const vector<Point>& pts, double d, double delta, bool maxCov
     return res;
 }
 
-Result sweepCentroidR(const vector<Point>& pts, double d) {
+Result sweepCentroidR(const vector<Point>& pts, double d, double gather) {
     Result res;
     int n = pts.size(), left = n;
     vector<int> order = byX(pts);
@@ -294,11 +294,11 @@ Result sweepCentroidR(const vector<Point>& pts, double d) {
         // Uncovered points all have x >= p.x, so scanning forward suffices.
         double sx = 0, sy = 0;
         int m = 0;
-        for (size_t k = first; k < order.size() && pts[order[k]].x <= pts[p].x + 2 * d; ++k) {
+        for (size_t k = first; k < order.size() && pts[order[k]].x <= pts[p].x + gather * d; ++k) {
             int i = order[k];
             if (covered[i]) continue;
             ++res.dists;
-            if (dist2(pts[i], pts[p]) <= 4 * d * d) { sx += pts[i].x; sy += pts[i].y; ++m; }
+            if (dist2(pts[i], pts[p]) <= gather * gather * d * d) { sx += pts[i].x; sy += pts[i].y; ++m; }
         }
         Point mu = {sx / m, sy / m};
         int center = p;
@@ -313,6 +313,72 @@ Result sweepCentroidR(const vector<Point>& pts, double d) {
         }
         res.centers.push_back(center);
         inStrip(pts, order, covered, center, d, res.dists, [&](int j) { covered[j] = 1; --left; });
+    }
+    return res;
+}
+
+Result sweepCentroidGridR(const vector<Point>& pts, double d, double gather) {
+    Result res;
+    int n = pts.size(), left = n, rings = (int)ceil(gather);
+    vector<int> order = byX(pts);
+    vector<char> covered(n, 0);
+    Grid grid(pts, d);
+    size_t first = 0;
+    while (left > 0) {
+        while (covered[order[first]]) ++first;
+        int p = order[first];
+        double sx = 0, sy = 0;
+        int m = 0;
+        grid.near(pts[p], rings, [&](int i) {
+            if (covered[i]) return;
+            ++res.dists;
+            if (dist2(pts[i], pts[p]) <= gather * gather * d * d) { sx += pts[i].x; sy += pts[i].y; ++m; }
+        });
+        Point mu = {sx / m, sy / m};
+        int center = p;
+        double bestD = dist2(pts[p], mu);
+        grid.near(pts[p], 1, [&](int i) {
+            if (covered[i]) return;
+            ++res.dists;
+            if (dist2(pts[i], pts[p]) > d * d) return;
+            double e = dist2(pts[i], mu);
+            if (e < bestD || (e == bestD && i < center)) { bestD = e; center = i; }
+        });
+        res.centers.push_back(center);
+        grid.near(pts[center], 1, [&](int j) {
+            if (covered[j]) return;
+            ++res.dists;
+            if (dist2(pts[center], pts[j]) <= d * d) { covered[j] = 1; --left; }
+        });
+    }
+    return res;
+}
+
+Result farthestFirstGridR(const vector<Point>& pts, double d) {
+    // A new center c can only lower mind[i] for points closer to c than the
+    // current covering radius r, so only cells within r of c are visited.
+    // A lazy max-heap on (mind, -index) gives the farthest point.
+    Result res;
+    int n = pts.size();
+    if (n == 0) return res;
+    Grid grid(pts, d);
+    vector<double> mind(n, numeric_limits<double>::infinity());
+    priority_queue<pair<double, int>> heap;
+    int c = 0;
+    double r = numeric_limits<double>::infinity();
+    while (true) {
+        res.centers.push_back(c);
+        auto update = [&](int i) {
+            ++res.dists;
+            double e = dist2(pts[i], pts[c]);
+            if (e < mind[i]) { mind[i] = e; heap.push({e, -i}); }
+        };
+        if (std::isinf(r)) for (int i = 0; i < n; ++i) update(i);
+        else grid.near(pts[c], (int)ceil(sqrt(r) / d), update);
+        while (heap.top().first != mind[-heap.top().second]) heap.pop();   // drop stale entries
+        r = heap.top().first;
+        if (r <= d * d) break;
+        c = -heap.top().second;
     }
     return res;
 }

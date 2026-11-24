@@ -57,7 +57,9 @@
       "outliers",
       "rings",
       "spirals",
-      "decoy"
+      "decoy",
+      "ring-trap",
+      "decoy4"
     ],
     "sizes": [
       1000,
@@ -91,7 +93,9 @@
         "outliers",
         "rings",
         "spirals",
-        "decoy"
+        "decoy",
+        "ring-trap",
+        "decoy4"
       ],
       "sizes": [
         3000
@@ -112,7 +116,9 @@
         "touching",
         "ellipses",
         "disks",
-        "mixture"
+        "mixture",
+        "ring-trap",
+        "decoy4"
       ],
       "sizes": [
         10000
@@ -218,6 +224,28 @@
           "maxcov",
           "centroid",
           "sweep-L",
+          "sweep-M-p"
+        ]
+      },
+      {
+        "shape": "ring-trap",
+        "n": 10000,
+        "d": 0.06,
+        "algorithms": [
+          "maxcov",
+          "centroid",
+          "centroid-g2",
+          "sweep-M-p"
+        ]
+      },
+      {
+        "shape": "decoy4",
+        "n": 10000,
+        "d": 0.06,
+        "algorithms": [
+          "maxcov",
+          "centroid",
+          "centroid-best4",
           "sweep-M-p"
         ]
       }

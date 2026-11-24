@@ -89,6 +89,30 @@ vector<Point> makeShape(const string& shape, int n, mt19937& rng) {
         }
         return pts;
     }
+    if (shape == "ring-trap") {   // rings slightly wider than 2d at d = 0.06: the centroid sits in the hole
+        vector<Point> pts;
+        for (int i = 0; i < n; ++i) {
+            Point c = grid[i % 9];
+            double t = 2 * PI * uniform01(rng), r = 0.063 + 0.002 * normal01(rng);
+            pts.push_back({c.x + r * cos(t), c.y + r * sin(t)});
+        }
+        return pts;
+    }
+    if (shape == "decoy4") {   // sparse disk with dense blobs 0.085 away in all four directions
+        vector<Point> pts;
+        double dx[4] = {1, -1, 0, 0}, dy[4] = {0, 0, 1, -1};
+        for (int i = 0; i < n; ++i) {
+            Point c = grid[i % 9];
+            if (uniform01(rng) < 0.3) {
+                double t = 2 * PI * uniform01(rng), r = 0.04 * sqrt(uniform01(rng));
+                pts.push_back({c.x + r * cos(t), c.y + r * sin(t)});
+            } else {
+                int k = uniformInt(0, 3, rng);
+                pts.push_back({c.x + 0.085 * dx[k] + 0.006 * normal01(rng), c.y + 0.085 * dy[k] + 0.006 * normal01(rng)});
+            }
+        }
+        return pts;
+    }
     throw runtime_error("unknown shape " + shape);
 }
 
@@ -162,14 +186,27 @@ map<string, Algo> algorithms() {
         {"random", [](auto& p, double d) { return randomGreedyR(p, d, algRng); }},
         {"sampled20", [](auto& p, double d) { return sampledMaxCoverageR(p, d, 20, algRng); }},
         {"maxcov", [](auto& p, double d) { return gridMaxCoverageR(p, d); }},
-        {"farthest", [](auto& p, double d) { return farthestFirstR(p, d); }},
+        {"farthest", [](auto& p, double d) { return farthestFirstGridR(p, d); }},
+        {"farthest-scan", [](auto& p, double d) { return farthestFirstR(p, d); }},
+        {"maxcov-any", [](auto& p, double d) { return gridMaxCoverageR(p, d, true); }},
         {"sweep-L", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, false, false); }},
         {"sweep-M", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, false); }},
         {"sweep-M-p", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, true); }},
-        {"centroid", [](auto& p, double d) { return sweepCentroidR(p, d); }},
+        {"centroid", [](auto& p, double d) { return sweepCentroidGridR(p, d); }},
+        {"centroid-strip", [](auto& p, double d) { return sweepCentroidR(p, d); }},
+        {"centroid-g1", [](auto& p, double d) { return sweepCentroidGridR(p, d, 1.0); }},
+        {"centroid-g2", [](auto& p, double d) { return sweepCentroidGridR(p, d, 2.0); }},
     };
     a["centroid-best4"] = best4(a["centroid"]);
     return a;
+}
+
+// Ablations only run where they answer a question: the slow versions of
+// farthest-first and centroid only in timing, the extra variants only in main.
+bool runs(const string& name, const string& mode) {
+    if (name == "farthest-scan" || name == "centroid-strip") return mode == "timing";
+    if (name == "maxcov-any" || name == "centroid-g1" || name == "centroid-g2") return mode == "main";
+    return true;
 }
 
 double ms(chrono::steady_clock::time_point t0) {
@@ -219,7 +256,8 @@ void modeMain() {
         }
         for (double d : cfg["d"])
             for (auto& [name, run] : algos) {
-                if (name == "maxcov" && (double)D.n * D.n * 3.1416 * d * d > (double)cfg["maxcov_max_work"]) continue;
+                if (!runs(name, "main")) continue;
+                if (name.rfind("maxcov", 0) == 0 && (double)D.n * D.n * 3.1416 * d * d > (double)cfg["maxcov_max_work"]) continue;
                 auto t0 = chrono::steady_clock::now();
                 Result r = run(D.pts, d);
                 double t = ms(t0);
@@ -242,7 +280,7 @@ void modeRadius() {
             farthestFirstK(D.pts, k, &R);
             out << D.name << ',' << D.n << ',' << D.seed << ',' << k << ",farthest," << R << '\n';
             for (auto& [name, run] : algos) {
-                if (name == "farthest") continue;
+                if (name == "farthest" || !runs(name, "radius")) continue;
                 out << D.name << ',' << D.n << ',' << D.seed << ',' << k << ',' << name << ','
                     << radiusAtK(D.pts, run, k, R) << '\n';
             }
@@ -267,7 +305,7 @@ void modeCertified() {
         farthestFirstK(pts, k, &R);
         out << k << ",farthest," << R * scale << ',' << b.first << ',' << b.second << '\n';
         for (auto& [name, run] : algos) {
-            if (name == "farthest") continue;
+            if (name == "farthest" || !runs(name, "certified")) continue;
             out << k << ',' << name << ',' << radiusAtK(pts, run, k, R) * scale << ',' << b.first << ',' << b.second << '\n';
         }
     }
@@ -284,6 +322,7 @@ void modeRotation() {
             auto pts = rotate(D.pts, a * acos(-1.0) / 12);
             for (double d : c["d"])
                 for (auto& [name, run] : algos)
+                    if (runs(name, "rotation"))
                     out << D.name << ',' << D.seed << ',' << a * 15 << ',' << d << ',' << name << ','
                         << run(pts, d).centers.size() << '\n';
         }
@@ -316,10 +355,10 @@ void modeTiming() {
         cout << "timing " << D.name << " n=" << D.n << endl;
         for (double d : c["d"])
             for (auto& [name, run] : algos) {
-                if (name.find("best4") != string::npos) continue;
+                if (name.find("best4") != string::npos || !runs(name, "timing")) continue;
                 double work = (double)D.n * D.n * 3.1416 * d * d;
                 if ((name == "maxcov" || name == "sweep-M" || name == "sweep-M-p") && work > (double)c["maxcov_max_work"]) continue;
-                if (name == "farthest" && D.n > 100000 && d < 0.05) continue;   // O(nk) gets long
+                if (name == "farthest-scan" && D.n > 100000 && d < 0.05) continue;   // O(nk) gets long
                 int reps = name == "maxcov" || name == "sweep-M" || name == "sweep-M-p" ? 3 : (int)c["reps"];
                 vector<double> times;
                 Result r;

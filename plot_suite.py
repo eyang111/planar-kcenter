@@ -10,7 +10,8 @@ import numpy as np
 R = Path("results")
 OUT = R / "plots"
 OUT.mkdir(parents=True, exist_ok=True)
-ALGS = ["random", "sampled20", "maxcov", "farthest", "sweep-L", "sweep-M", "sweep-M-p", "centroid", "centroid-best4"]
+ALGS = ["random", "sampled20", "maxcov", "maxcov-any", "farthest", "sweep-L", "sweep-M", "sweep-M-p", "centroid",
+        "centroid-g1", "centroid-g2", "centroid-best4"]
 MAIN = ["random", "maxcov", "farthest", "sweep-L", "sweep-M-p", "centroid", "centroid-best4"]
 read = lambda name: list(csv.DictReader(open(R / name))) if (R / name).exists() else []
 summary = []
@@ -39,7 +40,9 @@ for d in sorted({r["d"] for r in suite}, key=float):
         runs = [r for r in suite if r["dataset"] == name and r["d"] == d and int(r["n"]) == largest[name]]
         for seed in {r["seed"] for r in runs}:
             by = {r["algorithm"]: int(r["centers"]) for r in runs if r["seed"] == seed}
-            base = by.get("maxcov") or min(by.values())
+            if "maxcov" not in by:   # max coverage skipped (too much work): no ratio row
+                continue
+            base = by["maxcov"]
             for a in ALGS:
                 if a in by:
                     rel[name, a].append(by[a] / base)
@@ -58,6 +61,9 @@ for d in sorted({r["d"] for r in suite}, key=float):
     summary.append("| dataset | " + " | ".join(ALGS) + " |")
     summary.append("|---" * (len(ALGS) + 1) + "|")
     for name in ds:
+        if (name, "maxcov") not in val:
+            summary.append(f"| {name} (n={largest[name]}) | max coverage skipped (too slow at this size) |")
+            continue
         summary.append(f"| {name} (n={largest[name]}) | " + " | ".join(f"{val.get((name, a), float('nan')):.3f}" for a in ALGS) + " |")
 
 # ---------------------------------------------------------------- 2. LP gap
@@ -98,7 +104,7 @@ if rad:
         if k != "50":   # one figure is enough; the table covers every k
             summary.append(f"\n## Fixed k = {k}: radius / farthest-first, mean over datasets\n")
             summary.append(", ".join(f"{a} {np.mean([x for (n, kk, b), v in rel.items() if kk == k and b == a for x in v]):.3f}"
-                                     for a in ALGS if a != "farthest"))
+                                     for a in ALGS if a != "farthest" and any(v for (n, kk, b), v in rel.items() if b == a and kk == k)))
             continue
         fig, ax = plt.subplots(figsize=(13, 4))
         bars(ax, names, [a for a in MAIN if a != "farthest"], {(n, a): np.mean(rel[n, k, a]) for n in names for a in ALGS if rel[n, k, a]})
@@ -109,7 +115,7 @@ if rad:
         fig.savefig(OUT / f"suite_radius_k{k}.png", dpi=150)
         summary.append(f"\n## Fixed k = {k}: radius / farthest-first, mean over datasets\n")
         summary.append(", ".join(f"{a} {np.mean([x for (n, kk, b), v in rel.items() if kk == k and b == a for x in v]):.3f}"
-                                 for a in ALGS if a != "farthest"))
+                                 for a in ALGS if a != "farthest" and any(v for (n, kk, b), v in rel.items() if b == a and kk == k)))
 
 cert = read("certified.csv")
 if cert:
@@ -120,9 +126,10 @@ if cert:
         by = {r["algorithm"]: r for r in cert if r["k"] == k}
         lo, hi = float(by["farthest"]["opt_lower"]), float(by["farthest"]["opt_upper"])
         o = f"{lo:.0f}" if lo == hi else f"[{lo:.0f}, {hi:.0f}]"
-        summary.append(f"| {k} | {o} | " + " | ".join(f"{float(by[a]['radius']) / hi:.3f}" for a in
+        cell = lambda r: f"{r / hi:.3f}" if lo == hi else f"{r / hi:.3f}-{r / lo:.3f}"
+        summary.append(f"| {k} | {o} | " + " | ".join(cell(float(by[a]["radius"])) for a in
                        ["farthest", "maxcov", "sweep-L", "sweep-M-p", "centroid", "centroid-best4"]) + " |")
-    summary.append("(entries are radius / best known upper bound on OPT)")
+    summary.append("(radius / OPT; where OPT is only bracketed, the range is radius/upper bound to radius/lower bound)")
 
 # ---------------------------------------------------------------- 4. rotation
 rot = read("rotation.csv")
@@ -174,12 +181,13 @@ tm = read("timing.csv")
 if tm:
     fig, axes = plt.subplots(1, len({r["d"] for r in tm}), figsize=(16, 4))
     for ax, d in zip(axes, sorted({r["d"] for r in tm}, key=float)):
-        for a in [x for x in ALGS if "best4" not in x]:
+        for a in [x for x in ALGS if "best4" not in x] + ["farthest-scan", "centroid-strip"]:
             pts = sorted((int(r["n"]), float(r["median_ms"]), float(r["q1_ms"]), float(r["q3_ms"]))
                          for r in tm if r["dataset"] == "uniform" and r["d"] == d and r["algorithm"] == a)
             if pts:
                 n, m, q1, q3 = map(np.array, zip(*pts))
-                ax.errorbar(n, m, yerr=[m - q1, q3 - m], marker="o", ms=3, capsize=2, label=a)
+                ax.errorbar(n, m, yerr=[m - q1, q3 - m], marker="o", ms=3, capsize=2, label=a,
+                            ls="--" if a in ("farthest-scan", "centroid-strip") else "-")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_title(f"uniform, d = {d}")
         ax.set_xlabel("n"); ax.set_ylabel("median ms (IQR)")
@@ -190,8 +198,8 @@ if tm:
     # Time per distance evaluation and scaling of distance evaluations on uniform data.
     summary.append("\n## Timing fits on uniform data\n")
     fits = {}
-    for a in [x for x in ALGS if "best4" not in x]:
-        rows = [r for r in tm if r["dataset"] == "uniform" and r["algorithm"] == a]
+    for a in [x for x in ALGS if "best4" not in x] + ["farthest-scan", "centroid-strip"]:
+        rows = [r for r in tm if r["dataset"] == "uniform" and r["algorithm"] == a and int(r["n"]) >= 30000]
         if len(rows) < 4:
             continue
         ev = np.array([float(r["dist_evals"]) for r in rows]); t = np.array([float(r["median_ms"]) for r in rows])
@@ -200,15 +208,37 @@ if tm:
         X = np.column_stack([np.log(n), np.log(d), np.ones(len(n))])
         (alpha, beta, c), *_ = np.linalg.lstsq(X, np.log(t), rcond=None)
         fits[a] = (alpha, beta, c)
-        summary.append(f"- {a}: {ns_per_eval:.2f} ns per distance evaluation; time ~ n^{alpha:.2f} d^{beta:.2f}")
-    if "maxcov" in fits and "centroid" in fits:
-        (a1, b1, c1), (a2, b2, c2) = fits["maxcov"], fits["centroid"]
-        summary.append("- predicted d where max coverage becomes slower than centroid: " + ", ".join(
-            f"n={n}: d*={math.exp((c2 - c1 + (a2 - a1) * math.log(n)) / (b1 - b2)):.4f}" for n in [10000, 100000, 1000000]))
-    if "farthest" in fits and "centroid" in fits:
-        (a1, b1, c1), (a2, b2, c2) = fits["farthest"], fits["centroid"]
-        summary.append("- predicted d where farthest-first becomes faster than centroid: " + ", ".join(
-            f"n={n}: d*={math.exp((c2 - c1 + (a2 - a1) * math.log(n)) / (b1 - b2)):.4f}" for n in [10000, 100000, 1000000]))
+        per_point = np.median(ev / n)
+        summary.append(f"- {a}: {ns_per_eval:.2f} ns per distance evaluation, {per_point:.0f} evaluations per point (median); "
+                       f"time ~ n^{alpha:.2f} d^{beta:.2f} (fit on n >= 30k)")
+    def crossover(x, y, label):
+        (a1, b1, c1), (a2, b2, c2) = fits[x], fits[y]
+        parts = []
+        for n in [10000, 100000, 1000000]:
+            dstar = math.exp((c2 - c1 + (a2 - a1) * math.log(n)) / (b1 - b2))
+            parts.append(f"n={n}: d*={dstar:.4f}" if 0 < dstar < 1 else f"n={n}: none for d in (0, 1)")
+        summary.append(f"- predicted d where {label}: " + ", ".join(parts))
+    for x, y, label in [("maxcov", "centroid", "max coverage becomes slower than centroid"),
+                        ("farthest", "centroid", "grid farthest-first and centroid cross"),
+                        ("farthest-scan", "centroid", "scan farthest-first and centroid cross")]:
+        if x in fits and y in fits:
+            crossover(x, y, label)
+
+    # Out-of-sample: predict real-data times from the uniform fits.
+    summary.append("\n## Uniform-data fits applied to the real datasets (predicted / measured time; which of a pair is faster)\n")
+    real = sorted({(r["dataset"], r["n"]) for r in tm if r["dataset"] != "uniform"})
+    pred = lambda a, n, d: math.exp(fits[a][2]) * n ** fits[a][0] * d ** fits[a][1]
+    agree = total = 0
+    for name, n in real:
+        for d in sorted({r["d"] for r in tm}, key=float):
+            meas = {r["algorithm"]: float(r["median_ms"]) for r in tm if (r["dataset"], r["n"], r["d"]) == (name, n, d)}
+            parts = [f"{a} {pred(a, int(n), float(d)) / meas[a]:.2f}" for a in ["maxcov", "farthest", "centroid"] if a in meas and a in fits]
+            for x, y in [("maxcov", "centroid"), ("farthest", "centroid")]:
+                if x in meas and y in meas:
+                    total += 1
+                    agree += (pred(x, int(n), float(d)) > pred(y, int(n), float(d))) == (meas[x] > meas[y])
+            summary.append(f"- {name} d={d}: " + ", ".join(parts))
+    summary.append(f"- predicted winner of each pair matches the measured winner in {agree} of {total} cases")
 
     # Pareto: centers relative to the fewest any method found, against time.
     sets = sorted({(r["dataset"], r["n"], r["d"]) for r in tm if r["dataset"] != "uniform" or r["n"] == "100000"})

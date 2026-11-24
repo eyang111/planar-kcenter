@@ -34,9 +34,12 @@ std::vector<Point> generateMixture(int n, const std::vector<Point>& centers, con
 // apart and |centers| <= OPT(d/2).
 Result randomGreedyR(const std::vector<Point>& pts, double d, std::mt19937& rng);
 Result maxCoverageR(const std::vector<Point>& pts, double d);              // brute force, ties -> smallest index
-Result gridMaxCoverageR(const std::vector<Point>& pts, double d);          // same centers, fast
+// Same centers as maxCoverageR, fast. With anyCenter, already-covered points
+// may also be chosen (plain greedy set cover); centers are then not separated.
+Result gridMaxCoverageR(const std::vector<Point>& pts, double d, bool anyCenter = false);
 Result sampledMaxCoverageR(const std::vector<Point>& pts, double d, int sample, std::mt19937& rng);
 Result farthestFirstR(const std::vector<Point>& pts, double d);            // Gonzalez until all within d
+Result farthestFirstGridR(const std::vector<Point>& pts, double d);        // same centers, grid + lazy heap
 
 // Shift-sweep (Anna's CLUSTERFUCKS): p = leftmost uncovered point,
 // q = p + (d, 0), candidates = uncovered points within delta of q.
@@ -45,8 +48,13 @@ Result farthestFirstR(const std::vector<Point>& pts, double d);            // Go
 Result shiftSweepR(const std::vector<Point>& pts, double d, double delta, bool maxCov, bool mustCoverP);
 
 // Sweep-centroid: p = leftmost uncovered point, mu = centroid of uncovered
-// points within 2d of p; center = uncovered point within d of p closest to mu.
-Result sweepCentroidR(const std::vector<Point>& pts, double d);
+// points within gather*d of p; center = uncovered point within d of p closest
+// to mu. The strip version scans the x-strip [p.x, p.x + gather*d] (O(n d) per
+// round); the grid version scans the cells around p (O(1) cells per round).
+// gather = 1.5 by default: 2d reaches into neighboring clusters, d is too
+// local (see the centroid-g1 / centroid-g2 ablations).
+Result sweepCentroidR(const std::vector<Point>& pts, double d, double gather = 1.5);
+Result sweepCentroidGridR(const std::vector<Point>& pts, double d, double gather = 1.5);
 
 // Gonzalez with exactly k centers; also returns the radius.
 std::vector<int> farthestFirstK(const std::vector<Point>& pts, int k, double* radius);
