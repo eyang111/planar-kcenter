@@ -122,6 +122,45 @@ int sampledMaxCoverage(const vector<Point>& points, double d, int sampleSize, mt
 }
 
 
+int farthestFirst(const vector<Point>& points, double d, mt19937& rng) {
+    int n = (int)points.size();
+    if (n == 0) return 0;
+    if (d < 0) throw invalid_argument("d must be nonnegative");
+
+    double d2 = d * d;
+
+    // Choose an arbitrary first center.
+    uniform_int_distribution<int> pick(0, n - 1);
+    int center = pick(rng);
+    int clusters = 1;
+
+    // Distance from each point to its nearest chosen center.
+    vector<double> nearest(n);
+    for (int i = 0; i < n; ++i)
+        nearest[i] = dist2(points[i], points[center]);
+
+    while (true) {
+        // Find the point farthest from its nearest center.
+        int farthest = max_element(nearest.begin(), nearest.end())
+                       - nearest.begin();
+
+        // Stop once every point is covered.
+        if (nearest[farthest] <= d2)
+            break;
+
+        // Add the farthest point as a new center.
+        center = farthest;
+        ++clusters;
+
+        // Update distances to the nearest center.
+        for (int i = 0; i < n; ++i)
+            nearest[i] = min(nearest[i], dist2(points[i], points[center]));
+    }
+
+    return clusters;
+}
+
+
 // CLUSTERing via Fixed-offset Uncovered Candidate K-center Selection (Leftmost)
 int CLUSTERFUCKS_L(const vector<Point>& points, double d, double delta) {
     if (delta < 0)

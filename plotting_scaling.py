@@ -1,4 +1,3 @@
-
 import argparse
 import csv
 from pathlib import Path
@@ -14,21 +13,20 @@ PLOTS_DIR.mkdir(parents=True, exist_ok=True)
 
 with (RESULTS_DIR / f"{args.mode}_scaling.csv").open(newline="") as f:
     data = list(csv.DictReader(f))
+
 if not data:
     raise ValueError("No scaling results found")
 
-names = ["Random", "Max Coverage", "Sampled 20", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M"]
-
-styles = {
-    "Random":         ("o", "-",  -0.020),
-    "Max Coverage":   ("s", "-",  -0.010),
-    "Sampled 20":     ("^", "--",  0.000),
-    "CLUSTERFUCKS-L": ("D", "-.",  0.010),
-    "CLUSTERFUCKS-M": ("X", ":",   0.020),
-}
+# Automatically discover algorithms from the CSV.
+names = [
+    col.removesuffix("_mean_clusters")
+    for col in data[0]
+    if col.endswith("_mean_clusters")
+]
 
 x_key = "n" if args.mode == "n" else "k"
 data.sort(key=lambda row: int(row[x_key]))
+
 x = [int(row[x_key]) for row in data]
 k = [int(row["k"]) for row in data]
 R, d, delta = (float(data[0][key]) for key in ("R", "d", "delta"))
@@ -53,22 +51,13 @@ for suffix, ylabel, title, filename in plots:
         if suffix == "mean_clusters" and args.mode == "k":
             values = [v / cluster_count for v, cluster_count in zip(values, k)]
 
-        marker, linestyle, offset = styles[name]
-
-        # Slightly separate overlapping markers on quality/success plots.
-        if suffix == "ms":
-            shifted_x = x
-        else:
-            shifted_x = [v * (1 + offset) for v in x]
-
         plt.plot(
-            shifted_x,
+            x,
             values,
-            marker=marker,
-            linestyle=linestyle,
+            marker="o",
             markersize=7,
             linewidth=1.8,
-            alpha=0.85,
+            alpha=0.65,
             label=name,
         )
 

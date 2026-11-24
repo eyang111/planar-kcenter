@@ -1,5 +1,5 @@
-
 #include "algorithms.h"
+#include "algorithm_registry.h"
 
 #include <algorithm>
 #include <chrono>
@@ -19,11 +19,6 @@
 using namespace std;
 using json = nlohmann::json;
 
-struct Algorithm {
-    string name;
-    function<int(const vector<Point>&, double, mt19937&)> run;
-};
-
 string formatParam(double x) {
     ostringstream ss;
     ss << fixed << setprecision(4) << x;
@@ -40,7 +35,7 @@ string formatParam(double x) {
 
 // Experiment configuration
 struct ExperimentConfig {
-    int n = 200;
+    int n = 500;
     int trials = 30;
     string distribution = "gaussian";
     double sigma = 0.04;
@@ -106,6 +101,8 @@ void runExperiments(const ExperimentConfig& config,
     ofstream csv("results/" + filename);
     if (!csv)
         throw runtime_error("Could not open results/" + filename);
+
+    csv << "# n=" << config.n << '\n';
 
     csv << "d";
 
@@ -183,41 +180,13 @@ int main() {
         config.seed = j.value("seed", config.seed);
         config.R = j.value("R", config.R);
 
-        if (config.trials <= 0 || !isfinite(config.R) || config.R <= 0)
+        if (config.trials <= 0 || !isfinite(config.R) || config.R <= 0) {
             throw invalid_argument(
                 "trials and R must be positive"
             );
-
-        vector<Algorithm> algorithms = {
-            {"Random", randomGreedy},
-            {"Max Coverage", maxCoverage}
-        };
-
-        for (int s : {20}) {
-            algorithms.push_back({
-                "Sampled " + to_string(s),
-                [s](const vector<Point>& points,
-                    double d, mt19937& rng) {
-                    return sampledMaxCoverage(points, d, s, rng);
-                }
-            });
         }
 
-        algorithms.push_back({
-            "CLUSTERFUCKS-L",
-            [deltaRatio](const vector<Point>& points,
-                         double d, mt19937&) {
-                return CLUSTERFUCKS_L(points, d, d * deltaRatio);
-            }
-        });
-
-        algorithms.push_back({
-            "CLUSTERFUCKS-M",
-            [deltaRatio](const vector<Point>& points,
-                         double d, mt19937&) {
-                return CLUSTERFUCKS_M(points, d, d * deltaRatio);
-            }
-        });
+        const vector<Algorithm> algorithms = getAlgorithms(deltaRatio);
 
         cout << "delta_ratio=" << deltaRatio << '\n';
 

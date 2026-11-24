@@ -1,4 +1,6 @@
 #include "algorithms.h"
+#include "algorithm_registry.h"
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -15,11 +17,6 @@
 
 using namespace std;
 using json = nlohmann::json;
-
-struct Algorithm {
-    string name;
-    function<int(const vector<Point>&, double, mt19937&)> run;
-};
 
 struct Config {
     string mode = "n";
@@ -114,19 +111,7 @@ int main() {
     try {
         Config c = loadConfig();
 
-        const vector<Algorithm> algorithms = {
-            {"Random", randomGreedy},
-            {"Max Coverage", maxCoverage},
-            {"Sampled 20", [](const vector<Point>& pts, double d, mt19937& rng) {
-                return sampledMaxCoverage(pts, d, 20, rng);
-            }},
-            {"CLUSTERFUCKS-L", [delta = c.delta](const vector<Point>& pts, double d, mt19937&) {
-                return CLUSTERFUCKS_L(pts, d, delta);
-            }},
-            {"CLUSTERFUCKS-M", [delta = c.delta](const vector<Point>& pts, double d, mt19937&) {
-                return CLUSTERFUCKS_M(pts, d, delta);
-            }}
-        };
+        vector<Algorithm> algorithms = getAlgorithms(c.deltaRatio);
 
         filesystem::create_directories("results");
         string prefix = "results/" + c.mode + "_scaling";
