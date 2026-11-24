@@ -323,6 +323,7 @@ vector<int> farthestFirstK(const vector<Point>& pts, int k, double* radius) {
     int c = 0, far = 0;
     for (int t = 0; t < k && t < (int)pts.size(); ++t) {
         centers.push_back(c);
+        far = 0;
         for (size_t i = 0; i < pts.size(); ++i) {
             mind[i] = min(mind[i], dist2(pts[i], pts[c]));
             if (mind[i] > mind[far]) far = i;

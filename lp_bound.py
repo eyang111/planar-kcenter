@@ -16,6 +16,8 @@ cfg = json.load(open("config.json"))["suite"]
 rows = []
 for path in sorted(Path("results/datasets").glob("*.csv")):
     name, n, seed = re.match(r"(.+)_n(\d+)_s(\d+)", path.stem).groups()
+    if int(seed) >= 3:   # three seeds per shape are enough for the bound
+        continue
     pts = np.loadtxt(path, delimiter=",")
     tree = cKDTree(pts)
     for d in cfg["d"]:
@@ -29,7 +31,7 @@ for path in sorted(Path("results/datasets").glob("*.csv")):
                    bounds=Bounds(0, 1), options={"time_limit": 10})
         opt = round(ilp.fun) if ilp.status == 0 else ""
         rows.append([name, n, seed, d, f"{lp:.3f}", opt])
-        print(name, n, seed, d, round(lp, 2), opt)
+        print(name, n, seed, d, round(lp, 2), opt, flush=True)
 
 with open("results/lp.csv", "w", newline="") as f:
     w = csv.writer(f)

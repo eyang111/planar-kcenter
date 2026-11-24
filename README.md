@@ -10,7 +10,10 @@ it uses at most OPT(d/2) centers.
 - `algorithms.h/.cpp`: generators and algorithms. Each `...R` function returns
   the chosen centers and the number of distance evaluations.
 - `grid.h`: uniform grid (cell = d) used for fast neighborhood queries.
-- `suite.cpp`: the main experiment (all algorithms × all datasets).
+- `suite.cpp`: all experiments, one mode each:
+  `main` (centers at fixed d), `radius` (fixed k), `certified` (usa13509 vs
+  published optima), `rotation`, `delta`, `timing` (repeated, up to n = 300k),
+  `placements` (centers for the pictures).
 - `kcenter.cpp`, `experiments.cpp`, `try_clusterfucks_deltas.cpp`: the earlier
   experiments, unchanged, running on the same library.
 
@@ -22,8 +25,9 @@ it uses at most OPT(d/2) centers.
 | maxcov-brute | brute-force max coverage, only run for small n |
 | farthest | Gonzalez farthest-first until everything is within d |
 | sweep-L, sweep-M | CLUSTERFUCKS-L/M: leftmost uncovered p, candidates within delta of p + (d, 0) |
-| sweep-L-p, sweep-M-p | same, but the center must cover p |
+| sweep-M-p | sweep-M, but the center must cover p |
 | centroid | leftmost uncovered p; center = point within d of p closest to the centroid of uncovered points within 2d of p (no tuned offset) |
+| centroid-best4 | centroid run on the input turned 0/90/180/270 degrees, keep the fewest centers |
 
 Random numbers use only raw `mt19937` output, so a seed gives the same data on
 macOS and Linux.
@@ -33,13 +37,14 @@ macOS and Linux.
 ```
 python3 -m venv .venv && .venv/bin/pip install numpy scipy matplotlib anndata
 make data        # usa13509 (TSPLIB) and PBMC 3k UMAP into data/
-make suite       # results/suite.csv, results/radius.csv
+make suite       # every mode -> results/*.csv (about 40 minutes)
 make lp          # LP / ILP lower bounds for n <= 3000 -> results/lp.csv
-make plot-suite  # results/plots/suite_*.png
+make plot-suite  # results/plots/*.png and results/summary.md
 ```
 
 `config.json` → `suite` sets the shapes, sizes, seeds, radii d, the sweep
-offset (`delta_ratio`, delta = ratio × d) and the k values for the fixed-k
-radius experiment. Real datasets are rescaled so their longer side is 1.
+offset (`delta_ratio`, delta = ratio × d) and each mode's settings. Real
+datasets (PBMC 3k UMAP, PBMC 68k t-SNE, usa13509, pla85900) are rescaled so
+their longer side is 1. `results/summary.md` has every table.
 
 The earlier targets still work: `make run`, `make exp`, `make deltas`, `make plot`.

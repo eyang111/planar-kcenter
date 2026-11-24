@@ -33,7 +33,8 @@ $(SUITE_TARGET): suite.cpp algorithms.cpp algorithms.h grid.h | $(BUILD_DIR)
 
 # Full comparison on synthetic + real data (config.json "suite"), then LP bounds and plots
 suite: $(SUITE_TARGET)
-	./$(SUITE_TARGET)
+	for m in main radius certified rotation delta placements; do ./$(SUITE_TARGET) $$m; done
+	./$(SUITE_TARGET) timing   # alone, so other runs do not disturb the timings
 
 lp:
 	$(PYTHON) lp_bound.py
