@@ -1,0 +1,15 @@
+#pragma once
+#include <random>
+#include <vector>
+
+struct Point { double x, y; };
+
+std::vector<Point> generateUniform(int n, std::mt19937& rng);
+std::vector<Point> generateGaussianClusters(int n, const std::vector<Point>& centers, double sigma, std::mt19937& rng);
+std::vector<Point> generateUniformDisks(int n, const std::vector<Point>& centers, double R, std::mt19937& rng);
+
+int randomGreedy(const std::vector<Point>& points, double d, std::mt19937& rng);
+int maxCoverage(const std::vector<Point>& points, double d, std::mt19937& rng);
+int sampledMaxCoverage(const std::vector<Point>& points, double d, int sampleSize, std::mt19937& rng);
+int CLUSTERFUCKS_L(const std::vector<Point>& points, double d, double delta);
+int CLUSTERFUCKS_M(const std::vector<Point>& points, double d, double delta);

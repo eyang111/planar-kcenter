@@ -1,5 +1,7 @@
 # Compiled C++ executables
 /kcenter
+/algorithms
+/experiments
 *.o
 *.out
 
