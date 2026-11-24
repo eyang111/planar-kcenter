@@ -1,20 +1,45 @@
 # K-center experiments
 
-Shared clustering algorithms are in `algorithms.h` and `algorithms.cpp`.
-`kcenter.cpp` runs the original fixed-n, varying-radius comparisons.
-`clusterfucks_exp.cpp` runs configurable size/disk-count scaling experiments.
+Greedy covering at a fixed radius d: repeatedly pick an uncovered point as a
+center and delete everything within d. The algorithms differ only in which
+uncovered point they pick, so every method's centers are more than d apart and
+it uses at most OPT(d/2) centers.
 
-## Build and run
+## Code
 
-- `make` runs the original experiments and their plots.
-- `make plot-scaling` runs sample-size scaling with 3 disks, 30 trials and sizes 100,200,500,1000,2000,5000.
-- `make plot-scaling MODE=n K=10 TRIALS=100 SIZES=1000,2000,5000`
-- `make plot-scaling MODE=k POINTS_PER_DISK=200 TRIALS=30 SIZES=3,5,10,20,30`
-- Optional overrides: `R=0.08 D=0.12 DELTA=0.06 SEED=2026`.
-- `make clean` removes executables.
+- `algorithms.h/.cpp`: generators and algorithms. Each `...R` function returns
+  the chosen centers and the number of distance evaluations.
+- `grid.h`: uniform grid (cell = d) used for fast neighborhood queries.
+- `suite.cpp`: the main experiment (all algorithms × all datasets).
+- `kcenter.cpp`, `experiments.cpp`, `try_clusterfucks_deltas.cpp`: the earlier
+  experiments, unchanged, running on the same library.
 
-Each trial generates a new dataset, shared by all five algorithms. In `MODE=n`, `K` is the fixed number of generating disks and `SIZES` gives total point counts. In `MODE=k`, `POINTS_PER_DISK` is fixed and `SIZES` gives disk counts. For k other than the original 3-disk setup, disk centers use a spaced grid on an expanding domain.
+| name in results | algorithm |
+|---|---|
+| random | random uncovered point |
+| sampled20 | best of 20 random uncovered points |
+| maxcov | exact max coverage (grid + lazy heap; same centers as `maxcov-brute`) |
+| maxcov-brute | brute-force max coverage, only run for small n |
+| farthest | Gonzalez farthest-first until everything is within d |
+| sweep-L, sweep-M | CLUSTERFUCKS-L/M: leftmost uncovered p, candidates within delta of p + (d, 0) |
+| sweep-L-p, sweep-M-p | same, but the center must cover p |
+| centroid | leftmost uncovered p; center = point within d of p closest to the centroid of uncovered points within 2d of p (no tuned offset) |
 
-Data is saved to `results/clusterfucks_n_scaling.csv` or `results/clusterfucks_k_scaling.csv`, plus `_trials.csv` raw records. Plots go to `results/plots/clusterfucks_<mode>_scaling_*.png`.
+Random numbers use only raw `mt19937` output, so a seed gives the same data on
+macOS and Linux.
 
-The `success_rate` metric measures the fraction of runs using exactly k selected input centers. Center spacing ensures at least k covering disks are needed, but exactly k is not always attainable for a sparse finite sample, so success does not certify OPT=k for every individual instance. Large k and n can make global max-coverage experiments slow.
+## Running
+
+```
+python3 -m venv .venv && .venv/bin/pip install numpy scipy matplotlib anndata
+make data        # usa13509 (TSPLIB) and PBMC 3k UMAP into data/
+make suite       # results/suite.csv, results/radius.csv
+make lp          # LP / ILP lower bounds for n <= 3000 -> results/lp.csv
+make plot-suite  # results/plots/suite_*.png
+```
+
+`config.json` → `suite` sets the shapes, sizes, seeds, radii d, the sweep
+offset (`delta_ratio`, delta = ratio × d) and the k values for the fixed-k
+radius experiment. Real datasets are rescaled so their longer side is 1.
+
+The earlier targets still work: `make run`, `make exp`, `make deltas`, `make plot`.
