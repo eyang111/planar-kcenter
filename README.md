@@ -61,4 +61,4 @@ make deltas      # delta sweep experiments
 make plot        # regenerate legacy plots
 ```
 
-See [RESULTS.md](RESULTS.md) for the full experimental story, embedded figures, and paper integration map, and [results/summary.md](results/summary.md) for every raw table.
+See [RESULTS.md](RESULTS.md) for plots and summary numbers, and [results/summary.md](results/summary.md) for the full tables.
