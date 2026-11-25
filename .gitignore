@@ -15,4 +15,6 @@ __pycache__/
 
 # Python environment and regenerable dumps
 .venv/
+data/*.csv
 results/datasets/
+results/placements/*_points.csv

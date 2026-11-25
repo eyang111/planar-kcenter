@@ -1,5 +1,6 @@
 CXX = g++
-CXXFLAGS = -O2 -std=c++17 -Wall -Wextra -Ithird_party
+NLOHMANN_INC := $(shell brew --prefix nlohmann-json 2>/dev/null)/include
+CXXFLAGS = -O2 -std=c++17 -Wall -Wextra $(if $(wildcard $(NLOHMANN_INC)/nlohmann/json.hpp),-I$(NLOHMANN_INC),)
 PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
 BUILD_DIR = build
