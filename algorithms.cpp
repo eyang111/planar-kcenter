@@ -162,75 +162,74 @@ int farthestFirst(const vector<Point>& points, double d, mt19937& rng) {
 
 
 // CLUSTERing via Fixed-offset Uncovered Candidate K-center Selection (Leftmost)
-int CLUSTERFUCKS_L(const vector<Point>& points, double d, double delta) {
-    if (delta < 0)
-        throw invalid_argument("delta must be nonnegative");
 
-    int n = (int)points.size();
-    vector<bool> uncovered(n, true);
-    int remaining = n, clusters = 0;
+int CLUSTERFUCKS_L(const vector<Point>& points, double d, double delta) {
+    int n = points.size();
+    if (n == 0) return 0;
+
+    // Sort indices lexicographically by (x, y).
+    vector<int> order(n);
+    iota(order.begin(), order.end(), 0);
+
+    sort(order.begin(), order.end(), [&](int a, int b) {
+        if (points[a].x != points[b].x)
+            return points[a].x < points[b].x;
+        return points[a].y < points[b].y;
+    });
+
+    vector<bool> covered(n, false);
+    int remaining = n;
+    int clusters = 0;
+    int leftmost = 0;
 
     double d2 = d * d;
     double delta2 = delta * delta;
 
-    vector<int> order(n);
-    for (int i = 0; i < n; ++i)
-        order[i] = i;
-
-    sort(order.begin(), order.end(), [&](int i, int j) {
-        if (points[i].x != points[j].x)
-            return points[i].x < points[j].x;
-        return points[i].y < points[j].y;
-    });
-
-    int first = 0;
-
     while (remaining > 0) {
-        // Leftmost uncovered point p.
-        while (first < n && !uncovered[order[first]])
-            ++first;
+        // Find the leftmost uncovered point.
+        while (leftmost < n && covered[order[leftmost]])
+            leftmost++;
 
-        int p = order[first];
+        int p = order[leftmost];
         Point q = {points[p].x + d, points[p].y};
 
-        // Find the first point in the candidate x-range.
-        auto start = lower_bound(
-            order.begin() + first, order.end(), q.x - delta,
+        // Binary-search to the left boundary of the delta circle.
+        auto it = lower_bound(
+            order.begin(), order.end(),
+            q.x - delta,
             [&](int i, double x) {
                 return points[i].x < x;
             }
         );
 
-        // Leftmost uncovered candidate within delta of q.
-        int center = p;
+        int center = p;  // Fallback if no candidate exists.
 
-        for (auto it = start; it != order.end(); ++it) {
-            int i = *it;
+        // Find the leftmost uncovered point inside the delta circle.
+        for (auto jt = it; jt != order.end(); ++jt) {
+            int i = *jt;
 
             if (points[i].x > q.x + delta)
                 break;
 
-            if (uncovered[i] && dist2(points[i], q) <= delta2) {
+            if (!covered[i] && dist2(points[i], q) <= delta2) {
                 center = i;
                 break;
             }
         }
 
-        // Remove all points covered by center.
-        for (int i = 0; i < n; ++i) {
-            if (uncovered[i] &&
-                dist2(points[i], points[center]) <= d2) {
-                uncovered[i] = false;
-                --remaining;
+        // Cover all points within distance d of the chosen center.
+        for (int i = 0; i < n; i++) {
+            if (!covered[i] && dist2(points[i], points[center]) <= d2) {
+                covered[i] = true;
+                remaining--;
             }
         }
 
-        ++clusters;
+        clusters++;
     }
 
     return clusters;
 }
-
 
 
 // CLUSTERing via Fixed-offset Uncovered Candidate K-center Selection (Max coverage)
