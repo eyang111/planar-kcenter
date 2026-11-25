@@ -204,22 +204,22 @@ map<string, Algo> algorithms() {
         {"farthest", [](auto& p, double d) { return farthestFirstGridR(p, d); }},
         {"farthest-scan", [](auto& p, double d) { return farthestFirstR(p, d); }},
         {"maxcov-any", [](auto& p, double d) { return gridMaxCoverageR(p, d, true); }},
-        {"sweep-L", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, false, false); }},
-        {"sweep-M", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, false); }},
-        {"sweep-M-p", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, true); }},
-        {"sweep-AM", [](auto& p, double d) {
+        {"CLUSTERFUCKS-L", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, false, false); }},
+        {"CLUSTERFUCKS-M", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, false); }},
+        {"CLUSTERFUCKS-M-p", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, true); }},
+        {"CLUSTERFUCKS-AM", [](auto& p, double d) {
             double delta = p.size() > 1 ? 2.0 * d * sqrt(log((double)p.size()) / p.size()) : 0.0;
             return shiftSweepR(p, d, delta, true, false, 2.0 / 3.0);
         }},
-        {"sweep-W11", [=](auto& p, double d) { return clusterfucksWR(p, d, 11, wLambda); }},
-        {"sweep-W", [=](auto& p, double d) { return clusterfucksWR(p, d, 63, wLambda); }},
+        {"CLUSTERFUCKS-W11", [=](auto& p, double d) { return clusterfucksWR(p, d, 11, wLambda); }},
+        {"CLUSTERFUCKS-W", [=](auto& p, double d) { return clusterfucksWR(p, d, 63, wLambda); }},
         {"centroid", [](auto& p, double d) { return sweepCentroidGridR(p, d); }},
         {"centroid-strip", [](auto& p, double d) { return sweepCentroidR(p, d); }},
         {"centroid-g1", [](auto& p, double d) { return sweepCentroidGridR(p, d, 1.0); }},
         {"centroid-g2", [](auto& p, double d) { return sweepCentroidGridR(p, d, 2.0); }},
     };
     a["centroid-best4"] = best4(a["centroid"]);
-    a["sweep-W-best4"] = best4(a["sweep-W"]);
+    a["CLUSTERFUCKS-W-best4"] = best4(a["CLUSTERFUCKS-W"]);
     return a;
 }
 
@@ -227,8 +227,8 @@ map<string, Algo> algorithms() {
 // farthest-first and centroid only in timing, the extra variants only in main.
 bool runs(const string& name, const string& mode) {
     if (name == "farthest-scan" || name == "centroid-strip") return mode == "timing";
-    if (name == "maxcov-any" || name == "centroid-g1" || name == "centroid-g2" || name == "sweep-AM") return mode == "main";
-    if (name == "sweep-W11") return mode == "main" || mode == "timing";
+    if (name == "maxcov-any" || name == "centroid-g1" || name == "centroid-g2" || name == "CLUSTERFUCKS-AM") return mode == "main";
+    if (name == "CLUSTERFUCKS-W11") return mode == "main" || mode == "timing";
     return true;
 }
 
@@ -360,7 +360,7 @@ void modeDelta() {
             for (double r : c["ratios"])
                 for (int v = 0; v < 2; ++v) {
                     bool m = v == 1, p = v == 1;
-                    string name = v == 0 ? "sweep-L" : "sweep-M-p";
+                    string name = v == 0 ? "CLUSTERFUCKS-L" : "CLUSTERFUCKS-M-p";
                     out << D.name << ',' << D.seed << ',' << d << ',' << r << ',' << name << ','
                         << shiftSweepR(D.pts, d, r * d, m, p).centers.size() << '\n';
                 }
@@ -377,9 +377,9 @@ void modeTiming() {
             for (auto& [name, run] : algos) {
                 if (name.find("best4") != string::npos || !runs(name, "timing") || !selected(name)) continue;
                 double work = (double)D.n * D.n * 3.1416 * d * d;
-                if ((name == "maxcov" || name == "sweep-M" || name == "sweep-M-p") && work > (double)c["maxcov_max_work"]) continue;
+                if ((name == "maxcov" || name == "CLUSTERFUCKS-M" || name == "CLUSTERFUCKS-M-p") && work > (double)c["maxcov_max_work"]) continue;
                 if (name == "farthest-scan" && D.n > 100000 && d < 0.05) continue;   // O(nk) gets long
-                int reps = name == "maxcov" || name == "sweep-M" || name == "sweep-M-p" ? 3 : (int)c["reps"];
+                int reps = name == "maxcov" || name == "CLUSTERFUCKS-M" || name == "CLUSTERFUCKS-M-p" ? 3 : (int)c["reps"];
                 vector<double> times;
                 Result r;
                 for (int i = 0; i < reps; ++i) {

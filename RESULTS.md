@@ -11,11 +11,11 @@ Full tables are in [results/summary.md](results/summary.md). All plots below are
 | `maxcov` | Exact max coverage via uniform grid + lazy max-heap (same centers as brute force) |
 | `maxcov-any` | Max coverage allowing already-covered centers (greedy set cover) |
 | `farthest` | Gonzalez farthest-first until all points are within `d` (grid + lazy max-heap) |
-| `sweep-L`, `sweep-M` | Leftmost uncovered `p`, candidate within `delta = 0.5d` of `p + (d, 0)` (leftmost / max coverage) |
-| `sweep-M-p` | `sweep-M` restricted to candidates within `d` of `p` |
-| `sweep-AM` | Adaptive `delta = 2d sqrt(log(n)/n)`, offset `2d/3` |
-| `sweep-W`, `sweep-W11` | `CLUSTERFUCKS-W`: `K = 63` or `11` half-disk targets in `B(p, d)`, left-weighted (`lambda = 8`) coverage over `B(p, 2d)` |
-| `sweep-W-best4` | `sweep-W` over 0/90/180/270-degree rotations, keeping the fewest centers |
+| `CLUSTERFUCKS-L`, `CLUSTERFUCKS-M` | Leftmost uncovered `p`, candidate within `delta = 0.5d` of `p + (d, 0)` (leftmost / max coverage) |
+| `CLUSTERFUCKS-M-p` | `CLUSTERFUCKS-M` restricted to candidates within `d` of `p` |
+| `CLUSTERFUCKS-AM` | Adaptive `delta = 2d sqrt(log(n)/n)`, offset `2d/3` |
+| `CLUSTERFUCKS-W`, `CLUSTERFUCKS-W11` | `K = 63` or `11` half-disk targets in `B(p, d)`, left-weighted (`lambda = 8`) coverage over `B(p, 2d)` |
+| `CLUSTERFUCKS-W-best4` | `CLUSTERFUCKS-W` over 0/90/180/270-degree rotations, keeping the fewest centers |
 | `centroid` | Leftmost uncovered `p`; center in `B(p, d)` closest to centroid of uncovered points in `B(p, 1.5d)` |
 | `centroid-g1`, `centroid-g2` | `centroid` with gather radius `1.0d` or `2.0d` |
 | `centroid-best4` | `centroid` over 0/90/180/270-degree rotations, keeping the fewest centers |
@@ -28,12 +28,12 @@ Full tables are in [results/summary.md](results/summary.md). All plots below are
 | `sampled20` | 1.403 | 1.313 | 33 | `n^1.01 d^-0.43` | 114 (2.65 ms) | 177 (4.47 ms) |
 | `maxcov` | 1.347 | 1.261 | 930 | `n^2.09 d^1.94` | 110 (643.75 ms) | 160 (4,225.02 ms) |
 | `farthest` | 1.663 | 1.604 | 29 | `n^1.15 d^-0.35` | 120 (9.40 ms) | 177 (28.16 ms) |
-| `sweep-L` | 1.464 | 1.409 | 11 | `n^1.09 d^-0.40` | 103 (2.90 ms) | 173 (3.60 ms) |
-| `sweep-M-p` | 1.299 | 1.227 | 232 | `n^1.66 d^0.54` | 100 (30.98 ms) | 162 (95.84 ms) |
-| `sweep-AM` | 1.503 | 1.412 | - | - | 125 | 184 |
-| `sweep-W11` | 1.210 | 1.149 | 20 | `n^0.98 d^-0.23` | 92 (4.50 ms) | 143 (5.28 ms) |
-| `sweep-W` | 1.168 | 1.109 | 64 | `n^1.02 d^-0.06` | 91 (7.62 ms) | 137 (8.95 ms) |
-| `sweep-W-best4` | 1.132 | 1.074 | - | - | 89 | 137 |
+| `CLUSTERFUCKS-L` | 1.464 | 1.409 | 11 | `n^1.09 d^-0.40` | 103 (2.90 ms) | 173 (3.60 ms) |
+| `CLUSTERFUCKS-M-p` | 1.299 | 1.227 | 232 | `n^1.66 d^0.54` | 100 (30.98 ms) | 162 (95.84 ms) |
+| `CLUSTERFUCKS-AM` | 1.503 | 1.412 | - | - | 125 | 184 |
+| `CLUSTERFUCKS-W11` | 1.210 | 1.149 | 20 | `n^0.98 d^-0.23` | 92 (4.50 ms) | 143 (5.28 ms) |
+| `CLUSTERFUCKS-W` | 1.168 | 1.109 | 64 | `n^1.02 d^-0.06` | 91 (7.62 ms) | 137 (8.95 ms) |
+| `CLUSTERFUCKS-W-best4` | 1.132 | 1.074 | - | - | 89 | 137 |
 | `centroid` | 1.211 | 1.149 | 7 | `n^1.02 d^-0.15` | 89 (2.84 ms) | 138 (3.85 ms) |
 | `centroid-best4` | 1.180 | 1.118 | - | - | 87 | 134 |
 
@@ -47,9 +47,9 @@ Median runtime (10 repeats) vs `centers / fewest found` on `pbmc68k_tsne` (`n = 
 ### Center counts across 17 datasets (`results/plots/suite_heatmap.png`, `results/plots/suite_centers.png`)
 13 synthetic datasets (`n = 30,000`, 10 seeds) and 4 real datasets (`pbmc3k_umap`, `usa13509`, `pbmc68k_tsne`, `pla85900`) at `d = 0.03, 0.06, 0.12`. Source: `results/suite.csv`.
 
-- `d = 0.03`: `sweep-W` beats `centroid` on 11/17 datasets.
-- `d = 0.06`: `centroid` beats `sweep-W` on 12/17 datasets.
-- `d = 0.12`: `centroid` wins 8, ties 6, loses 3 (`decoy4`: `sweep-W` 9.0 vs `centroid` 15.8).
+- `d = 0.03`: `CLUSTERFUCKS-W` beats `centroid` on 11/17 datasets.
+- `d = 0.06`: `centroid` beats `CLUSTERFUCKS-W` on 12/17 datasets.
+- `d = 0.12`: `centroid` wins 8, ties 6, loses 3 (`decoy4`: `CLUSTERFUCKS-W` 9.0 vs `centroid` 15.8).
 
 ![Quality heatmap](results/plots/suite_heatmap.png)
 
@@ -68,11 +68,11 @@ Ratio of centers to the fractional LP lower bound across all 237 instances with 
 ### Fixed-`k` covering radius (`results/plots/certified_usa13509.png`, `results/plots/suite_radius.png`)
 Binary search over `d` plus Gonzalez top-up to `k` centers. Sources: `results/certified.csv`, `results/radius.csv`.
 
-- TSPLIB `usa13509` (`k = 2..30`, vs Gaar & Sinnl 2022 / Contardo et al. 2019 published optima): `centroid-best4` `1.027-1.205x OPT`, `sweep-W-best4` `1.009-1.224x OPT`, `maxcov` `1.230-1.603x OPT`, `farthest` `1.326-1.971x OPT`.
+- TSPLIB `usa13509` (`k = 2..30`, vs Gaar & Sinnl 2022 / Contardo et al. 2019 published optima): `centroid-best4` `1.027-1.205x OPT`, `CLUSTERFUCKS-W-best4` `1.009-1.224x OPT`, `maxcov` `1.230-1.603x OPT`, `farthest` `1.326-1.971x OPT`.
 - Mean `radius / farthest` across all 15 datasets:
-  - `k = 9`: `centroid-best4` 0.714, `centroid` 0.742, `sweep-W-best4` 0.760, `sweep-W` 0.798, `maxcov` 0.875.
-  - `k = 50`: `sweep-W-best4` 0.778, `sweep-W` 0.793, `centroid-best4` 0.814, `centroid` 0.825, `maxcov` 0.917.
-  - `k = 200`: `sweep-W-best4` 0.806, `sweep-W` 0.814, `centroid-best4` 0.839, `centroid` 0.847, `maxcov` 0.895.
+  - `k = 9`: `centroid-best4` 0.714, `centroid` 0.742, `CLUSTERFUCKS-W-best4` 0.760, `CLUSTERFUCKS-W` 0.798, `maxcov` 0.875.
+  - `k = 50`: `CLUSTERFUCKS-W-best4` 0.778, `CLUSTERFUCKS-W` 0.793, `centroid-best4` 0.814, `centroid` 0.825, `maxcov` 0.917.
+  - `k = 200`: `CLUSTERFUCKS-W-best4` 0.806, `CLUSTERFUCKS-W` 0.814, `centroid-best4` 0.839, `centroid` 0.847, `maxcov` 0.895.
 
 ![Certified usa13509](results/plots/certified_usa13509.png)
 
@@ -84,7 +84,7 @@ Min, mean, and max centers over 12 angles (`0` to `165` degrees in 15-degree ste
 ![Rotation test](results/plots/rotation.png)
 
 ### Ablations and `delta / d` sweep (`results/plots/ablations.png`)
-Left: `centroid` gather radius (`1.0d`, `1.5d`, `2.0d`, `best4`) and `sweep-W` target count (`K = 11` vs `63`) at `d = 0.06`. Right: `sweep-L` and `sweep-M-p` centers vs `delta / d` relative to `delta / d = 0.5` across 14 datasets (`d = 0.06`). Sources: `results/suite.csv`, `results/delta.csv`.
+Left: `centroid` gather radius (`1.0d`, `1.5d`, `2.0d`, `best4`) and `CLUSTERFUCKS-W` target count (`K = 11` vs `63`) at `d = 0.06`. Right: `CLUSTERFUCKS-L` and `CLUSTERFUCKS-M-p` centers vs `delta / d` relative to `delta / d = 0.5` across 14 datasets (`d = 0.06`). Sources: `results/suite.csv`, `results/delta.csv`.
 
 ![Ablations](results/plots/ablations.png)
 

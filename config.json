@@ -207,9 +207,9 @@
         "d": 0.06,
         "algorithms": [
           "maxcov",
-          "sweep-L",
+          "CLUSTERFUCKS-L",
           "centroid",
-          "sweep-W"
+          "CLUSTERFUCKS-W"
         ]
       },
       {
@@ -218,9 +218,9 @@
         "d": 0.06,
         "algorithms": [
           "maxcov",
-          "sweep-L",
+          "CLUSTERFUCKS-L",
           "centroid",
-          "sweep-W"
+          "CLUSTERFUCKS-W"
         ]
       },
       {
@@ -229,9 +229,9 @@
         "d": 0.12,
         "algorithms": [
           "maxcov",
-          "sweep-L",
+          "CLUSTERFUCKS-L",
           "centroid",
-          "sweep-W"
+          "CLUSTERFUCKS-W"
         ]
       },
       {
@@ -242,7 +242,7 @@
           "maxcov",
           "centroid",
           "centroid-g2",
-          "sweep-W"
+          "CLUSTERFUCKS-W"
         ]
       },
       {
@@ -253,7 +253,7 @@
           "maxcov",
           "centroid",
           "centroid-best4",
-          "sweep-W"
+          "CLUSTERFUCKS-W"
         ]
       }
     ]

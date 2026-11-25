@@ -13,9 +13,9 @@ which allows already-covered centers).
   `CLUSTERFUCKS_L/M/AM/W`) remain compatible with the earlier drivers.
 - `grid.h`: uniform spatial grid (cell side `d`) for O(1)-cell neighborhood queries.
 - `suite.cpp`: full 17-dataset benchmark suite (`main`, `radius`, `certified`,
-  `rotation`, `delta`, `timing`, `placements`), comparing baselines, shift-sweep
-  variants, `CLUSTERFUCKS-W` (`sweep-W`, `sweep-W11`, `sweep-W-best4`), and
-  `centroid` (`centroid`, `centroid-g1`, `centroid-g2`, `centroid-best4`).
+  `rotation`, `delta`, `timing`, `placements`), comparing baselines,
+  `CLUSTERFUCKS-L/M/M-p/AM/W/W11/W-best4`, and `centroid` (`centroid`,
+  `centroid-g1`, `centroid-g2`, `centroid-best4`).
 - `hard_experiments.cpp`, `hard_config.json`, `hard_large_config.json`,
   `plotting_hard.py`: Anna's hard benchmark harness for `CLUSTERFUCKS-W`.
 - `kcenter.cpp`, `experiments.cpp`, `try_clusterfucks_deltas.cpp`,
@@ -28,11 +28,11 @@ which allows already-covered centers).
 | `maxcov` | exact max coverage (grid + lazy heap; same centers as brute force) |
 | `maxcov-any` | max coverage allowing already-covered points (plain greedy set cover) |
 | `farthest` | Gonzalez farthest-first until all points are within `d` (grid + lazy heap) |
-| `sweep-L`, `sweep-M` | CLUSTERFUCKS-L/M: leftmost uncovered `p`, candidates within `delta` of `p + (d, 0)` |
-| `sweep-M-p` | `sweep-M`, requiring the chosen center to cover `p` |
-| `sweep-AM` | CLUSTERFUCKS-AM: adaptive `delta = 2d sqrt(log(n)/n)`, offset `2d/3` |
-| `sweep-W`, `sweep-W11` | CLUSTERFUCKS-W: `K = 63` or `11` half-disk targets in `B(p, d)`, left-weighted (`lambda = 8`) coverage over `2d` ball |
-| `sweep-W-best4` | `sweep-W` across 0/90/180/270-degree rotations, keeping the fewest centers |
+| `CLUSTERFUCKS-L`, `CLUSTERFUCKS-M` | leftmost uncovered `p`, candidates within `delta` of `p + (d, 0)` (leftmost / max coverage) |
+| `CLUSTERFUCKS-M-p` | `CLUSTERFUCKS-M`, requiring the chosen center to cover `p` |
+| `CLUSTERFUCKS-AM` | adaptive `delta = 2d sqrt(log(n)/n)`, offset `2d/3` |
+| `CLUSTERFUCKS-W`, `CLUSTERFUCKS-W11` | `K = 63` or `11` half-disk targets in `B(p, d)`, left-weighted (`lambda = 8`) coverage over `2d` ball |
+| `CLUSTERFUCKS-W-best4` | `CLUSTERFUCKS-W` across 0/90/180/270-degree rotations, keeping the fewest centers |
 | `centroid` | leftmost uncovered `p`; center in `B(p, d)` closest to centroid of uncovered points within `1.5d` of `p` |
 | `centroid-g1`, `centroid-g2` | `centroid` with gather radius `d` or `2d` (ablation) |
 | `centroid-best4` | `centroid` across 0/90/180/270-degree rotations, keeping the fewest centers |

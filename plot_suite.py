@@ -13,13 +13,13 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 ALGS = [
     "random", "sampled20", "maxcov", "maxcov-any", "farthest",
-    "sweep-L", "sweep-M", "sweep-M-p", "sweep-AM",
-    "sweep-W11", "sweep-W", "sweep-W-best4",
+    "CLUSTERFUCKS-L", "CLUSTERFUCKS-M", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-AM",
+    "CLUSTERFUCKS-W11", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4",
     "centroid", "centroid-g1", "centroid-g2", "centroid-best4",
 ]
 MAIN = [
-    "random", "maxcov", "farthest", "sweep-L", "sweep-M-p",
-    "centroid", "centroid-best4", "sweep-W", "sweep-W-best4",
+    "random", "maxcov", "farthest", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p",
+    "centroid", "centroid-best4", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4",
 ]
 COLORS = {
     "random": "#7f7f7f",
@@ -28,13 +28,13 @@ COLORS = {
     "maxcov-any": "#ffbb78",
     "farthest": "#2ca02c",
     "farthest-scan": "#98df8a",
-    "sweep-L": "#d62728",
-    "sweep-M": "#8c564b",
-    "sweep-M-p": "#e377c2",
-    "sweep-AM": "#c49c94",
-    "sweep-W11": "#17becf",
-    "sweep-W": "#9467bd",
-    "sweep-W-best4": "#54278f",
+    "CLUSTERFUCKS-L": "#d62728",
+    "CLUSTERFUCKS-M": "#8c564b",
+    "CLUSTERFUCKS-M-p": "#e377c2",
+    "CLUSTERFUCKS-AM": "#c49c94",
+    "CLUSTERFUCKS-W11": "#17becf",
+    "CLUSTERFUCKS-W": "#9467bd",
+    "CLUSTERFUCKS-W-best4": "#54278f",
     "centroid": "#1f77b4",
     "centroid-strip": "#aec7e8",
     "centroid-g1": "#6baed6",
@@ -105,11 +105,11 @@ for d in ds_radii:
     heat_data[d] = raw
 
     if d == "0.06":
-        fig, ax = plt.subplots(figsize=(14, 4.4))
+        fig, ax = plt.subplots(figsize=(14, 4.7))
         bars(ax, ds, MAIN, val, err)
         ax.set_ylabel("centers / max coverage")
-        ax.set_title(f"Centers needed at d = {d}, largest n (mean, 95% CI over seeds; lower is better)", pad=26)
-        ax.legend(ncol=len(MAIN), fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.13), frameon=False)
+        ax.set_title(f"Centers needed at d = {d}, largest n (mean, 95% CI over seeds; lower is better)", pad=42)
+        ax.legend(ncol=5, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.15), frameon=False)
         fig.tight_layout()
         fig.savefig(OUT / "suite_centers.png", dpi=160, bbox_inches="tight")
         plt.close(fig)
@@ -129,7 +129,7 @@ for d in ds_radii:
 
 # Quality heatmap across all three radii (centers / fewest found per dataset & d)
 if heat_data:
-    heat_algs = ["random", "farthest", "maxcov", "sweep-L", "sweep-AM", "sweep-M-p", "sweep-W11", "sweep-W", "sweep-W-best4", "centroid", "centroid-best4"]
+    heat_algs = ["random", "farthest", "maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-AM", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W11", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"]
     fig, axes = plt.subplots(1, len(ds_radii), figsize=(17.5, 6.4), sharey=True, constrained_layout=True)
     for ax, d in zip(np.atleast_1d(axes), ds_radii):
         raw = heat_data[d]
@@ -170,12 +170,12 @@ if lp:
             if lp[key]["opt"]:
                 opt[r["algorithm"]].append(int(r["centers"]) / int(lp[key]["opt"]))
     names = sorted({k[0] for k in gap})
-    fig, ax = plt.subplots(figsize=(14, 4.4))
+    fig, ax = plt.subplots(figsize=(14, 4.7))
     bars(ax, names, MAIN, {k: np.mean(v) for k, v in gap.items()})
     ax.set_ylabel("centers / LP lower bound")
     ax.set_ylim(0, 2.08)
-    ax.set_title(f"Ratio to LP lower bound (n <= 3000, all d; {len(lp)} instances, {solved} ILP-certified)", pad=26)
-    ax.legend(ncol=len(MAIN), fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.13), frameon=False)
+    ax.set_title(f"Ratio to LP lower bound (n <= 3000, all d; {len(lp)} instances, {solved} ILP-certified)", pad=42)
+    ax.legend(ncol=5, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.15), frameon=False)
     fig.tight_layout()
     fig.savefig(OUT / "suite_lp_gap.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
@@ -207,23 +207,24 @@ if rad:
         summary.append(", ".join(f"{a} {np.mean([x for (n, kk, b), v in rel.items() if kk == k and b == a for x in v]):.3f}"
                                  for a in ALGS if a != "farthest" and any(v for (n, kk, b), v in rel.items() if b == a and kk == k)))
         if k == "50":
-            fig, ax = plt.subplots(figsize=(14, 4.4))
+            fig, ax = plt.subplots(figsize=(14, 4.7))
             bars(ax, names, rad_algs, vals)
             ax.set_ylabel("radius / farthest-first radius")
-            ax.set_title(f"k-center radius, k = {k} (lower is better)", pad=26)
-            ax.legend(ncol=len(rad_algs), fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.13), frameon=False)
+            ax.set_title(f"k-center radius, k = {k} (lower is better)", pad=42)
+            ax.legend(ncol=4, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.15), frameon=False)
             fig.tight_layout()
             fig.savefig(OUT / f"suite_radius_k{k}.png", dpi=160, bbox_inches="tight")
             plt.close(fig)
-    axes_all[0].legend(ncol=len(rad_algs), fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.24), frameon=False)
+    handles, labels = axes_all[0].get_legend_handles_labels()
+    fig_all.legend(handles, labels, ncol=4, fontsize=7.8, loc="upper center", bbox_to_anchor=(0.5, 0.985), frameon=False)
     fig_all.suptitle("Fixed-k covering radius relative to Gonzalez farthest-first", fontsize=11, y=1.02)
-    fig_all.tight_layout()
+    fig_all.tight_layout(rect=[0, 0, 1, 0.94])
     fig_all.savefig(OUT / "suite_radius.png", dpi=160, bbox_inches="tight")
     plt.close(fig_all)
 
 cert = read("certified.csv")
 if cert:
-    cert_algs = ["farthest", "maxcov", "sweep-L", "sweep-M-p", "centroid", "centroid-best4", "sweep-W", "sweep-W-best4"]
+    cert_algs = ["farthest", "maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "centroid", "centroid-best4", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4"]
     summary.append("\n## usa13509 fixed k vs published optimum (distances rounded down in the literature)\n")
     summary.append("| k | opt (or bounds) | " + " | ".join(cert_algs) + " |")
     summary.append("|---" * (len(cert_algs) + 2) + "|")
@@ -241,8 +242,8 @@ if cert:
             y_lo.append(rad_v / hi)
             y_hi.append(rad_v / lo)
             y_mid.append(0.5 * (rad_v / hi + rad_v / lo))
-        ls = "--" if a in ("farthest", "maxcov", "sweep-L", "sweep-M-p") else "-"
-        lw = 2.0 if "best4" in a or a in ("centroid", "sweep-W") else 1.3
+        ls = "--" if a in ("farthest", "maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p") else "-"
+        lw = 2.0 if "best4" in a or a in ("centroid", "CLUSTERFUCKS-W") else 1.3
         ax.plot(xs, y_mid, marker="o", ms=4.5, lw=lw, ls=ls, color=COLORS.get(a), label=a)
         if any(abs(hi - lo) > 1e-6 for lo, hi in zip(y_lo, y_hi)):
             ax.fill_between(xs, y_lo, y_hi, color=COLORS.get(a), alpha=0.10)
@@ -269,13 +270,13 @@ if rot:
     spread = defaultdict(list)
     for r in rot:
         spread[r["dataset"], r["d"], r["algorithm"]].append(int(r["centers"]))
-    rot_algs = ["maxcov", "sweep-L", "sweep-M-p", "centroid", "centroid-best4", "sweep-W", "sweep-W-best4"]
+    rot_algs = ["maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "centroid", "centroid-best4", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4"]
     summary.append("\n## Rotation: mean centers over 12 angles (min-max), relative to max coverage's mean\n")
     for (name, d) in sorted({(k[0], k[1]) for k in spread}):
         base = np.mean(spread[name, d, "maxcov"])
         summary.append(f"- {name} d={d}: " + ", ".join(
             f"{a} {np.mean(spread[name, d, a]) / base:.3f} ({min(spread[name, d, a]) / base:.2f}-{max(spread[name, d, a]) / base:.2f})"
-            for a in ["sweep-L", "sweep-M-p", "centroid", "centroid-best4", "sweep-W", "sweep-W-best4"]
+            for a in ["CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "centroid", "centroid-best4", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4"]
             if spread[name, d, a]))
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.5))
     offsets = np.linspace(-0.30, 0.30, len(rot_algs))
@@ -293,8 +294,8 @@ if rot:
         ax.set_title(f"Rotating the input by 0-165 degrees, d = {d}")
         ax.set_ylabel("centers / max coverage (min-mean-max over 12 angles)")
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, ncol=len(rot_algs), fontsize=7.8, loc="upper center", bbox_to_anchor=(0.5, 1.05), frameon=False)
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.legend(handles, labels, ncol=4, fontsize=7.8, loc="upper center", bbox_to_anchor=(0.5, 1.07), frameon=False)
+    fig.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(OUT / "rotation.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
@@ -305,7 +306,7 @@ if dl:
     for r in dl:
         curve[r["algorithm"], r["d"], r["dataset"], float(r["ratio"])].append(int(r["centers"]))
     summary.append("\n## Delta sensitivity (d = 0.06): best ratio and its gain over ratio 0.5, per algorithm, median over datasets\n")
-    for a in ["sweep-L", "sweep-M-p"]:
+    for a in ["CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p"]:
         gains, bests = [], []
         for name in sorted({r["dataset"] for r in dl}):
             ratios = sorted({float(r["ratio"]) for r in dl})
@@ -319,7 +320,7 @@ if dl:
 if suite and dl:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 4.3), gridspec_kw={"width_ratios": [1.45, 1.0]})
     abl_ds = ["decoy", "decoy4", "ellipses", "ring-trap", "spirals", "touching", "uniform", "pbmc68k_tsne", "usa13509"]
-    abl_algs = ["centroid-g1", "centroid", "centroid-g2", "centroid-best4", "sweep-W11", "sweep-W"]
+    abl_algs = ["centroid-g1", "centroid", "centroid-g2", "centroid-best4", "CLUSTERFUCKS-W11", "CLUSTERFUCKS-W"]
     vals_ab = {}
     for name in abl_ds:
         runs = [r for r in suite if r["dataset"] == name and r["d"] == "0.06" and int(r["n"]) == largest[name]]
@@ -338,7 +339,7 @@ if suite and dl:
 
     ratios = sorted({float(r["ratio"]) for r in dl})
     ds_dl = sorted({r["dataset"] for r in dl})
-    for a in ["sweep-L", "sweep-M-p"]:
+    for a in ["CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p"]:
         meds, q1s, q3s = [], [], []
         for x in ratios:
             normed = []
@@ -365,7 +366,7 @@ tm = read("timing.csv")
 if tm:
     time_algs = [
         "random", "sampled20", "maxcov", "farthest", "farthest-scan",
-        "sweep-L", "sweep-M", "sweep-M-p", "sweep-W11", "sweep-W",
+        "CLUSTERFUCKS-L", "CLUSTERFUCKS-M", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W11", "CLUSTERFUCKS-W",
         "centroid", "centroid-strip",
     ]
     d_vals = sorted({r["d"] for r in tm}, key=float)
@@ -377,15 +378,16 @@ if tm:
             if pts:
                 n, m, q1, q3 = map(np.array, zip(*pts))
                 ls = "--" if a in ("farthest-scan", "centroid-strip") else "-"
-                lw = 2.1 if a in ("centroid", "sweep-W", "maxcov") else 1.2
+                lw = 2.1 if a in ("centroid", "CLUSTERFUCKS-W", "maxcov") else 1.2
                 ax.errorbar(n, m, yerr=[m - q1, q3 - m], marker="o", ms=3, lw=lw, capsize=2,
                             color=COLORS.get(a), label=a, ls=ls)
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_title(f"uniform, d = {d}")
         ax.set_xlabel("n"); ax.set_ylabel("median ms (IQR)")
-    axes[0].legend(ncol=6, fontsize=7.5, loc="upper center", bbox_to_anchor=(2.25, 1.24), frameon=False)
-    fig.suptitle("Runtime scaling on uniform [0, 1]^2 (n = 10k to 300k)", fontsize=11, y=1.08)
-    fig.tight_layout()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, ncol=6, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.01), frameon=False)
+    fig.suptitle("Runtime scaling on uniform [0, 1]^2 (n = 10k to 300k)", fontsize=11, y=1.07)
+    fig.tight_layout(rect=[0, 0, 1, 0.91])
     fig.savefig(OUT / "timing.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
@@ -414,7 +416,7 @@ if tm:
             parts.append(f"n={n}: d*={dstar:.4f}" if 0 < dstar < 1 else f"n={n}: none for d in (0, 1)")
         summary.append(f"- predicted d where {label}: " + ", ".join(parts))
     for x, y, label in [("maxcov", "centroid", "max coverage becomes slower than centroid"),
-                        ("maxcov", "sweep-W", "max coverage becomes slower than sweep-W"),
+                        ("maxcov", "CLUSTERFUCKS-W", "max coverage becomes slower than CLUSTERFUCKS-W"),
                         ("farthest", "centroid", "grid farthest-first and centroid cross"),
                         ("farthest-scan", "centroid", "scan farthest-first and centroid cross")]:
         if x in fits and y in fits:
@@ -424,7 +426,7 @@ if tm:
     summary.append("\n## Uniform-data fits applied to the real datasets (predicted / measured time; which of a pair is faster)\n")
     real = sorted({(r["dataset"], r["n"]) for r in tm if r["dataset"] != "uniform"})
     pred = lambda a, n, d: math.exp(fits[a][2]) * n ** fits[a][0] * d ** fits[a][1]
-    oos_algs = ["maxcov", "farthest", "sweep-W", "sweep-W11", "centroid"]
+    oos_algs = ["maxcov", "farthest", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W11", "centroid"]
     agree = total = 0
     oos_pts = []
     for name, n in real:
@@ -434,7 +436,7 @@ if tm:
             for a in oos_algs:
                 if a in meas and a in fits:
                     oos_pts.append((name, d, a, meas[a], pred(a, int(n), float(d))))
-            for x, y in [("maxcov", "centroid"), ("maxcov", "sweep-W"), ("farthest", "centroid"), ("sweep-W", "centroid")]:
+            for x, y in [("maxcov", "centroid"), ("maxcov", "CLUSTERFUCKS-W"), ("farthest", "centroid"), ("CLUSTERFUCKS-W", "centroid")]:
                 if x in meas and y in meas and x in fits and y in fits:
                     total += 1
                     agree += (pred(x, int(n), float(d)) > pred(y, int(n), float(d))) == (meas[x] > meas[y])
@@ -470,17 +472,17 @@ if tm:
     # Pareto: centers relative to the fewest any method found, against time (clean non-overlapping labels!)
     sets = sorted({(r["dataset"], r["n"], r["d"]) for r in tm if r["dataset"] != "uniform" or r["n"] == "100000"})
     sets = [s for s in sets if s[2] in ("0.03", "0.06")]
-    pareto_algs = ["random", "sampled20", "maxcov", "farthest", "sweep-L", "sweep-M-p", "sweep-W11", "sweep-W", "centroid"]
+    pareto_algs = ["random", "sampled20", "maxcov", "farthest", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W11", "CLUSTERFUCKS-W", "centroid"]
     label_offsets = {
         "random": (6, 4, "left"),
         "sampled20": (6, 5, "left"),
-        "sweep-L": (6, -10, "left"),
+        "CLUSTERFUCKS-L": (6, -10, "left"),
         "farthest": (6, 4, "left"),
-        "sweep-M-p": (6, 4, "left"),
+        "CLUSTERFUCKS-M-p": (6, 4, "left"),
         "maxcov": (-6, 5, "right"),
-        "sweep-W11": (0, 8, "center"),
+        "CLUSTERFUCKS-W11": (0, 8, "center"),
         "centroid": (-5, -13, "center"),
-        "sweep-W": (7, -2, "left"),
+        "CLUSTERFUCKS-W": (7, -2, "left"),
     }
     fig, axes = plt.subplots(2, 3, figsize=(14.0, 7.8), sharey=True)
     for ax, (name, n, d) in zip(axes.flat, sets):
@@ -491,7 +493,7 @@ if tm:
             a = r["algorithm"]
             x, y = float(r["median_ms"]), int(r["centers"]) / best
             pts_p.append((x, y, a))
-            s_sz = 65 if a in ("centroid", "sweep-W") else 34
+            s_sz = 65 if a in ("centroid", "CLUSTERFUCKS-W") else 34
             ax.scatter(x, y, s=s_sz, color=COLORS.get(a), edgecolors="black", lw=0.5, zorder=4)
         # Draw Pareto frontier (lower x, lower y)
         pts_sorted = sorted(pts_p, key=lambda t: t[0])
@@ -508,11 +510,11 @@ if tm:
         for x, y, a in pts_p:
             dx, dy, ha = label_offsets.get(a, (6, 3, "left"))
             ax.annotate(a, (x, y), xytext=(dx, dy), textcoords="offset points",
-                        fontsize=7.3, ha=ha, fontweight="bold" if a in ("centroid", "sweep-W") else "normal",
+                        fontsize=7.3, ha=ha, fontweight="bold" if a in ("centroid", "CLUSTERFUCKS-W") else "normal",
                         zorder=5)
         ax.set_xscale("log")
         xmin = min(t[0] for t in pts_p) * 0.55
-        xmax = max(t[0] for t in pts_p) * 1.9
+        xmax = max(t[0] for t in pts_p) * 2.1
         ax.set_xlim(xmin, xmax)
         ax.set_ylim(0.94, 1.56)
         ax.set_title(f"{name} (n={int(n):,}, d={d})", fontsize=9)
@@ -532,7 +534,7 @@ if pl:
         base = path.name[: -len("_points.csv")]
         pts = np.loadtxt(path, delimiter=",")
         d = float(base.split("_d")[1])
-        order_pref = ["maxcov", "sweep-L", "centroid-g2", "centroid", "centroid-best4", "sweep-W"]
+        order_pref = ["maxcov", "CLUSTERFUCKS-L", "centroid-g2", "centroid", "centroid-best4", "CLUSTERFUCKS-W"]
         files = sorted(
             (p for p in (R / "placements").glob(base + "_*.csv") if p != path),
             key=lambda p: order_pref.index(p.stem[len(base) + 1:]) if p.stem[len(base) + 1:] in order_pref else 99,
