@@ -133,8 +133,7 @@ def plot_results(filename):
         fontsize=10
     )
 
-    fig.tight_layout(rect=[0, 0.12, 1, 1])
-    # fig.tight_layout()
+    fig.tight_layout(rect=[0, 0.15, 1, 1])
 
     output_file = PLOTS_DIR / f"{filename.stem}.png"
     fig.savefig(output_file, dpi=200)

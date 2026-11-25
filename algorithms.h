@@ -16,5 +16,5 @@ int farthestFirst(const std::vector<Point>& points, double d, std::mt19937& rng)
 
 // Our heuristics :)
 int CLUSTERFUCKS_L(const std::vector<Point>& points, double d, double delta);
-int CLUSTERFUCKS_M(const std::vector<Point>& points, double d, double delta);
-int CLUSTERFUCKS_AM(const std::vector<Point>& points, double d, double c);
+int CLUSTERFUCKS_M(const std::vector<Point>& points, double d, double delta, double offsetRatio = 1.0);
+int CLUSTERFUCKS_AM(const std::vector<Point>& points, double d, double c = 2.0, double offsetRatio = 2.0 / 3.0);

@@ -63,7 +63,7 @@ vector<double> getRadii(const ExperimentConfig& config) {
     return radii;
 }
 
-// Generate the input, run every registered algorithm, and save the CSV.
+// Generate input, run every algorithm, and save the CSV.
 void runExperiments(const ExperimentConfig& config,
                     const vector<Algorithm>& algorithms) {
     mt19937 generator(config.seed);
@@ -103,7 +103,6 @@ void runExperiments(const ExperimentConfig& config,
         throw runtime_error("Could not open results/" + filename);
 
     csv << "# n=" << config.n << '\n';
-
     csv << "d";
 
     for (const auto& algorithm : algorithms)
@@ -131,7 +130,9 @@ void runExperiments(const ExperimentConfig& config,
 
                 clusterSum[i] += count;
                 timeSum[i] +=
-                    chrono::duration<double, milli>(end - start).count();
+                    chrono::duration<double, milli>(
+                        end - start
+                    ).count();
             }
         }
 
@@ -167,11 +168,25 @@ int main() {
         json j;
         file >> j;
 
+        // Algorithm parameters.
         double deltaRatio = j.value("delta_ratio", 1.0 / 3.0);
+        double c = j.value("c", 2.0);
+        double mOffsetRatio = j.value("m_offset_ratio", 1.0);
+        double amOffsetRatio = j.value("am_offset_ratio", 2.0 / 3.0);
 
         if (!isfinite(deltaRatio) || deltaRatio < 0)
             throw invalid_argument(
                 "delta_ratio must be finite and nonnegative"
+            );
+
+        if (!isfinite(c) || c <= 0)
+            throw invalid_argument(
+                "c must be finite and positive"
+            );
+
+        if (!isfinite(mOffsetRatio) || !isfinite(amOffsetRatio))
+            throw invalid_argument(
+                "Offset ratios must be finite"
             );
 
         ExperimentConfig config;
@@ -180,15 +195,24 @@ int main() {
         config.seed = j.value("seed", config.seed);
         config.R = j.value("R", config.R);
 
-        if (config.trials <= 0 || !isfinite(config.R) || config.R <= 0) {
+        if (config.trials <= 0 || !isfinite(config.R) || config.R <= 0)
             throw invalid_argument(
                 "trials and R must be positive"
             );
-        }
 
-        const vector<Algorithm> algorithms = getAlgorithms(deltaRatio);
+        // Pass all parameters to the registry.
+        const vector<Algorithm> algorithms = getAlgorithms(
+            deltaRatio,
+            c,
+            mOffsetRatio,
+            amOffsetRatio
+        );
 
-        cout << "delta_ratio=" << deltaRatio << '\n';
+        cout << "delta_ratio=" << deltaRatio
+             << ", c=" << c
+             << ", M alpha=" << mOffsetRatio
+             << ", AM alpha=" << amOffsetRatio
+             << '\n';
 
         // Choose which distributions to test.
         vector<string> distributions = {

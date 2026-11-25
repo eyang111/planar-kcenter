@@ -5,6 +5,8 @@
   "d": 0.12,
   "delta_ratio": 0.5,
   "c": 2.0,
+  "m_offset_ratio": 0.6666666666666666,
+  "am_offset_ratio": 0.6666666666666666,
 
   "scaling": {
     "mode": "n",

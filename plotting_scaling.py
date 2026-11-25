@@ -191,7 +191,7 @@ fig.legend(
     fontsize=9,
 )
 
-fig.tight_layout(rect=[0, 0.07, 1, 0.98])
+fig.tight_layout(rect=[0, 0.1, 1, 0.98])
 
 out = PLOTS_DIR / f"{args.mode}_scaling_results.png"
 fig.savefig(out, dpi=200)

@@ -1,6 +1,7 @@
 #include "algorithms.h"
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 #include <stdexcept>
 using namespace std;
 
@@ -234,7 +235,7 @@ int CLUSTERFUCKS_L(const vector<Point>& points, double d, double delta) {
 
 // CLUSTERing via Fixed-offset Uncovered Candidate K-center Selection (Max coverage)
 
-int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta) {
+int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta, double offsetRatio) {
     if (delta < 0)
         throw invalid_argument("delta must be nonnegative");
 
@@ -263,7 +264,7 @@ int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta) {
             ++first;
 
         int p = order[first];
-        Point q = {points[p].x + d, points[p].y};
+        Point q = {points[p].x + offsetRatio * d, points[p].y};
 
         // Find the first point in the candidate x-range.
         auto start = lower_bound(
@@ -316,7 +317,7 @@ int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta) {
 }
 
 
-int CLUSTERFUCKS_AM(const vector<Point>& points, double d, double c) {
+int CLUSTERFUCKS_AM(const vector<Point>& points, double d, double c, double offsetRatio) {
     if (d <= 0 || c <= 0)
         throw invalid_argument("d and c must be positive");
 
@@ -350,8 +351,7 @@ int CLUSTERFUCKS_AM(const vector<Point>& points, double d, double c) {
         int p = order[first];
 
         // Shift q toward the expected cluster center.
-        Point q = {points[p].x + (2.0 / 3.0) * d,
-                   points[p].y};
+        Point q = {points[p].x + offsetRatio * d, points[p].y};
 
         int center = p;  // Fallback if no candidate exists.
         int bestCoverage = -1;
