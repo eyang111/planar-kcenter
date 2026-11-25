@@ -18,3 +18,13 @@ Each trial generates a new dataset, shared by all five algorithms. In `MODE=n`, 
 Data is saved to `results/clusterfucks_n_scaling.csv` or `results/clusterfucks_k_scaling.csv`, plus `_trials.csv` raw records. Plots go to `results/plots/clusterfucks_<mode>_scaling_*.png`.
 
 The `success_rate` metric measures the fraction of runs using exactly k selected input centers. Center spacing ensures at least k covering disks are needed, but exactly k is not always attainable for a sparse finite sample, so success does not certify OPT=k for every individual instance. Large k and n can make global max-coverage experiments slow.
+
+## Hard experiments
+
+- `make hard` runs the quick configuration and generates plots.
+- `make hard-plot` regenerates summaries and plots from the existing trial CSV.
+- `make hard HARD_CONFIG=hard_large_config.json HARD_RESULTS=results/hard_large` runs the larger configuration in a separate directory. Use the same `HARD_RESULTS` value when replotting it.
+
+The hard configurations control the sizes, radii, number of trials, timing repeats, and CLUSTERFUCKS-W parameters. The existing CLUSTERFUCKS-L, CLUSTERFUCKS-M, and CLUSTERFUCKS-AM parameters come from `config.json`. Each trial generates one set of points and shares it across algorithms and radii. Timing repeats use the same random seed and report the median runtime. Max Coverage runs only up to `maxcov_n_limit`.
+
+`hard_trials.csv` records the center count and runtime for each algorithm on each instance. `hard_summary.csv` uses shared trials within each distribution, size, and radius. `hard_overall.csv` uses only the instances shared by every algorithm, so the Max Coverage cutoff also limits the overall comparison. Quality ratios divide each count by the smallest observed count for that instance. The plots under `plots/hard` show mean center counts, median runtimes, and normalized quality for the Pareto frontiers and heatmap.
