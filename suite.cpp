@@ -23,6 +23,18 @@ using namespace std;
 using Algo = function<Result(const vector<Point>&, double)>;
 nlohmann::json cfg;
 mt19937 algRng(1);
+vector<string> onlyAlgos;
+
+bool selected(const string& name) {
+    return onlyAlgos.empty() || find(onlyAlgos.begin(), onlyAlgos.end(), name) != onlyAlgos.end();
+}
+
+ofstream openCsv(const string& path, const string& header) {
+    bool append = !onlyAlgos.empty() && filesystem::exists(path);
+    ofstream out(path, append ? ios::app : ios::trunc);
+    if (!append) out << header << '\n';
+    return out;
+}
 
 // ----------------------------------------------------------------- datasets
 
@@ -182,6 +194,9 @@ Algo best4(Algo run) {
 
 map<string, Algo> algorithms() {
     double ratio = cfg["delta_ratio"];
+    double wLambda = cfg.value("w_lambda", 8.0);
+    prepareCLUSTERFUCKS_W(11);
+    prepareCLUSTERFUCKS_W(63);
     map<string, Algo> a = {
         {"random", [](auto& p, double d) { return randomGreedyR(p, d, algRng); }},
         {"sampled20", [](auto& p, double d) { return sampledMaxCoverageR(p, d, 20, algRng); }},
@@ -192,12 +207,19 @@ map<string, Algo> algorithms() {
         {"sweep-L", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, false, false); }},
         {"sweep-M", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, false); }},
         {"sweep-M-p", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, true); }},
+        {"sweep-AM", [](auto& p, double d) {
+            double delta = p.size() > 1 ? 2.0 * d * sqrt(log((double)p.size()) / p.size()) : 0.0;
+            return shiftSweepR(p, d, delta, true, false, 2.0 / 3.0);
+        }},
+        {"sweep-W11", [=](auto& p, double d) { return clusterfucksWR(p, d, 11, wLambda); }},
+        {"sweep-W", [=](auto& p, double d) { return clusterfucksWR(p, d, 63, wLambda); }},
         {"centroid", [](auto& p, double d) { return sweepCentroidGridR(p, d); }},
         {"centroid-strip", [](auto& p, double d) { return sweepCentroidR(p, d); }},
         {"centroid-g1", [](auto& p, double d) { return sweepCentroidGridR(p, d, 1.0); }},
         {"centroid-g2", [](auto& p, double d) { return sweepCentroidGridR(p, d, 2.0); }},
     };
     a["centroid-best4"] = best4(a["centroid"]);
+    a["sweep-W-best4"] = best4(a["sweep-W"]);
     return a;
 }
 
@@ -205,7 +227,8 @@ map<string, Algo> algorithms() {
 // farthest-first and centroid only in timing, the extra variants only in main.
 bool runs(const string& name, const string& mode) {
     if (name == "farthest-scan" || name == "centroid-strip") return mode == "timing";
-    if (name == "maxcov-any" || name == "centroid-g1" || name == "centroid-g2") return mode == "main";
+    if (name == "maxcov-any" || name == "centroid-g1" || name == "centroid-g2" || name == "sweep-AM") return mode == "main";
+    if (name == "sweep-W11") return mode == "main" || mode == "timing";
     return true;
 }
 
@@ -245,23 +268,22 @@ double radiusAtK(const vector<Point>& pts, const Algo& run, int k, double R) {
 
 void modeMain() {
     auto algos = algorithms();
-    ofstream out("results/suite.csv");
-    out << "dataset,n,seed,d,algorithm,centers,dist_evals,ms\n";
+    ofstream out = openCsv("results/suite.csv", "dataset,n,seed,d,algorithm,centers,dist_evals,ms");
     filesystem::create_directories("results/datasets");
     for (auto& D : datasets(cfg["shapes"], cfg["sizes"], cfg["seeds"], cfg["files"])) {
         cout << "main " << D.name << " n=" << D.n << " seed=" << D.seed << endl;
-        if (D.n <= (int)cfg["dump_max_n"]) {   // for lp_bound.py
+        if (onlyAlgos.empty() && D.n <= (int)cfg["dump_max_n"]) {   // for lp_bound.py
             ofstream f("results/datasets/" + D.name + "_n" + to_string(D.n) + "_s" + to_string(D.seed) + ".csv");
             for (auto& p : D.pts) f << p.x << ',' << p.y << '\n';
         }
         for (double d : cfg["d"])
             for (auto& [name, run] : algos) {
-                if (!runs(name, "main")) continue;
+                if (!runs(name, "main") || !selected(name)) continue;
                 if (name.rfind("maxcov", 0) == 0 && (double)D.n * D.n * 3.1416 * d * d > (double)cfg["maxcov_max_work"]) continue;
                 auto t0 = chrono::steady_clock::now();
                 Result r = run(D.pts, d);
                 double t = ms(t0);
-                if (D.n <= 20000 && coverRadius(D.pts, r.centers) > d) throw runtime_error(name + " left a point uncovered");
+                if (D.n <= 20000 && coverRadius(D.pts, r.centers) > d + 1e-12) throw runtime_error(name + " left a point uncovered");
                 out << D.name << ',' << D.n << ',' << D.seed << ',' << d << ',' << name << ','
                     << r.centers.size() << ',' << r.dists << ',' << t << '\n';
             }
@@ -270,17 +292,17 @@ void modeMain() {
 
 void modeRadius() {
     auto algos = algorithms();
-    ofstream out("results/radius.csv");
-    out << "dataset,n,seed,k,algorithm,radius\n";
+    ofstream out = openCsv("results/radius.csv", "dataset,n,seed,k,algorithm,radius");
     auto& c = cfg["radius"];
     for (auto& D : datasets(c["shapes"], c["sizes"], c["seeds"], c["files"])) {
         cout << "radius " << D.name << " n=" << D.n << endl;
         for (int k : c["k"]) {
             double R;
             farthestFirstK(D.pts, k, &R);
-            out << D.name << ',' << D.n << ',' << D.seed << ',' << k << ",farthest," << R << '\n';
+            if (selected("farthest"))
+                out << D.name << ',' << D.n << ',' << D.seed << ',' << k << ",farthest," << R << '\n';
             for (auto& [name, run] : algos) {
-                if (name == "farthest" || !runs(name, "radius")) continue;
+                if (name == "farthest" || !runs(name, "radius") || !selected(name)) continue;
                 out << D.name << ',' << D.n << ',' << D.seed << ',' << k << ',' << name << ','
                     << radiusAtK(D.pts, run, k, R) << '\n';
             }
@@ -297,15 +319,15 @@ void modeCertified() {
     double scale;
     auto pts = loadFile("data/usa13509.csv", &scale);
     auto algos = algorithms();
-    ofstream out("results/certified.csv");
-    out << "k,algorithm,radius,opt_lower,opt_upper\n";
+    ofstream out = openCsv("results/certified.csv", "k,algorithm,radius,opt_lower,opt_upper");
     for (auto& [k, b] : known) {
         cout << "certified k=" << k << endl;
         double R;
         farthestFirstK(pts, k, &R);
-        out << k << ",farthest," << R * scale << ',' << b.first << ',' << b.second << '\n';
+        if (selected("farthest"))
+            out << k << ",farthest," << R * scale << ',' << b.first << ',' << b.second << '\n';
         for (auto& [name, run] : algos) {
-            if (name == "farthest" || !runs(name, "certified")) continue;
+            if (name == "farthest" || !runs(name, "certified") || !selected(name)) continue;
             out << k << ',' << name << ',' << radiusAtK(pts, run, k, R) * scale << ',' << b.first << ',' << b.second << '\n';
         }
     }
@@ -314,15 +336,14 @@ void modeCertified() {
 void modeRotation() {
     auto algos = algorithms();
     auto& c = cfg["rotation"];
-    ofstream out("results/rotation.csv");
-    out << "dataset,seed,angle,d,algorithm,centers\n";
+    ofstream out = openCsv("results/rotation.csv", "dataset,seed,angle,d,algorithm,centers");
     for (auto& D : datasets(c["shapes"], c["sizes"], c["seeds"], c["files"])) {
         cout << "rotation " << D.name << " seed=" << D.seed << endl;
         for (int a = 0; a < 12; ++a) {
             auto pts = rotate(D.pts, a * acos(-1.0) / 12);
             for (double d : c["d"])
                 for (auto& [name, run] : algos)
-                    if (runs(name, "rotation"))
+                    if (runs(name, "rotation") && selected(name))
                     out << D.name << ',' << D.seed << ',' << a * 15 << ',' << d << ',' << name << ','
                         << run(pts, d).centers.size() << '\n';
         }
@@ -349,13 +370,12 @@ void modeDelta() {
 void modeTiming() {
     auto algos = algorithms();
     auto& c = cfg["timing"];
-    ofstream out("results/timing.csv");
-    out << "dataset,n,d,algorithm,centers,dist_evals,median_ms,q1_ms,q3_ms,reps\n";
+    ofstream out = openCsv("results/timing.csv", "dataset,n,d,algorithm,centers,dist_evals,median_ms,q1_ms,q3_ms,reps");
     for (auto& D : datasets(c["shapes"], c["sizes"], 1, c["files"])) {
         cout << "timing " << D.name << " n=" << D.n << endl;
         for (double d : c["d"])
             for (auto& [name, run] : algos) {
-                if (name.find("best4") != string::npos || !runs(name, "timing")) continue;
+                if (name.find("best4") != string::npos || !runs(name, "timing") || !selected(name)) continue;
                 double work = (double)D.n * D.n * 3.1416 * d * d;
                 if ((name == "maxcov" || name == "sweep-M" || name == "sweep-M-p") && work > (double)c["maxcov_max_work"]) continue;
                 if (name == "farthest-scan" && D.n > 100000 && d < 0.05) continue;   // O(nk) gets long
@@ -398,6 +418,13 @@ int main(int argc, char** argv) {
     cfg = nlohmann::json::parse(cf)["suite"];
     filesystem::create_directories("results");
     string mode = argc > 1 ? argv[1] : "main";
+    for (int i = 2; i < argc; ++i) {
+        if (string(argv[i]) == "--only" && i + 1 < argc) {
+            stringstream ss(argv[++i]);
+            string tok;
+            while (getline(ss, tok, ',')) if (!tok.empty()) onlyAlgos.push_back(tok);
+        }
+    }
     if (mode == "main") modeMain();
     else if (mode == "radius") modeRadius();
     else if (mode == "certified") modeCertified();

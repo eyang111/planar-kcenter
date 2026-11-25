@@ -1,5 +1,5 @@
-
 #include "algorithms.h"
+#include "algorithm_registry.h"
 
 #include <algorithm>
 #include <chrono>
@@ -19,11 +19,6 @@
 using namespace std;
 using json = nlohmann::json;
 
-struct Algorithm {
-    string name;
-    function<int(const vector<Point>&, double, mt19937&)> run;
-};
-
 string formatParam(double x) {
     ostringstream ss;
     ss << fixed << setprecision(4) << x;
@@ -40,7 +35,7 @@ string formatParam(double x) {
 
 // Experiment configuration
 struct ExperimentConfig {
-    int n = 200;
+    int n = 500;
     int trials = 30;
     string distribution = "gaussian";
     double sigma = 0.04;
@@ -68,7 +63,7 @@ vector<double> getRadii(const ExperimentConfig& config) {
     return radii;
 }
 
-// Generate the input, run every registered algorithm, and save the CSV.
+// Generate input, run every algorithm, and save the CSV.
 void runExperiments(const ExperimentConfig& config,
                     const vector<Algorithm>& algorithms) {
     mt19937 generator(config.seed);
@@ -107,6 +102,7 @@ void runExperiments(const ExperimentConfig& config,
     if (!csv)
         throw runtime_error("Could not open results/" + filename);
 
+    csv << "# n=" << config.n << '\n';
     csv << "d";
 
     for (const auto& algorithm : algorithms)
@@ -134,7 +130,9 @@ void runExperiments(const ExperimentConfig& config,
 
                 clusterSum[i] += count;
                 timeSum[i] +=
-                    chrono::duration<double, milli>(end - start).count();
+                    chrono::duration<double, milli>(
+                        end - start
+                    ).count();
             }
         }
 
@@ -170,11 +168,25 @@ int main() {
         json j;
         file >> j;
 
+        // Algorithm parameters.
         double deltaRatio = j.value("delta_ratio", 1.0 / 3.0);
+        double c = j.value("c", 2.0);
+        double mOffsetRatio = j.value("m_offset_ratio", 1.0);
+        double amOffsetRatio = j.value("am_offset_ratio", 2.0 / 3.0);
 
         if (!isfinite(deltaRatio) || deltaRatio < 0)
             throw invalid_argument(
                 "delta_ratio must be finite and nonnegative"
+            );
+
+        if (!isfinite(c) || c <= 0)
+            throw invalid_argument(
+                "c must be finite and positive"
+            );
+
+        if (!isfinite(mOffsetRatio) || !isfinite(amOffsetRatio))
+            throw invalid_argument(
+                "Offset ratios must be finite"
             );
 
         ExperimentConfig config;
@@ -188,38 +200,19 @@ int main() {
                 "trials and R must be positive"
             );
 
-        vector<Algorithm> algorithms = {
-            {"Random", randomGreedy},
-            {"Max Coverage", maxCoverage}
-        };
+        // Pass all parameters to the registry.
+        const vector<Algorithm> algorithms = getAlgorithms(
+            deltaRatio,
+            c,
+            mOffsetRatio,
+            amOffsetRatio
+        );
 
-        for (int s : {20}) {
-            algorithms.push_back({
-                "Sampled " + to_string(s),
-                [s](const vector<Point>& points,
-                    double d, mt19937& rng) {
-                    return sampledMaxCoverage(points, d, s, rng);
-                }
-            });
-        }
-
-        algorithms.push_back({
-            "CLUSTERFUCKS-L",
-            [deltaRatio](const vector<Point>& points,
-                         double d, mt19937&) {
-                return CLUSTERFUCKS_L(points, d, d * deltaRatio);
-            }
-        });
-
-        algorithms.push_back({
-            "CLUSTERFUCKS-M",
-            [deltaRatio](const vector<Point>& points,
-                         double d, mt19937&) {
-                return CLUSTERFUCKS_M(points, d, d * deltaRatio);
-            }
-        });
-
-        cout << "delta_ratio=" << deltaRatio << '\n';
+        cout << "delta_ratio=" << deltaRatio
+             << ", c=" << c
+             << ", M alpha=" << mOffsetRatio
+             << ", AM alpha=" << amOffsetRatio
+             << '\n';
 
         // Choose which distributions to test.
         vector<string> distributions = {

@@ -41,11 +41,12 @@ Result sampledMaxCoverageR(const std::vector<Point>& pts, double d, int sample, 
 Result farthestFirstR(const std::vector<Point>& pts, double d);            // Gonzalez until all within d
 Result farthestFirstGridR(const std::vector<Point>& pts, double d);        // same centers, grid + lazy heap
 
-// Shift-sweep (Anna's CLUSTERFUCKS): p = leftmost uncovered point,
-// q = p + (d, 0), candidates = uncovered points within delta of q.
+// Shift-sweep (CLUSTERFUCKS-L / M): p = leftmost uncovered point,
+// q = p + (offsetRatio * d, 0), candidates = uncovered points within delta of q.
 // L takes the leftmost candidate, M the one covering the most points.
 // mustCoverP only allows candidates within d of p.
-Result shiftSweepR(const std::vector<Point>& pts, double d, double delta, bool maxCov, bool mustCoverP);
+Result shiftSweepR(const std::vector<Point>& pts, double d, double delta, bool maxCov, bool mustCoverP,
+                   double offsetRatio = 1.0);
 
 // Sweep-centroid: p = leftmost uncovered point, mu = centroid of uncovered
 // points within gather*d of p; center = uncovered point within d of p closest
@@ -56,14 +57,25 @@ Result shiftSweepR(const std::vector<Point>& pts, double d, double delta, bool m
 Result sweepCentroidR(const std::vector<Point>& pts, double d, double gather = 1.5);
 Result sweepCentroidGridR(const std::vector<Point>& pts, double d, double gather = 1.5);
 
+// Weighted frontier sweep (CLUSTERFUCKS-W): p = leftmost uncovered point,
+// pick up to K representatives in B(p, d) closest to fixed half-disk targets,
+// and choose the one maximizing left-weighted coverage over the 2d ball.
+void prepareCLUSTERFUCKS_W(int K);
+Result clusterfucksWR(const std::vector<Point>& pts, double d, int K = 63, double lambda = 8.0);
+
 // Gonzalez with exactly k centers; also returns the radius.
 std::vector<int> farthestFirstK(const std::vector<Point>& pts, int k, double* radius);
 // Largest distance from a point to its nearest center.
 double coverRadius(const std::vector<Point>& pts, const std::vector<int>& centers);
 
-// Old interface used by kcenter.cpp, experiments.cpp, try_clusterfucks_deltas.cpp.
+// Legacy count-only interface used by kcenter.cpp, experiments.cpp,
+// try_clusterfucks_deltas.cpp, and hard_experiments.cpp.
 int randomGreedy(const std::vector<Point>& points, double d, std::mt19937& rng);
 int maxCoverage(const std::vector<Point>& points, double d, std::mt19937& rng);
 int sampledMaxCoverage(const std::vector<Point>& points, double d, int sampleSize, std::mt19937& rng);
+int farthestFirst(const std::vector<Point>& points, double d, std::mt19937& rng);
 int CLUSTERFUCKS_L(const std::vector<Point>& points, double d, double delta);
-int CLUSTERFUCKS_M(const std::vector<Point>& points, double d, double delta);
+int CLUSTERFUCKS_M(const std::vector<Point>& points, double d, double delta, double offsetRatio = 1.0);
+int CLUSTERFUCKS_AM(const std::vector<Point>& points, double d, double c = 2.0, double offsetRatio = 2.0 / 3.0);
+int CLUSTERFUCKS_W(const std::vector<Point>& points, double d, int K = 63,
+                   double lambda = 8.0, int directions = 1);

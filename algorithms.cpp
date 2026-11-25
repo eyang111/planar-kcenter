@@ -4,7 +4,11 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <map>
+#include <numeric>
 #include <queue>
+#include <stdexcept>
+#include <tuple>
 using namespace std;
 
 const double PI = acos(-1.0);
@@ -101,11 +105,9 @@ vector<Point> generateMixture(int n, const vector<Point>& centers, const vector<
 // Points sorted by x (then y, then index), for the sweep algorithms.
 static vector<int> byX(const vector<Point>& pts) {
     vector<int> order(pts.size());
-    for (size_t i = 0; i < pts.size(); ++i) order[i] = i;
+    iota(order.begin(), order.end(), 0);
     sort(order.begin(), order.end(), [&](int i, int j) {
-        if (pts[i].x != pts[j].x) return pts[i].x < pts[j].x;
-        if (pts[i].y != pts[j].y) return pts[i].y < pts[j].y;
-        return i < j;
+        return tie(pts[i].x, pts[i].y, i) < tie(pts[j].x, pts[j].y, j);
     });
     return order;
 }
@@ -253,7 +255,9 @@ Result farthestFirstR(const vector<Point>& pts, double d) {
     return res;
 }
 
-Result shiftSweepR(const vector<Point>& pts, double d, double delta, bool maxCov, bool mustCoverP) {
+Result shiftSweepR(const vector<Point>& pts, double d, double delta, bool maxCov, bool mustCoverP,
+                   double offsetRatio) {
+    if (delta < 0) throw invalid_argument("delta must be nonnegative");
     Result res;
     int n = pts.size(), left = n;
     vector<int> order = byX(pts);
@@ -262,7 +266,7 @@ Result shiftSweepR(const vector<Point>& pts, double d, double delta, bool maxCov
     while (left > 0) {
         while (covered[order[first]]) ++first;
         int p = order[first], center = p, best = -1;
-        Point q = {pts[p].x + d, pts[p].y};
+        Point q = {pts[p].x + offsetRatio * d, pts[p].y};
         auto it = lower_bound(order.begin() + first, order.end(), q.x - delta,
                               [&](int i, double x) { return pts[i].x < x; });
         for (; it != order.end() && pts[*it].x <= q.x + delta; ++it) {
@@ -354,6 +358,145 @@ Result sweepCentroidGridR(const vector<Point>& pts, double d, double gather) {
     return res;
 }
 
+// ----------------------------------------------------------------- CLUSTERFUCKS-W
+
+// Generate and cache the K fixed target offsets in the unit right half-disk.
+static const vector<Point>& clusterfucksWTargets(int K) {
+    static map<int, vector<Point>> cache;
+    auto it = cache.find(K);
+    if (it != cache.end()) return it->second;
+
+    vector<Point> pool;
+    for (int i = 0; i <= 40; ++i)
+        for (int j = -40; j <= 40; ++j)
+            if (i * i + j * j <= 1600)
+                pool.push_back({i / 40.0, j / 40.0});
+
+    if (K < 1 || K > (int)pool.size())
+        throw invalid_argument("K must be between 1 and the number of lattice points");
+
+    vector<Point> targets = {{0.6, 0.0}};
+    vector<double> nearest(pool.size());
+    for (size_t i = 0; i < pool.size(); ++i)
+        nearest[i] = dist2(pool[i], targets[0]);
+
+    // Gonzalez on the fixed lattice (input-independent).
+    while ((int)targets.size() < K) {
+        int farthest = 0;
+        for (int i = 1; i < (int)pool.size(); ++i)
+            if (nearest[i] > nearest[farthest] + 1e-15)
+                farthest = i;
+        targets.push_back(pool[farthest]);
+        for (size_t i = 0; i < pool.size(); ++i)
+            nearest[i] = min(nearest[i], dist2(pool[i], targets.back()));
+    }
+    return cache.emplace(K, std::move(targets)).first->second;
+}
+
+void prepareCLUSTERFUCKS_W(int K) {
+    (void)clusterfucksWTargets(K);
+}
+
+Result clusterfucksWR(const vector<Point>& points, double d, int K, double lambda) {
+    if (!isfinite(d) || d <= 0 || !isfinite(lambda) || lambda < 0)
+        throw invalid_argument("d must be positive and lambda nonnegative and finite");
+    const auto& targets = clusterfucksWTargets(K);
+    Result res;
+    int n = (int)points.size();
+    if (n == 0) return res;
+    double d2 = d * d;
+
+    using Cell = pair<long long, long long>;
+    auto cell = [d](const Point& p) -> Cell {
+        return {(long long)floor(p.x / d), (long long)floor(p.y / d)};
+    };
+    map<Cell, vector<int>> grid;
+    for (int i = 0; i < n; ++i)
+        grid[cell(points[i])].push_back(i);
+
+    auto less = [&](int i, int j) {
+        return tie(points[i].x, points[i].y, i) <
+               tie(points[j].x, points[j].y, j);
+    };
+    vector<int> order = byX(points);
+    vector<char> covered(n, false), seen(n, false);
+    int remaining = n, first = 0;
+
+    while (remaining > 0) {
+        while (covered[order[first]]) ++first;
+        int p = order[first];
+        int center = p;
+        vector<int> nearby, candidates;
+        vector<double> weights;
+        vector<int> reps(targets.size(), p);
+        vector<double> bestDist(targets.size(), 1e300);
+
+        // Gather the 2d neighborhood once from the 5x5 grid cells around p.
+        auto [a, b] = cell(points[p]);
+        for (long long x = a - 2; x <= a + 2; ++x) {
+            for (long long y = b - 2; y <= b + 2; ++y) {
+                auto it = grid.find({x, y});
+                if (it == grid.end()) continue;
+                for (int i : it->second) {
+                    if (covered[i]) continue;
+                    double dx = (points[i].x - points[p].x) / d;
+                    double dy = (points[i].y - points[p].y) / d;
+                    ++res.dists;
+                    if (dx * dx + dy * dy > 4.0 + 1e-12) continue;
+                    nearby.push_back(i);
+                    weights.push_back(1 + lambda * max(0.0, 1 - dx));
+
+                    // Every representative must cover p.
+                    if (dist2(points[i], points[p]) > d2) continue;
+                    for (size_t k = 0; k < targets.size(); ++k) {
+                        double tx = dx - targets[k].x;
+                        double ty = dy - targets[k].y;
+                        double e = tx * tx + ty * ty;
+                        if (e < bestDist[k] ||
+                            (e == bestDist[k] && less(i, reps[k]))) {
+                            bestDist[k] = e;
+                            reps[k] = i;
+                        }
+                    }
+                }
+            }
+        }
+
+        for (int i : reps) {
+            if (!seen[i]) {
+                seen[i] = true;
+                candidates.push_back(i);
+            }
+        }
+        for (int i : candidates) seen[i] = false;
+
+        double bestScore = -1;
+        for (int i : candidates) {
+            double score = 0;
+            for (size_t j = 0; j < nearby.size(); ++j) {
+                ++res.dists;
+                if (dist2(points[i], points[nearby[j]]) <= d2)
+                    score += weights[j];
+            }
+            if (score > bestScore + 1e-12 ||
+                (abs(score - bestScore) <= 1e-12 && less(i, center))) {
+                bestScore = score;
+                center = i;
+            }
+        }
+
+        res.centers.push_back(center);
+        for (int j : nearby) {
+            ++res.dists;
+            if (dist2(points[center], points[j]) <= d2) {
+                covered[j] = true;
+                --remaining;
+            }
+        }
+    }
+    return res;
+}
+
 Result farthestFirstGridR(const vector<Point>& pts, double d) {
     // A new center c can only lower mind[i] for points closer to c than the
     // current covering radius r, so only cells within r of c are visited.
@@ -410,10 +553,63 @@ double coverRadius(const vector<Point>& pts, const vector<int>& centers) {
     return sqrt(worst);
 }
 
-// ----------------------------------------------------------------- old interface
+// ----------------------------------------------------------------- legacy count interface
 
 int randomGreedy(const vector<Point>& points, double d, mt19937& rng) { return randomGreedyR(points, d, rng).centers.size(); }
 int maxCoverage(const vector<Point>& points, double d, mt19937&) { return gridMaxCoverageR(points, d).centers.size(); }
 int sampledMaxCoverage(const vector<Point>& points, double d, int s, mt19937& rng) { return sampledMaxCoverageR(points, d, s, rng).centers.size(); }
-int CLUSTERFUCKS_L(const vector<Point>& points, double d, double delta) { return shiftSweepR(points, d, delta, false, false).centers.size(); }
-int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta) { return shiftSweepR(points, d, delta, true, false).centers.size(); }
+
+int farthestFirst(const vector<Point>& points, double d, mt19937& rng) {
+    int n = (int)points.size();
+    if (n == 0) return 0;
+    if (d < 0) throw invalid_argument("d must be nonnegative");
+    double d2 = d * d;
+    int center = uniformInt(0, n - 1, rng);
+    int clusters = 1;
+    vector<double> nearest(n);
+    for (int i = 0; i < n; ++i) nearest[i] = dist2(points[i], points[center]);
+    while (true) {
+        int farthest = max_element(nearest.begin(), nearest.end()) - nearest.begin();
+        if (nearest[farthest] <= d2) break;
+        center = farthest;
+        ++clusters;
+        for (int i = 0; i < n; ++i) nearest[i] = min(nearest[i], dist2(points[i], points[center]));
+    }
+    return clusters;
+}
+
+int CLUSTERFUCKS_L(const vector<Point>& points, double d, double delta) {
+    return shiftSweepR(points, d, delta, false, false).centers.size();
+}
+
+int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta, double offsetRatio) {
+    return shiftSweepR(points, d, delta, true, false, offsetRatio).centers.size();
+}
+
+int CLUSTERFUCKS_AM(const vector<Point>& points, double d, double c, double offsetRatio) {
+    if (d <= 0 || c <= 0) throw invalid_argument("d and c must be positive");
+    int n = (int)points.size();
+    if (n == 0) return 0;
+    double delta = c * d * sqrt(log(n) / n);
+    return shiftSweepR(points, d, delta, true, false, offsetRatio).centers.size();
+}
+
+int CLUSTERFUCKS_W(const vector<Point>& points, double d, int K, double lambda, int directions) {
+    if (directions != 1 && directions != 2 && directions != 4)
+        throw invalid_argument("directions must be 1, 2, or 4");
+    prepareCLUSTERFUCKS_W(K);
+    if (points.empty()) return 0;
+    int best = (int)clusterfucksWR(points, d, K, lambda).centers.size();
+    if (directions == 1) return best;
+    for (int r = 1; r < 4; ++r) {
+        if (directions == 2 && r != 2) continue;
+        vector<Point> rotated = points;
+        for (auto& p : rotated) {
+            if (r == 1) p = {-p.y, p.x};
+            if (r == 2) p = {-p.x, -p.y};
+            if (r == 3) p = {p.y, -p.x};
+        }
+        best = min(best, (int)clusterfucksWR(rotated, d, K, lambda).centers.size());
+    }
+    return best;
+}

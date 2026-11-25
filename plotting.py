@@ -11,51 +11,50 @@ PLOTS_DIR.mkdir(parents=True, exist_ok=True)
 def get_parameters(filename):
     name = filename.stem
 
-    match = re.search(
-        r"disks_R([0-9]+(?:\.[0-9]+)?)_results", name
-    )
+    match = re.search(r"disks_R([0-9]+(?:\.[0-9]+)?)_results", name)
     if match:
         return "R", float(match.group(1))
 
-    match = re.search(
-        r"gaussian_sigma([0-9]+(?:\.[0-9]+)?)_results",
-        name
-    )
+    match = re.search(r"gaussian_sigma([0-9]+(?:\.[0-9]+)?)_results", name)
     if match:
         return "sigma", float(match.group(1))
 
     return None, None
 
 
-def add_reference_lines(param, value):
+def add_reference_lines(ax, param, value):
     if param == "R":
-        plt.axvline(
+        ax.axvline(
             value,
             color="gray",
             linestyle="--",
+            alpha=0.7,
             label=f"d = R = {value:g}"
         )
 
-        plt.axvline(
+        ax.axvline(
             2 * value,
             color="gray",
             linestyle=":",
+            alpha=0.7,
             label=f"d = 2R = {2 * value:g}"
         )
 
     elif param == "sigma":
         r95 = 2.45 * value
 
-        plt.axvline(
+        ax.axvline(
             r95,
             color="gray",
             linestyle="--",
+            alpha=0.7,
             label=f"d ≈ 2.45σ = {r95:.3f} (95% radius)"
         )
 
 
 def plot_results(filename):
-    with open(filename, newline="") as f:
+    with filename.open(newline="") as f:
+        n = int(f.readline().strip().split("=")[1])
         reader = csv.DictReader(f)
         columns = reader.fieldnames or []
         data = list(reader)
@@ -76,59 +75,71 @@ def plot_results(filename):
     )
 
     if param == "R":
-        title += f" (R = {value:g})"
+        title += f" (R = {value:g}, n = {n})"
     elif param == "sigma":
-        title += f" (σ = {value:g})"
+        title += f" (σ = {value:g}, n = {n})"
+    else:
+        title += f" (n = {n})"
 
     plots = [
-        (
-            "_clusters",
-            "Average number of clusters",
-            "Clustering Quality",
-            "clusters"
-        ),
-        (
-            "_ms",
-            "Average runtime (ms)",
-            "Runtime",
-            "runtime"
-        )
+        ("_clusters", "Average number of clusters", "Clustering quality"),
+        ("_ms", "Average runtime (ms)", "Runtime"),
     ]
 
-    for suffix, ylabel, plot_title, output in plots:
+    fig, axes = plt.subplots(1, 2, figsize=(11, 5.5))
+
+    for ax, (suffix, ylabel, plot_title) in zip(axes, plots):
         algorithms = [
             col for col in columns
             if col.endswith(suffix)
         ]
 
-        if not algorithms:
-            continue
-
-        plt.figure(figsize=(8, 5))
-
         for col in algorithms:
             values = [float(row[col]) for row in data]
             name = col.removesuffix(suffix)
 
-            plt.plot(d, values, "o-", label=name)
+            ax.plot(
+                d,
+                values,
+                "o-",
+                markersize=5,
+                linewidth=1.8,
+                alpha=0.7,
+                label=name
+            )
 
-        add_reference_lines(param, value)
+        add_reference_lines(ax, param, value)
 
-        plt.xlabel("Coverage radius d")
-        plt.ylabel(ylabel)
-        plt.title(f"{plot_title}: {title}")
-        plt.legend()
-        plt.grid(True, alpha=0.3)
-        plt.tight_layout()
+        ax.set_xlabel("Coverage radius d")
+        ax.set_ylabel(ylabel)
+        ax.set_title(plot_title)
+        ax.grid(True, alpha=0.3)
 
-        output_file = (
-            PLOTS_DIR / f"{filename.stem}_{output}.png"
-        )
+        # Uncomment if runtime differences are too large.
+        # if suffix == "_ms":
+        #     ax.set_yscale("log")
 
-        plt.savefig(output_file, dpi=200)
-        plt.close()
+    fig.suptitle(title, fontsize=16)
 
-        print(f"Saved {output_file}")
+    # One shared legend for both subplots.
+    handles, labels = axes[0].get_legend_handles_labels()
+
+    fig.legend(
+        handles,
+        labels,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.01),
+        ncol=4,
+        fontsize=10
+    )
+
+    fig.tight_layout(rect=[0, 0.15, 1, 1])
+
+    output_file = PLOTS_DIR / f"{filename.stem}.png"
+    fig.savefig(output_file, dpi=200)
+    plt.close(fig)
+
+    print(f"Saved {output_file}")
 
 
 for filename in sorted(RESULTS_DIR.glob("*_results.csv")):

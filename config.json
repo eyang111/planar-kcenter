@@ -4,6 +4,9 @@
   "R": 0.08,
   "d": 0.12,
   "delta_ratio": 0.5,
+  "c": 2.0,
+  "m_offset_ratio": 0.6666666666666666,
+  "am_offset_ratio": 0.6666666666666666,
   "scaling": {
     "mode": "n",
     "clusters": 10,
@@ -14,7 +17,8 @@
       500,
       1000,
       2000,
-      5000
+      5000,
+      10000
     ],
     "k_values": [
       3,
@@ -46,6 +50,7 @@
   },
   "suite": {
     "delta_ratio": 0.5,
+    "w_lambda": 8.0,
     "shapes": [
       "uniform",
       "disks",
@@ -202,8 +207,9 @@
         "d": 0.06,
         "algorithms": [
           "maxcov",
+          "sweep-L",
           "centroid",
-          "sweep-L"
+          "sweep-W"
         ]
       },
       {
@@ -212,8 +218,9 @@
         "d": 0.06,
         "algorithms": [
           "maxcov",
+          "sweep-L",
           "centroid",
-          "sweep-L"
+          "sweep-W"
         ]
       },
       {
@@ -222,9 +229,9 @@
         "d": 0.12,
         "algorithms": [
           "maxcov",
-          "centroid",
           "sweep-L",
-          "sweep-M-p"
+          "centroid",
+          "sweep-W"
         ]
       },
       {
@@ -235,7 +242,7 @@
           "maxcov",
           "centroid",
           "centroid-g2",
-          "sweep-M-p"
+          "sweep-W"
         ]
       },
       {
@@ -246,7 +253,7 @@
           "maxcov",
           "centroid",
           "centroid-best4",
-          "sweep-M-p"
+          "sweep-W"
         ]
       }
     ]

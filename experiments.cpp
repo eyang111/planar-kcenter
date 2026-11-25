@@ -1,4 +1,6 @@
 #include "algorithms.h"
+#include "algorithm_registry.h"
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -16,20 +18,22 @@
 using namespace std;
 using json = nlohmann::json;
 
-struct Algorithm {
-    string name;
-    function<int(const vector<Point>&, double, mt19937&)> run;
-};
-
 struct Config {
     string mode = "n";
     int trials = 30;
     int clusters = 3;
     int pointsPerDisk = 200;
     int seed = 42;
+
     double R = 0.08;
     double d = 0.12;
+
+    // Algorithm parameters
     double deltaRatio = 1.0 / 3.0;
+    double coefficient = 2.0;
+    double mOffsetRatio = 1.0;
+    double amOffsetRatio = 2.0 / 3.0;
+
     double delta;
     vector<int> sizes;
 };
@@ -48,7 +52,12 @@ Config loadConfig() {
     c.seed = j.value("seed", c.seed);
     c.R = j.value("R", c.R);
     c.d = j.value("d", c.d);
+
+    // Read algorithm parameters.
     c.deltaRatio = j.value("delta_ratio", c.deltaRatio);
+    c.coefficient = j.value("c", c.coefficient);
+    c.mOffsetRatio = j.value("m_offset_ratio", c.mOffsetRatio);
+    c.amOffsetRatio = j.value("am_offset_ratio", c.amOffsetRatio);
 
     const json& scaling = j.at("scaling");
     c.mode = scaling.value("mode", c.mode);
@@ -69,6 +78,12 @@ Config loadConfig() {
 
     if (!isfinite(c.deltaRatio) || c.deltaRatio < 0)
         throw invalid_argument("delta_ratio must be finite and nonnegative");
+
+    if (!isfinite(c.coefficient) || c.coefficient <= 0)
+        throw invalid_argument("c must be finite and positive");
+
+    if (!isfinite(c.mOffsetRatio) || !isfinite(c.amOffsetRatio))
+        throw invalid_argument("Offset ratios must be finite");
 
     c.delta = c.d * c.deltaRatio;
 
@@ -114,19 +129,13 @@ int main() {
     try {
         Config c = loadConfig();
 
-        const vector<Algorithm> algorithms = {
-            {"Random", randomGreedy},
-            {"Max Coverage", maxCoverage},
-            {"Sampled 20", [](const vector<Point>& pts, double d, mt19937& rng) {
-                return sampledMaxCoverage(pts, d, 20, rng);
-            }},
-            {"CLUSTERFUCKS-L", [delta = c.delta](const vector<Point>& pts, double d, mt19937&) {
-                return CLUSTERFUCKS_L(pts, d, delta);
-            }},
-            {"CLUSTERFUCKS-M", [delta = c.delta](const vector<Point>& pts, double d, mt19937&) {
-                return CLUSTERFUCKS_M(pts, d, delta);
-            }}
-        };
+        // Pass all algorithm parameters to the registry.
+        vector<Algorithm> algorithms = getAlgorithms(
+            c.deltaRatio,
+            c.coefficient,
+            c.mOffsetRatio,
+            c.amOffsetRatio
+        );
 
         filesystem::create_directories("results");
         string prefix = "results/" + c.mode + "_scaling";
@@ -153,6 +162,9 @@ int main() {
              << ", R=" << c.R
              << ", d=" << c.d
              << ", delta=" << c.delta
+             << ", c=" << c.coefficient
+             << ", M offset=" << c.mOffsetRatio
+             << ", AM offset=" << c.amOffsetRatio
              << ", trials=" << c.trials << '\n';
 
         for (int size : c.sizes) {
@@ -168,35 +180,47 @@ int main() {
                 seed_seq dataSeed{c.seed, k, n, t, 123};
                 mt19937 dataRng(dataSeed);
 
-                vector<Point> points = generateUniformDisks(n, centers, c.R, dataRng);
+                vector<Point> points = generateUniformDisks(
+                    n, centers, c.R, dataRng
+                );
 
                 for (size_t i = 0; i < algorithms.size(); ++i) {
-                    seed_seq algSeed{c.seed, k, n, t, static_cast<int>(i)};
+                    seed_seq algSeed{
+                        c.seed, k, n, t, static_cast<int>(i)
+                    };
                     mt19937 rng(algSeed);
 
                     auto start = chrono::steady_clock::now();
                     int count = algorithms[i].run(points, c.d, rng);
                     auto end = chrono::steady_clock::now();
 
-                    double ms = chrono::duration<double, milli>(end - start).count();
+                    double ms = chrono::duration<double, milli>(
+                        end - start
+                    ).count();
 
                     if (count < k)
-                        throw runtime_error("Found fewer than k centers; check disk separation");
+                        throw runtime_error(
+                            "Found fewer than k centers; check disk separation"
+                        );
 
                     sums[i] += count;
                     times[i] += ms;
                     success[i] += (count == k);
 
-                    raw << c.mode << ',' << k << ',' << n << ',' << double(n) / k
+                    raw << c.mode << ',' << k << ',' << n
+                        << ',' << double(n) / k
                         << ',' << t << ',' << algorithms[i].name
                         << ',' << count << ',' << ms << '\n';
                 }
             }
 
-            summary << c.mode << ',' << k << ',' << n << ',' << double(n) / k
-                    << ',' << c.trials << ',' << c.R << ',' << c.d << ',' << c.delta;
+            summary << c.mode << ',' << k << ',' << n
+                    << ',' << double(n) / k
+                    << ',' << c.trials << ',' << c.R
+                    << ',' << c.d << ',' << c.delta;
 
-            cout << "k=" << setw(3) << k << " n=" << setw(6) << n;
+            cout << "k=" << setw(3) << k
+                 << " n=" << setw(6) << n;
 
             for (size_t i = 0; i < algorithms.size(); ++i) {
                 double avg = sums[i] / c.trials;
