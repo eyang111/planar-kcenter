@@ -5,10 +5,13 @@
 struct Point { double x, y; };
 
 // One run of a covering algorithm at radius d: the chosen centers (indices
-// into the input, in order) and how many distance evaluations it took.
+// into the input, in order), point-to-point distance evaluations, target
+// comparisons (used by CLUSTERFUCKS-W), and setup (sort/grid) time in ms.
 struct Result {
     std::vector<int> centers;
     long long dists = 0;
+    long long targetDists = 0;
+    double setupMs = 0.0;
 };
 
 // Random numbers built only from raw mt19937 output, so a seed gives the same
@@ -67,6 +70,9 @@ Result clusterfucksWR(const std::vector<Point>& pts, double d, int K = 63, doubl
 std::vector<int> farthestFirstK(const std::vector<Point>& pts, int k, double* radius);
 // Largest distance from a point to its nearest center.
 double coverRadius(const std::vector<Point>& pts, const std::vector<int>& centers);
+// Fast O(n) verification: every point is within d + 1e-12 of some center, and
+// (when checkSeparated) all distinct centers are more than d - 1e-12 apart.
+bool verifyCover(const std::vector<Point>& pts, const std::vector<int>& centers, double d, bool checkSeparated = true);
 
 // Legacy count-only interface used by kcenter.cpp, experiments.cpp,
 // try_clusterfucks_deltas.cpp, and hard_experiments.cpp.

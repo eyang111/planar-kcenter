@@ -2,6 +2,7 @@
 #include "grid.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <limits>
 #include <map>
@@ -313,7 +314,7 @@ Result sweepCentroidR(const vector<Point>& pts, double d, double gather) {
             ++res.dists;
             if (dist2(pts[i], pts[p]) > d * d) continue;
             double e = dist2(pts[i], mu);
-            if (e < bestD) { bestD = e; center = i; }
+            if (e < bestD || (e == bestD && i < center)) { bestD = e; center = i; }
         }
         res.centers.push_back(center);
         inStrip(pts, order, covered, center, d, res.dists, [&](int j) { covered[j] = 1; --left; });
@@ -324,9 +325,11 @@ Result sweepCentroidR(const vector<Point>& pts, double d, double gather) {
 Result sweepCentroidGridR(const vector<Point>& pts, double d, double gather) {
     Result res;
     int n = pts.size(), left = n, rings = (int)ceil(gather);
+    auto t0 = chrono::steady_clock::now();
     vector<int> order = byX(pts);
     vector<char> covered(n, 0);
     Grid grid(pts, d);
+    res.setupMs = chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count();
     size_t first = 0;
     while (left > 0) {
         while (covered[order[first]]) ++first;
@@ -406,61 +409,55 @@ Result clusterfucksWR(const vector<Point>& points, double d, int K, double lambd
     if (n == 0) return res;
     double d2 = d * d;
 
-    using Cell = pair<long long, long long>;
-    auto cell = [d](const Point& p) -> Cell {
-        return {(long long)floor(p.x / d), (long long)floor(p.y / d)};
-    };
-    map<Cell, vector<int>> grid;
-    for (int i = 0; i < n; ++i)
-        grid[cell(points[i])].push_back(i);
-
+    auto t0 = chrono::steady_clock::now();
+    Grid grid(points, d);
     auto less = [&](int i, int j) {
         return tie(points[i].x, points[i].y, i) <
                tie(points[j].x, points[j].y, j);
     };
     vector<int> order = byX(points);
+    res.setupMs = chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count();
+
     vector<char> covered(n, false), seen(n, false);
+    vector<int> nearby, candidates, reps(targets.size());
+    vector<double> weights, bestDist(targets.size());
     int remaining = n, first = 0;
 
     while (remaining > 0) {
         while (covered[order[first]]) ++first;
         int p = order[first];
         int center = p;
-        vector<int> nearby, candidates;
-        vector<double> weights;
-        vector<int> reps(targets.size(), p);
-        vector<double> bestDist(targets.size(), 1e300);
+        nearby.clear();
+        candidates.clear();
+        weights.clear();
+        fill(reps.begin(), reps.end(), p);
+        fill(bestDist.begin(), bestDist.end(), 1e300);
 
         // Gather the 2d neighborhood once from the 5x5 grid cells around p.
-        auto [a, b] = cell(points[p]);
-        for (long long x = a - 2; x <= a + 2; ++x) {
-            for (long long y = b - 2; y <= b + 2; ++y) {
-                auto it = grid.find({x, y});
-                if (it == grid.end()) continue;
-                for (int i : it->second) {
-                    if (covered[i]) continue;
-                    double dx = (points[i].x - points[p].x) / d;
-                    double dy = (points[i].y - points[p].y) / d;
-                    ++res.dists;
-                    if (dx * dx + dy * dy > 4.0 + 1e-12) continue;
-                    nearby.push_back(i);
-                    weights.push_back(1 + lambda * max(0.0, 1 - dx));
+        grid.near(points[p], 2, [&](int i) {
+            if (covered[i]) return;
+            double dx = (points[i].x - points[p].x) / d;
+            double dy = (points[i].y - points[p].y) / d;
+            double r2 = dx * dx + dy * dy;
+            ++res.dists;
+            if (r2 > 4.0 + 1e-12) return;
+            nearby.push_back(i);
+            weights.push_back(1 + lambda * max(0.0, 1 - dx));
 
-                    // Every representative must cover p.
-                    if (dist2(points[i], points[p]) > d2) continue;
-                    for (size_t k = 0; k < targets.size(); ++k) {
-                        double tx = dx - targets[k].x;
-                        double ty = dy - targets[k].y;
-                        double e = tx * tx + ty * ty;
-                        if (e < bestDist[k] ||
-                            (e == bestDist[k] && less(i, reps[k]))) {
-                            bestDist[k] = e;
-                            reps[k] = i;
-                        }
-                    }
+            // Every representative must cover p.
+            if (dist2(points[i], points[p]) > d2) return;
+            res.targetDists += (long long)targets.size();
+            for (size_t k = 0; k < targets.size(); ++k) {
+                double tx = dx - targets[k].x;
+                double ty = dy - targets[k].y;
+                double e = tx * tx + ty * ty;
+                if (e < bestDist[k] ||
+                    (e == bestDist[k] && less(i, reps[k]))) {
+                    bestDist[k] = e;
+                    reps[k] = i;
                 }
             }
-        }
+        });
 
         for (int i : reps) {
             if (!seen[i]) {
@@ -528,18 +525,24 @@ Result farthestFirstGridR(const vector<Point>& pts, double d) {
 
 vector<int> farthestFirstK(const vector<Point>& pts, int k, double* radius) {
     vector<int> centers;
-    vector<double> mind(pts.size(), numeric_limits<double>::infinity());
+    int n = (int)pts.size();
+    vector<double> mind(n, numeric_limits<double>::infinity());
+    vector<char> used(n, 0);
     int c = 0, far = 0;
-    for (int t = 0; t < k && t < (int)pts.size(); ++t) {
+    for (int t = 0; t < k && t < n; ++t) {
         centers.push_back(c);
-        far = 0;
-        for (size_t i = 0; i < pts.size(); ++i) {
+        used[c] = 1;
+        far = -1;
+        for (int i = 0; i < n; ++i) {
             mind[i] = min(mind[i], dist2(pts[i], pts[c]));
-            if (mind[i] > mind[far]) far = i;
+            if (!used[i] && (far < 0 || mind[i] > mind[far])) far = i;
         }
+        if (far < 0) break;
         c = far;
     }
-    *radius = sqrt(mind[far]);
+    double worst = 0.0;
+    for (double v : mind) worst = max(worst, v);
+    *radius = sqrt(worst);
     return centers;
 }
 
@@ -551,6 +554,32 @@ double coverRadius(const vector<Point>& pts, const vector<int>& centers) {
         worst = max(worst, best);
     }
     return sqrt(worst);
+}
+
+bool verifyCover(const vector<Point>& pts, const vector<int>& centers, double d, bool checkSeparated) {
+    if (pts.empty()) return centers.empty();
+    if (centers.empty()) return false;
+    vector<Point> cpts;
+    cpts.reserve(centers.size());
+    for (int c : centers) cpts.push_back(pts[c]);
+    Grid cgrid(cpts, max(d, 1e-12));
+    double covLim = (d + 1e-11) * (d + 1e-11);
+    double sepLim = max(0.0, d - 1e-11) * max(0.0, d - 1e-11);
+    for (const Point& p : pts) {
+        bool ok = false;
+        cgrid.near(p, 1, [&](int ci) { if (!ok && dist2(p, cpts[ci]) <= covLim) ok = true; });
+        if (!ok) return false;
+    }
+    if (checkSeparated) {
+        for (size_t i = 0; i < cpts.size(); ++i) {
+            bool bad = false;
+            cgrid.near(cpts[i], 1, [&](int j) {
+                if ((size_t)j > i && dist2(cpts[i], cpts[j]) <= sepLim) bad = true;
+            });
+            if (bad) return false;
+        }
+    }
+    return true;
 }
 
 // ----------------------------------------------------------------- legacy count interface

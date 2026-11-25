@@ -47,8 +47,11 @@ hard-plot:
 
 # Full comparison on synthetic + real data (config.json "suite"), then LP bounds and plots
 suite: $(SUITE_TARGET)
-	for m in main radius certified rotation delta placements; do ./$(SUITE_TARGET) $$m; done
+	for m in main radius certified rotation delta placements bio; do ./$(SUITE_TARGET) $$m; done
 	./$(SUITE_TARGET) timing   # alone, so other runs do not disturb the timings
+
+bio: $(SUITE_TARGET)
+	./$(SUITE_TARGET) bio
 
 lp:
 	$(PYTHON) lp_bound.py

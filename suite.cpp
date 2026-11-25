@@ -8,15 +8,18 @@
 //   placements chosen centers for the pictures              -> results/placements/*.csv
 // Settings live in config.json under "suite".
 #include "algorithms.h"
+#include "grid.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <iomanip>
 #include <iostream>
 #include <map>
 #include <nlohmann/json.hpp>
+#include <numeric>
 #include <sstream>
 using namespace std;
 
@@ -24,6 +27,12 @@ using Algo = function<Result(const vector<Point>&, double)>;
 nlohmann::json cfg;
 mt19937 algRng(1);
 vector<string> onlyAlgos;
+
+unsigned seedFor(const string& key) {
+    unsigned h = 2166136261u;
+    for (unsigned char c : key) h = (h ^ c) * 16777619u;
+    return h ? h : 1u;
+}
 
 bool selected(const string& name) {
     return onlyAlgos.empty() || find(onlyAlgos.begin(), onlyAlgos.end(), name) != onlyAlgos.end();
@@ -182,12 +191,19 @@ Algo best4(Algo run) {
     return [run](const vector<Point>& pts, double d) {
         Result best;
         vector<Point> q = pts;
+        long long totalDists = 0, totalTargets = 0;
+        double totalSetup = 0.0;
         for (int r = 0; r < 4; ++r) {
             Result res = run(q, d);
-            if (r == 0 || res.centers.size() < best.centers.size()) { long long t = best.dists; best = res; best.dists += t; }
-            else best.dists += res.dists;
+            totalDists += res.dists;
+            totalTargets += res.targetDists;
+            totalSetup += res.setupMs;
+            if (r == 0 || res.centers.size() < best.centers.size()) best = res;
             for (auto& p : q) p = {-p.y, p.x};
         }
+        best.dists = totalDists;
+        best.targetDists = totalTargets;
+        best.setupMs = totalSetup;
         return best;
     };
 }
@@ -236,30 +252,59 @@ double ms(chrono::steady_clock::time_point t0) {
     return chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count();
 }
 
-// Add farthest points until there are k centers (more centers never hurt the radius).
+// Add distinct farthest points until there are k centers (more centers never hurt the radius).
 void topUp(const vector<Point>& pts, vector<int>& centers, int k) {
-    vector<double> mind(pts.size(), INFINITY);
-    for (int c : centers)
-        for (size_t i = 0; i < pts.size(); ++i) mind[i] = min(mind[i], dist2(pts[i], pts[c]));
-    while ((int)centers.size() < k) {
-        int far = max_element(mind.begin(), mind.end()) - mind.begin();
+    int n = (int)pts.size();
+    vector<double> mind(n, INFINITY);
+    vector<char> used(n, 0);
+    for (int c : centers) {
+        used[c] = 1;
+        for (int i = 0; i < n; ++i) mind[i] = min(mind[i], dist2(pts[i], pts[c]));
+    }
+    while ((int)centers.size() < k && (int)centers.size() < n) {
+        int far = -1;
+        for (int i = 0; i < n; ++i)
+            if (!used[i] && (far < 0 || mind[i] > mind[far])) far = i;
+        if (far < 0) break;
         centers.push_back(far);
-        for (size_t i = 0; i < pts.size(); ++i) mind[i] = min(mind[i], dist2(pts[i], pts[far]));
+        used[far] = 1;
+        for (int i = 0; i < n; ++i) mind[i] = min(mind[i], dist2(pts[i], pts[far]));
     }
 }
 
-// Smallest radius a cover algorithm reaches with k centers: binary search d on
-// [R/2, 2R] (R = farthest-first radius), top up to k, keep the best radius.
-double radiusAtK(const vector<Point>& pts, const Algo& run, int k, double R) {
+// Smallest radius a cover algorithm reaches with k centers: probe endpoint 2R
+// explicitly, then binary search d on [R/2, 2R] (R = farthest-first radius),
+// top up to k distinct centers, and keep the smallest measured covering radius.
+double radiusAtK(const vector<Point>& pts, const Algo& run, int k, double R,
+                 vector<int>* bestCenters = nullptr, int* nativeK = nullptr) {
+    if (R <= 0.0) {
+        vector<int> cs;
+        topUp(pts, cs, k);
+        if (bestCenters) *bestCenters = cs;
+        if (nativeK) *nativeK = (int)cs.size();
+        return 0.0;
+    }
     double lo = R / 2, hi = 2 * R, best = INFINITY;
+    auto probe = [&](double d) -> bool {
+        Result r = run(pts, d);
+        if ((int)r.centers.size() <= k) {
+            int nk = (int)r.centers.size();
+            topUp(pts, r.centers, k);
+            double rad = coverRadius(pts, r.centers);
+            if (rad < best) {
+                best = rad;
+                if (bestCenters) *bestCenters = r.centers;
+                if (nativeK) *nativeK = nk;
+            }
+            return true;
+        }
+        return false;
+    };
+    probe(hi);
     for (int it = 0; it < 9; ++it) {
         double mid = (lo + hi) / 2;
-        Result r = run(pts, mid);
-        if ((int)r.centers.size() <= k) {
-            topUp(pts, r.centers, k);
-            best = min(best, coverRadius(pts, r.centers));
-            hi = mid;
-        } else lo = mid;
+        if (probe(mid)) hi = mid;
+        else lo = mid;
     }
     return best;
 }
@@ -274,16 +319,19 @@ void modeMain() {
         cout << "main " << D.name << " n=" << D.n << " seed=" << D.seed << endl;
         if (onlyAlgos.empty() && D.n <= (int)cfg["dump_max_n"]) {   // for lp_bound.py
             ofstream f("results/datasets/" + D.name + "_n" + to_string(D.n) + "_s" + to_string(D.seed) + ".csv");
+            f << setprecision(15);
             for (auto& p : D.pts) f << p.x << ',' << p.y << '\n';
         }
         for (double d : cfg["d"])
             for (auto& [name, run] : algos) {
                 if (!runs(name, "main") || !selected(name)) continue;
                 if (name.rfind("maxcov", 0) == 0 && (double)D.n * D.n * 3.1416 * d * d > (double)cfg["maxcov_max_work"]) continue;
+                algRng.seed(seedFor("main:" + D.name + ":" + to_string(D.n) + ":" + to_string(D.seed) + ":" + to_string(d) + ":" + name));
                 auto t0 = chrono::steady_clock::now();
                 Result r = run(D.pts, d);
                 double t = ms(t0);
-                if (D.n <= 20000 && coverRadius(D.pts, r.centers) > d + 1e-12) throw runtime_error(name + " left a point uncovered");
+                if (!verifyCover(D.pts, r.centers, d, name != "maxcov-any"))
+                    throw runtime_error(name + " failed cover/separation check on " + D.name);
                 out << D.name << ',' << D.n << ',' << D.seed << ',' << d << ',' << name << ','
                     << r.centers.size() << ',' << r.dists << ',' << t << '\n';
             }
@@ -303,6 +351,7 @@ void modeRadius() {
                 out << D.name << ',' << D.n << ',' << D.seed << ',' << k << ",farthest," << R << '\n';
             for (auto& [name, run] : algos) {
                 if (name == "farthest" || !runs(name, "radius") || !selected(name)) continue;
+                algRng.seed(seedFor("radius:" + D.name + ":" + to_string(D.seed) + ":" + to_string(k) + ":" + name));
                 out << D.name << ',' << D.n << ',' << D.seed << ',' << k << ',' << name << ','
                     << radiusAtK(D.pts, run, k, R) << '\n';
             }
@@ -328,6 +377,7 @@ void modeCertified() {
             out << k << ",farthest," << R * scale << ',' << b.first << ',' << b.second << '\n';
         for (auto& [name, run] : algos) {
             if (name == "farthest" || !runs(name, "certified") || !selected(name)) continue;
+            algRng.seed(seedFor("certified:" + to_string(k) + ":" + name));
             out << k << ',' << name << ',' << radiusAtK(pts, run, k, R) * scale << ',' << b.first << ',' << b.second << '\n';
         }
     }
@@ -343,9 +393,11 @@ void modeRotation() {
             auto pts = rotate(D.pts, a * acos(-1.0) / 12);
             for (double d : c["d"])
                 for (auto& [name, run] : algos)
-                    if (runs(name, "rotation") && selected(name))
+                    if (runs(name, "rotation") && selected(name)) {
+                    algRng.seed(seedFor("rotation:" + D.name + ":" + to_string(D.seed) + ":" + to_string(a) + ":" + to_string(d) + ":" + name));
                     out << D.name << ',' << D.seed << ',' << a * 15 << ',' << d << ',' << name << ','
                         << run(pts, d).centers.size() << '\n';
+                    }
         }
     }
 }
@@ -370,28 +422,360 @@ void modeDelta() {
 void modeTiming() {
     auto algos = algorithms();
     auto& c = cfg["timing"];
-    ofstream out = openCsv("results/timing.csv", "dataset,n,d,algorithm,centers,dist_evals,median_ms,q1_ms,q3_ms,reps");
+    ofstream out = openCsv("results/timing.csv", "dataset,n,d,algorithm,centers,dist_evals,target_evals,setup_ms,median_ms,q1_ms,q3_ms,reps");
     for (auto& D : datasets(c["shapes"], c["sizes"], 1, c["files"])) {
         cout << "timing " << D.name << " n=" << D.n << endl;
         for (double d : c["d"])
             for (auto& [name, run] : algos) {
-                if (name.find("best4") != string::npos || !runs(name, "timing") || !selected(name)) continue;
+                if (!runs(name, "timing") || !selected(name)) continue;
                 double work = (double)D.n * D.n * 3.1416 * d * d;
                 if ((name == "maxcov" || name == "CLUSTERFUCKS-M" || name == "CLUSTERFUCKS-M-p") && work > (double)c["maxcov_max_work"]) continue;
                 if (name == "farthest-scan" && D.n > 100000 && d < 0.05) continue;   // O(nk) gets long
-                int reps = name == "maxcov" || name == "CLUSTERFUCKS-M" || name == "CLUSTERFUCKS-M-p" ? 3 : (int)c["reps"];
-                vector<double> times;
-                Result r;
+                int reps = (name == "maxcov" || name == "CLUSTERFUCKS-M" || name == "CLUSTERFUCKS-M-p" || name.find("best4") != string::npos)
+                               ? 3 : (int)c["reps"];
+                struct Sample { double t; Result r; };
+                vector<Sample> samples;
+                samples.reserve(reps);
                 for (int i = 0; i < reps; ++i) {
+                    algRng.seed(seedFor("timing:" + D.name + ":" + to_string(D.n) + ":" + to_string(d) + ":" + name + ":" + to_string(i)));
                     auto t0 = chrono::steady_clock::now();
-                    r = run(D.pts, d);
-                    times.push_back(ms(t0));
+                    Result r = run(D.pts, d);
+                    samples.push_back({ms(t0), std::move(r)});
                 }
-                sort(times.begin(), times.end());
-                out << D.name << ',' << D.n << ',' << d << ',' << name << ',' << r.centers.size() << ','
-                    << r.dists << ',' << times[reps / 2] << ',' << times[reps / 4] << ',' << times[(3 * reps) / 4] << ','
+                sort(samples.begin(), samples.end(), [](const Sample& a, const Sample& b) { return a.t < b.t; });
+                const Sample& med = samples[reps / 2];
+                out << D.name << ',' << D.n << ',' << d << ',' << name << ',' << med.r.centers.size() << ','
+                    << med.r.dists << ',' << med.r.targetDists << ',' << med.r.setupMs << ','
+                    << med.t << ',' << samples[reps / 4].t << ',' << samples[(3 * reps) / 4].t << ','
                     << reps << '\n';
             }
+    }
+}
+
+struct LabeledData {
+    string name;
+    vector<Point> pts;
+    vector<int> labels;
+    vector<string> typeNames;
+    vector<int> typeCounts;
+};
+
+LabeledData loadLabeledCsv(const string& name, const string& path) {
+    ifstream in(path);
+    if (!in) throw runtime_error("cannot open " + path);
+    LabeledData ld;
+    ld.name = name;
+    map<string, int> nameToId;
+    string line;
+    getline(in, line);   // header: barcode,x,y,celltype
+    while (getline(in, line)) {
+        if (line.empty()) continue;
+        // Split 4 comma-separated fields (cell types have no commas).
+        size_t c1 = line.find(','), c2 = line.find(',', c1 + 1), c3 = line.find(',', c2 + 1);
+        if (c3 == string::npos) continue;
+        double x = stod(line.substr(c1 + 1, c2 - c1 - 1));
+        double y = stod(line.substr(c2 + 1, c3 - c2 - 1));
+        string lab = line.substr(c3 + 1);
+        if (!lab.empty() && lab.back() == '\r') lab.pop_back();
+        auto it = nameToId.find(lab);
+        int id;
+        if (it == nameToId.end()) {
+            id = (int)ld.typeNames.size();
+            nameToId[lab] = id;
+            ld.typeNames.push_back(lab);
+            ld.typeCounts.push_back(0);
+        } else id = it->second;
+        ld.pts.push_back({x, y});
+        ld.labels.push_back(id);
+        ld.typeCounts[id]++;
+    }
+    double x0 = 1e300, y0 = 1e300, x1 = -1e300, y1 = -1e300;
+    for (auto& p : ld.pts) { x0 = min(x0, p.x); y0 = min(y0, p.y); x1 = max(x1, p.x); y1 = max(y1, p.y); }
+    double s = max(x1 - x0, y1 - y0);
+    for (auto& p : ld.pts) { p.x = (p.x - x0) / s; p.y = (p.y - y0) / s; }
+    return ld;
+}
+
+// Compute separation margin r_t = max_{x in t} min_{y not in t} dist(x, y) for each type t.
+vector<double> computeTypeMargins(const LabeledData& ld) {
+    int n = (int)ld.pts.size(), C = (int)ld.typeNames.size();
+    Grid g(ld.pts, 0.02);
+    vector<double> rt(C, 0.0);
+    for (int i = 0; i < n; ++i) {
+        double best = numeric_limits<double>::infinity();
+        for (int rad = 1; rad <= 20; ++rad) {
+            g.near(ld.pts[i], rad, [&](int j) {
+                if (ld.labels[j] != ld.labels[i]) best = min(best, dist2(ld.pts[i], ld.pts[j]));
+            });
+            if (best <= (rad * 0.02) * (rad * 0.02)) break;
+        }
+        if (isinf(best))
+            for (int j = 0; j < n; ++j)
+                if (ld.labels[j] != ld.labels[i]) best = min(best, dist2(ld.pts[i], ld.pts[j]));
+        rt[ld.labels[i]] = max(rt[ld.labels[i]], sqrt(best));
+    }
+    return rt;
+}
+
+// Adjusted Rand Index between two integer labelings of equal length.
+double computeARI(const vector<int>& a, const vector<int>& b) {
+    map<pair<int, int>, long long> nij;
+    map<int, long long> ai, bj;
+    long long n = (long long)a.size();
+    for (long long i = 0; i < n; ++i) { nij[{a[i], b[i]}]++; ai[a[i]]++; bj[b[i]]++; }
+    auto c2 = [](long long v) { return v * (v - 1) / 2.0; };
+    double sumNij = 0, sumAi = 0, sumBj = 0;
+    for (auto& [k, v] : nij) sumNij += c2(v);
+    for (auto& [k, v] : ai) sumAi += c2(v);
+    for (auto& [k, v] : bj) sumBj += c2(v);
+    double expected = sumAi * sumBj / c2(n);
+    double maxIdx = 0.5 * (sumAi + sumBj);
+    return (maxIdx - expected) > 1e-12 ? (sumNij - expected) / (maxIdx - expected) : 0.0;
+}
+
+struct BioEval {
+    double macroRecall, accuracy, heldoutRadius;
+    int typesCovered, r1Hit, r2Hit;
+    vector<int> typeHits;
+};
+
+BioEval evalCenters(const vector<Point>& trPts, const vector<int>& trLab,
+                    const vector<Point>& tePts, const vector<int>& teLab,
+                    const vector<int>& centers, int C, int r1, int r2) {
+    BioEval e{0, 0, 0, 0, 0, 0, vector<int>(C, 0)};
+    for (int c : centers) e.typeHits[trLab[c]] = 1;
+    for (int t = 0; t < C; ++t) e.typesCovered += e.typeHits[t];
+    e.r1Hit = e.typeHits[r1];
+    e.r2Hit = e.typeHits[r2];
+
+    vector<int> total(C, 0), hit(C, 0);
+    int allHit = 0;
+    double maxDist2 = 0.0;
+    for (size_t i = 0; i < tePts.size(); ++i) {
+        double best = numeric_limits<double>::infinity();
+        int bestC = centers[0];
+        for (int c : centers) {
+            double e2 = dist2(tePts[i], trPts[c]);
+            if (e2 < best) { best = e2; bestC = c; }
+        }
+        maxDist2 = max(maxDist2, best);
+        int yt = teLab[i];
+        total[yt]++;
+        if (trLab[bestC] == yt) { hit[yt]++; allHit++; }
+    }
+    double sumRec = 0.0;
+    int activeC = 0;
+    for (int t = 0; t < C; ++t)
+        if (total[t] > 0) { sumRec += (double)hit[t] / total[t]; activeC++; }
+    e.macroRecall = activeC ? sumRec / activeC : 0.0;
+    e.accuracy = tePts.empty() ? 0.0 : (double)allHit / tePts.size();
+    e.heldoutRadius = sqrt(maxDist2);
+    return e;
+}
+
+void modeBio() {
+    auto algos = algorithms();
+    ofstream fSketch("results/bio_sketch.csv");
+    fSketch << "dataset,split,algorithm,d,k,macro_recall,accuracy,heldout_radius,types_covered,total_types,rarest1_hit,rarest2_hit\n";
+    ofstream fTypes("results/bio_types.csv");
+    fTypes << "dataset,type_name,count,frac,margin_rt\n";
+    ofstream fInc("results/bio_inclusion.csv");
+    fInc << "dataset,budget_label,algorithm,type_name,inclusion_rate,mean_k\n";
+
+    struct BioJob {
+        string name, path;
+        int splits;
+        vector<double> ds;
+        vector<int> unifKs;
+        vector<string> algNames;
+        double incD;
+        int incUnifK;
+    };
+    vector<BioJob> jobs = {
+        {"pbmc3k_umap", "data/pbmc3k_umap_labels.csv", 20,
+         {0.015, 0.02, 0.025, 0.03, 0.038, 0.048, 0.06, 0.075, 0.095, 0.12, 0.15, 0.19, 0.24},
+         {8, 12, 16, 24, 32, 40, 50, 64, 96, 128, 192, 256, 384},
+         {"random", "maxcov", "farthest", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
+         0.06, 36},
+        {"zheng68k_tsne", "data/zheng68k_tsne_labels.csv", 10,
+         {0.02, 0.03, 0.045, 0.06, 0.085, 0.12, 0.17, 0.22},
+         {16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768},
+         {"random", "farthest", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
+         0.06, 85}
+    };
+
+    for (auto& job : jobs) {
+        if (!filesystem::exists(job.path)) { cerr << "skipping missing " << job.path << '\n'; continue; }
+        LabeledData ld = loadLabeledCsv(job.name, job.path);
+        int n = (int)ld.pts.size(), C = (int)ld.typeNames.size();
+        cout << "bio " << job.name << " n=" << n << " types=" << C << endl;
+
+        vector<int> orderByCount(C);
+        iota(orderByCount.begin(), orderByCount.end(), 0);
+        sort(orderByCount.begin(), orderByCount.end(), [&](int a, int b) { return ld.typeCounts[a] < ld.typeCounts[b]; });
+        int r1 = orderByCount[0], r2 = orderByCount[1];
+
+        vector<double> margins = computeTypeMargins(ld);
+        for (int t = 0; t < C; ++t)
+            fTypes << job.name << ",\"" << ld.typeNames[t] << "\"," << ld.typeCounts[t] << ','
+                   << (double)ld.typeCounts[t] / n << ',' << margins[t] << '\n';
+
+        // Group indices by class for stratified 80/20 splits.
+        vector<vector<int>> byClass(C);
+        for (int i = 0; i < n; ++i) byClass[ld.labels[i]].push_back(i);
+
+        map<string, vector<double>> incSums;
+        map<string, double> incKSum;
+        map<string, int> incCount;
+
+        for (int s = 0; s < job.splits; ++s) {
+            mt19937 srng(20260 + s);
+            vector<Point> trPts, tePts;
+            vector<int> trLab, teLab;
+            for (int t = 0; t < C; ++t) {
+                auto idx = byClass[t];
+                for (int i = (int)idx.size() - 1; i > 0; --i) swap(idx[i], idx[uniformInt(0, i, srng)]);
+                int nTr = max(1, (int)floor(0.8 * idx.size()));
+                for (int i = 0; i < (int)idx.size(); ++i) {
+                    if (i < nTr) { trPts.push_back(ld.pts[idx[i]]); trLab.push_back(t); }
+                    else { tePts.push_back(ld.pts[idx[i]]); teLab.push_back(t); }
+                }
+            }
+
+            // Full-training 1-NN ceiling using Grid.
+            {
+                Grid g(trPts, 0.02);
+                vector<int> tot(C, 0), hit(C, 0);
+                int allHit = 0;
+                for (size_t i = 0; i < tePts.size(); ++i) {
+                    double best = numeric_limits<double>::infinity();
+                    int bestJ = 0;
+                    for (int rad = 1; rad <= 20; ++rad) {
+                        g.near(tePts[i], rad, [&](int j) {
+                            double e2 = dist2(tePts[i], trPts[j]);
+                            if (e2 < best) { best = e2; bestJ = j; }
+                        });
+                        if (best <= (rad * 0.02) * (rad * 0.02)) break;
+                    }
+                    if (isinf(best))
+                        for (size_t j = 0; j < trPts.size(); ++j) {
+                            double e2 = dist2(tePts[i], trPts[j]);
+                            if (e2 < best) { best = e2; bestJ = (int)j; }
+                        }
+                    tot[teLab[i]]++;
+                    if (trLab[bestJ] == teLab[i]) { hit[teLab[i]]++; allHit++; }
+                }
+                double mrec = 0;
+                int act = 0;
+                for (int t = 0; t < C; ++t) if (tot[t] > 0) { mrec += (double)hit[t] / tot[t]; act++; }
+                fSketch << job.name << ',' << s << ",all-train-1nn,0," << trPts.size() << ','
+                        << (mrec / act) << ',' << ((double)allHit / tePts.size()) << ",0," << C << ',' << C << ",1,1\n";
+            }
+
+            // Covering algorithms across log-spaced d grid (no top-up contamination).
+            for (double d : job.ds) {
+                for (const string& aname : job.algNames) {
+                    algRng.seed(seedFor("bio:" + job.name + ":" + to_string(s) + ":" + to_string(d) + ":" + aname));
+                    Result r = algos[aname](trPts, d);
+                    BioEval ev = evalCenters(trPts, trLab, tePts, teLab, r.centers, C, r1, r2);
+                    fSketch << job.name << ',' << s << ',' << aname << ',' << d << ',' << r.centers.size() << ','
+                            << ev.macroRecall << ',' << ev.accuracy << ',' << ev.heldoutRadius << ','
+                            << ev.typesCovered << ',' << C << ',' << ev.r1Hit << ',' << ev.r2Hit << '\n';
+                    if (abs(d - job.incD) < 1e-9) {
+                        if (incSums[aname].empty()) incSums[aname].assign(C, 0.0);
+                        for (int t = 0; t < C; ++t) incSums[aname][t] += ev.typeHits[t];
+                        incKSum[aname] += (double)r.centers.size();
+                        incCount[aname]++;
+                    }
+                }
+            }
+
+            // Uniform random sampling baseline (10 draws per split per k).
+            for (int uk : job.unifKs) {
+                if (uk > (int)trPts.size()) continue;
+                for (int rep = 0; rep < 10; ++rep) {
+                    mt19937 urng(seedFor("bio-unif:" + job.name + ":" + to_string(s) + ":" + to_string(uk) + ":" + to_string(rep)));
+                    vector<int> idx(trPts.size());
+                    iota(idx.begin(), idx.end(), 0);
+                    for (int i = 0; i < uk; ++i) swap(idx[i], idx[uniformInt(i, (int)trPts.size() - 1, urng)]);
+                    idx.resize(uk);
+                    BioEval ev = evalCenters(trPts, trLab, tePts, teLab, idx, C, r1, r2);
+                    fSketch << job.name << ',' << s << ",uniform-sample,0," << uk << ','
+                            << ev.macroRecall << ',' << ev.accuracy << ',' << ev.heldoutRadius << ','
+                            << ev.typesCovered << ',' << C << ',' << ev.r1Hit << ',' << ev.r2Hit << '\n';
+                    if (uk == job.incUnifK) {
+                        if (incSums["uniform-sample"].empty()) incSums["uniform-sample"].assign(C, 0.0);
+                        for (int t = 0; t < C; ++t) incSums["uniform-sample"][t] += ev.typeHits[t];
+                        incKSum["uniform-sample"] += uk;
+                        incCount["uniform-sample"]++;
+                    }
+                }
+            }
+        }
+
+        for (auto& [aname, sums] : incSums) {
+            int cnt = incCount[aname];
+            for (int t = 0; t < C; ++t)
+                fInc << job.name << ",d=" << job.incD << ',' << aname << ",\"" << ld.typeNames[t] << "\","
+                     << (sums[t] / cnt) << ',' << (incKSum[aname] / cnt) << '\n';
+        }
+
+        // Secondary k = 8 ARI / macro-recall check + UMAP placement centers on full pbmc3k_umap.
+        if (job.name == "pbmc3k_umap") {
+            ofstream fk8("results/bio_k8.csv");
+            fk8 << "algorithm,k,native_k,radius,ari,macro_recall,types_covered\n";
+            double R8;
+            auto fcs = farthestFirstK(ld.pts, 8, &R8);
+            auto recordK8 = [&](const string& aname, const vector<int>& cs, int nk, double rad) {
+                vector<int> predCid(n), tot(C, 0), hit(C, 0);
+                vector<int> thit(C, 0);
+                for (int c : cs) thit[ld.labels[c]] = 1;
+                int tc = accumulate(thit.begin(), thit.end(), 0);
+                for (int i = 0; i < n; ++i) {
+                    double best = numeric_limits<double>::infinity();
+                    int bc = 0;
+                    for (size_t j = 0; j < cs.size(); ++j) {
+                        double e2 = dist2(ld.pts[i], ld.pts[cs[j]]);
+                        if (e2 < best) { best = e2; bc = (int)j; }
+                    }
+                    predCid[i] = bc;
+                    tot[ld.labels[i]]++;
+                    if (ld.labels[cs[bc]] == ld.labels[i]) hit[ld.labels[i]]++;
+                }
+                double mrec = 0;
+                for (int t = 0; t < C; ++t) mrec += (double)hit[t] / tot[t];
+                mrec /= C;
+                fk8 << aname << ",8," << nk << ',' << rad << ',' << computeARI(ld.labels, predCid)
+                    << ',' << mrec << ',' << tc << '\n';
+            };
+            recordK8("farthest", fcs, 8, R8);
+            for (const string& aname : {"random", "maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"}) {
+                algRng.seed(seedFor("bio-k8:" + aname));
+                vector<int> cs;
+                int nk = 0;
+                double rad = radiusAtK(ld.pts, algos[aname], 8, R8, &cs, &nk);
+                recordK8(aname, cs, nk, rad);
+            }
+
+            // Save d = 0.06 chosen centers for the 4-panel UMAP visual.
+            ofstream fu("results/bio_umap_centers.csv");
+            fu << "algorithm,index,x,y,celltype\n";
+            int centK = 38;
+            for (const string& aname : {"maxcov", "centroid", "CLUSTERFUCKS-W"}) {
+                Result r = algos[aname](ld.pts, 0.06);
+                if (aname == "centroid") centK = (int)r.centers.size();
+                for (int c : r.centers)
+                    fu << aname << ',' << c << ',' << ld.pts[c].x << ',' << ld.pts[c].y << ",\"" << ld.typeNames[ld.labels[c]] << "\"\n";
+            }
+            mt19937 urng(42);
+            vector<int> idx(n);
+            iota(idx.begin(), idx.end(), 0);
+            for (int i = 0; i < centK; ++i) swap(idx[i], idx[uniformInt(i, n - 1, urng)]);
+            for (int i = 0; i < centK; ++i) {
+                int c = idx[i];
+                fu << "uniform-sample," << c << ',' << ld.pts[c].x << ',' << ld.pts[c].y << ",\"" << ld.typeNames[ld.labels[c]] << "\"\n";
+            }
+        }
     }
 }
 
@@ -432,5 +816,6 @@ int main(int argc, char** argv) {
     else if (mode == "delta") modeDelta();
     else if (mode == "timing") modeTiming();
     else if (mode == "placements") modePlacements();
+    else if (mode == "bio") modeBio();
     else { cerr << "unknown mode " << mode << '\n'; return 1; }
 }

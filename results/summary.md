@@ -66,8 +66,15 @@
 | uniform (n=30000) | 1.059 | 1.046 | 1.000 | 0.987 | 1.019 | 0.926 | 1.169 | 0.974 | 0.934 | 0.864 | 0.856 | 0.813 | 0.808 | 0.874 | 1.018 | 0.775 |
 | usa13509 (n=13509) | 0.941 | 1.059 | 1.000 | 0.882 | 1.118 | 0.882 | 1.176 | 0.941 | 1.000 | 0.882 | 0.882 | 0.824 | 0.706 | 0.882 | 0.882 | 0.706 |
 
-## Ratio to LP bound (all 237 instances) and to exact OPT (202 instances the ILP solved in 10 s)
+## Paired per-seed ratio: centroid / CLUSTERFUCKS-W on synthetic datasets (n=30000, 10 seeds; < 1 favors centroid)
 
+- d=0.03: decoy: 1.061 +/- 0.020; decoy4: 0.996 +/- 0.004; disks: 0.991 +/- 0.016; ellipses: 0.911 +/- 0.023; gaussian: 1.028 +/- 0.007; mixed-radii: 1.001 +/- 0.020; mixture: 1.034 +/- 0.016; outliers: 1.062 +/- 0.010; ring-trap: 0.986 +/- 0.019; rings: 1.025 +/- 0.014; spirals: 0.880 +/- 0.013; touching: 0.982 +/- 0.017; uniform: 1.065 +/- 0.007
+- d=0.06: decoy: 0.829 +/- 0.034; decoy4: 0.994 +/- 0.009; disks: 0.987 +/- 0.012; ellipses: 0.996 +/- 0.019; gaussian: 1.081 +/- 0.021; mixed-radii: 1.004 +/- 0.016; mixture: 1.029 +/- 0.015; outliers: 1.056 +/- 0.014; ring-trap: 0.997 +/- 0.005; rings: 0.935 +/- 0.014; spirals: 0.888 +/- 0.018; touching: 0.944 +/- 0.037; uniform: 0.988 +/- 0.011
+- d=0.12: decoy: 1.000 +/- 0.000; decoy4: 1.756 +/- 0.085; disks: 1.000 +/- 0.000; ellipses: 1.000 +/- 0.000; gaussian: 1.051 +/- 0.034; mixed-radii: 1.000 +/- 0.000; mixture: 1.002 +/- 0.056; outliers: 1.030 +/- 0.031; ring-trap: 1.000 +/- 0.000; rings: 0.974 +/- 0.027; spirals: 0.950 +/- 0.026; touching: 0.844 +/- 0.063; uniform: 0.946 +/- 0.040
+
+## Ratio to LP bound (all 237 instances) and to exact OPT (202/237 ILP-solved in 10 s)
+
+ILP solved per dataset: decoy 18/18, decoy4 18/18, disks 17/18, ellipses 18/18, gaussian 18/18, mixed-radii 17/18, mixture 16/18, outliers 15/18, pbmc3k_umap 2/3, ring-trap 18/18, rings 15/18, spirals 15/18, touching 9/18, uniform 6/18
 - random: LP 1.619, OPT 1.547
 - sampled20: LP 1.403, OPT 1.313
 - maxcov: LP 1.347, OPT 1.261
@@ -85,17 +92,17 @@
 - centroid-g2: LP 1.256, OPT 1.189
 - centroid-best4: LP 1.180, OPT 1.118
 
-## Fixed k = 9: radius / farthest-first, mean over datasets
+## Fixed k = 9: radius / farthest-first, equal-weight mean over 15 datasets
 
-random 0.877, sampled20 0.854, maxcov 0.875, CLUSTERFUCKS-L 0.828, CLUSTERFUCKS-M 0.882, CLUSTERFUCKS-M-p 0.798, CLUSTERFUCKS-W 0.798, CLUSTERFUCKS-W-best4 0.760, centroid 0.742, centroid-best4 0.714
+random 0.876, sampled20 0.857, maxcov 0.877, CLUSTERFUCKS-L 0.824, CLUSTERFUCKS-M 0.886, CLUSTERFUCKS-M-p 0.804, CLUSTERFUCKS-W 0.808, CLUSTERFUCKS-W-best4 0.760, centroid 0.749, centroid-best4 0.717
 
-## Fixed k = 50: radius / farthest-first, mean over datasets
+## Fixed k = 50: radius / farthest-first, equal-weight mean over 15 datasets
 
-random 0.946, sampled20 0.945, maxcov 0.917, CLUSTERFUCKS-L 0.910, CLUSTERFUCKS-M 1.001, CLUSTERFUCKS-M-p 0.878, CLUSTERFUCKS-W 0.793, CLUSTERFUCKS-W-best4 0.778, centroid 0.825, centroid-best4 0.814
+random 0.948, sampled20 0.945, maxcov 0.920, CLUSTERFUCKS-L 0.908, CLUSTERFUCKS-M 1.002, CLUSTERFUCKS-M-p 0.878, CLUSTERFUCKS-W 0.794, CLUSTERFUCKS-W-best4 0.780, centroid 0.827, centroid-best4 0.815
 
-## Fixed k = 200: radius / farthest-first, mean over datasets
+## Fixed k = 200: radius / farthest-first, equal-weight mean over 15 datasets
 
-random 0.975, sampled20 0.933, maxcov 0.895, CLUSTERFUCKS-L 0.913, CLUSTERFUCKS-M 0.976, CLUSTERFUCKS-M-p 0.878, CLUSTERFUCKS-W 0.814, CLUSTERFUCKS-W-best4 0.806, centroid 0.847, centroid-best4 0.839
+random 0.976, sampled20 0.935, maxcov 0.896, CLUSTERFUCKS-L 0.912, CLUSTERFUCKS-M 0.977, CLUSTERFUCKS-M-p 0.877, CLUSTERFUCKS-W 0.816, CLUSTERFUCKS-W-best4 0.807, centroid 0.848, centroid-best4 0.839
 
 ## usa13509 fixed k vs published optimum (distances rounded down in the literature)
 
@@ -111,22 +118,22 @@ random 0.975, sampled20 0.933, maxcov 0.895, CLUSTERFUCKS-L 0.913, CLUSTERFUCKS-
 | 30 | [34771, 37036] | 1.345-1.433 | 1.302-1.387 | 1.180-1.257 | 1.240-1.321 | 1.136-1.210 | 1.081-1.151 | 1.108-1.180 | 1.074-1.144 |
 (radius / OPT; where OPT is only bracketed, the range is radius/upper bound to radius/lower bound)
 
-## Rotation: mean centers over 12 angles (min-max), relative to max coverage's mean
+## Rotation: within-seed mean (min-max) over 12 angles, averaged over seeds, relative to max coverage
 
-- decoy4 d=0.06: CLUSTERFUCKS-L 1.022 (0.94-1.15), CLUSTERFUCKS-M-p 1.032 (0.97-1.11), centroid 0.941 (0.90-0.94), centroid-best4 0.932 (0.90-0.94), CLUSTERFUCKS-W 1.010 (0.90-1.09), CLUSTERFUCKS-W-best4 0.967 (0.90-1.07)
-- decoy4 d=0.12: CLUSTERFUCKS-L 2.395 (1.89-3.33), CLUSTERFUCKS-M-p 1.034 (1.00-1.44), centroid 1.207 (1.00-1.67), centroid-best4 1.068 (1.00-1.22), CLUSTERFUCKS-W 1.000 (1.00-1.00), CLUSTERFUCKS-W-best4 1.000 (1.00-1.00)
-- disks d=0.06: CLUSTERFUCKS-L 0.844 (0.80-0.88), CLUSTERFUCKS-M-p 0.825 (0.77-0.86), centroid 0.659 (0.66-0.66), centroid-best4 0.659 (0.66-0.66), CLUSTERFUCKS-W 0.665 (0.66-0.70), CLUSTERFUCKS-W-best4 0.659 (0.66-0.66)
+- decoy4 d=0.06: CLUSTERFUCKS-L 1.022 (0.95-1.11), CLUSTERFUCKS-M-p 1.032 (0.98-1.11), centroid 0.941 (0.92-0.94), centroid-best4 0.933 (0.91-0.94), CLUSTERFUCKS-W 1.010 (0.93-1.09), CLUSTERFUCKS-W-best4 0.967 (0.91-1.04)
+- decoy4 d=0.12: CLUSTERFUCKS-L 2.395 (2.00-3.22), CLUSTERFUCKS-M-p 1.034 (1.00-1.26), centroid 1.207 (1.07-1.41), centroid-best4 1.068 (1.00-1.11), CLUSTERFUCKS-W 1.000 (1.00-1.00), CLUSTERFUCKS-W-best4 1.000 (1.00-1.00)
+- disks d=0.06: CLUSTERFUCKS-L 0.846 (0.81-0.87), CLUSTERFUCKS-M-p 0.827 (0.78-0.86), centroid 0.660 (0.66-0.66), centroid-best4 0.660 (0.66-0.66), CLUSTERFUCKS-W 0.666 (0.66-0.68), CLUSTERFUCKS-W-best4 0.660 (0.66-0.66)
 - disks d=0.12: CLUSTERFUCKS-L 1.000 (1.00-1.00), CLUSTERFUCKS-M-p 1.000 (1.00-1.00), centroid 1.000 (1.00-1.00), centroid-best4 1.000 (1.00-1.00), CLUSTERFUCKS-W 1.000 (1.00-1.00), CLUSTERFUCKS-W-best4 1.000 (1.00-1.00)
-- ellipses d=0.06: CLUSTERFUCKS-L 1.238 (1.15-1.33), CLUSTERFUCKS-M-p 0.964 (0.89-1.04), centroid 0.837 (0.78-0.96), centroid-best4 0.798 (0.74-0.85), CLUSTERFUCKS-W 0.870 (0.78-0.96), CLUSTERFUCKS-W-best4 0.805 (0.74-0.85)
-- ellipses d=0.12: CLUSTERFUCKS-L 1.935 (1.89-2.00), CLUSTERFUCKS-M-p 1.003 (1.00-1.11), centroid 1.003 (1.00-1.11), centroid-best4 1.000 (1.00-1.00), CLUSTERFUCKS-W 1.000 (1.00-1.00), CLUSTERFUCKS-W-best4 1.000 (1.00-1.00)
-- mixture d=0.06: CLUSTERFUCKS-L 1.004 (0.89-1.09), CLUSTERFUCKS-M-p 0.950 (0.86-1.02), centroid 0.921 (0.85-1.00), centroid-best4 0.890 (0.82-0.95), CLUSTERFUCKS-W 0.882 (0.77-0.97), CLUSTERFUCKS-W-best4 0.848 (0.77-0.89)
-- mixture d=0.12: CLUSTERFUCKS-L 0.996 (0.90-1.10), CLUSTERFUCKS-M-p 0.899 (0.76-1.05), centroid 0.918 (0.76-1.10), centroid-best4 0.847 (0.71-0.95), CLUSTERFUCKS-W 0.860 (0.76-0.95), CLUSTERFUCKS-W-best4 0.820 (0.71-0.90)
+- ellipses d=0.06: CLUSTERFUCKS-L 1.238 (1.17-1.31), CLUSTERFUCKS-M-p 0.964 (0.89-1.02), centroid 0.837 (0.79-0.91), centroid-best4 0.798 (0.77-0.84), CLUSTERFUCKS-W 0.870 (0.78-0.94), CLUSTERFUCKS-W-best4 0.805 (0.77-0.84)
+- ellipses d=0.12: CLUSTERFUCKS-L 1.935 (1.89-2.00), CLUSTERFUCKS-M-p 1.003 (1.00-1.04), centroid 1.003 (1.00-1.04), centroid-best4 1.000 (1.00-1.00), CLUSTERFUCKS-W 1.000 (1.00-1.00), CLUSTERFUCKS-W-best4 1.000 (1.00-1.00)
+- mixture d=0.06: CLUSTERFUCKS-L 1.005 (0.95-1.06), CLUSTERFUCKS-M-p 0.951 (0.91-1.00), centroid 0.921 (0.89-0.95), centroid-best4 0.891 (0.86-0.91), CLUSTERFUCKS-W 0.883 (0.82-0.94), CLUSTERFUCKS-W-best4 0.849 (0.81-0.87)
+- mixture d=0.12: CLUSTERFUCKS-L 0.997 (0.94-1.08), CLUSTERFUCKS-M-p 0.899 (0.79-1.00), centroid 0.918 (0.84-1.01), centroid-best4 0.847 (0.79-0.89), CLUSTERFUCKS-W 0.860 (0.79-0.90), CLUSTERFUCKS-W-best4 0.820 (0.78-0.84)
 - pbmc3k_umap d=0.06: CLUSTERFUCKS-L 0.946 (0.90-1.00), CLUSTERFUCKS-M-p 0.883 (0.84-0.92), centroid 0.821 (0.78-0.86), centroid-best4 0.796 (0.78-0.82), CLUSTERFUCKS-W 0.782 (0.76-0.82), CLUSTERFUCKS-W-best4 0.769 (0.76-0.80)
 - pbmc3k_umap d=0.12: CLUSTERFUCKS-L 1.122 (1.00-1.20), CLUSTERFUCKS-M-p 0.928 (0.87-1.00), centroid 0.878 (0.80-0.93), centroid-best4 0.833 (0.80-0.87), CLUSTERFUCKS-W 0.883 (0.80-1.00), CLUSTERFUCKS-W-best4 0.789 (0.67-0.87)
-- ring-trap d=0.06: CLUSTERFUCKS-L 1.047 (1.05-1.05), CLUSTERFUCKS-M-p 0.840 (0.84-0.88), centroid 0.837 (0.84-0.84), centroid-best4 0.837 (0.84-0.84), CLUSTERFUCKS-W 0.837 (0.84-0.84), CLUSTERFUCKS-W-best4 0.837 (0.84-0.84)
+- ring-trap d=0.06: CLUSTERFUCKS-L 1.053 (1.05-1.05), CLUSTERFUCKS-M-p 0.845 (0.84-0.86), centroid 0.843 (0.84-0.84), centroid-best4 0.843 (0.84-0.84), CLUSTERFUCKS-W 0.843 (0.84-0.84), CLUSTERFUCKS-W-best4 0.843 (0.84-0.84)
 - ring-trap d=0.12: CLUSTERFUCKS-L 1.000 (1.00-1.00), CLUSTERFUCKS-M-p 1.000 (1.00-1.00), centroid 1.000 (1.00-1.00), centroid-best4 1.000 (1.00-1.00), CLUSTERFUCKS-W 1.000 (1.00-1.00), CLUSTERFUCKS-W-best4 1.000 (1.00-1.00)
-- touching d=0.06: CLUSTERFUCKS-L 0.880 (0.83-0.92), CLUSTERFUCKS-M-p 0.843 (0.76-0.90), centroid 0.744 (0.69-0.78), centroid-best4 0.723 (0.67-0.74), CLUSTERFUCKS-W 0.765 (0.69-0.83), CLUSTERFUCKS-W-best4 0.735 (0.69-0.78)
-- touching d=0.12: CLUSTERFUCKS-L 0.644 (0.60-0.80), CLUSTERFUCKS-M-p 0.835 (0.67-1.00), centroid 0.611 (0.60-0.80), centroid-best4 0.600 (0.60-0.60), CLUSTERFUCKS-W 0.769 (0.67-0.87), CLUSTERFUCKS-W-best4 0.704 (0.67-0.73)
+- touching d=0.06: CLUSTERFUCKS-L 0.882 (0.84-0.92), CLUSTERFUCKS-M-p 0.845 (0.78-0.89), centroid 0.745 (0.70-0.77), centroid-best4 0.724 (0.69-0.74), CLUSTERFUCKS-W 0.767 (0.72-0.82), CLUSTERFUCKS-W-best4 0.736 (0.71-0.76)
+- touching d=0.12: CLUSTERFUCKS-L 0.644 (0.60-0.76), CLUSTERFUCKS-M-p 0.835 (0.69-0.96), centroid 0.611 (0.60-0.73), centroid-best4 0.600 (0.60-0.60), CLUSTERFUCKS-W 0.769 (0.69-0.87), CLUSTERFUCKS-W-best4 0.704 (0.67-0.73)
 - usa13509 d=0.06: CLUSTERFUCKS-L 0.931 (0.88-0.96), CLUSTERFUCKS-M-p 0.858 (0.80-0.92), centroid 0.819 (0.76-0.88), centroid-best4 0.784 (0.76-0.80), CLUSTERFUCKS-W 0.835 (0.75-0.90), CLUSTERFUCKS-W-best4 0.791 (0.75-0.82)
 - usa13509 d=0.12: CLUSTERFUCKS-L 0.912 (0.88-0.94), CLUSTERFUCKS-M-p 0.819 (0.71-0.94), centroid 0.789 (0.71-0.94), centroid-best4 0.725 (0.71-0.76), CLUSTERFUCKS-W 0.819 (0.71-0.94), CLUSTERFUCKS-W-best4 0.755 (0.71-0.82)
 
@@ -135,33 +142,117 @@ random 0.975, sampled20 0.933, maxcov 0.895, CLUSTERFUCKS-L 0.913, CLUSTERFUCKS-
 - CLUSTERFUCKS-L: best ratio median 0.3, gain over 0.5 median 0.051, max 0.141
 - CLUSTERFUCKS-M-p: best ratio median 0.6, gain over 0.5 median 0.028, max 0.124
 
-## Timing fits on uniform data
+## Timing fits on uniform data (setup vs selection + primitive counts)
 
-- random: 8.14 ns per distance evaluation, 2 evaluations per point (median); time ~ n^0.89 d^-0.40 (fit on n >= 30k)
-- sampled20: 3.33 ns per distance evaluation, 33 evaluations per point (median); time ~ n^1.01 d^-0.43 (fit on n >= 30k)
-- maxcov: 6.78 ns per distance evaluation, 930 evaluations per point (median); time ~ n^2.09 d^1.94 (fit on n >= 30k)
-- farthest: 12.12 ns per distance evaluation, 29 evaluations per point (median); time ~ n^1.15 d^-0.35 (fit on n >= 30k)
-- farthest-scan: 1.33 ns per distance evaluation, 218 evaluations per point (median); time ~ n^1.04 d^-1.90 (fit on n >= 30k)
-- CLUSTERFUCKS-L: 9.68 ns per distance evaluation, 11 evaluations per point (median); time ~ n^1.09 d^-0.40 (fit on n >= 30k)
-- CLUSTERFUCKS-M: 2.75 ns per distance evaluation, 390 evaluations per point (median); time ~ n^1.73 d^0.65 (fit on n >= 30k)
-- CLUSTERFUCKS-M-p: 2.97 ns per distance evaluation, 232 evaluations per point (median); time ~ n^1.66 d^0.54 (fit on n >= 30k)
-- CLUSTERFUCKS-W11: 6.95 ns per distance evaluation, 20 evaluations per point (median); time ~ n^0.98 d^-0.23 (fit on n >= 30k)
-- CLUSTERFUCKS-W: 3.51 ns per distance evaluation, 64 evaluations per point (median); time ~ n^1.02 d^-0.06 (fit on n >= 30k)
-- centroid: 12.10 ns per distance evaluation, 7 evaluations per point (median); time ~ n^1.02 d^-0.15 (fit on n >= 30k)
-- centroid-strip: 8.19 ns per distance evaluation, 19 evaluations per point (median); time ~ n^1.10 d^-0.47 (fit on n >= 30k)
-- predicted d where max coverage becomes slower than centroid: n=10000: d*=0.0120, n=100000: d*=0.0037, n=1000000: d*=0.0011
-- predicted d where max coverage becomes slower than CLUSTERFUCKS-W: n=10000: d*=0.0180, n=100000: d*=0.0053, n=1000000: d*=0.0015
-- predicted d where grid farthest-first and centroid cross: n=10000: none for d in (0, 1), n=100000: none for d in (0, 1), n=1000000: none for d in (0, 1)
-- predicted d where scan farthest-first and centroid cross: n=10000: d*=0.1115, n=100000: d*=0.1137, n=1000000: d*=0.1159
+- random: 2.2 point-dist evals/pt; time ~ n^0.88 d^-0.41 (n >= 30k)
+- sampled20: 33.0 point-dist evals/pt; time ~ n^1.00 d^-0.44 (n >= 30k)
+- maxcov: 929.7 point-dist evals/pt; time ~ n^2.09 d^1.93 (n >= 30k)
+- farthest: 29.0 point-dist evals/pt; time ~ n^1.12 d^-0.39 (n >= 30k)
+- farthest-scan: 218.5 point-dist evals/pt; time ~ n^1.02 d^-1.90 (n >= 30k)
+- CLUSTERFUCKS-L: 10.8 point-dist evals/pt; time ~ n^1.06 d^-0.42 (n >= 30k)
+- CLUSTERFUCKS-M: 389.8 point-dist evals/pt; time ~ n^1.72 d^0.65 (n >= 30k)
+- CLUSTERFUCKS-M-p: 232.2 point-dist evals/pt; time ~ n^1.66 d^0.55 (n >= 30k)
+- CLUSTERFUCKS-W11: 20.1 point-dist evals/pt, 4 target evals/pt, setup 48% of time; time ~ n^1.00 d^-0.16 (n >= 30k)
+- CLUSTERFUCKS-W: 63.6 point-dist evals/pt, 21 target evals/pt, setup 28% of time; time ~ n^1.04 d^0.01 (n >= 30k)
+- centroid: 7.2 point-dist evals/pt, setup 63% of time; time ~ n^1.02 d^-0.17 (n >= 30k)
+- centroid-strip: 19.0 point-dist evals/pt; time ~ n^1.06 d^-0.50 (n >= 30k)
+- centroid-best4: 28.4 point-dist evals/pt, setup 63% of time; time ~ n^1.00 d^-0.16 (n >= 30k)
+- CLUSTERFUCKS-W-best4: 253.3 point-dist evals/pt, 86 target evals/pt, setup 28% of time; time ~ n^1.03 d^0.01 (n >= 30k)
 
-## Uniform-data fits applied to the real datasets (predicted / measured time; which of a pair is faster)
+## Uniform-data fits applied to real datasets (predicted / measured; pairwise winner check)
 
-- pbmc68k_tsne d=0.015: maxcov 0.53, farthest 0.82, CLUSTERFUCKS-W 1.01, CLUSTERFUCKS-W11 0.98, centroid 0.87
-- pbmc68k_tsne d=0.03: maxcov 0.62, farthest 1.04, CLUSTERFUCKS-W 1.15, CLUSTERFUCKS-W11 1.19, centroid 1.09
-- pbmc68k_tsne d=0.06: maxcov 0.66, farthest 1.10, CLUSTERFUCKS-W 1.15, CLUSTERFUCKS-W11 1.20, centroid 1.18
-- pbmc68k_tsne d=0.12: maxcov 0.55, farthest 1.20, CLUSTERFUCKS-W 1.24, CLUSTERFUCKS-W11 1.10, centroid 1.13
-- pla85900 d=0.015: maxcov 0.78, farthest 0.90, CLUSTERFUCKS-W 1.57, CLUSTERFUCKS-W11 1.71, centroid 1.65
-- pla85900 d=0.03: maxcov 0.65, farthest 0.88, CLUSTERFUCKS-W 1.80, CLUSTERFUCKS-W11 2.01, centroid 1.92
-- pla85900 d=0.06: maxcov 0.50, farthest 0.88, CLUSTERFUCKS-W 2.13, CLUSTERFUCKS-W11 2.18, centroid 1.90
-- pla85900 d=0.12: farthest 0.92, CLUSTERFUCKS-W 2.49, CLUSTERFUCKS-W11 2.21, centroid 1.86
-- predicted winner of each pair matches the measured winner in 30 of 30 cases
+- pbmc68k_tsne (n=40000) d=0.015: maxcov 0.59, farthest 1.08, CLUSTERFUCKS-W 1.03, CLUSTERFUCKS-W11 1.02, centroid 0.98
+- pbmc68k_tsne (n=40000) d=0.03: maxcov 0.69, farthest 1.12, CLUSTERFUCKS-W 1.10, CLUSTERFUCKS-W11 1.15, centroid 1.17
+- pbmc68k_tsne (n=40000) d=0.06: maxcov 0.69, farthest 1.12, CLUSTERFUCKS-W 1.12, CLUSTERFUCKS-W11 1.16, centroid 1.15
+- pbmc68k_tsne (n=40000) d=0.12: maxcov 0.57, farthest 1.16, CLUSTERFUCKS-W 1.24, CLUSTERFUCKS-W11 1.10, centroid 1.10
+- pla85900 (n=85900) d=0.015: maxcov 0.78, farthest 0.94, CLUSTERFUCKS-W 1.43, CLUSTERFUCKS-W11 1.54, centroid 1.69
+- pla85900 (n=85900) d=0.03: maxcov 0.68, farthest 0.89, CLUSTERFUCKS-W 1.62, CLUSTERFUCKS-W11 1.75, centroid 1.90
+- pla85900 (n=85900) d=0.06: maxcov 0.50, farthest 0.86, CLUSTERFUCKS-W 1.96, CLUSTERFUCKS-W11 1.89, centroid 1.87
+- pla85900 (n=85900) d=0.12: farthest 0.88, CLUSTERFUCKS-W 2.36, CLUSTERFUCKS-W11 1.97, centroid 1.84
+- zheng68k_tsne (n=68579) d=0.015: maxcov 0.59, farthest 1.14, CLUSTERFUCKS-W 1.01, CLUSTERFUCKS-W11 1.02, centroid 1.02
+- zheng68k_tsne (n=68579) d=0.03: maxcov 0.61, farthest 1.15, CLUSTERFUCKS-W 1.07, CLUSTERFUCKS-W11 1.12, centroid 1.13
+- zheng68k_tsne (n=68579) d=0.06: maxcov 0.52, farthest 1.14, CLUSTERFUCKS-W 1.10, CLUSTERFUCKS-W11 1.11, centroid 1.07
+- zheng68k_tsne (n=68579) d=0.12: farthest 1.22, CLUSTERFUCKS-W 1.12, CLUSTERFUCKS-W11 1.06, centroid 1.04
+- predicted winner of each pair matches the measured winner in 44 of 44 cases
+
+## Single-cell label transfer & rare cell-type preservation (paired 80/20 splits)
+
+
+### PBMC 3k UMAP (2,638 cells, 8 cell types, 20 stratified 80/20 splits) (full-train 1-NN ceiling macro recall = 0.937)
+
+| method | regime | mean k | macro recall | accuracy | held-out radius | rarest1 miss | rarest2 miss |
+|---|---|---:|---:|---:|---:|---:|---:|
+| random | d=0.03 | 160.0 | 0.936 | 0.957 | 0.0490 | 0.00 | 0.00 |
+| farthest | d=0.03 | 158.0 | 0.930 | 0.952 | 0.0485 | 0.00 | 0.00 |
+| maxcov | d=0.03 | 133.5 | 0.933 | 0.959 | 0.0520 | 0.00 | 0.00 |
+| CLUSTERFUCKS-L | d=0.03 | 138.8 | 0.933 | 0.952 | 0.0527 | 0.00 | 0.00 |
+| CLUSTERFUCKS-W | d=0.03 | 114.5 | 0.936 | 0.943 | 0.0573 | 0.00 | 0.00 |
+| centroid | d=0.03 | 120.5 | 0.938 | 0.950 | 0.0544 | 0.00 | 0.00 |
+| random | d=0.06 | 50.1 | 0.923 | 0.952 | 0.0731 | 0.00 | 0.00 |
+| farthest | d=0.06 | 55.1 | 0.936 | 0.948 | 0.0666 | 0.00 | 0.00 |
+| maxcov | d=0.06 | 47.5 | 0.912 | 0.946 | 0.0722 | 0.00 | 0.00 |
+| CLUSTERFUCKS-L | d=0.06 | 46.1 | 0.915 | 0.919 | 0.0661 | 0.00 | 0.00 |
+| CLUSTERFUCKS-W | d=0.06 | 38.2 | 0.934 | 0.952 | 0.0784 | 0.00 | 0.00 |
+| centroid | d=0.06 | 38.7 | 0.917 | 0.945 | 0.0723 | 0.00 | 0.00 |
+| uniform-sample | k=32 | 32 | 0.714 | 0.907 | 0.2217 | 0.86 | 0.58 |
+| uniform-sample | k=40 | 40 | 0.746 | 0.923 | 0.2045 | 0.78 | 0.56 |
+| uniform-sample | k=64 | 64 | 0.804 | 0.939 | 0.1768 | 0.67 | 0.36 |
+| uniform-sample | k=96 | 96 | 0.833 | 0.946 | 0.1562 | 0.55 | 0.27 |
+| uniform-sample | k=256 | 256 | 0.901 | 0.955 | 0.0994 | 0.19 | 0.05 |
+| uniform-sample | k=384 | 384 | 0.924 | 0.956 | 0.0757 | 0.10 | 0.00 |
+
+### Zheng 68k t-SNE (68,579 cells, 11 types, held-out, 10 splits) (full-train 1-NN ceiling macro recall = 0.519)
+
+| method | regime | mean k | macro recall | accuracy | held-out radius | rarest1 miss | rarest2 miss |
+|---|---|---:|---:|---:|---:|---:|---:|
+| random | d=0.03 | 433.4 | 0.492 | 0.575 | 0.0328 | 0.30 | 0.00 |
+| farthest | d=0.03 | 418.8 | 0.487 | 0.567 | 0.0313 | 0.10 | 0.00 |
+| CLUSTERFUCKS-L | d=0.03 | 371.4 | 0.487 | 0.572 | 0.0331 | 0.40 | 0.00 |
+| CLUSTERFUCKS-W | d=0.03 | 313.5 | 0.455 | 0.573 | 0.0388 | 0.80 | 0.30 |
+| centroid | d=0.03 | 318.3 | 0.495 | 0.575 | 0.0369 | 0.50 | 0.00 |
+| random | d=0.06 | 123.4 | 0.483 | 0.559 | 0.0605 | 0.60 | 0.00 |
+| farthest | d=0.06 | 122.3 | 0.446 | 0.556 | 0.0598 | 0.60 | 0.10 |
+| CLUSTERFUCKS-L | d=0.06 | 109.9 | 0.442 | 0.560 | 0.0594 | 0.90 | 0.30 |
+| CLUSTERFUCKS-W | d=0.06 | 95.1 | 0.411 | 0.556 | 0.0649 | 1.00 | 0.60 |
+| centroid | d=0.06 | 94.2 | 0.434 | 0.537 | 0.0649 | 0.90 | 0.10 |
+| uniform-sample | k=32 | 32 | 0.344 | 0.505 | 0.2467 | 0.93 | 0.87 |
+| uniform-sample | k=64 | 64 | 0.392 | 0.538 | 0.1911 | 0.93 | 0.71 |
+| uniform-sample | k=96 | 96 | 0.408 | 0.550 | 0.1691 | 0.90 | 0.65 |
+| uniform-sample | k=256 | 256 | 0.460 | 0.564 | 0.1272 | 0.67 | 0.24 |
+| uniform-sample | k=384 | 384 | 0.464 | 0.571 | 0.1153 | 0.61 | 0.27 |
+
+### PBMC 3k matched k = 8 (secondary cluster-partition check)
+
+| algorithm | native k | radius | ARI | macro recall | types covered |
+|---|---:|---:|---:|---:|---:|
+| farthest | 8 | 0.2057 | 0.806 | 0.830 | 7/8 |
+| random | 8 | 0.1991 | 0.520 | 0.690 | 6/8 |
+| maxcov | 8 | 0.1925 | 0.566 | 0.719 | 6/8 |
+| CLUSTERFUCKS-L | 8 | 0.1692 | 0.592 | 0.812 | 7/8 |
+| CLUSTERFUCKS-M-p | 8 | 0.1741 | 0.705 | 0.786 | 7/8 |
+| CLUSTERFUCKS-W | 8 | 0.1776 | 0.682 | 0.700 | 6/8 |
+| CLUSTERFUCKS-W-best4 | 8 | 0.1702 | 0.554 | 0.660 | 6/8 |
+| centroid | 8 | 0.1731 | 0.733 | 0.824 | 7/8 |
+| centroid-best4 | 8 | 0.1563 | 0.515 | 0.718 | 6/8 |
+
+## Peak RSS memory (MB, standalone process via /usr/bin/time -l)
+
+| dataset | n | d | algorithm | centers | peak RSS (MB) |
+|---|---:|---:|---|---:|---:|
+| uniform | 100000 | 0.06 | random | 200 | 5.25 |
+| uniform | 100000 | 0.06 | farthest | 205 | 11.73 |
+| uniform | 100000 | 0.06 | CLUSTERFUCKS-L | 173 | 3.77 |
+| uniform | 100000 | 0.06 | CLUSTERFUCKS-W | 154 | 5.16 |
+| uniform | 100000 | 0.06 | centroid | 149 | 4.88 |
+| uniform | 100000 | 0.06 | maxcov | 198 | 410.62 |
+| uniform | 300000 | 0.015 | random | 2964 | 12.55 |
+| uniform | 300000 | 0.015 | farthest | 2742 | 28.02 |
+| uniform | 300000 | 0.015 | CLUSTERFUCKS-L | 2465 | 7.81 |
+| uniform | 300000 | 0.015 | CLUSTERFUCKS-W | 2042 | 11.80 |
+| uniform | 300000 | 0.015 | centroid | 2081 | 11.42 |
+| zheng68k_tsne | 68579 | 0.06 | random | 127 | 5.52 |
+| zheng68k_tsne | 68579 | 0.06 | farthest | 123 | 8.28 |
+| zheng68k_tsne | 68579 | 0.06 | CLUSTERFUCKS-L | 114 | 4.84 |
+| zheng68k_tsne | 68579 | 0.06 | CLUSTERFUCKS-W | 99 | 5.73 |
+| zheng68k_tsne | 68579 | 0.06 | centroid | 99 | 5.55 |
+| zheng68k_tsne | 68579 | 0.06 | maxcov | 114 | 239.77 |

@@ -6,7 +6,8 @@ Full tables are in [results/summary.md](results/summary.md). All plots below are
 
 | Name | Description |
 |---|---|
-| `random` | Random uncovered point |
+| `random` | Random uncovered point (enforces separation `> d`) |
+| `uniform-sample` | Uniform random sample of `k` training points (single-cell sketching control) |
 | `sampled20` | Best of 20 random uncovered points |
 | `maxcov` | Exact max coverage via uniform grid + lazy max-heap (same centers as brute force) |
 | `maxcov-any` | Max coverage allowing already-covered centers (greedy set cover) |
@@ -14,7 +15,7 @@ Full tables are in [results/summary.md](results/summary.md). All plots below are
 | `CLUSTERFUCKS-L`, `CLUSTERFUCKS-M` | Leftmost uncovered `p`, candidate within `delta = 0.5d` of `p + (d, 0)` (leftmost / max coverage) |
 | `CLUSTERFUCKS-M-p` | `CLUSTERFUCKS-M` restricted to candidates within `d` of `p` |
 | `CLUSTERFUCKS-AM` | Adaptive `delta = 2d sqrt(log(n)/n)`, offset `2d/3` |
-| `CLUSTERFUCKS-W`, `CLUSTERFUCKS-W11` | `K = 63` or `11` half-disk targets in `B(p, d)`, left-weighted (`lambda = 8`) coverage over `B(p, 2d)` |
+| `CLUSTERFUCKS-W`, `CLUSTERFUCKS-W11` | `K = 63` or `11` half-disk targets in `B(p, d)`, left-weighted (`lambda = 8`) coverage over `B(p, 2d)` on shared `Grid` |
 | `CLUSTERFUCKS-W-best4` | `CLUSTERFUCKS-W` over 0/90/180/270-degree rotations, keeping the fewest centers |
 | `centroid` | Leftmost uncovered `p`; center in `B(p, d)` closest to centroid of uncovered points in `B(p, 1.5d)` |
 | `centroid-g1`, `centroid-g2` | `centroid` with gather radius `1.0d` or `2.0d` |
@@ -22,34 +23,54 @@ Full tables are in [results/summary.md](results/summary.md). All plots below are
 
 ## Summary numbers
 
-| Method | LP ratio (237 inst.) | Exact OPT (202 inst.) | Dist evals/pt (median) | Uniform timing fit (`n >= 30k`) | `pbmc68k_tsne` (`d=0.06`) | `pla85900` (`d=0.06`) |
-|---|---:|---:|---:|---|---:|---:|
-| `random` | 1.619 | 1.547 | 2 | `n^0.89 d^-0.40` | 119 (0.57 ms) | 186 (0.69 ms) |
-| `sampled20` | 1.403 | 1.313 | 33 | `n^1.01 d^-0.43` | 114 (2.65 ms) | 177 (4.47 ms) |
-| `maxcov` | 1.347 | 1.261 | 930 | `n^2.09 d^1.94` | 110 (643.75 ms) | 160 (4,225.02 ms) |
-| `farthest` | 1.663 | 1.604 | 29 | `n^1.15 d^-0.35` | 120 (9.40 ms) | 177 (28.16 ms) |
-| `CLUSTERFUCKS-L` | 1.464 | 1.409 | 11 | `n^1.09 d^-0.40` | 103 (2.90 ms) | 173 (3.60 ms) |
-| `CLUSTERFUCKS-M-p` | 1.299 | 1.227 | 232 | `n^1.66 d^0.54` | 100 (30.98 ms) | 162 (95.84 ms) |
-| `CLUSTERFUCKS-AM` | 1.503 | 1.412 | - | - | 125 | 184 |
-| `CLUSTERFUCKS-W11` | 1.210 | 1.149 | 20 | `n^0.98 d^-0.23` | 92 (4.50 ms) | 143 (5.28 ms) |
-| `CLUSTERFUCKS-W` | 1.168 | 1.109 | 64 | `n^1.02 d^-0.06` | 91 (7.62 ms) | 137 (8.95 ms) |
-| `CLUSTERFUCKS-W-best4` | 1.132 | 1.074 | - | - | 89 | 137 |
-| `centroid` | 1.211 | 1.149 | 7 | `n^1.02 d^-0.15` | 89 (2.84 ms) | 138 (3.85 ms) |
-| `centroid-best4` | 1.180 | 1.118 | - | - | 87 | 134 |
+| Method | LP ratio (237) | Exact OPT (202) | Dist/target evals per pt | Setup share | Scaling (`n >= 30k`) | `pbmc68k_tsne` (`d=0.06`) | `zheng68k_tsne` held-out (`d=0.06`) | `pla85900` (`d=0.06`) |
+|---|---:|---:|---:|---:|---|---:|---:|---:|
+| `random` | 1.619 | 1.547 | 2.2 / 0 | - | `n^0.88 d^-0.41` | 119 (0.58 ms) | 122 (0.96 ms) | 190 (0.67 ms) |
+| `sampled20` | 1.403 | 1.313 | 33.0 / 0 | - | `n^1.00 d^-0.44` | 114 (2.71 ms) | 115 (4.60 ms) | 179 (4.49 ms) |
+| `maxcov` | 1.347 | 1.261 | 929.7 / 0 | - | `n^2.09 d^1.93` | 110 (614.47 ms) | 114 (2,516.41 ms) | 160 (4,181.16 ms) |
+| `farthest` | 1.663 | 1.604 | 29.0 / 0 | - | `n^1.12 d^-0.39` | 120 (9.35 ms) | 123 (16.29 ms) | 177 (27.79 ms) |
+| `CLUSTERFUCKS-L` | 1.464 | 1.409 | 10.8 / 0 | - | `n^1.06 d^-0.42` | 103 (2.94 ms) | 114 (5.31 ms) | 173 (3.68 ms) |
+| `CLUSTERFUCKS-M-p` | 1.299 | 1.227 | 232.2 / 0 | - | `n^1.66 d^0.55` | 100 (31.63 ms) | 105 (78.79 ms) | 162 (92.20 ms) |
+| `CLUSTERFUCKS-AM` | 1.503 | 1.412 | - | - | - | 125 | - | 184 |
+| `CLUSTERFUCKS-W11` | 1.210 | 1.149 | 20.1 / 4 | 48% | `n^1.00 d^-0.16` | 92 (3.94 ms) | 95 (6.81 ms) | 143 (4.98 ms) |
+| `CLUSTERFUCKS-W` | 1.168 | 1.109 | 63.6 / 21 | 28% | `n^1.04 d^0.01` | 91 (6.94 ms) | 99 (12.01 ms) | 137 (8.52 ms) |
+| `CLUSTERFUCKS-W-best4` | 1.132 | 1.074 | 253.3 / 86 | 28% | `n^1.03 d^0.01` | 89 (27.23 ms) | 96 (46.61 ms) | 137 (36.50 ms) |
+| `centroid` | 1.211 | 1.149 | 7.2 / 0 | 63% | `n^1.02 d^-0.17` | 89 (2.92 ms) | 99 (5.28 ms) | 138 (3.81 ms) |
+| `centroid-best4` | 1.180 | 1.118 | 28.4 / 0 | 63% | `n^1.00 d^-0.16` | 87 (12.71 ms) | 91 (20.99 ms) | 134 (17.80 ms) |
+
+Timing rows use 10 repeats for single-pass fast methods and 3 repeats for `maxcov`, `CLUSTERFUCKS-M/M-p`, and `best4`. `CLUSTERFUCKS-W` and `centroid` share the same `Grid` implementation; `centroid` and `centroid-strip` produce identical center counts across all timing cells.
+
+### Peak RSS memory (standalone process, `/usr/bin/time -l`)
+
+| Dataset | `n` | `d` | `random` | `CLUSTERFUCKS-L` | `centroid` | `CLUSTERFUCKS-W` | `farthest` | `maxcov` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `uniform` | 100,000 | 0.06 | 5.25 MB | 3.77 MB | 4.88 MB | 5.16 MB | 11.73 MB | 410.62 MB |
+| `uniform` | 300,000 | 0.015 | 12.55 MB | 7.81 MB | 11.42 MB | 11.80 MB | 28.02 MB | - |
+| `zheng68k_tsne` | 68,579 | 0.06 | 5.52 MB | 4.84 MB | 5.55 MB | 5.73 MB | 8.28 MB | 239.77 MB |
 
 ## Figures
 
 ### Quality vs runtime (`results/plots/pareto.png`)
-Median runtime (10 repeats) vs `centers / fewest found` on `pbmc68k_tsne` (`n = 40,000`), `pla85900` (`n = 85,900`), and `uniform` (`n = 100,000`) at `d = 0.03, 0.06`. Source: `results/timing.csv`.
+Median runtime vs `centers / fewest found` on `pbmc68k_tsne`, held-out `zheng68k_tsne`, `pla85900`, and `uniform` (`n = 100,000`). Source: `results/timing.csv`.
 
 ![Pareto frontier](results/plots/pareto.png)
 
-### Center counts across 17 datasets (`results/plots/suite_heatmap.png`, `results/plots/suite_centers.png`)
-13 synthetic datasets (`n = 30,000`, 10 seeds) and 4 real datasets (`pbmc3k_umap`, `usa13509`, `pbmc68k_tsne`, `pla85900`) at `d = 0.03, 0.06, 0.12`. Source: `results/suite.csv`.
+### Single-cell cell-type preservation (`results/plots/bio_sketching.png`, `results/plots/bio_umap.png`)
+Centers selected from training coordinates only (no labels used during selection), evaluated on held-out 20% test cells by 1-NN label propagation from chosen centers. Sources: `results/bio_sketch.csv`, `results/bio_types.csv`, `results/bio_k8.csv`, `results/bio_umap_centers.csv`.
 
-- `d = 0.03`: `CLUSTERFUCKS-W` beats `centroid` on 11/17 datasets.
-- `d = 0.06`: `centroid` beats `CLUSTERFUCKS-W` on 12/17 datasets.
-- `d = 0.12`: `centroid` wins 8, ties 6, loses 3 (`decoy4`: `CLUSTERFUCKS-W` 9.0 vs `centroid` 15.8).
+- **`pbmc3k_umap`** (2,638 cells, 8 curated reference cell types, 20 stratified 80/20 splits; full-train 1-NN ceiling macro recall = 0.937; min inter-type margin `r_t = 0.089`, Megakaryocytes `r_t = 0.122`):
+  - At `d = 0.06`: `centroid` uses 38.7 centers (macro recall 0.917, accuracy 0.945, 0% rare miss rate) and `CLUSTERFUCKS-W` uses 38.2 centers (macro recall 0.934, accuracy 0.952, 0% rare miss rate), vs `maxcov` 47.5 centers (0.912) and `farthest` 55.1 centers (0.936).
+  - `uniform-sample` at `k = 40`: macro recall 0.746, held-out radius 0.205 (vs 0.072-0.078), Megakaryocyte miss rate 78%, Dendritic miss rate 56%.
+  - Matched `k = 8` (secondary partition check, `results/bio_k8.csv`): `farthest` radius 0.206 / ARI 0.806 / 7 of 8 types; `centroid` radius 0.173 / ARI 0.733 / 7 of 8 types; `CLUSTERFUCKS-W` radius 0.178 / ARI 0.682 / 6 of 8 types.
+- **`zheng68k_tsne`** (68,579 cells, 11 types, held-out unseen dataset, 10 stratified 80/20 splits; full-train 1-NN ceiling macro recall = 0.519; `CD34+` `r_t = 0.020`, `CD4+ T Helper2` `r_t = 0.004`):
+  - At `d = 0.03`: `centroid` uses 318.3 centers (macro recall 0.495, held-out radius 0.037, `CD34+` miss rate 0%), vs `uniform-sample` at `k = 384` (macro recall 0.464, held-out radius 0.115, `CD34+` miss rate 27%).
+
+![Single-cell geometric sketching](results/plots/bio_sketching.png)
+
+![PBMC 3k UMAP centers at d = 0.06](results/plots/bio_umap.png)
+
+### Center counts across 17 datasets (`results/plots/suite_heatmap.png`, `results/plots/suite_centers.png`)
+13 synthetic datasets (`n = 30,000`, 10 seeds) and 4 real datasets (`pbmc3k_umap`, `usa13509`, `pbmc68k_tsne`, `pla85900`) at `d = 0.03, 0.06, 0.12`. Source: `results/suite.csv`. Paired per-seed `centroid / CLUSTERFUCKS-W` ratios with 95% CIs are in `results/summary.md`.
 
 ![Quality heatmap](results/plots/suite_heatmap.png)
 
@@ -61,25 +82,25 @@ Median runtime (10 repeats) vs `centers / fewest found` on `pbmc68k_tsne` (`n = 
 ![Disk placements](results/plots/placements.png)
 
 ### LP lower bound and exact ILP optima (`results/plots/suite_lp_gap.png`)
-Ratio of centers to the fractional LP lower bound across all 237 instances with `n <= 3,000` (HiGHS solved 202 of 237 ILPs to optimality within 10 s). Source: `results/suite.csv`, `results/lp.csv`.
+Ratio of centers to the fractional LP lower bound across all 237 instances with `n <= 3,000` (HiGHS solved 202 of 237 ILPs in 10 s; per-dataset solve counts, including 6/18 on `uniform` and 9/18 on `touching`, are listed in `results/summary.md`). Source: `results/suite.csv`, `results/lp.csv`.
 
 ![LP lower bound gap](results/plots/suite_lp_gap.png)
 
 ### Fixed-`k` covering radius (`results/plots/certified_usa13509.png`, `results/plots/suite_radius.png`)
-Binary search over `d` plus Gonzalez top-up to `k` centers. Sources: `results/certified.csv`, `results/radius.csv`.
+Binary search over `d` plus Gonzalez top-up to `k` distinct centers. Sources: `results/certified.csv`, `results/radius.csv`.
 
 - TSPLIB `usa13509` (`k = 2..30`, vs Gaar & Sinnl 2022 / Contardo et al. 2019 published optima): `centroid-best4` `1.027-1.205x OPT`, `CLUSTERFUCKS-W-best4` `1.009-1.224x OPT`, `maxcov` `1.230-1.603x OPT`, `farthest` `1.326-1.971x OPT`.
-- Mean `radius / farthest` across all 15 datasets:
-  - `k = 9`: `centroid-best4` 0.714, `centroid` 0.742, `CLUSTERFUCKS-W-best4` 0.760, `CLUSTERFUCKS-W` 0.798, `maxcov` 0.875.
-  - `k = 50`: `CLUSTERFUCKS-W-best4` 0.778, `CLUSTERFUCKS-W` 0.793, `centroid-best4` 0.814, `centroid` 0.825, `maxcov` 0.917.
-  - `k = 200`: `CLUSTERFUCKS-W-best4` 0.806, `CLUSTERFUCKS-W` 0.814, `centroid-best4` 0.839, `centroid` 0.847, `maxcov` 0.895.
+- Equal-weight mean `radius / farthest` across all 15 datasets (averaging seeds within each dataset first):
+  - `k = 9`: `centroid-best4` 0.717, `centroid` 0.749, `CLUSTERFUCKS-W-best4` 0.760, `CLUSTERFUCKS-W` 0.808, `maxcov` 0.877.
+  - `k = 50`: `CLUSTERFUCKS-W-best4` 0.780, `CLUSTERFUCKS-W` 0.794, `centroid-best4` 0.815, `centroid` 0.827, `maxcov` 0.920.
+  - `k = 200`: `CLUSTERFUCKS-W-best4` 0.807, `CLUSTERFUCKS-W` 0.816, `centroid-best4` 0.839, `centroid` 0.848, `maxcov` 0.896.
 
 ![Certified usa13509](results/plots/certified_usa13509.png)
 
 ![Fixed-k radius](results/plots/suite_radius.png)
 
 ### Rotation test (`results/plots/rotation.png`)
-Min, mean, and max centers over 12 angles (`0` to `165` degrees in 15-degree steps), normalized to `maxcov`'s mean. Source: `results/rotation.csv`.
+Within-seed min, mean, and max centers over 12 angles (`0` to `165` degrees in 15-degree steps), averaged across seeds and normalized to `maxcov`. Source: `results/rotation.csv`.
 
 ![Rotation test](results/plots/rotation.png)
 
@@ -89,7 +110,7 @@ Left: `centroid` gather radius (`1.0d`, `1.5d`, `2.0d`, `best4`) and `CLUSTERFUC
 ![Ablations](results/plots/ablations.png)
 
 ### Runtime scaling and out-of-sample check (`results/plots/timing.png`, `results/plots/timing_oos.png`)
-Median and IQR runtime over 10 repeats on uniform `[0, 1]^2` (`n = 10k..300k`, `d = 0.015..0.12`). Power-law fits (`n >= 30k`) applied out-of-sample to `pbmc68k_tsne` and `pla85900` match the measured faster method in 30 of 30 pairs. Source: `results/timing.csv`.
+Median and IQR runtime on uniform `[0, 1]^2` (`n = 10k..300k`, `d = 0.015..0.12`). Uniform power-law fits (`n >= 30k`) applied out-of-sample to `pbmc68k_tsne`, held-out `zheng68k_tsne`, and `pla85900` match the measured faster method in 44 of 44 pairs. Source: `results/timing.csv`.
 
 ![Timing scaling](results/plots/timing.png)
 

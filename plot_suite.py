@@ -40,6 +40,7 @@ COLORS = {
     "centroid-g1": "#6baed6",
     "centroid-g2": "#3182bd",
     "centroid-best4": "#08306b",
+    "uniform-sample": "#444444",
 }
 
 plt.rcParams.update({
@@ -127,7 +128,25 @@ for d in ds_radii:
             f"{val.get((name, a), float('nan')):.3f}" if (name, a) in val else "-" for a in ALGS
         ) + " |")
 
-# Quality heatmap across all three radii (centers / fewest found per dataset & d)
+# Paired centroid vs CLUSTERFUCKS-W per-seed summary (synthetic n=30k, 10 seeds)
+summary.append("\n## Paired per-seed ratio: centroid / CLUSTERFUCKS-W on synthetic datasets (n=30000, 10 seeds; < 1 favors centroid)\n")
+for d in ds_radii:
+    parts = []
+    for name in ds:
+        runs = [r for r in suite if r["dataset"] == name and r["d"] == d and int(r["n"]) == largest[name]]
+        seeds = sorted({r["seed"] for r in runs})
+        if len(seeds) < 2:
+            continue
+        diffs = []
+        for s in seeds:
+            by = {r["algorithm"]: int(r["centers"]) for r in runs if r["seed"] == s}
+            if "centroid" in by and "CLUSTERFUCKS-W" in by:
+                diffs.append(by["centroid"] / by["CLUSTERFUCKS-W"])
+        m, e = ci(diffs)
+        parts.append(f"{name}: {m:.3f} +/- {e:.3f}")
+    summary.append(f"- d={d}: " + "; ".join(parts))
+
+# Quality heatmap across all three radii
 if heat_data:
     heat_algs = ["random", "farthest", "maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-AM", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W11", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"]
     fig, axes = plt.subplots(1, len(ds_radii), figsize=(17.5, 6.4), sharey=True, constrained_layout=True)
@@ -162,7 +181,12 @@ if heat_data:
 lp = {(r["dataset"], r["n"], r["seed"], r["d"]): r for r in read("lp.csv")}
 if lp:
     gap, opt = defaultdict(list), defaultdict(list)
-    solved = sum(1 for r in lp.values() if r["opt"])
+    solved_by_ds, total_by_ds = defaultdict(int), defaultdict(int)
+    for (name, _, _, _), r in lp.items():
+        total_by_ds[name] += 1
+        if r["opt"]:
+            solved_by_ds[name] += 1
+    solved = sum(solved_by_ds.values())
     for r in suite:
         key = (r["dataset"], r["n"], r["seed"], r["d"])
         if key in lp:
@@ -179,13 +203,14 @@ if lp:
     fig.tight_layout()
     fig.savefig(OUT / "suite_lp_gap.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
-    summary.append(f"\n## Ratio to LP bound (all {len(lp)} instances) and to exact OPT ({solved} instances the ILP solved in 10 s)\n")
+    summary.append(f"\n## Ratio to LP bound (all {len(lp)} instances) and to exact OPT ({solved}/{len(lp)} ILP-solved in 10 s)\n")
+    summary.append("ILP solved per dataset: " + ", ".join(f"{n} {solved_by_ds[n]}/{total_by_ds[n]}" for n in names))
     for a in ALGS:
         allg = [x for (n, b), v in gap.items() if b == a for x in v]
         if allg:
             summary.append(f"- {a}: LP {np.mean(allg):.3f}, OPT {np.mean(opt[a]):.3f}" if opt[a] else f"- {a}: LP {np.mean(allg):.3f}")
 
-# ---------------------------------------------------------------- 3. fixed k
+# ---------------------------------------------------------------- 3. fixed k (equal weight per dataset!)
 rad = read("radius.csv")
 if rad:
     rel = defaultdict(list)
@@ -203,9 +228,12 @@ if rad:
         bars(ax_a, names, rad_algs, vals)
         ax_a.set_ylabel("radius / farthest")
         ax_a.set_title(f"Fixed k = {k} (lower is better)", fontsize=9.5)
-        summary.append(f"\n## Fixed k = {k}: radius / farthest-first, mean over datasets\n")
-        summary.append(", ".join(f"{a} {np.mean([x for (n, kk, b), v in rel.items() if kk == k and b == a for x in v]):.3f}"
-                                 for a in ALGS if a != "farthest" and any(v for (n, kk, b), v in rel.items() if b == a and kk == k)))
+        # Average within each dataset first so all 15 datasets receive equal weight.
+        summary.append(f"\n## Fixed k = {k}: radius / farthest-first, equal-weight mean over {len(names)} datasets\n")
+        summary.append(", ".join(
+            f"{a} {np.mean([vals[n, a] for n in names if (n, a) in vals]):.3f}"
+            for a in ALGS if a != "farthest" and any((n, a) in vals for n in names)
+        ))
         if k == "50":
             fig, ax = plt.subplots(figsize=(14, 4.7))
             bars(ax, names, rad_algs, vals)
@@ -264,35 +292,50 @@ if cert:
     fig.savefig(OUT / "certified_usa13509.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
-# ---------------------------------------------------------------- 4. rotation
+# ---------------------------------------------------------------- 4. rotation (within-seed angle spread!)
 rot = read("rotation.csv")
 if rot:
-    spread = defaultdict(list)
+    by_seed = defaultdict(list)
     for r in rot:
-        spread[r["dataset"], r["d"], r["algorithm"]].append(int(r["centers"]))
+        by_seed[r["dataset"], r["d"], r["seed"], r["algorithm"]].append(int(r["centers"]))
     rot_algs = ["maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "centroid", "centroid-best4", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4"]
-    summary.append("\n## Rotation: mean centers over 12 angles (min-max), relative to max coverage's mean\n")
-    for (name, d) in sorted({(k[0], k[1]) for k in spread}):
-        base = np.mean(spread[name, d, "maxcov"])
+    # Compute mean, min, max over the 12 angles *within each seed* (normalized to that seed's maxcov mean), then average across seeds.
+    rot_stats = {}
+    for (name, d) in sorted({(k[0], k[1]) for k in by_seed}):
+        seeds = sorted({k[2] for k in by_seed if k[0] == name and k[1] == d})
+        for a in rot_algs:
+            ms_l, lo_l, hi_l = [], [], []
+            for s in seeds:
+                vals = by_seed[name, d, s, a]
+                base = np.mean(by_seed[name, d, s, "maxcov"])
+                if vals:
+                    ms_l.append(np.mean(vals) / base)
+                    lo_l.append(min(vals) / base)
+                    hi_l.append(max(vals) / base)
+            if ms_l:
+                rot_stats[name, d, a] = (float(np.mean(ms_l)), float(np.mean(lo_l)), float(np.mean(hi_l)))
+
+    summary.append("\n## Rotation: within-seed mean (min-max) over 12 angles, averaged over seeds, relative to max coverage\n")
+    for (name, d) in sorted({(k[0], k[1]) for k in rot_stats}):
         summary.append(f"- {name} d={d}: " + ", ".join(
-            f"{a} {np.mean(spread[name, d, a]) / base:.3f} ({min(spread[name, d, a]) / base:.2f}-{max(spread[name, d, a]) / base:.2f})"
+            f"{a} {rot_stats[name, d, a][0]:.3f} ({rot_stats[name, d, a][1]:.2f}-{rot_stats[name, d, a][2]:.2f})"
             for a in ["CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "centroid", "centroid-best4", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4"]
-            if spread[name, d, a]))
+            if (name, d, a) in rot_stats))
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.5))
     offsets = np.linspace(-0.30, 0.30, len(rot_algs))
     for ax, d in zip(axes, sorted({r["d"] for r in rot}, key=float)):
         names = sorted({r["dataset"] for r in rot})
         x0 = np.arange(len(names))
         for off, a in zip(offsets, rot_algs):
-            means = [np.mean(spread[n, d, a]) / np.mean(spread[n, d, "maxcov"]) for n in names]
-            lows = [min(spread[n, d, a]) / np.mean(spread[n, d, "maxcov"]) for n in names]
-            highs = [max(spread[n, d, a]) / np.mean(spread[n, d, "maxcov"]) for n in names]
+            means = [rot_stats[n, d, a][0] for n in names]
+            lows = [rot_stats[n, d, a][1] for n in names]
+            highs = [rot_stats[n, d, a][2] for n in names]
             ax.errorbar(x0 + off, means, yerr=[np.subtract(means, lows), np.subtract(highs, means)],
                         fmt="o", ms=3.5, capsize=2.2, lw=1.1, color=COLORS.get(a), label=a)
         ax.set_xticks(x0, names, fontsize=7.5, rotation=30, ha="right")
         ax.axhline(1, color="black", lw=0.8, alpha=0.6)
         ax.set_title(f"Rotating the input by 0-165 degrees, d = {d}")
-        ax.set_ylabel("centers / max coverage (min-mean-max over 12 angles)")
+        ax.set_ylabel("centers / max coverage (within-seed angle range)")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, ncol=4, fontsize=7.8, loc="upper center", bbox_to_anchor=(0.5, 1.07), frameon=False)
     fig.tight_layout(rect=[0, 0, 1, 0.94])
@@ -316,7 +359,6 @@ if dl:
             gains.append(1 - ys[i] / ys[ratios.index(0.5)])
         summary.append(f"- {a}: best ratio median {np.median(bests)}, gain over 0.5 median {np.median(gains):.3f}, max {max(gains):.3f}")
 
-# Ablation figure: Left = centroid gather radius + W11 vs W63; Right = delta sensitivity curves
 if suite and dl:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 4.3), gridspec_kw={"width_ratios": [1.45, 1.0]})
     abl_ds = ["decoy", "decoy4", "ellipses", "ring-trap", "spirals", "touching", "uniform", "pbmc68k_tsne", "usa13509"]
@@ -391,39 +433,29 @@ if tm:
     fig.savefig(OUT / "timing.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
-    summary.append("\n## Timing fits on uniform data\n")
+    summary.append("\n## Timing fits on uniform data (setup vs selection + primitive counts)\n")
     fits = {}
-    for a in time_algs:
+    for a in time_algs + ["centroid-best4", "CLUSTERFUCKS-W-best4"]:
         rows = [r for r in tm if r["dataset"] == "uniform" and r["algorithm"] == a and int(r["n"]) >= 30000]
         if len(rows) < 4:
             continue
-        ev = np.array([float(r["dist_evals"]) for r in rows]); t = np.array([float(r["median_ms"]) for r in rows])
+        ev = np.array([float(r["dist_evals"]) for r in rows])
+        tev = np.array([float(r.get("target_evals", 0)) for r in rows])
+        t = np.array([float(r["median_ms"]) for r in rows])
+        st = np.array([float(r.get("setup_ms", 0)) for r in rows])
         n = np.array([float(r["n"]) for r in rows]); d = np.array([float(r["d"]) for r in rows])
-        ns_per_eval = np.median(t * 1e6 / ev)
         X = np.column_stack([np.log(n), np.log(d), np.ones(len(n))])
         (alpha, beta, c), *_ = np.linalg.lstsq(X, np.log(t), rcond=None)
         fits[a] = (alpha, beta, c)
         per_point = np.median(ev / n)
-        summary.append(f"- {a}: {ns_per_eval:.2f} ns per distance evaluation, {per_point:.0f} evaluations per point (median); "
-                       f"time ~ n^{alpha:.2f} d^{beta:.2f} (fit on n >= 30k)")
-    def crossover(x, y, label):
-        (a1, b1, c1), (a2, b2, c2) = fits[x], fits[y]
-        if abs(b1 - b2) < 1e-6:
-            return
-        parts = []
-        for n in [10000, 100000, 1000000]:
-            dstar = math.exp((c2 - c1 + (a2 - a1) * math.log(n)) / (b1 - b2))
-            parts.append(f"n={n}: d*={dstar:.4f}" if 0 < dstar < 1 else f"n={n}: none for d in (0, 1)")
-        summary.append(f"- predicted d where {label}: " + ", ".join(parts))
-    for x, y, label in [("maxcov", "centroid", "max coverage becomes slower than centroid"),
-                        ("maxcov", "CLUSTERFUCKS-W", "max coverage becomes slower than CLUSTERFUCKS-W"),
-                        ("farthest", "centroid", "grid farthest-first and centroid cross"),
-                        ("farthest-scan", "centroid", "scan farthest-first and centroid cross")]:
-        if x in fits and y in fits:
-            crossover(x, y, label)
+        t_per_point = np.median(tev / n)
+        setup_frac = np.median(st / t) if np.any(st > 0) else 0.0
+        extra = f", {t_per_point:.0f} target evals/pt" if t_per_point > 0 else ""
+        setup_str = f", setup {100*setup_frac:.0f}% of time" if setup_frac > 0 else ""
+        summary.append(f"- {a}: {per_point:.1f} point-dist evals/pt{extra}{setup_str}; time ~ n^{alpha:.2f} d^{beta:.2f} (n >= 30k)")
 
-    # Out-of-sample real-data timing verification + figure
-    summary.append("\n## Uniform-data fits applied to the real datasets (predicted / measured time; which of a pair is faster)\n")
+    # Out-of-sample real-data timing verification (including held-out zheng68k_tsne!)
+    summary.append("\n## Uniform-data fits applied to real datasets (predicted / measured; pairwise winner check)\n")
     real = sorted({(r["dataset"], r["n"]) for r in tm if r["dataset"] != "uniform"})
     pred = lambda a, n, d: math.exp(fits[a][2]) * n ** fits[a][0] * d ** fits[a][1]
     oos_algs = ["maxcov", "farthest", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W11", "centroid"]
@@ -440,20 +472,19 @@ if tm:
                 if x in meas and y in meas and x in fits and y in fits:
                     total += 1
                     agree += (pred(x, int(n), float(d)) > pred(y, int(n), float(d))) == (meas[x] > meas[y])
-            summary.append(f"- {name} d={d}: " + ", ".join(parts))
+            summary.append(f"- {name} (n={n}) d={d}: " + ", ".join(parts))
     summary.append(f"- predicted winner of each pair matches the measured winner in {agree} of {total} cases")
 
     if oos_pts:
-        fig, ax = plt.subplots(figsize=(6.4, 5.2))
-        markers = {"pbmc68k_tsne": "o", "pla85900": "s"}
+        fig, ax = plt.subplots(figsize=(6.8, 5.4))
+        markers = {"pbmc68k_tsne": ("o", "PBMC 68k"), "zheng68k_tsne": ("^", "Zheng 68k (held-out)"), "pla85900": ("s", "pla85900")}
         for a in oos_algs:
-            for ds_name, mk in markers.items():
+            for ds_name, (mk, short) in markers.items():
                 sub = [(m, p) for (dn, _, aa, m, p) in oos_pts if dn == ds_name and aa == a]
                 if sub:
                     ms_v, pr_v = zip(*sub)
-                    lbl = f"{a} ({'PBMC 68k' if 'pbmc' in ds_name else 'pla85900'})"
                     ax.scatter(ms_v, pr_v, s=36, marker=mk, color=COLORS.get(a),
-                               alpha=0.9 if mk == "o" else 0.65, edgecolors="black", lw=0.4, label=lbl)
+                               alpha=0.88, edgecolors="black", lw=0.4, label=f"{a} ({short})")
         lo = min(min(m, p) for (_, _, _, m, p) in oos_pts) * 0.6
         hi = max(max(m, p) for (_, _, _, m, p) in oos_pts) * 1.6
         xs_line = np.logspace(math.log10(lo), math.log10(hi), 100)
@@ -464,14 +495,21 @@ if tm:
         ax.set_xlabel("measured median runtime on real dataset (ms)")
         ax.set_ylabel("predicted runtime from uniform power-law fit (ms)")
         ax.set_title(f"Out-of-sample runtime prediction ({agree}/{total} pairwise winners match)")
-        ax.legend(fontsize=6.8, ncol=2, loc="upper left", frameon=True, framealpha=0.9)
+        ax.legend(fontsize=6.2, ncol=2, loc="upper left", frameon=True, framealpha=0.9)
         fig.tight_layout()
         fig.savefig(OUT / "timing_oos.png", dpi=160, bbox_inches="tight")
         plt.close(fig)
 
-    # Pareto: centers relative to the fewest any method found, against time (clean non-overlapping labels!)
-    sets = sorted({(r["dataset"], r["n"], r["d"]) for r in tm if r["dataset"] != "uniform" or r["n"] == "100000"})
-    sets = [s for s in sets if s[2] in ("0.03", "0.06")]
+    # Pareto: pbmc68k_tsne, zheng68k_tsne (held-out), pla85900, uniform 100k
+    sets = [
+        ("pbmc68k_tsne", "40000", "0.06"),
+        ("zheng68k_tsne", "68579", "0.03"),
+        ("zheng68k_tsne", "68579", "0.06"),
+        ("pla85900", "85900", "0.06"),
+        ("uniform", "100000", "0.03"),
+        ("uniform", "100000", "0.06"),
+    ]
+    sets = [s for s in sets if any((r["dataset"], r["n"], r["d"]) == s for r in tm)]
     pareto_algs = ["random", "sampled20", "maxcov", "farthest", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W11", "CLUSTERFUCKS-W", "centroid"]
     label_offsets = {
         "random": (6, 4, "left"),
@@ -484,7 +522,7 @@ if tm:
         "centroid": (-5, -13, "center"),
         "CLUSTERFUCKS-W": (7, -2, "left"),
     }
-    fig, axes = plt.subplots(2, 3, figsize=(14.0, 7.8), sharey=True)
+    fig, axes = plt.subplots(2, 3, figsize=(14.2, 7.8), sharey=True)
     for ax, (name, n, d) in zip(axes.flat, sets):
         rows = [r for r in tm if (r["dataset"], r["n"], r["d"]) == (name, n, d) and r["algorithm"] in pareto_algs]
         best = min(int(r["centers"]) for r in rows)
@@ -495,33 +533,35 @@ if tm:
             pts_p.append((x, y, a))
             s_sz = 65 if a in ("centroid", "CLUSTERFUCKS-W") else 34
             ax.scatter(x, y, s=s_sz, color=COLORS.get(a), edgecolors="black", lw=0.5, zorder=4)
-        # Draw Pareto frontier (lower x, lower y)
-        pts_sorted = sorted(pts_p, key=lambda t: t[0])
-        front = []
-        best_y = float("inf")
-        for x, y, a in pts_sorted:
+        front, best_y = [], float("inf")
+        for x, y, a in sorted(pts_p, key=lambda t: t[0]):
             if y < best_y - 1e-9:
                 front.append((x, y))
                 best_y = y
         if len(front) >= 2:
             fx, fy = zip(*front)
             ax.plot(fx, fy, color="black", ls="--", lw=1.0, alpha=0.55, zorder=2)
-
         for x, y, a in pts_p:
             dx, dy, ha = label_offsets.get(a, (6, 3, "left"))
+            if name == "zheng68k_tsne" and d == "0.06":
+                if a == "centroid":
+                    dx, dy, ha = -7, 4, "right"
+                elif a == "CLUSTERFUCKS-W11":
+                    dx, dy, ha = 6, -10, "left"
             ax.annotate(a, (x, y), xytext=(dx, dy), textcoords="offset points",
-                        fontsize=7.3, ha=ha, fontweight="bold" if a in ("centroid", "CLUSTERFUCKS-W") else "normal",
+                        fontsize=7.1, ha=ha, fontweight="bold" if a in ("centroid", "CLUSTERFUCKS-W") else "normal",
                         zorder=5)
         ax.set_xscale("log")
         xmin = min(t[0] for t in pts_p) * 0.55
-        xmax = max(t[0] for t in pts_p) * 2.1
+        xmax = max(t[0] for t in pts_p) * 2.2
         ax.set_xlim(xmin, xmax)
         ax.set_ylim(0.94, 1.56)
-        ax.set_title(f"{name} (n={int(n):,}, d={d})", fontsize=9)
+        tag = " (held-out)" if name == "zheng68k_tsne" else ""
+        ax.set_title(f"{name}{tag} (n={int(n):,}, d={d})", fontsize=9)
         ax.set_xlabel("median runtime (ms, log scale)")
     for row_ax in axes[:, 0]:
         row_ax.set_ylabel("centers / fewest found (lower is better)")
-    fig.suptitle("Quality-runtime Pareto frontier: Centroid and CLUSTERFUCKS-W dominate all baselines", fontsize=11.5, y=0.995)
+    fig.suptitle("Quality-runtime Pareto frontier: centroid and CLUSTERFUCKS-W dominate all baselines", fontsize=11.5, y=0.995)
     fig.tight_layout(rect=[0, 0, 1, 0.97])
     fig.savefig(OUT / "pareto.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
@@ -557,6 +597,183 @@ if pl:
     fig.tight_layout()
     fig.savefig(OUT / "placements.png", dpi=140, bbox_inches="tight")
     plt.close(fig)
+
+# ---------------------------------------------------------------- 8. single-cell biological sketching
+bio = read("bio_sketch.csv")
+btypes = read("bio_types.csv")
+bk8 = read("bio_k8.csv")
+bumap = read("bio_umap_centers.csv")
+if bio:
+    bio_datasets = [
+        ("pbmc3k_umap", "PBMC 3k UMAP (2,638 cells, 8 cell types, 20 stratified 80/20 splits)",
+         ["uniform-sample", "random", "farthest", "maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "centroid"],
+         "rarest1_hit", "Megakaryocytes (n=15, 0.57%)"),
+        ("zheng68k_tsne", "Zheng 68k t-SNE (68,579 cells, 11 types, held-out, 10 splits)",
+         ["uniform-sample", "random", "farthest", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "centroid"],
+         "rarest2_hit", "CD34+ (n=277, 0.40%)"),
+    ]
+    bio_datasets = [x for x in bio_datasets if any(r["dataset"] == x[0] for r in bio)]
+
+    fig, axes = plt.subplots(len(bio_datasets), 3, figsize=(15.5, 4.4 * len(bio_datasets)))
+    axes = np.atleast_2d(axes)
+    summary.append("\n## Single-cell label transfer & rare cell-type preservation (paired 80/20 splits)\n")
+    for row_idx, (ds_name, ds_title, algs_show, rare_col, rare_label) in enumerate(bio_datasets):
+        ax_rec, ax_rad, ax_miss = axes[row_idx]
+        sub_all = [r for r in bio if r["dataset"] == ds_name]
+        ceil = np.mean([float(r["macro_recall"]) for r in sub_all if r["algorithm"] == "all-train-1nn"])
+
+        # Summary table at d = 0.06 and matched uniform-sample
+        summary.append(f"\n### {ds_title} (full-train 1-NN ceiling macro recall = {ceil:.3f})\n")
+        summary.append("| method | regime | mean k | macro recall | accuracy | held-out radius | rarest1 miss | rarest2 miss |")
+        summary.append("|---|---|---:|---:|---:|---:|---:|---:|")
+        for d_ref in ("0.03", "0.06"):
+            for a in algs_show:
+                if a == "uniform-sample":
+                    continue
+                rr = [r for r in sub_all if r["algorithm"] == a and r["d"] == d_ref]
+                if rr:
+                    summary.append(
+                        f"| {a} | d={d_ref} | {np.mean([int(r['k']) for r in rr]):.1f} | "
+                        f"{np.mean([float(r['macro_recall']) for r in rr]):.3f} | "
+                        f"{np.mean([float(r['accuracy']) for r in rr]):.3f} | "
+                        f"{np.mean([float(r['heldout_radius']) for r in rr]):.4f} | "
+                        f"{1 - np.mean([int(r['rarest1_hit']) for r in rr]):.2f} | "
+                        f"{1 - np.mean([int(r['rarest2_hit']) for r in rr]):.2f} |"
+                    )
+        for uk in ("32", "40", "64", "96", "256", "384"):
+            rr = [r for r in sub_all if r["algorithm"] == "uniform-sample" and r["k"] == uk]
+            if rr:
+                summary.append(
+                    f"| uniform-sample | k={uk} | {uk} | "
+                    f"{np.mean([float(r['macro_recall']) for r in rr]):.3f} | "
+                    f"{np.mean([float(r['accuracy']) for r in rr]):.3f} | "
+                    f"{np.mean([float(r['heldout_radius']) for r in rr]):.4f} | "
+                    f"{1 - np.mean([int(r['rarest1_hit']) for r in rr]):.2f} | "
+                    f"{1 - np.mean([int(r['rarest2_hit']) for r in rr]):.2f} |"
+                )
+
+        # Plot curves against achieved k (native covers, no top-up!)
+        for a in algs_show:
+            rows_a = [r for r in sub_all if r["algorithm"] == a]
+            if not rows_a:
+                continue
+            groups = defaultdict(list)
+            for r in rows_a:
+                key = int(r["k"]) if a == "uniform-sample" else float(r["d"])
+                groups[key].append(r)
+            pts_k, pts_rec, pts_rec_sd, pts_rad, pts_miss, keys_sorted = [], [], [], [], [], []
+            for gk in sorted(groups, reverse=(a != "uniform-sample")):
+                gr = groups[gk]
+                ks_v = [int(r["k"]) for r in gr]
+                recs = [float(r["macro_recall"]) for r in gr]
+                rads = [float(r["heldout_radius"]) for r in gr]
+                misses = [1.0 - int(r[rare_col]) for r in gr]
+                pts_k.append(np.mean(ks_v))
+                pts_rec.append(np.mean(recs))
+                pts_rec_sd.append(np.std(recs, ddof=1) if len(recs) > 1 else 0.0)
+                pts_rad.append(np.mean(rads))
+                pts_miss.append(np.mean(misses))
+                keys_sorted.append(gk)
+            pts_k, pts_rec, pts_rec_sd, pts_rad, pts_miss = map(np.array, (pts_k, pts_rec, pts_rec_sd, pts_rad, pts_miss))
+            ls = "--" if a == "uniform-sample" else "-"
+            lw = 2.2 if a in ("centroid", "CLUSTERFUCKS-W", "uniform-sample") else 1.2
+            ax_rec.plot(pts_k, pts_rec, marker="o", ms=3.2, lw=lw, ls=ls, color=COLORS.get(a), label=a)
+            if a == "uniform-sample":
+                ax_rec.fill_between(pts_k, pts_rec - pts_rec_sd, pts_rec + pts_rec_sd, color=COLORS.get(a), alpha=0.14)
+            ax_rad.plot(pts_k, pts_rad, marker="o", ms=3.2, lw=lw, ls=ls, color=COLORS.get(a), label=a)
+            ax_miss.plot(pts_k, pts_miss, marker="o", ms=3.2, lw=lw, ls=ls, color=COLORS.get(a), label=a)
+
+            # Mark d = 0.06 directly on centroid and maxcov/farthest so the leftward shift is visible.
+            if a in ("centroid", "CLUSTERFUCKS-W", "maxcov", "farthest") and a != "uniform-sample":
+                for d_mark in (0.06,):
+                    for idx_k, gk in enumerate(keys_sorted):
+                        if abs(gk - d_mark) < 1e-9:
+                            ax_rec.scatter([pts_k[idx_k]], [pts_rec[idx_k]], s=75, facecolors="none",
+                                           edgecolors=COLORS.get(a), lw=1.6, zorder=6)
+
+        ax_rec.axhline(ceil, color="black", ls=":", lw=1.1, label=f"all-train 1-NN ({ceil:.3f})")
+        ax_rec.set_xscale("log")
+        ax_rec.set_xlabel("achieved centers k (log scale; circles = d=0.06)")
+        ax_rec.set_ylabel("held-out macro recall")
+        ax_rec.set_title(f"{ds_name}: label transfer vs k")
+
+        ax_rad.set_xscale("log")
+        ax_rad.set_xlabel("achieved centers k (log scale)")
+        ax_rad.set_ylabel("max held-out distance to center")
+        ax_rad.set_title(f"{ds_name}: covering radius vs k")
+
+        ax_miss.set_xscale("log")
+        ax_miss.set_ylim(-0.04, 1.04)
+        ax_miss.set_xlabel("achieved centers k (log scale)")
+        ax_miss.set_ylabel(f"miss rate: {rare_label}")
+        ax_miss.set_title(f"{ds_name}: rare cell-type preservation")
+
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, ncol=4, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, 1.03), frameon=False)
+    fig.suptitle("Single-cell geometric sketching: label transfer, covering radius, and rare population recall", fontsize=11.5, y=1.07)
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.savefig(OUT / "bio_sketching.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+if bk8:
+    summary.append("\n### PBMC 3k matched k = 8 (secondary cluster-partition check)\n")
+    summary.append("| algorithm | native k | radius | ARI | macro recall | types covered |")
+    summary.append("|---|---:|---:|---:|---:|---:|")
+    for r in bk8:
+        summary.append(f"| {r['algorithm']} | {r['native_k']} | {float(r['radius']):.4f} | {float(r['ari']):.3f} | {float(r['macro_recall']):.3f} | {r['types_covered']}/8 |")
+
+if bumap and Path("data/pbmc3k_umap_labels.csv").exists():
+    rows_l = list(csv.DictReader(open("data/pbmc3k_umap_labels.csv")))
+    xs = np.array([float(r["x"]) for r in rows_l])
+    ys = np.array([float(r["y"]) for r in rows_l])
+    s = max(xs.max() - xs.min(), ys.max() - ys.min())
+    xs = (xs - xs.min()) / s
+    ys = (ys - ys.min()) / s
+    labs = [r["celltype"] for r in rows_l]
+    types_u = sorted(set(labs), key=lambda t: -labs.count(t))
+    cmap = plt.get_cmap("tab10")
+    tcol = {t: cmap(i) for i, t in enumerate(types_u)}
+
+    panels = [
+        ("uniform-sample", "uniform-sample (k = 38)", False),
+        ("maxcov", "maxcov (d = 0.06)", True),
+        ("centroid", "centroid (d = 0.06)", True),
+        ("CLUSTERFUCKS-W", "CLUSTERFUCKS-W (d = 0.06)", True),
+    ]
+    fig, axes = plt.subplots(1, 4, figsize=(16.5, 4.5), sharex=True, sharey=True)
+    for ax, (alg_k, title, draw_circ) in zip(axes, panels):
+        for t in types_u:
+            mask = np.array([l == t for l in labs])
+            sz = 12 if t in ("Megakaryocytes", "Dendritic cells") else 3
+            ax.scatter(xs[mask], ys[mask], s=sz, color=tcol[t], alpha=0.55 if sz == 3 else 0.95, label=f"{t} ({mask.sum()})")
+        crows = [r for r in bumap if r["algorithm"] == alg_k]
+        cx = [float(r["x"]) for r in crows]
+        cy = [float(r["y"]) for r in crows]
+        if draw_circ:
+            for x0, y0 in zip(cx, cy):
+                ax.add_patch(plt.Circle((x0, y0), 0.06, fill=False, lw=0.55, color="black", alpha=0.55))
+        ax.scatter(cx, cy, s=26, c="black", marker="x", lw=1.1, zorder=6)
+        hit_types = len({r["celltype"] for r in crows})
+        mega_hit = any(r["celltype"] == "Megakaryocytes" for r in crows)
+        ax.set_title(f"{title}\n{len(crows)} centers, {hit_types}/8 types (Mega: {'yes' if mega_hit else 'MISS'})", fontsize=8.5)
+        ax.set_aspect("equal")
+        ax.set_xticks([]); ax.set_yticks([])
+        ax.grid(False)
+        for sp in ax.spines.values():
+            sp.set_visible(True); sp.set_linewidth(0.7)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, ncol=4, fontsize=7.8, loc="upper center", bbox_to_anchor=(0.5, 1.07), frameon=False, markerscale=1.4)
+    fig.tight_layout(rect=[0, 0, 1, 0.91])
+    fig.savefig(OUT / "bio_umap.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+mem = read("memory.csv")
+if mem:
+    summary.append("\n## Peak RSS memory (MB, standalone process via /usr/bin/time -l)\n")
+    summary.append("| dataset | n | d | algorithm | centers | peak RSS (MB) |")
+    summary.append("|---|---:|---:|---|---:|---:|")
+    for r in mem:
+        summary.append(f"| {r['dataset']} | {r['n']} | {r['d']} | {r['algorithm']} | {r['centers']} | {r['peak_rss_mb']} |")
 
 (R / "summary.md").write_text("# Results summary\n" + "\n".join(summary) + "\n")
 print("wrote plots and results/summary.md")

@@ -1,13 +1,15 @@
-"""Download the real point sets into data/ as x,y CSV files.
+"""Download the real point sets (and single-cell reference labels) into data/.
 
 usa13509: TSPLIB, 13,509 US cities (Gaar and Sinnl report exact k-center optima on it).
 pla85900: TSPLIB, 85,900-point VLSI layout.
-pbmc3k_umap: 2D UMAP embedding of 2,638 blood cells (10x Genomics PBMC 3k,
-as shipped with cellxgene); needs `pip install anndata`.
+pbmc3k_umap: 2D UMAP embedding of 2,638 blood cells + 8 reference cell types
+  (10x Genomics PBMC 3k, cellxgene); needs `pip install anndata`.
 pbmc68k_tsne: 10x Genomics' t-SNE of the fresh 68k PBMC dataset (40,000 cells
-in their analysis files).
+  in their analysis files).
+zheng68k_tsne: Zheng et al. (2017) 68,579-cell PBMC t-SNE + 11 annotated cell types
+  (10XGenomics/single-cell-3prime-paper), used as a held-out biological benchmark.
 """
-import io, tarfile, urllib.request
+import csv, io, tarfile, urllib.request
 from pathlib import Path
 
 DATA = Path("data")
@@ -39,14 +41,34 @@ def pbmc3k():
     url = "https://raw.githubusercontent.com/chanzuckerberg/cellxgene/main/example-dataset/pbmc3k.h5ad"
     path = DATA / "pbmc3k.h5ad"
     path.write_bytes(urllib.request.urlopen(url).read())
-    umap = anndata.read_h5ad(path).obsm["X_umap"]
-    with open(DATA / "pbmc3k_umap.csv", "w") as f:
-        for x, y in umap:
+    ad = anndata.read_h5ad(path)
+    umap = ad.obsm["X_umap"]
+    barcodes = list(ad.obs_names)
+    labels = list(ad.obs["louvain"].astype(str))
+    with open(DATA / "pbmc3k_umap.csv", "w") as f, open(DATA / "pbmc3k_umap_labels.csv", "w", newline="") as fl:
+        w = csv.writer(fl)
+        w.writerow(["barcode", "x", "y", "celltype"])
+        for bc, (x, y), lab in zip(barcodes, umap, labels):
             f.write(f"{x},{y}\n")
+            w.writerow([bc, f"{x:.8g}", f"{y:.8g}", lab])
     path.unlink()
+
+def zheng68k():
+    url = ("https://raw.githubusercontent.com/10XGenomics/single-cell-3prime-paper/master/"
+           "pbmc68k_analysis/68k_pbmc_barcodes_annotation.tsv")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    lines = urllib.request.urlopen(req).read().decode().splitlines()
+    with open(DATA / "zheng68k_tsne.csv", "w") as f, open(DATA / "zheng68k_tsne_labels.csv", "w", newline="") as fl:
+        w = csv.writer(fl)
+        w.writerow(["barcode", "x", "y", "celltype"])
+        for line in lines[1:]:
+            x, y, bc, lab = line.split("\t")
+            f.write(f"{x},{y}\n")
+            w.writerow([bc, x, y, lab])
 
 if __name__ == "__main__":
     tsplib("usa13509")
     tsplib("pla85900")
     pbmc3k()
     pbmc68k()
+    zheng68k()
