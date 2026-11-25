@@ -11,7 +11,9 @@ Full tables are in [results/summary.md](results/summary.md). All plots below are
 | `sampled20` | Best of 20 random uncovered points |
 | `maxcov` | Exact max coverage via uniform grid + lazy max-heap (same centers as brute force) |
 | `maxcov-any` | Max coverage allowing already-covered centers (greedy set cover) |
-| `farthest` | Gonzalez farthest-first until all points are within `d` (grid + lazy max-heap) |
+| `farthest` | Gonzalez farthest-first until all points are within `d` (grid + lazy max-heap; same traversal as Hopper started at index 0) |
+| `hopper` | Hopper (DeMeo & Berger 2020): exact Gonzalez with both metric triangle-inequality pruning rules over Voronoi cells (same centers as `farthest`) |
+| `treehopper`, `treehopper32` | Treehopper (DeMeo & Berger 2020): PC-tree median splits into `P = 8` or `32` leaves, farthest-first inside each leaf, hopping in the largest-radius leaf (centers not separated across leaves; designed for high-D sketching, evaluated here on 2D embeddings) |
 | `CLUSTERFUCKS-L`, `CLUSTERFUCKS-M` | Leftmost uncovered `p`, candidate within `delta = 0.5d` of `p + (d, 0)` (leftmost / max coverage) |
 | `CLUSTERFUCKS-M-p` | `CLUSTERFUCKS-M` restricted to candidates within `d` of `p` |
 | `CLUSTERFUCKS-AM` | Adaptive `delta = 2d sqrt(log(n)/n)`, offset `2d/3` |
@@ -28,7 +30,10 @@ Full tables are in [results/summary.md](results/summary.md). All plots below are
 | `random` | 1.619 | 1.547 | 2.2 / 0 | - | `n^0.88 d^-0.41` | 119 (0.58 ms) | 122 (0.96 ms) | 190 (0.67 ms) |
 | `sampled20` | 1.403 | 1.313 | 33.0 / 0 | - | `n^1.00 d^-0.44` | 114 (2.71 ms) | 115 (4.60 ms) | 179 (4.49 ms) |
 | `maxcov` | 1.347 | 1.261 | 929.7 / 0 | - | `n^2.09 d^1.93` | 110 (614.47 ms) | 114 (2,516.41 ms) | 160 (4,181.16 ms) |
-| `farthest` | 1.663 | 1.604 | 29.0 / 0 | - | `n^1.12 d^-0.39` | 120 (9.35 ms) | 123 (16.29 ms) | 177 (27.79 ms) |
+| `farthest` | 1.663 | 1.604 | 29.0 / 0 | - | `n^1.12 d^-0.39` | 120 (9.10 ms) | 123 (16.29 ms) | 177 (27.79 ms) |
+| `hopper` | 1.663 | 1.604 | 13.4 / 0 | - | `n^1.09 d^-0.41` | 120 (10.73 ms) | 123 (19.09 ms) | 177 (27.43 ms) |
+| `treehopper` (`P=8`) | - | - | 63.9 / 0 | 19% | `n^1.05 d^-1.32` | 153 (2.53 ms) | 166 (4.34 ms) | 221 (3.95 ms) |
+| `treehopper32` (`P=32`) | - | - | 18.4 / 0 | 52% | `n^1.05 d^-0.75` | 205 (2.21 ms) | 214 (3.75 ms) | 269 (2.53 ms) |
 | `CLUSTERFUCKS-L` | 1.464 | 1.409 | 10.8 / 0 | - | `n^1.06 d^-0.42` | 103 (2.94 ms) | 114 (5.31 ms) | 173 (3.68 ms) |
 | `CLUSTERFUCKS-M-p` | 1.299 | 1.227 | 232.2 / 0 | - | `n^1.66 d^0.55` | 100 (31.63 ms) | 105 (78.79 ms) | 162 (92.20 ms) |
 | `CLUSTERFUCKS-AM` | 1.503 | 1.412 | - | - | - | 125 | - | 184 |
@@ -38,15 +43,15 @@ Full tables are in [results/summary.md](results/summary.md). All plots below are
 | `centroid` | 1.211 | 1.149 | 7.2 / 0 | 63% | `n^1.02 d^-0.17` | 89 (2.92 ms) | 99 (5.28 ms) | 138 (3.81 ms) |
 | `centroid-best4` | 1.180 | 1.118 | 28.4 / 0 | 63% | `n^1.00 d^-0.16` | 87 (12.71 ms) | 91 (20.99 ms) | 134 (17.80 ms) |
 
-Timing rows use 10 repeats for single-pass fast methods and 3 repeats for `maxcov`, `CLUSTERFUCKS-M/M-p`, and `best4`. `CLUSTERFUCKS-W` and `centroid` share the same `Grid` implementation; `centroid` and `centroid-strip` produce identical center counts across all timing cells.
+Timing rows use 10 repeats for single-pass fast methods and 3 repeats for `maxcov`, `CLUSTERFUCKS-M/M-p`, and `best4`. `CLUSTERFUCKS-W` and `centroid` share the same `Grid` implementation; `centroid` vs `centroid-strip` and `hopper` vs `farthest` produce identical center counts across all timing cells. Hopper and Treehopper are metric-only, anytime algorithms built for high-dimensional (~100D) sketching and are evaluated here on the same 2D embeddings; Treehopper is omitted from LP/OPT, `k = 9`, and `usa13509` (`k = 2..30`) tables where `k` is near or below `P`.
 
 ### Peak RSS memory (standalone process, `/usr/bin/time -l`)
 
-| Dataset | `n` | `d` | `random` | `CLUSTERFUCKS-L` | `centroid` | `CLUSTERFUCKS-W` | `farthest` | `maxcov` |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `uniform` | 100,000 | 0.06 | 5.25 MB | 3.77 MB | 4.88 MB | 5.16 MB | 11.73 MB | 410.62 MB |
-| `uniform` | 300,000 | 0.015 | 12.55 MB | 7.81 MB | 11.42 MB | 11.80 MB | 28.02 MB | - |
-| `zheng68k_tsne` | 68,579 | 0.06 | 5.52 MB | 4.84 MB | 5.55 MB | 5.73 MB | 8.28 MB | 239.77 MB |
+| Dataset | `n` | `d` | `random` | `CLUSTERFUCKS-L` | `treehopper` | `centroid` | `CLUSTERFUCKS-W` | `farthest` | `hopper` | `maxcov` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `uniform` | 100,000 | 0.06 | 5.25 MB | 3.77 MB | 4.42 MB | 4.88 MB | 5.16 MB | 11.73 MB | 12.66 MB | 410.62 MB |
+| `uniform` | 300,000 | 0.015 | 12.55 MB | 7.81 MB | 9.81 MB | 11.42 MB | 11.80 MB | 28.02 MB | 32.28 MB | - |
+| `zheng68k_tsne` | 68,579 | 0.06 | 5.52 MB | 4.84 MB | 4.84 MB | 5.55 MB | 5.73 MB | 8.28 MB | 8.52 MB | 239.77 MB |
 
 ## Figures
 
@@ -59,11 +64,12 @@ Median runtime vs `centers / fewest found` on `pbmc68k_tsne`, held-out `zheng68k
 Centers selected from training coordinates only (no labels used during selection), evaluated on held-out 20% test cells by 1-NN label propagation from chosen centers. Sources: `results/bio_sketch.csv`, `results/bio_types.csv`, `results/bio_k8.csv`, `results/bio_umap_centers.csv`.
 
 - **`pbmc3k_umap`** (2,638 cells, 8 curated reference cell types, 20 stratified 80/20 splits; full-train 1-NN ceiling macro recall = 0.937; min inter-type margin `r_t = 0.089`, Megakaryocytes `r_t = 0.122`):
-  - At `d = 0.06`: `centroid` uses 38.7 centers (macro recall 0.917, accuracy 0.945, 0% rare miss rate) and `CLUSTERFUCKS-W` uses 38.2 centers (macro recall 0.934, accuracy 0.952, 0% rare miss rate), vs `maxcov` 47.5 centers (0.912) and `farthest` 55.1 centers (0.936).
+  - At `d = 0.06`: `centroid` uses 38.7 centers (macro recall 0.917, accuracy 0.945, 0% rare miss rate) and `CLUSTERFUCKS-W` uses 38.2 centers (macro recall 0.934, accuracy 0.952, 0% rare miss rate), vs `maxcov` 47.5 (0.912), `farthest`/Hopper 55.1 (0.936), and `treehopper` (`P = 8`) 67.3 (0.915).
   - `uniform-sample` at `k = 40`: macro recall 0.746, held-out radius 0.205 (vs 0.072-0.078), Megakaryocyte miss rate 78%, Dendritic miss rate 56%.
   - Matched `k = 8` (secondary partition check, `results/bio_k8.csv`): `farthest` radius 0.206 / ARI 0.806 / 7 of 8 types; `centroid` radius 0.173 / ARI 0.733 / 7 of 8 types; `CLUSTERFUCKS-W` radius 0.178 / ARI 0.682 / 6 of 8 types.
 - **`zheng68k_tsne`** (68,579 cells, 11 types, held-out unseen dataset, 10 stratified 80/20 splits; full-train 1-NN ceiling macro recall = 0.519; `CD34+` `r_t = 0.020`, `CD4+ T Helper2` `r_t = 0.004`):
-  - At `d = 0.03`: `centroid` uses 318.3 centers (macro recall 0.495, held-out radius 0.037, `CD34+` miss rate 0%), vs `uniform-sample` at `k = 384` (macro recall 0.464, held-out radius 0.115, `CD34+` miss rate 27%).
+  - At `d = 0.03`: `centroid` uses 318.3 centers (macro recall 0.495, held-out radius 0.037, `CD34+` miss rate 0%) and `CLUSTERFUCKS-W` uses 313.5 centers (0.455), vs `farthest`/Hopper 418.8 (0.487), `treehopper` 476.6 (0.481), and `uniform-sample` at `k = 384` (0.464, held-out radius 0.115, `CD34+` miss rate 27%).
+  - At matched `k`, all geometric covers have similar label-transfer macro recall; `centroid` and `CLUSTERFUCKS-W` achieve smaller covering radius at small `k` and 20-45% fewer centers at equal `d`, while `farthest`/Hopper retains rare types most reliably at extreme small `k`.
 
 ![Single-cell geometric sketching](results/plots/bio_sketching.png)
 

@@ -43,6 +43,11 @@ Result gridMaxCoverageR(const std::vector<Point>& pts, double d, bool anyCenter 
 Result sampledMaxCoverageR(const std::vector<Point>& pts, double d, int sample, std::mt19937& rng);
 Result farthestFirstR(const std::vector<Point>& pts, double d);            // Gonzalez until all within d
 Result farthestFirstGridR(const std::vector<Point>& pts, double d);        // same centers, grid + lazy heap
+// Hopper (DeMeo & Berger 2020): Gonzalez with metric triangle-inequality pruning over Voronoi cells.
+Result farthestFirstHopperR(const std::vector<Point>& pts, double d);
+// Treehopper (DeMeo & Berger 2020): median PC-tree partition into `parts` leaves,
+// farthest-first inside each leaf, hopping in the largest-radius leaf.
+Result treehopperR(const std::vector<Point>& pts, double d, int parts, std::mt19937& rng);
 
 // Shift-sweep (CLUSTERFUCKS-L / M): p = leftmost uncovered point,
 // q = p + (offsetRatio * d, 0), candidates = uncovered points within delta of q.

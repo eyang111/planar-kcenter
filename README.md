@@ -27,7 +27,9 @@ which allows already-covered centers).
 | `sampled20` | best of 20 random uncovered points |
 | `maxcov` | exact max coverage (grid + lazy heap; same centers as brute force) |
 | `maxcov-any` | max coverage allowing already-covered points (plain greedy set cover) |
-| `farthest` | Gonzalez farthest-first until all points are within `d` (grid + lazy heap) |
+| `farthest` | Gonzalez farthest-first until all points are within `d` (grid + lazy heap; same traversal as Hopper started at index 0) |
+| `hopper` | Hopper (DeMeo & Berger 2020): exact Gonzalez with metric triangle-inequality Voronoi pruning (timing comparison) |
+| `treehopper`, `treehopper32` | Treehopper (DeMeo & Berger 2020): PC-tree median splits into `P = 8` or `32` leaves + per-leaf farthest-first (timing and bio comparison) |
 | `CLUSTERFUCKS-L`, `CLUSTERFUCKS-M` | leftmost uncovered `p`, candidates within `delta` of `p + (d, 0)` (leftmost / max coverage) |
 | `CLUSTERFUCKS-M-p` | `CLUSTERFUCKS-M`, requiring the chosen center to cover `p` |
 | `CLUSTERFUCKS-AM` | adaptive `delta = 2d sqrt(log(n)/n)`, offset `2d/3` |

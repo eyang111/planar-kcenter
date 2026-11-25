@@ -28,6 +28,9 @@ COLORS = {
     "maxcov-any": "#ffbb78",
     "farthest": "#2ca02c",
     "farthest-scan": "#98df8a",
+    "hopper": "#006d2c",
+    "treehopper": "#a6761d",
+    "treehopper32": "#d95f02",
     "CLUSTERFUCKS-L": "#d62728",
     "CLUSTERFUCKS-M": "#8c564b",
     "CLUSTERFUCKS-M-p": "#e377c2",
@@ -408,28 +411,29 @@ tm = read("timing.csv")
 if tm:
     time_algs = [
         "random", "sampled20", "maxcov", "farthest", "farthest-scan",
+        "hopper", "treehopper", "treehopper32",
         "CLUSTERFUCKS-L", "CLUSTERFUCKS-M", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W11", "CLUSTERFUCKS-W",
         "centroid", "centroid-strip",
     ]
     d_vals = sorted({r["d"] for r in tm}, key=float)
-    fig, axes = plt.subplots(1, len(d_vals), figsize=(16, 4.3), sharey=False)
+    fig, axes = plt.subplots(1, len(d_vals), figsize=(16, 4.5), sharey=False)
     for ax, d in zip(axes, d_vals):
         for a in time_algs:
             pts = sorted((int(r["n"]), float(r["median_ms"]), float(r["q1_ms"]), float(r["q3_ms"]))
                          for r in tm if r["dataset"] == "uniform" and r["d"] == d and r["algorithm"] == a)
             if pts:
                 n, m, q1, q3 = map(np.array, zip(*pts))
-                ls = "--" if a in ("farthest-scan", "centroid-strip") else "-"
-                lw = 2.1 if a in ("centroid", "CLUSTERFUCKS-W", "maxcov") else 1.2
+                ls = "--" if a in ("farthest-scan", "centroid-strip", "hopper", "treehopper32") else "-"
+                lw = 2.1 if a in ("centroid", "CLUSTERFUCKS-W", "maxcov", "treehopper") else 1.2
                 ax.errorbar(n, m, yerr=[m - q1, q3 - m], marker="o", ms=3, lw=lw, capsize=2,
                             color=COLORS.get(a), label=a, ls=ls)
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_title(f"uniform, d = {d}")
         ax.set_xlabel("n"); ax.set_ylabel("median ms (IQR)")
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, ncol=6, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.01), frameon=False)
-    fig.suptitle("Runtime scaling on uniform [0, 1]^2 (n = 10k to 300k)", fontsize=11, y=1.07)
-    fig.tight_layout(rect=[0, 0, 1, 0.91])
+    fig.legend(handles, labels, ncol=5, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.03), frameon=False)
+    fig.suptitle("Runtime scaling on uniform [0, 1]^2 (n = 10k to 300k)", fontsize=11, y=1.10)
+    fig.tight_layout(rect=[0, 0, 1, 0.89])
     fig.savefig(OUT / "timing.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
 
@@ -510,12 +514,14 @@ if tm:
         ("uniform", "100000", "0.06"),
     ]
     sets = [s for s in sets if any((r["dataset"], r["n"], r["d"]) == s for r in tm)]
-    pareto_algs = ["random", "sampled20", "maxcov", "farthest", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W11", "CLUSTERFUCKS-W", "centroid"]
+    pareto_algs = ["random", "sampled20", "maxcov", "farthest", "hopper", "treehopper", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W11", "CLUSTERFUCKS-W", "centroid"]
     label_offsets = {
         "random": (6, 4, "left"),
         "sampled20": (6, 5, "left"),
         "CLUSTERFUCKS-L": (6, -10, "left"),
         "farthest": (6, 4, "left"),
+        "hopper": (-6, -11, "right"),
+        "treehopper": (6, 3, "left"),
         "CLUSTERFUCKS-M-p": (6, 4, "left"),
         "maxcov": (-6, 5, "right"),
         "CLUSTERFUCKS-W11": (0, 8, "center"),
@@ -555,7 +561,7 @@ if tm:
         xmin = min(t[0] for t in pts_p) * 0.55
         xmax = max(t[0] for t in pts_p) * 2.2
         ax.set_xlim(xmin, xmax)
-        ax.set_ylim(0.94, 1.56)
+        ax.set_ylim(0.94, 1.85)
         tag = " (held-out)" if name == "zheng68k_tsne" else ""
         ax.set_title(f"{name}{tag} (n={int(n):,}, d={d})", fontsize=9)
         ax.set_xlabel("median runtime (ms, log scale)")
@@ -606,10 +612,10 @@ bumap = read("bio_umap_centers.csv")
 if bio:
     bio_datasets = [
         ("pbmc3k_umap", "PBMC 3k UMAP (2,638 cells, 8 cell types, 20 stratified 80/20 splits)",
-         ["uniform-sample", "random", "farthest", "maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "centroid"],
+         ["uniform-sample", "random", "farthest", "treehopper", "maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "centroid"],
          "rarest1_hit", "Megakaryocytes (n=15, 0.57%)"),
         ("zheng68k_tsne", "Zheng 68k t-SNE (68,579 cells, 11 types, held-out, 10 splits)",
-         ["uniform-sample", "random", "farthest", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "centroid"],
+         ["uniform-sample", "random", "farthest", "treehopper", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "centroid"],
          "rarest2_hit", "CD34+ (n=277, 0.40%)"),
     ]
     bio_datasets = [x for x in bio_datasets if any(r["dataset"] == x[0] for r in bio)]

@@ -149,6 +149,9 @@ random 0.976, sampled20 0.935, maxcov 0.896, CLUSTERFUCKS-L 0.912, CLUSTERFUCKS-
 - maxcov: 929.7 point-dist evals/pt; time ~ n^2.09 d^1.93 (n >= 30k)
 - farthest: 29.0 point-dist evals/pt; time ~ n^1.12 d^-0.39 (n >= 30k)
 - farthest-scan: 218.5 point-dist evals/pt; time ~ n^1.02 d^-1.90 (n >= 30k)
+- hopper: 13.4 point-dist evals/pt; time ~ n^1.09 d^-0.41 (n >= 30k)
+- treehopper: 63.9 point-dist evals/pt, setup 19% of time; time ~ n^1.05 d^-1.32 (n >= 30k)
+- treehopper32: 18.4 point-dist evals/pt, setup 52% of time; time ~ n^1.05 d^-0.75 (n >= 30k)
 - CLUSTERFUCKS-L: 10.8 point-dist evals/pt; time ~ n^1.06 d^-0.42 (n >= 30k)
 - CLUSTERFUCKS-M: 389.8 point-dist evals/pt; time ~ n^1.72 d^0.65 (n >= 30k)
 - CLUSTERFUCKS-M-p: 232.2 point-dist evals/pt; time ~ n^1.66 d^0.55 (n >= 30k)
@@ -184,12 +187,14 @@ random 0.976, sampled20 0.935, maxcov 0.896, CLUSTERFUCKS-L 0.912, CLUSTERFUCKS-
 |---|---|---:|---:|---:|---:|---:|---:|
 | random | d=0.03 | 160.0 | 0.936 | 0.957 | 0.0490 | 0.00 | 0.00 |
 | farthest | d=0.03 | 158.0 | 0.930 | 0.952 | 0.0485 | 0.00 | 0.00 |
+| treehopper | d=0.03 | 178.6 | 0.949 | 0.964 | 0.0481 | 0.00 | 0.00 |
 | maxcov | d=0.03 | 133.5 | 0.933 | 0.959 | 0.0520 | 0.00 | 0.00 |
 | CLUSTERFUCKS-L | d=0.03 | 138.8 | 0.933 | 0.952 | 0.0527 | 0.00 | 0.00 |
 | CLUSTERFUCKS-W | d=0.03 | 114.5 | 0.936 | 0.943 | 0.0573 | 0.00 | 0.00 |
 | centroid | d=0.03 | 120.5 | 0.938 | 0.950 | 0.0544 | 0.00 | 0.00 |
 | random | d=0.06 | 50.1 | 0.923 | 0.952 | 0.0731 | 0.00 | 0.00 |
 | farthest | d=0.06 | 55.1 | 0.936 | 0.948 | 0.0666 | 0.00 | 0.00 |
+| treehopper | d=0.06 | 67.3 | 0.915 | 0.942 | 0.0629 | 0.00 | 0.00 |
 | maxcov | d=0.06 | 47.5 | 0.912 | 0.946 | 0.0722 | 0.00 | 0.00 |
 | CLUSTERFUCKS-L | d=0.06 | 46.1 | 0.915 | 0.919 | 0.0661 | 0.00 | 0.00 |
 | CLUSTERFUCKS-W | d=0.06 | 38.2 | 0.934 | 0.952 | 0.0784 | 0.00 | 0.00 |
@@ -207,11 +212,13 @@ random 0.976, sampled20 0.935, maxcov 0.896, CLUSTERFUCKS-L 0.912, CLUSTERFUCKS-
 |---|---|---:|---:|---:|---:|---:|---:|
 | random | d=0.03 | 433.4 | 0.492 | 0.575 | 0.0328 | 0.30 | 0.00 |
 | farthest | d=0.03 | 418.8 | 0.487 | 0.567 | 0.0313 | 0.10 | 0.00 |
+| treehopper | d=0.03 | 476.6 | 0.481 | 0.568 | 0.0320 | 0.40 | 0.00 |
 | CLUSTERFUCKS-L | d=0.03 | 371.4 | 0.487 | 0.572 | 0.0331 | 0.40 | 0.00 |
 | CLUSTERFUCKS-W | d=0.03 | 313.5 | 0.455 | 0.573 | 0.0388 | 0.80 | 0.30 |
 | centroid | d=0.03 | 318.3 | 0.495 | 0.575 | 0.0369 | 0.50 | 0.00 |
 | random | d=0.06 | 123.4 | 0.483 | 0.559 | 0.0605 | 0.60 | 0.00 |
 | farthest | d=0.06 | 122.3 | 0.446 | 0.556 | 0.0598 | 0.60 | 0.10 |
+| treehopper | d=0.06 | 156.6 | 0.451 | 0.559 | 0.0606 | 0.90 | 0.00 |
 | CLUSTERFUCKS-L | d=0.06 | 109.9 | 0.442 | 0.560 | 0.0594 | 0.90 | 0.30 |
 | CLUSTERFUCKS-W | d=0.06 | 95.1 | 0.411 | 0.556 | 0.0649 | 1.00 | 0.60 |
 | centroid | d=0.06 | 94.2 | 0.434 | 0.537 | 0.0649 | 0.90 | 0.10 |
@@ -256,3 +263,9 @@ random 0.976, sampled20 0.935, maxcov 0.896, CLUSTERFUCKS-L 0.912, CLUSTERFUCKS-
 | zheng68k_tsne | 68579 | 0.06 | CLUSTERFUCKS-W | 99 | 5.73 |
 | zheng68k_tsne | 68579 | 0.06 | centroid | 99 | 5.55 |
 | zheng68k_tsne | 68579 | 0.06 | maxcov | 114 | 239.77 |
+| uniform | 100000 | 0.06 | hopper | 205 | 12.66 |
+| uniform | 100000 | 0.06 | treehopper | 238 | 4.42 |
+| uniform | 300000 | 0.015 | hopper | 2742 | 32.28 |
+| uniform | 300000 | 0.015 | treehopper | 2975 | 9.81 |
+| zheng68k_tsne | 68579 | 0.06 | hopper | 123 | 8.52 |
+| zheng68k_tsne | 68579 | 0.06 | treehopper | 154 | 4.84 |

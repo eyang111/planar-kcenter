@@ -16,3 +16,9 @@ zheng68k_tsne,68579,0.06,CLUSTERFUCKS-L,114,4.84
 zheng68k_tsne,68579,0.06,CLUSTERFUCKS-W,99,5.73
 zheng68k_tsne,68579,0.06,centroid,99,5.55
 zheng68k_tsne,68579,0.06,maxcov,114,239.77
+uniform,100000,0.06,hopper,205,12.66
+uniform,100000,0.06,treehopper,238,4.42
+uniform,300000,0.015,hopper,2742,32.28
+uniform,300000,0.015,treehopper,2975,9.81
+zheng68k_tsne,68579,0.06,hopper,123,8.52
+zheng68k_tsne,68579,0.06,treehopper,154,4.84

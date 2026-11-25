@@ -523,6 +523,108 @@ Result farthestFirstGridR(const vector<Point>& pts, double d) {
     return res;
 }
 
+Result farthestFirstHopperR(const vector<Point>& pts, double d) {
+    // Hopper (DeMeo & Berger 2020): exact Gonzalez with both triangle-inequality
+    // pruning rules over Voronoi cells (same centers as farthestFirstR).
+    Result res;
+    int n = (int)pts.size();
+    if (n == 0) return res;
+    const double slack = 1.0 - 1e-12;
+    vector<double> mind(n);
+    vector<vector<int>> cell(1);
+    priority_queue<pair<double, int>> heap;
+    res.centers.push_back(0);
+    cell[0].reserve(n);
+    for (int i = 0; i < n; ++i) {
+        ++res.dists;
+        mind[i] = dist2(pts[i], pts[0]);
+        cell[0].push_back(i);
+        heap.push({mind[i], -i});
+    }
+    while (true) {
+        while (heap.top().first != mind[-heap.top().second]) heap.pop();
+        double r = heap.top().first;
+        if (r <= d * d) break;
+        int c = -heap.top().second;
+        vector<int> mine;
+        for (size_t s = 0; s < cell.size(); ++s) {
+            ++res.dists;
+            double D = dist2(pts[res.centers[s]], pts[c]);
+            if (D * slack > 4.0 * r) continue;          // rule 2: d(s, c) >= 2r -> cell(s) unchanged
+            size_t keep = 0;
+            for (int i : cell[s]) {
+                bool moved = false;
+                if (4.0 * mind[i] >= D * slack) {       // rule 1: needs d(i, s) >= d(s, c) / 2
+                    ++res.dists;
+                    double e = dist2(pts[i], pts[c]);
+                    if (e < mind[i]) { mind[i] = e; heap.push({e, -i}); mine.push_back(i); moved = true; }
+                }
+                if (!moved) cell[s][keep++] = i;
+            }
+            cell[s].resize(keep);
+        }
+        res.centers.push_back(c);
+        cell.push_back(std::move(mine));
+    }
+    return res;
+}
+
+Result treehopperR(const vector<Point>& pts, double d, int parts, mt19937& rng) {
+    // Treehopper (DeMeo & Berger 2020): median cuts along the leading principal
+    // component until there are `parts` leaves, farthest-first inside each leaf,
+    // always hopping in the leaf with the largest radius.
+    Result res;
+    int n = (int)pts.size();
+    if (n == 0) return res;
+    auto t0 = chrono::steady_clock::now();
+    vector<int> idx(n);
+    iota(idx.begin(), idx.end(), 0);
+    vector<pair<int, int>> leaf = {{0, n}};
+    while ((int)leaf.size() < parts) {
+        auto it = max_element(leaf.begin(), leaf.end(),
+                              [](auto& a, auto& b) { return a.second - a.first < b.second - b.first; });
+        auto [b, e] = *it;
+        if (e - b < 2) break;
+        double mx = 0, my = 0, sxx = 0, sxy = 0, syy = 0;
+        for (int i = b; i < e; ++i) { mx += pts[idx[i]].x; my += pts[idx[i]].y; }
+        mx /= e - b; my /= e - b;
+        for (int i = b; i < e; ++i) {
+            double x = pts[idx[i]].x - mx, y = pts[idx[i]].y - my;
+            sxx += x * x; sxy += x * y; syy += y * y;
+        }
+        double th = 0.5 * atan2(2.0 * sxy, sxx - syy), ux = cos(th), uy = sin(th);
+        int m = b + (e - b) / 2;
+        nth_element(idx.begin() + b, idx.begin() + m, idx.begin() + e,
+                    [&](int i, int j) { return pts[i].x * ux + pts[i].y * uy < pts[j].x * ux + pts[j].y * uy; });
+        *it = {b, m};
+        leaf.push_back({m, e});
+    }
+    res.setupMs = chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count();
+
+    vector<double> mind(n, numeric_limits<double>::infinity());
+    priority_queue<tuple<double, int, int>> heap;
+    auto hop = [&](int L, int c) {
+        res.centers.push_back(c);
+        mind[c] = 0.0;
+        int far = c;
+        for (int i = leaf[L].first; i < leaf[L].second; ++i) {
+            int j = idx[i];
+            ++res.dists;
+            mind[j] = min(mind[j], dist2(pts[j], pts[c]));
+            if (mind[j] > mind[far]) far = j;
+        }
+        heap.push({mind[far], L, far});
+    };
+    for (int L = 0; L < (int)leaf.size(); ++L)
+        hop(L, idx[uniformInt(leaf[L].first, leaf[L].second - 1, rng)]);
+    while (get<0>(heap.top()) > d * d) {
+        auto [r, L, far] = heap.top();
+        heap.pop();
+        hop(L, far);
+    }
+    return res;
+}
+
 vector<int> farthestFirstK(const vector<Point>& pts, int k, double* radius) {
     vector<int> centers;
     int n = (int)pts.size();

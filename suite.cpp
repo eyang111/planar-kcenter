@@ -219,6 +219,9 @@ map<string, Algo> algorithms() {
         {"maxcov", [](auto& p, double d) { return gridMaxCoverageR(p, d); }},
         {"farthest", [](auto& p, double d) { return farthestFirstGridR(p, d); }},
         {"farthest-scan", [](auto& p, double d) { return farthestFirstR(p, d); }},
+        {"hopper", [](auto& p, double d) { return farthestFirstHopperR(p, d); }},
+        {"treehopper", [=](auto& p, double d) { return treehopperR(p, d, cfg.value("treehopper_parts", 8), algRng); }},
+        {"treehopper32", [](auto& p, double d) { return treehopperR(p, d, 32, algRng); }},
         {"maxcov-any", [](auto& p, double d) { return gridMaxCoverageR(p, d, true); }},
         {"CLUSTERFUCKS-L", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, false, false); }},
         {"CLUSTERFUCKS-M", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, false); }},
@@ -242,7 +245,8 @@ map<string, Algo> algorithms() {
 // Ablations only run where they answer a question: the slow versions of
 // farthest-first and centroid only in timing, the extra variants only in main.
 bool runs(const string& name, const string& mode) {
-    if (name == "farthest-scan" || name == "centroid-strip") return mode == "timing";
+    if (name == "farthest-scan" || name == "centroid-strip" || name == "hopper" ||
+        name == "treehopper" || name == "treehopper32") return mode == "timing";
     if (name == "maxcov-any" || name == "centroid-g1" || name == "centroid-g2" || name == "CLUSTERFUCKS-AM") return mode == "main";
     if (name == "CLUSTERFUCKS-W11") return mode == "main" || mode == "timing";
     return true;
@@ -595,12 +599,12 @@ void modeBio() {
         {"pbmc3k_umap", "data/pbmc3k_umap_labels.csv", 20,
          {0.015, 0.02, 0.025, 0.03, 0.038, 0.048, 0.06, 0.075, 0.095, 0.12, 0.15, 0.19, 0.24},
          {8, 12, 16, 24, 32, 40, 50, 64, 96, 128, 192, 256, 384},
-         {"random", "maxcov", "farthest", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
+         {"random", "maxcov", "farthest", "treehopper", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
          0.06, 36},
         {"zheng68k_tsne", "data/zheng68k_tsne_labels.csv", 10,
          {0.02, 0.03, 0.045, 0.06, 0.085, 0.12, 0.17, 0.22},
          {16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768},
-         {"random", "farthest", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
+         {"random", "farthest", "treehopper", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
          0.06, 85}
     };
 
