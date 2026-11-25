@@ -314,3 +314,108 @@ int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta) {
 
     return clusters;
 }
+
+
+int CLUSTERFUCKS_AM(const vector<Point>& points, double d, double c) {
+    if (d <= 0 || c <= 0)
+        throw invalid_argument("d and c must be positive");
+
+    int n = (int)points.size();
+    if (n == 0) return 0;
+
+    double d2 = d * d;
+    double delta = c * d * sqrt(log(n) / n);
+    double delta2 = delta * delta;
+
+    vector<bool> uncovered(n, true);
+    int remaining = n, clusters = 0;
+
+    // Sort indices lexicographically.
+    vector<int> order(n);
+    iota(order.begin(), order.end(), 0);
+
+    sort(order.begin(), order.end(), [&](int i, int j) {
+        if (points[i].x != points[j].x)
+            return points[i].x < points[j].x;
+        return points[i].y < points[j].y;
+    });
+
+    int first = 0;
+
+    while (remaining > 0) {
+        // Find leftmost uncovered point p.
+        while (first < n && !uncovered[order[first]])
+            ++first;
+
+        int p = order[first];
+
+        // Shift q toward the expected cluster center.
+        Point q = {points[p].x + (2.0 / 3.0) * d,
+                   points[p].y};
+
+        int center = p;  // Fallback if no candidate exists.
+        int bestCoverage = -1;
+
+        // Binary-search to the left boundary of B(q, delta).
+        auto start = lower_bound(
+            order.begin(), order.end(),
+            q.x - delta,
+            [&](int i, double x) {
+                return points[i].x < x;
+            }
+        );
+
+        // Evaluate uncovered candidates inside B(q, delta).
+        for (auto it = start; it != order.end(); ++it) {
+            int i = *it;
+
+            if (points[i].x > q.x + delta)
+                break;
+
+            if (!uncovered[i] || dist2(points[i], q) > delta2)
+                continue;
+
+            // Count uncovered points covered by candidate i.
+            int coverage = 0;
+
+            for (int j = 0; j < n; ++j) {
+                if (uncovered[j] &&
+                    dist2(points[i], points[j]) <= d2) {
+                    ++coverage;
+                }
+            }
+
+            if (coverage > bestCoverage) {
+                bestCoverage = coverage;
+                center = i;
+            }
+        }
+
+        // Cover all points within distance d of the chosen center.
+        const Point& chosen = points[center];
+
+        auto coverStart = lower_bound(
+            order.begin(), order.end(),
+            chosen.x - d,
+            [&](int i, double x) {
+                return points[i].x < x;
+            }
+        );
+
+        for (auto it = coverStart; it != order.end(); ++it) {
+            int i = *it;
+
+            if (points[i].x > chosen.x + d)
+                break;
+
+            if (uncovered[i] && dist2(points[i], chosen) <= d2) {
+                uncovered[i] = false;
+                --remaining;
+            }
+        }
+
+        ++clusters;
+    }
+
+    return clusters;
+}
