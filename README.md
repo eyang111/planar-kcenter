@@ -103,3 +103,83 @@ targets write to `results/bio_panel/wrapper` by default, separate from the histo
 eight-embedding outputs. Each phase-profile row is one radius trial from an instrumented run
 outside the timed samples. Construction-level top-up time, added-center counts, and
 duplicate-trial counts appear on its first row.
+
+### Label-informed planar scValue baseline
+
+The scValue comparisons use the same cached planar inputs, normalization,
+and saved 80/20 splits as the geometric panel. The C++ exporter reuses
+`bioPanelSplit`. Python passes only the training coordinates and training
+cell-type labels to the official selector. The full normalized embedding
+and held-out labels are used after selection for evaluation. The geometric
+methods use no labels during selection.
+
+Use the official [scValue source](https://github.com/LHBCB/scvalue) at commit
+`bcb4f13dc7d030cb44e52d136d866200af47c18e`. The benchmark uses normalized
+2D coordinates through `use_rep="X"`, 100 trees, inverse-CV type allocation,
+full binning, and seed `20260 + split`. Timings include construction of the
+training AnnData, model fit, out-of-bag scoring, and selection. They use five
+repeats after one warm-up, with the official multithreaded random forest.
+The local run used Python 3.14, pandas 3.1.1, scikit-learn 1.9.1, and AnnData
+0.13.4. It imported the pinned source directly because the package metadata
+sets upper bounds on pandas and AnnData below those installed versions.
+The runner and report require AnnData, NumPy, pandas, SciPy, scikit-learn,
+and Matplotlib in the project Python environment.
+
+```sh
+make build/suite
+./build/suite bio-panel-inputs data /tmp/scvalue-panel-inputs
+git clone https://github.com/LHBCB/scvalue /tmp/scvalue
+git -C /tmp/scvalue checkout bcb4f13dc7d030cb44e52d136d866200af47c18e
+.venv/bin/python bio_scvalue.py /tmp/scvalue-panel-inputs --source /tmp/scvalue
+.venv/bin/python report_bio_scvalue.py /tmp/scvalue-panel-inputs
+```
+
+For a fresh timing comparison, run the coarse, adaptive, and wrapper
+drivers into a new output directory, sequentially to avoid timing
+contention. Run `bio_scvalue.py` with a new `--out` directory as well,
+since it resumes existing measurements by split and budget. Pass the
+fresh driver directory as `--panel-results` and the fresh scValue
+directory as `--out` to the reporter. After collecting the small-budget
+runs below, pass `--verify-against results/bio_panel --png` to compare
+the ordered sketches and geometric metrics with the saved panel and
+render PNG versions of the main figures.
+
+The [verified scValue rerun](results/bio_panel/scvalue/rerun) contains the
+current eight-embedding figures and their source runs. The earlier raw CSVs
+remain available for `--verify-against results/bio_panel`.
+
+To reproduce the exploratory `k = 8, 16` comparison, use the same C++ panel
+driver with a temporary config so the main runs stay intact. Keep the coarse
+matched-budget radius schedule in `budget_radii`, skip fixed-radius runs,
+and use one timing repeat after warm-up for both sets of methods.
+
+```sh
+project_dir="$PWD"
+scvalue_small_dir="$(mktemp -d)"
+python3 - "$scvalue_small_dir/config.json" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+config = json.loads(Path("config.json").read_text())
+panel = config["suite"]["bio_panel"]
+panel["budget_radii"] = panel.get("budget_radii", panel["radii"])
+panel.update(radii=[], budgets=[8, 16], timing_repeats=1)
+Path(sys.argv[1]).write_text(json.dumps(config))
+PY
+(cd "$scvalue_small_dir" && "$project_dir/build/suite" bio-panel "$project_dir/data" "$scvalue_small_dir")
+cp "$scvalue_small_dir/am_comparison_runs.csv" results/bio_panel/scvalue/small_geometric_runs.csv
+.venv/bin/python bio_scvalue.py /tmp/scvalue-panel-inputs --source /tmp/scvalue --budgets 8 16 --repeats 1
+.venv/bin/python report_bio_scvalue.py /tmp/scvalue-panel-inputs
+```
+
+The scorer does not fill short sketches. It records incompatible budgets in
+`unsupported_budgets.csv`. The report reuses saved representatives for the
+coarse, adaptive, and optimized protocols and keeps their timing comparisons
+separate. Gini follows Huang et al.'s sorted, epsilon-adjusted formula on
+sketch cell-type proportions, including zeros for missing types. Rare-type
+preservation is the fraction of the two least abundant types that appear in
+the sketch for each embedding. The older runs without representative IDs
+cannot be rescored. The whole-dataset embeddings make label transfer
+transductive. This planar adaptation tests one part of the paper's
+high-dimensional benchmark. [Figures and findings](RESULTS.md#label-informed-scvalue-baseline)

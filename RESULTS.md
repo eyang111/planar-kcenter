@@ -81,23 +81,25 @@ Hopper remains one of the leading geometric sketching methods for single-cell da
 
 Across eight planar single-cell embeddings and three sketch budgets, CLUSTERFUCKS-L achieves a 5.73% reduction in Hausdorff distance and a 2.28× speedup over native fixed-budget Hopper, averaging the relative improvements equally across settings. It Pareto-dominates Hopper in 20 of 24 evaluated settings and lies on the overall Pareto frontier in 23 of 24 settings. CLUSTERFUCKS-AM also Pareto-dominates Hopper in 19 of 24 settings. Treehopper remains faster but generally achieves weaker geometric coverage. [Full fixed-budget analysis](results/bio_panel/wrapper/wrapper_algorithm_analysis.md)
 
+The rerun reproduced the geometric sketches and their quality metrics exactly. L still improves Hausdorff distance by 5.73%, dominates Hopper in 20/24 settings, and appears on the frontier in 23/24. AM still dominates Hopper in 19/24. The newly measured mean speedups over Hopper are 2.43× for L and 1.46× for AM, compared with 2.28× and 1.42× in the saved run. [Saved versus rerun comparisons](results/bio_panel/scvalue/rerun/rerun_historical_claims.csv)
+
 In conclusion, not only did the baselines get clusterfucked, but so did the state of the art.
 
 #### Hausdorff–runtime Pareto frontiers
 
-The three figures below compare the optimized heuristics with native fixed-budget Hopper and Treehopper at `k = 32, 64, 128`. Each point averages five splits for one embedding.
+The three figures below compare the optimized heuristics, native fixed-budget Hopper and Treehopper, and label-informed scValue at `k = 32, 64, 128`. Each point averages five splits for one embedding using the fresh construction timings.
 
-![Hausdorff distance versus sketch construction runtime at k = 32](results/bio_panel/wrapper/hausdorff_runtime_pareto_k32.png)
+![Hausdorff distance versus sketch construction runtime at k = 32](results/bio_panel/scvalue/rerun/optimized_hausdorff_distance_runtime_k32.png)
 
-[Vector PDF for k = 32](results/bio_panel/wrapper/hausdorff_runtime_pareto_k32.pdf)
+[Vector PDF for k = 32](results/bio_panel/scvalue/rerun/optimized_hausdorff_distance_runtime_k32.pdf)
 
-![Hausdorff distance versus sketch construction runtime at k = 64](results/bio_panel/wrapper/hausdorff_runtime_pareto_k64.png)
+![Hausdorff distance versus sketch construction runtime at k = 64](results/bio_panel/scvalue/rerun/optimized_hausdorff_distance_runtime_k64.png)
 
-[Vector PDF for k = 64](results/bio_panel/wrapper/hausdorff_runtime_pareto_k64.pdf)
+[Vector PDF for k = 64](results/bio_panel/scvalue/rerun/optimized_hausdorff_distance_runtime_k64.pdf)
 
-![Hausdorff distance versus sketch construction runtime at k = 128](results/bio_panel/wrapper/hausdorff_runtime_pareto.png)
+![Hausdorff distance versus sketch construction runtime at k = 128](results/bio_panel/scvalue/rerun/optimized_hausdorff_distance_runtime_k128.png)
 
-[Vector PDF for k = 128](results/bio_panel/wrapper/hausdorff_runtime_pareto.pdf)
+[Vector PDF for k = 128](results/bio_panel/scvalue/rerun/optimized_hausdorff_distance_runtime_k128.pdf)
 
 ### Additional single-cell results for the paper
 
@@ -107,29 +109,65 @@ Across eight planar single-cell embeddings, we select sketch representatives fro
 
 As the input radius increases from `d = 0.03` to `0.12`, CLUSTERFUCKS-L goes from 148.35 to 16.00 centers on average, and mean held-out macro recall falls from 69.77% to 60.11%. At `d = 0.06`, L uses fewer centers than Hopper on all eight embeddings, with a 17.03% reduction in center count and a 4.45× speedup, averaging the relative improvements equally across embeddings. Its mean macro recall is 0.74 percentage points higher. Centroid reduces the center count by 28.80% with a 2.83× speedup over Hopper. Treehopper is 8.30× faster than Hopper at this radius and uses 33.99% more centers. [Fixed-radius measurements](results/bio_panel/am_comparison_runs.csv)
 
-![Fixed-radius macro recall versus mean center count](results/bio_panel/fixed_radius.png)
+The fixed-radius rerun recovered the same center counts and recall. At `d = 0.06`, the newly measured speedups over Hopper were 4.55× for L, 2.96× for centroid, and 6.53× for Treehopper.
 
-![Mean center count versus input radius](results/bio_panel/centers_vs_input_radius.png)
+The label-transfer figure shows the radius-based methods at their observed sketch sizes and scValue at its tested budgets. The input-radius figures compare methods that accept a radius.
 
-![Relative center count versus construction runtime at d = 0.06](results/bio_panel/quality_runtime_pareto.png)
+![Macro recall versus mean center count, including fixed-budget scValue](results/bio_panel/scvalue/rerun/fixed_radius_and_scvalue_macro_recall.png)
 
-[Vector PDFs for macro recall](results/bio_panel/fixed_radius.pdf) · [Center count](results/bio_panel/centers_vs_input_radius.pdf) · [Runtime](results/bio_panel/quality_runtime_pareto.pdf)
+![Mean center count versus input radius](results/bio_panel/scvalue/rerun/centers_vs_input_radius.png)
+
+![Relative center count versus construction runtime at d = 0.06](results/bio_panel/scvalue/rerun/quality_runtime_pareto.png)
+
+[Vector PDFs for macro recall](results/bio_panel/scvalue/rerun/fixed_radius_and_scvalue_macro_recall.pdf) · [Center count](results/bio_panel/scvalue/rerun/centers_vs_input_radius.pdf) · [Runtime](results/bio_panel/scvalue/rerun/quality_runtime_pareto.pdf)
 
 #### Matched-budget label transfer and geometric coverage
 
-CLUSTERFUCKS-AM achieves the highest mean macro recall at all three budgets. At `k = 32`, it reaches 66.07% compared with Hopper's 62.11%. By `k = 128`, both round to 70.4%.
+In the coarse-radius label-free comparison, CLUSTERFUCKS-AM achieves the highest mean macro recall at all three budgets. At `k = 32`, it reaches 66.07% compared with Hopper's 62.11%. By `k = 128`, both round to 70.4%.
 
 In conclusion, averaging held-out macro recall equally across all three budgets and eight embeddings, CLUSTERFUCKS-AM fucks up the least (68.53%), while Treehopper fucks up the most (66.45%).
 
 The lowest mean Hausdorff distance goes to CLUSTERFUCKS-L at `k = 32` (0.07444), centroid at `k = 64` (0.05020), and Hopper at `k = 128` (0.03589). L is close behind Hopper at `k = 128` (0.03594). Because the matched-budget wrapper in `bio-panel` searches only three coarse radii (`[0.03, 0.06, 0.12]`) before filling remaining centers with Gonzalez top-up, tighter covers like `centroid` and `CLUSTERFUCKS-W` average only 59.2/128 native centers at `k = 128` (compared with 69.1 for L and 78.6 for AM); `bio-panel-adaptive` adds adaptive radius bracketing and bisection to eliminate this coarse-grid top-up gap while keeping early `k+1` cutoff and workspace reuse (e.g., on `zheng68k_tsne` at `k = 128`, `centroid` rises from 99/128 native centers and -0.1% vs Hopper to 126/128 native centers and +13.6% Hausdorff improvement at 1.57× speedup). AM leads on mean recall while the coverage leader changes with the sketch size. [Matched-budget measurements](results/bio_panel/am_comparison_runs.csv) · [Per-embedding analysis](results/bio_panel/wrapper/wrapper_algorithm_analysis.md)
 
-![Macro recall versus matched sketch size](results/bio_panel/matched_k.png)
+![Macro recall versus matched sketch size, including scValue](results/bio_panel/scvalue/rerun/coarse_macro_recall_vs_k.png)
 
-![Hausdorff distance versus matched sketch size](results/bio_panel/achieved_radius_vs_budget.png)
+![Hausdorff distance versus matched sketch size, including scValue](results/bio_panel/scvalue/rerun/coarse_hausdorff_distance_vs_k.png)
 
-[Vector PDFs for macro recall](results/bio_panel/matched_k.pdf) · [Hausdorff distance](results/bio_panel/achieved_radius_vs_budget.pdf)
+[Vector PDFs for macro recall](results/bio_panel/scvalue/rerun/coarse_macro_recall_vs_k.pdf) · [Hausdorff distance](results/bio_panel/scvalue/rerun/coarse_hausdorff_distance_vs_k.pdf)
 
-The separate biological-panel timing rerun at `k = 128` is also available. [PNG](results/bio_panel/hausdorff_runtime_pareto.png) · [Vector PDF](results/bio_panel/hausdorff_runtime_pareto.pdf)
+The earlier `k = 128` timing protocol is recorded in the original [run CSV](results/bio_panel/hausdorff_runtime_runs.csv) and [summary](results/bio_panel/hausdorff_runtime_summary.csv).
+
+#### Label-informed scValue baseline
+
+We reran Huang et al.'s official scValue selector and the geometric methods on the same eight as-supplied embeddings and five saved stratified 80/20 splits. This adaptation uses the normalized 2D training coordinates and their cell-type labels. The geometric methods select without annotations. Held-out cells and labels enter only at evaluation, although the embeddings themselves were made using the whole dataset. All 120 main scValue sketches and all 80 small-budget sketches returned exactly the requested number of distinct training representatives. Across the coarse, adaptive, wrapper, and small-budget runs, all saved representative orders and quality metrics reproduced, including the derived Gini and rare-type preservation results. [Rerun verification](results/bio_panel/scvalue/rerun/rerun_verification.csv) · [Implementation and reproducibility](README.md#label-informed-planar-scvalue-baseline)
+
+The table uses the coarse radius schedule for AM, which gives the same sketches as the optimized wrapper in this comparison. Each entry averages the five splits within an embedding, then weights the eight embeddings equally. Each runtime is the mean of the per-split construction-time medians.
+
+| Budget | Macro recall, scValue / AM | Accuracy, scValue / AM | Hausdorff distance, scValue / AM | Gini, scValue / AM | Selection ms, scValue / AM |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 32 | 66.32% / 66.07% | 78.08% / 76.85% | 0.2304 / 0.0774 | 0.4332 / 0.4687 | 470.61 / 4.90 |
+| 64 | 70.01% / 69.11% | 79.85% / 78.82% | 0.1420 / 0.0512 | 0.4364 / 0.4778 | 468.92 / 6.51 |
+| 128 | 71.21% / 70.41% | 80.09% / 80.07% | 0.1036 / 0.0361 | 0.4332 / 0.5019 | 473.05 / 6.94 |
+
+- **Label transfer.** scValue leads coarse and optimized macro recall at all three budgets and averages 69.18% versus AM's 68.53%. It beats coarse AM in 4, 4, and 6 of the 8 embeddings, with one tie at 32. Enteroendocrine gains 7.62–9.20 percentage points across budgets. PBMC3k UMAP loses 7.70 points at 32 and Muraro loses 7.74 at 128. In the adaptive comparison, centroid-best4 leads at 32 and scValue leads at 64 and 128. AM's result above describes the original label-free panel.
+- **Coverage and runtime.** scValue has the largest mean full-embedding Hausdorff distance at every main budget, 2.8–3.0× coarse AM by the ratio of means. Native Hopper, native Treehopper, and AM each dominate scValue on Hausdorff distance and construction time in all 24 embedding–budget settings in all three comparisons. scValue takes 68–96× as long as coarse AM. Construction time includes AnnData preparation, random-forest training, out-of-bag scoring, and selection. The official multithreaded forest and the C++ methods ran in sequential batches on the same machine.
+- **Composition and rare types.** scValue has the lowest mean Gini at each main budget across all three comparisons. The underlying statistic uses zero counts for types absent from the sketch and measures evenness. Across embeddings and the three budgets, scValue represents 60.8% of the two least abundant types per embedding, versus 68.8% for coarse CLUSTERFUCKS-W-best4 and 70.0% for adaptive CLUSTERFUCKS-L, the respective leaders. In the optimized comparison, scValue outright wins Gini in 14/24 settings and ties for best rare-type preservation in 10/24, with zero outright rare-type wins. Per-type recall and selected counts are available separately.
+- **Joint Pareto frontier.** With lower Hausdorff distance and runtime and higher macro recall, Treehopper is nondominated in 24/24 settings, CLUSTERFUCKS-L in 23/24, and scValue in 10/24 in each protocol. scValue is on the Gini–runtime frontier in 14/24 settings and on the Hausdorff–runtime frontier in 0/24. [All frontier and dominance counts](results/bio_panel/scvalue/rerun/frontier_counts.csv) · [Pairwise dominance versus scValue](results/bio_panel/scvalue/rerun/dominance_counts.csv)
+- **Very small budgets.** scValue reaches 53.10% macro recall at `k = 8`, behind CLUSTERFUCKS-L at 53.94%, and 61.27% at `k = 16`, behind AM at 62.14% and centroid-best4 at 61.44%. Its accuracy exceeds AM's by 11.06 and 3.32 percentage points, respectively. It represents 12.5% and 30.0% of the two rarest types, versus 37.5% and 56.3% for AM. [Small-budget recall](results/bio_panel/scvalue/rerun/small-coarse_macro_recall_vs_k.pdf) · [Small-budget rare-type preservation](results/bio_panel/scvalue/rerun/small-coarse_rare_preservation_vs_k.pdf)
+
+![Gini coefficient versus matched sketch size](results/bio_panel/scvalue/rerun/coarse_gini_vs_k.png)
+
+![Rare-type preservation versus matched sketch size](results/bio_panel/scvalue/rerun/coarse_rare_preservation_vs_k.png)
+
+| Plot | Coarse wrapper | Adaptive wrapper | Optimized wrapper |
+| --- | --- | --- | --- |
+| Hausdorff–runtime | [32](results/bio_panel/scvalue/rerun/coarse_hausdorff_distance_runtime_k32.pdf) · [64](results/bio_panel/scvalue/rerun/coarse_hausdorff_distance_runtime_k64.pdf) · [128](results/bio_panel/scvalue/rerun/coarse_hausdorff_distance_runtime_k128.pdf) | [32](results/bio_panel/scvalue/rerun/adaptive_hausdorff_distance_runtime_k32.pdf) · [64](results/bio_panel/scvalue/rerun/adaptive_hausdorff_distance_runtime_k64.pdf) · [128](results/bio_panel/scvalue/rerun/adaptive_hausdorff_distance_runtime_k128.pdf) | [32](results/bio_panel/scvalue/rerun/optimized_hausdorff_distance_runtime_k32.pdf) · [64](results/bio_panel/scvalue/rerun/optimized_hausdorff_distance_runtime_k64.pdf) · [128](results/bio_panel/scvalue/rerun/optimized_hausdorff_distance_runtime_k128.pdf) |
+| Gini–runtime | [32](results/bio_panel/scvalue/rerun/coarse_gini_runtime_k32.pdf) · [64](results/bio_panel/scvalue/rerun/coarse_gini_runtime_k64.pdf) · [128](results/bio_panel/scvalue/rerun/coarse_gini_runtime_k128.pdf) | [32](results/bio_panel/scvalue/rerun/adaptive_gini_runtime_k32.pdf) · [64](results/bio_panel/scvalue/rerun/adaptive_gini_runtime_k64.pdf) · [128](results/bio_panel/scvalue/rerun/adaptive_gini_runtime_k128.pdf) | [32](results/bio_panel/scvalue/rerun/optimized_gini_runtime_k32.pdf) · [64](results/bio_panel/scvalue/rerun/optimized_gini_runtime_k64.pdf) · [128](results/bio_panel/scvalue/rerun/optimized_gini_runtime_k128.pdf) |
+| Metrics versus budget | [Recall](results/bio_panel/scvalue/rerun/coarse_macro_recall_vs_k.pdf) · [Hausdorff](results/bio_panel/scvalue/rerun/coarse_hausdorff_distance_vs_k.pdf) · [Gini](results/bio_panel/scvalue/rerun/coarse_gini_vs_k.pdf) · [Rare types](results/bio_panel/scvalue/rerun/coarse_rare_preservation_vs_k.pdf) | [Recall](results/bio_panel/scvalue/rerun/adaptive_macro_recall_vs_k.pdf) · [Hausdorff](results/bio_panel/scvalue/rerun/adaptive_hausdorff_distance_vs_k.pdf) · [Gini](results/bio_panel/scvalue/rerun/adaptive_gini_vs_k.pdf) · [Rare types](results/bio_panel/scvalue/rerun/adaptive_rare_preservation_vs_k.pdf) | [Recall](results/bio_panel/scvalue/rerun/optimized_macro_recall_vs_k.pdf) · [Hausdorff](results/bio_panel/scvalue/rerun/optimized_hausdorff_distance_vs_k.pdf) · [Gini](results/bio_panel/scvalue/rerun/optimized_gini_vs_k.pdf) · [Rare types](results/bio_panel/scvalue/rerun/optimized_rare_preservation_vs_k.pdf) |
+
+The fixed-radius comparison plots each geometric method at the mean center count achieved at each input radius and scValue at its tested budgets. The paired table includes all 87 existing exact-size coincidences, matched within each split. scValue has no point on the input-radius or fixed-radius runtime frontier plots. [Recall versus center count](results/bio_panel/scvalue/rerun/fixed_radius_and_scvalue_macro_recall.pdf) · [Hausdorff distance versus center count](results/bio_panel/scvalue/rerun/fixed_radius_and_scvalue_hausdorff_distance.pdf) · [Exact-size comparisons](results/bio_panel/scvalue/rerun/fixed_radius_exact_size_matches.csv)
+
+[Method rankings by budget and overall](results/bio_panel/scvalue/rerun/rankings.csv) · [Per-embedding means and frontier membership](results/bio_panel/scvalue/rerun/per_embedding.csv) · [Paired split differences](results/bio_panel/scvalue/rerun/paired_splits.csv) · [Mean and SD of paired differences](results/bio_panel/scvalue/rerun/paired_summary.csv) · [Per-cell-type recall and counts](results/bio_panel/scvalue/rerun/per_type.csv)
 
 ### Center counts across 17 datasets (`results/plots/suite_heatmap.png`, `results/plots/suite_centers.png`)
 13 synthetic datasets (`n = 30,000`, 10 seeds) and 4 real datasets (`pbmc3k_umap`, `usa13509`, `pbmc68k_tsne`, `pla85900`) at `d = 0.03, 0.06, 0.12`. Source: `results/suite.csv`. Paired per-seed `centroid / CLUSTERFUCKS-W` ratios with 95% CIs are in `results/summary.md`.

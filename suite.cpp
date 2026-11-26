@@ -848,6 +848,27 @@ BioPanelSplit bioPanelSplit(const LabeledData& data, int split) {
     return result;
 }
 
+// Export the exact normalized inputs and split order used by the panel so
+// external selectors can run on training cells without drawing new splits.
+void exportBioPanelInputs(const filesystem::path& input, const filesystem::path& output) {
+    const auto& panel = cfg.at("bio_panel");
+    filesystem::create_directories(output);
+    for (const auto& name : panel.at("datasets").get<vector<string>>()) {
+        auto data = loadLabeledCsv(name, (input / (name + "_labels.csv")).string());
+        nlohmann::json exported;
+        exported["coordinates"] = nlohmann::json::array();
+        for (const auto& p : data.pts) exported["coordinates"].push_back({p.x, p.y});
+        exported["labels"] = data.labels;
+        exported["types"] = data.typeNames;
+        exported["train_indices"] = nlohmann::json::array();
+        for (int split = 0; split < (int)panel.at("splits"); ++split)
+            exported["train_indices"].push_back(bioPanelSplit(data, split).trainIndices);
+        ofstream out(output / (name + ".json"));
+        out.exceptions(ios::failbit | ios::badbit);
+        out << exported << '\n';
+    }
+}
+
 struct BioSketch {
     vector<int> centers;
     int nativeCount = 0;
@@ -1202,6 +1223,8 @@ int main(int argc, char** argv) {
     else if (mode == "timing") modeTiming();
     else if (mode == "placements") modePlacements();
     else if (mode == "bio") modeBio();
+    else if (mode == "bio-panel-inputs" && posArgs.size() == 2)
+        exportBioPanelInputs(posArgs[0], posArgs[1]);
     else if (mode == "bio-panel" || mode == "bio-panel-replay" ||
              mode == "bio-wrapper" || mode == "bio-panel-adaptive") {
         string defaultOut = "results/bio_panel";

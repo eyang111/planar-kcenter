@@ -1,0 +1,23 @@
+measurement,saved,rerun
+CLUSTERFUCKS-L mean Hausdorff improvement vs Hopper (%),5.7306590054257525,5.7306590054257525
+CLUSTERFUCKS-L mean speedup vs Hopper,2.280983124660191,2.4260674988266744
+CLUSTERFUCKS-L dominates Hopper (of 24),20,20
+CLUSTERFUCKS-L on Hausdorff–runtime frontier (of 24),23,23
+CLUSTERFUCKS-AM mean Hausdorff improvement vs Hopper (%),4.477099052897788,4.477099052897788
+CLUSTERFUCKS-AM mean speedup vs Hopper,1.4192602188263006,1.45866745796454
+CLUSTERFUCKS-AM dominates Hopper (of 24),19,19
+CLUSTERFUCKS-AM on Hausdorff–runtime frontier (of 24),3,3
+Coarse best macro recall k=32,CLUSTERFUCKS-AM,CLUSTERFUCKS-AM
+Coarse best Hausdorff distance k=32,CLUSTERFUCKS-L,CLUSTERFUCKS-L
+Coarse best macro recall k=64,CLUSTERFUCKS-AM,CLUSTERFUCKS-AM
+Coarse best Hausdorff distance k=64,centroid,centroid
+Coarse best macro recall k=128,CLUSTERFUCKS-AM,CLUSTERFUCKS-AM
+Coarse best Hausdorff distance k=128,hopper,hopper
+CLUSTERFUCKS-AM mean coarse macro recall (%),68.53028542289742,68.53028542289742
+treehopper mean coarse macro recall (%),66.4500019880435,66.4500019880435
+CLUSTERFUCKS-L fixed d=0.06 mean center reduction vs Hopper (%),17.026564990062873,17.026564990062873
+CLUSTERFUCKS-L fixed d=0.06 mean speedup vs Hopper,4.449369765181367,4.553527111477692
+centroid fixed d=0.06 mean center reduction vs Hopper (%),28.79500719936474,28.79500719936474
+centroid fixed d=0.06 mean speedup vs Hopper,2.83476728651467,2.9643755975409345
+treehopper fixed d=0.06 mean center reduction vs Hopper (%),-33.99297782571965,-33.99297782571965
+treehopper fixed d=0.06 mean speedup vs Hopper,8.304773099323196,6.530567686264666

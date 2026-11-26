@@ -63,7 +63,8 @@ def pareto(group, quality):
 
 
 def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
-           frontier=False, reference=None, colors=None, shared_labels=False, markers=None):
+           frontier=False, reference=None, colors=None, shared_labels=False, markers=None,
+           formats=("png", "pdf")):
     fig, axes = plt.subplots(4, 2, figsize=(10.6, 12.1), layout="constrained")
     palette = COLORS if colors is None else colors
     legend = {}
@@ -95,13 +96,14 @@ def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
         ax.grid(alpha=0.22)
     if shared_labels:
         fig.get_layout_engine().set(rect=(0, 0.08, 1, 0.92))
-        fig.supxlabel(xlabel, y=0.057)
+        legend_columns = 4 if len(legend) > 9 else 3
+        fig.supxlabel(xlabel, y=0.065 if legend_columns == 4 else 0.057)
         fig.supylabel(ylabel)
-        fig.legend(legend.values(), legend.keys(), loc="lower center", ncol=3, fontsize=8)
+        fig.legend(legend.values(), legend.keys(), loc="lower center", ncol=legend_columns, fontsize=8)
     else:
         fig.legend(legend.values(), legend.keys(), loc="outside lower center", ncol=3, fontsize=8)
     fig.suptitle(title)
-    for suffix in ("png", "pdf"):
+    for suffix in formats:
         fig.savefig(output / f"{filename}.{suffix}", dpi=165)
     plt.close(fig)
 
