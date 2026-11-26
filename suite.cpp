@@ -933,13 +933,88 @@ BioSketch radiusSketch(const vector<Point>& points, const Algo& run, const strin
     return sketch;
 }
 
+// Bracket `budget` by halving/doubling from 0.06, then refine with geometric
+// bisection while reusing the sorted sweep order, buffers, and k+1 cutoff.
+BioSketch adaptiveRadiusSketch(const vector<Point>& points, const Algo& run, const string& name,
+                               const string& seedSuffix, int budget, int bisectSteps,
+                               RadiusContext& context) {
+    array<SweepWorkspace, 4> workspaces;
+    context.workspaces = &workspaces;
+    context.reuseBuffers = true;
+    context.profile = nullptr;
+    context.budget = budget;
+
+    auto tryRadius = [&](double d) {
+        algRng.seed(seedFor("bio-adapt:" + seedSuffix + to_string(d) + ":" + name));
+        return run(points, d).centers;
+    };
+
+    BioSketch sketch;
+    double lo = 0.0, hi = 0.0, d = 0.06;
+    auto centers = tryRadius(d);
+    if ((int)centers.size() <= budget) {
+        sketch.centers = std::move(centers);
+        sketch.chosenRadius = d;
+        hi = d;
+        while (d > 1e-4) {
+            d *= 0.5;
+            centers = tryRadius(d);
+            if ((int)centers.size() <= budget) {
+                sketch.centers = std::move(centers);
+                sketch.chosenRadius = d;
+                hi = d;
+            } else {
+                lo = d;
+                break;
+            }
+        }
+    } else {
+        lo = d;
+        while (d < 1.5) {
+            d *= 2.0;
+            centers = tryRadius(d);
+            if ((int)centers.size() <= budget) {
+                sketch.centers = std::move(centers);
+                sketch.chosenRadius = d;
+                hi = d;
+                break;
+            }
+            lo = d;
+        }
+    }
+    if (sketch.centers.empty()) {
+        sketch.chosenRadius = sqrt(2.0) + 1e-12;
+        context.budget = 0;
+        algRng.seed(seedFor("bio-k:" + seedSuffix + name));
+        sketch.centers = run(points, sketch.chosenRadius).centers;
+    } else if (lo > 0.0 && (int)sketch.centers.size() < budget) {
+        for (int step = 0; step < bisectSteps && (int)sketch.centers.size() < budget; ++step) {
+            double mid = sqrt(lo * hi);
+            centers = tryRadius(mid);
+            if ((int)centers.size() <= budget) {
+                sketch.centers = std::move(centers);
+                sketch.chosenRadius = mid;
+                hi = mid;
+            } else {
+                lo = mid;
+            }
+        }
+    }
+    context = {};
+    sketch.nativeCount = (int)sketch.centers.size();
+    topUpIncremental(points, sketch.centers, budget);
+    return sketch;
+}
+
 void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
-                  bool replayRadiusSearch, bool compareWrappers) {
+                  bool replayRadiusSearch, bool compareWrappers, bool adaptiveRadii = false) {
     const auto& panel = cfg.at("bio_panel");
     const auto datasets = panel.at("datasets").get<vector<string>>();
     const auto methods = replayRadiusSearch ? vector<string>{"CLUSTERFUCKS-AM", "hopper", "treehopper"}
                                            : panel.at("algorithms").get<vector<string>>();
     const auto radii = panel.at("radii").get<vector<double>>();
+    const auto budgetRadii = panel.value("budget_radii", radii);
+    const int bisectSteps = panel.value("adaptive_bisect_steps", 3);
     const auto budgets = replayRadiusSearch ? vector<int>{128}
                                            : panel.at("budgets").get<vector<int>>();
     const int repeats = panel.at("timing_repeats");
@@ -1003,7 +1078,10 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                         return {treehopperK(sample.train, budget, cfg.value("treehopper_parts", 8),
                                             algRng).centers, budget, 0};
                     }
-                    return radiusSketch(sample.train, run, name, seedSuffix, radii, budget,
+                    if (adaptiveRadii)
+                        return adaptiveRadiusSketch(sample.train, run, name, seedSuffix, budget,
+                                                    bisectSteps, context);
+                    return radiusSketch(sample.train, run, name, seedSuffix, budgetRadii, budget,
                                         context, stage, profile);
                 };
 
@@ -1106,11 +1184,14 @@ int main(int argc, char** argv) {
     cfg = nlohmann::json::parse(cf)["suite"];
     filesystem::create_directories("results");
     string mode = argc > 1 ? argv[1] : "main";
+    vector<string> posArgs;
     for (int i = 2; i < argc; ++i) {
         if (string(argv[i]) == "--only" && i + 1 < argc) {
             stringstream ss(argv[++i]);
             string tok;
             while (getline(ss, tok, ',')) if (!tok.empty()) onlyAlgos.push_back(tok);
+        } else {
+            posArgs.push_back(argv[i]);
         }
     }
     if (mode == "main") modeMain();
@@ -1121,10 +1202,16 @@ int main(int argc, char** argv) {
     else if (mode == "timing") modeTiming();
     else if (mode == "placements") modePlacements();
     else if (mode == "bio") modeBio();
-    else if (mode == "bio-panel" || mode == "bio-panel-replay" || mode == "bio-wrapper")
-        modeBioPanel(argc > 2 ? argv[2] : "data", argc > 3 ? argv[3] :
-                         mode == "bio-wrapper" ? "results/bio_panel/wrapper" : "results/bio_panel",
-                     mode == "bio-panel-replay", mode == "bio-wrapper");
+    else if (mode == "bio-panel" || mode == "bio-panel-replay" ||
+             mode == "bio-wrapper" || mode == "bio-panel-adaptive") {
+        string defaultOut = "results/bio_panel";
+        if (mode == "bio-wrapper") defaultOut = "results/bio_panel/wrapper";
+        else if (mode == "bio-panel-adaptive") defaultOut = "results/bio_panel/adaptive";
+        modeBioPanel(posArgs.size() > 0 ? posArgs[0] : "data",
+                     posArgs.size() > 1 ? posArgs[1] : defaultOut,
+                     mode == "bio-panel-replay", mode == "bio-wrapper",
+                     mode == "bio-panel-adaptive");
+    }
     else { cerr << "unknown mode " << mode << '\n'; return 1; }
     return 0;
 }

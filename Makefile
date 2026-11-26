@@ -15,8 +15,9 @@ HARD_RESULTS ?= results
 BIO_DATA ?= data
 BIO_RESULTS ?= results/bio_panel
 WRAPPER_RESULTS ?= $(BIO_RESULTS)/wrapper
+ADAPTIVE_RESULTS ?= $(BIO_RESULTS)/adaptive
 
-.PHONY: all run exp deltas plot plot-deltas hard hard-plot suite lp plot-suite data bio bio-panel bio-panel-plots bio-wrapper bio-wrapper-plots clean
+.PHONY: all run exp deltas plot plot-deltas hard hard-plot suite lp plot-suite data bio bio-panel bio-panel-plots bio-panel-adaptive bio-panel-adaptive-plots bio-wrapper bio-wrapper-plots clean
 
 # Run main and scaling experiments, then plot
 all: run exp
@@ -62,6 +63,12 @@ bio-panel: $(SUITE_TARGET)
 
 bio-panel-plots:
 	$(PYTHON) plot_bio_panel.py "$(BIO_RESULTS)"
+
+bio-panel-adaptive: $(SUITE_TARGET)
+	./$(SUITE_TARGET) bio-panel-adaptive "$(BIO_DATA)" "$(ADAPTIVE_RESULTS)"
+
+bio-panel-adaptive-plots:
+	$(PYTHON) plot_bio_panel.py "$(ADAPTIVE_RESULTS)"
 
 bio-wrapper: $(SUITE_TARGET)
 	./$(SUITE_TARGET) bio-wrapper "$(BIO_DATA)" "$(WRAPPER_RESULTS)"

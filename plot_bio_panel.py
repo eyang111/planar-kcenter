@@ -203,7 +203,7 @@ def summarize(runs, fixed, matched, output, repeats):
                   "baseline protocol changed, so the dominance counts are protocol-specific.", ""]
     replay_path = output / "am_replay_k128.csv"
     if replay_path.exists():
-        replay = pd.read_csv(replay_path, float_precision="round_trip")
+        replay = pd.read_csv(replay_path)
         replay_means = replay.groupby(["dataset", "algorithm", "budget"], as_index=False)[
             ["median_ms", "hausdorff_distance", "macro_recall", "accuracy"]].mean()
         replay_comparison = compare(replay_means, keys)
@@ -225,7 +225,7 @@ def main():
     parser.add_argument("results", type=Path, nargs="?", default=Path("results/bio_panel"))
     output = parser.parse_args().results
     panel = json.loads(Path("config.json").read_text())["suite"]["bio_panel"]
-    runs = pd.read_csv(output / "am_comparison_runs.csv", float_precision="round_trip")
+    runs = pd.read_csv(output / "am_comparison_runs.csv")
     validate(runs, panel)
     metrics = ["k", "hausdorff_distance", "macro_recall", "accuracy", "median_ms"]
     fixed = runs[runs.regime == "radius"].groupby(["dataset", "algorithm", "d"])[metrics].mean().reset_index()

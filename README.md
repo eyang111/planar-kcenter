@@ -45,8 +45,8 @@ Random numbers use only raw `mt19937` output, so a seed produces identical data 
 ## Running
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install numpy scipy matplotlib anndata
-make data        # download usa13509 (TSPLIB) and PBMC 3k UMAP into data/
+python3 -m venv .venv && .venv/bin/pip install numpy scipy pandas matplotlib anndata
+make data        # download usa13509, pla85900, pbmc3k_umap, pbmc68k_tsne, zheng68k_tsne into data/
 make suite       # run every suite mode -> results/*.csv
 make lp          # LP / ILP lower bounds for n <= 3000 -> results/lp.csv
 make plot-suite  # regenerate results/plots/*.png and results/summary.md
@@ -67,26 +67,39 @@ See [RESULTS.md](RESULTS.md) for plots and summary numbers, and [results/summary
 
 ## Eight-embedding biological panel
 
-The as-supplied panel expects the eight labeled CSVs named in `suite.bio_panel.datasets`
-under `BIO_DATA`. Each CSV uses the `barcode,x,y,celltype` header. From this checkout,
-reuse the existing labeled coordinates in the sibling checkout with:
+The committed CSVs under `results/bio_panel` already allow regenerating all panel and wrapper
+figures without downloading external datasets:
 
 ```sh
-make bio-panel BIO_DATA=../Algorithms-Project-pr1/data
 make bio-panel-plots
+make bio-wrapper-plots
 ```
 
-The panel writes `am_comparison_runs.csv` under `results/bio_panel`. Plotting regenerates
-the five as-supplied panel figures as PNG and PDF, plus the AM paired summaries.
-To repeat the historical 128-center radius-search comparison for AM, Hopper, and
-Treehopper, run `./build/suite bio-panel-replay ../Algorithms-Project-pr1/data`
-before plotting. The saved historical measurements and the doublet-QC figures are kept.
+Rerunning the C++ panel drivers expects all eight labeled CSVs named in
+`suite.bio_panel.datasets` (`<name>_labels.csv`, header `barcode,x,y,celltype`) under
+`BIO_DATA` (default `data/`). Note that `make data` fetches the five core datasets
+(`usa13509`, `pla85900`, `pbmc3k_umap`, `pbmc68k_tsne`, `zheng68k_tsne`); the additional
+labeled cohort embeddings (`cellbench5_umap`, `muraro_umap`, `marrow_umap`,
+`Enteroendocrine`, and the paired UMAP/t-SNE exports) must be supplied in `BIO_DATA`:
+
+```sh
+make bio-panel BIO_DATA=data            # coarse 3-radius schedule [0.03, 0.06, 0.12]
+make bio-panel-adaptive BIO_DATA=data   # adaptive radius bracketing + 3 bisection steps
+make bio-panel-plots
+make bio-panel-adaptive-plots
+```
+
+`bio-panel` writes `am_comparison_runs.csv` under `results/bio_panel` (and `bio-panel-adaptive`
+writes under `results/bio_panel/adaptive`). Plotting regenerates the panel figures as PNG and
+PDF, plus the AM paired summaries. To repeat the historical 128-center radius-search comparison
+for AM, Hopper, and Treehopper, run `./build/suite bio-panel-replay data` before plotting. The
+saved historical measurements and doublet-QC figures are kept.
 
 ### Exact fixed-budget wrapper benchmark
 
-Run `make bio-wrapper BIO_DATA=../Algorithms-Project-pr1/data` for the matched-budget
-comparison, then `make bio-wrapper-plots PYTHON=python` for the verification, phase summaries, and
-three Pareto figures. These targets write to `results/bio_panel/wrapper` by default,
-separate from the historical eight-embedding outputs. Each phase-profile row is one
-radius trial from an instrumented run outside the timed samples. Construction-level
-top-up time, added-center counts, and duplicate-trial counts appear on its first row.
+Run `make bio-wrapper BIO_DATA=data` for the matched-budget comparison, then
+`make bio-wrapper-plots` for the verification, phase summaries, and three Pareto figures. These
+targets write to `results/bio_panel/wrapper` by default, separate from the historical
+eight-embedding outputs. Each phase-profile row is one radius trial from an instrumented run
+outside the timed samples. Construction-level top-up time, added-center counts, and
+duplicate-trial counts appear on its first row.

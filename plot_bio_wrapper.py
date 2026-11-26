@@ -51,14 +51,14 @@ def verify(runs, historical_path, panel):
         actual = runs[runs.stage == stage].set_index(KEYS)[SKETCH].sort_index()
         pd.testing.assert_frame_equal(actual, reference, check_exact=True)
 
-    saved = pd.read_csv(historical_path, float_precision="round_trip")
+    saved = pd.read_csv(historical_path)
     saved = saved[saved.regime == "matched-k"].set_index(KEYS)[SKETCH].sort_index()
     fresh = runs[runs.stage.isin(["optimized", "native"])].set_index(KEYS)[SKETCH].sort_index()
     pd.testing.assert_frame_equal(fresh, saved, check_exact=True)
     replay_path = historical_path.with_name("hausdorff_runtime_runs.csv")
     replay_count = 0
     if replay_path.exists():
-        replay = pd.read_csv(replay_path, float_precision="round_trip")
+        replay = pd.read_csv(replay_path)
         replay = replay[~replay.algorithm.isin(BASELINES)].assign(budget=lambda rows: rows.k)
         replay = replay.set_index(KEYS).sort_index()
         pd.testing.assert_series_equal(fresh.loc[replay.index, "representative_indices"],
@@ -297,8 +297,8 @@ def main():
     parser.add_argument("--historical", type=Path, default=Path("results/bio_panel/am_comparison_runs.csv"))
     args = parser.parse_args()
     panel = json.loads(Path("config.json").read_text())["suite"]["bio_panel"]
-    runs = pd.read_csv(args.output / "wrapper_runs.csv", float_precision="round_trip")
-    profiles = pd.read_csv(args.output / "wrapper_profiles.csv", float_precision="round_trip")
+    runs = pd.read_csv(args.output / "wrapper_runs.csv")
+    profiles = pd.read_csv(args.output / "wrapper_profiles.csv")
     verification = verify(runs, args.historical, panel)
     means = report(runs, profiles, args.output, *verification)
 
