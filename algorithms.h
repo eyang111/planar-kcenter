@@ -49,12 +49,18 @@ Result farthestFirstHopperR(const std::vector<Point>& pts, double d);
 // farthest-first inside each leaf, hopping in the largest-radius leaf.
 Result treehopperR(const std::vector<Point>& pts, double d, int parts, std::mt19937& rng);
 
+Result hopperK(const std::vector<Point>& pts, int k);
+Result treehopperK(const std::vector<Point>& pts, int k, int parts, std::mt19937& rng);
+
 // Shift-sweep (CLUSTERFUCKS-L / M): p = leftmost uncovered point,
 // q = p + (offsetRatio * d, 0), candidates = uncovered points within delta of q.
 // L takes the leftmost candidate, M the one covering the most points.
 // mustCoverP only allows candidates within d of p.
 Result shiftSweepR(const std::vector<Point>& pts, double d, double delta, bool maxCov, bool mustCoverP,
                    double offsetRatio = 1.0);
+
+Result clusterfucksAMR(const std::vector<Point>& pts, double d, double c = 2.0,
+                      double offsetRatio = 2.0 / 3.0);
 
 // Sweep-centroid: p = leftmost uncovered point, mu = centroid of uncovered
 // points within gather*d of p; center = uncovered point within d of p closest

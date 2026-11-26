@@ -1,0 +1,243 @@
+"""Plot and summarize the as-supplied eight-embedding comparison."""
+import argparse
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+AM = "CLUSTERFUCKS-AM"
+BASELINES = ("hopper", "treehopper")
+TITLES = {
+    "cellbench5_umap": "CellBench five-line",
+    "pbmc3k_umap_paired": "PBMC3k · UMAP",
+    "pbmc3k_tsne_paired": "PBMC3k · t-SNE",
+    "zheng68k_umap_paired": "Zheng68k · UMAP",
+    "zheng68k_tsne_paired": "Zheng68k · t-SNE",
+    "muraro_umap": "Muraro pancreas",
+    "marrow_umap": "Tabula Sapiens bone marrow",
+    "Enteroendocrine": "Enteroendocrine",
+}
+COLORS = {
+    "centroid": "#148184", "centroid-best4": "#4caba9", "CLUSTERFUCKS-L": "#957328",
+    AM: "#805331", "CLUSTERFUCKS-W": "#bf452b", "CLUSTERFUCKS-W11": "#df8b34",
+    "CLUSTERFUCKS-W-best4": "#984279", "hopper": "#365784", "treehopper": "#637935",
+}
+STYLES = {"centroid-best4": "--", "CLUSTERFUCKS-L": ":", "CLUSTERFUCKS-W11": ":",
+          "CLUSTERFUCKS-W-best4": "--"}
+
+
+def validate(runs, panel):
+    for regime, setting, settings in (("radius", "d", panel["radii"]),
+                                      ("matched-k", "budget", panel["budgets"])):
+        keys = ["dataset", "split", "algorithm", setting]
+        actual = pd.MultiIndex.from_frame(runs.loc[runs.regime == regime, keys])
+        expected = pd.MultiIndex.from_product(
+            [panel["datasets"], range(panel["splits"]), panel["algorithms"], settings], names=keys)
+        if not actual.sort_values().equals(expected.sort_values()):
+            raise ValueError(f"Missing or duplicate {regime} measurements")
+    for row in runs.itertuples():
+        centers = row.representative_indices.split("|")
+        times = np.array(row.runtimes_ms.split("|"), dtype=float)
+        if (len(set(centers)) != len(centers) or len(centers) != row.k
+                or (row.budget and row.k != row.budget)):
+            raise ValueError(f"Invalid sketch size: {row.dataset}, {row.algorithm}")
+        if (len(times) != panel["timing_repeats"] or not np.isfinite(times).all()
+                or min(times) <= 0 or not np.isclose(row.median_ms, np.median(times))):
+            raise ValueError(f"Invalid runtime: {row.dataset}, {row.algorithm}")
+
+
+def dominates(time, quality, other_time, other_quality):
+    return ((time <= other_time) & (quality <= other_quality)
+            & ((time < other_time) | (quality < other_quality)))
+
+
+def pareto(group, quality):
+    time = group.median_ms.to_numpy()
+    scores = group[quality].to_numpy()
+    dominated = dominates(time[:, None], scores[:, None], time, scores).any(axis=0)
+    return group.loc[~dominated].sort_values("median_ms")
+
+
+def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
+           frontier=False, reference=None):
+    fig, axes = plt.subplots(4, 2, figsize=(10.6, 12.1), layout="constrained")
+    legend = {}
+    for dataset, ax in zip(panel["datasets"], axes.flat, strict=True):
+        rows = data[data.dataset == dataset]
+        if reference is not None and dataset in reference.index:
+            line = ax.axhline(reference.loc[dataset], color="#777777", linestyle=":")
+            legend.setdefault("Full-training 1-NN", line)
+        for method in panel["algorithms"]:
+            values = rows[rows.algorithm == method]
+            artist, = ax.plot(values[x], values[y], marker="o", markersize=4,
+                              linestyle="none" if frontier else STYLES.get(method, "-"),
+                              color=COLORS[method])
+            legend.setdefault(method, artist)
+        if frontier:
+            points = pareto(rows, y)
+            ax.plot(points[x], points[y], color="0.55", linewidth=0.9, zorder=1)
+        ax.set(title=TITLES[dataset], xlabel=xlabel, ylabel=ylabel, xscale="log")
+        if x == "budget":
+            ax.set_xticks(panel["budgets"], [str(k) for k in panel["budgets"]])
+            ax.minorticks_off()
+        ax.grid(alpha=0.22)
+    fig.suptitle(title)
+    fig.legend(legend.values(), legend.keys(), loc="outside lower center", ncol=3, fontsize=8)
+    for suffix in ("png", "pdf"):
+        fig.savefig(output / f"{filename}.{suffix}", dpi=165)
+    plt.close(fig)
+
+
+def compare(data, keys):
+    am = data[data.algorithm == AM]
+    comparisons = []
+    for method in BASELINES:
+        other = data[data.algorithm == method]
+        pair = am.merge(other, on=keys, suffixes=("_am", "_baseline"), validate="one_to_one")
+        comparisons.append(pair[keys].assign(
+            baseline=method,
+            hausdorff_improvement_pct=100 * (1 - pair.hausdorff_distance_am / pair.hausdorff_distance_baseline),
+            speedup=pair.median_ms_baseline / pair.median_ms_am,
+            recall_delta=pair.macro_recall_am - pair.macro_recall_baseline,
+            accuracy_delta=pair.accuracy_am - pair.accuracy_baseline,
+            dominates=dominates(pair.median_ms_am, pair.hausdorff_distance_am,
+                                pair.median_ms_baseline, pair.hausdorff_distance_baseline),
+        ))
+    return pd.concat(comparisons, ignore_index=True)
+
+
+def summarize(runs, fixed, matched, output, repeats):
+    keys = ["dataset", "budget"]
+    splits = compare(runs[runs.regime == "matched-k"], keys + ["split"])
+    splits.to_csv(output / "am_paired_splits.csv", index=False)
+    variability = splits.groupby(keys + ["baseline"]).agg(
+        split_hausdorff_improvement_sd=("hausdorff_improvement_pct", "std"),
+        split_speedup_sd=("speedup", "std"),
+        split_recall_delta_sd=("recall_delta", "std"),
+        split_accuracy_delta_sd=("accuracy_delta", "std"),
+        split_dominance_count=("dominates", "sum"),
+    ).reset_index()
+    pairs = compare(matched, keys).merge(variability, on=keys + ["baseline"], validate="one_to_one")
+    pairs.to_csv(output / "am_paired_summary.csv", index=False)
+
+    lines = [
+        "# CLUSTERFUCKS-AM on eight single-cell embeddings", "",
+        "The panel uses the saved five stratified splits and train-order seeds. Hausdorff distance "
+        "measures coverage of the full normalized embedding by training representatives. Recall and "
+        "accuracy use the held-out labels.", "",
+        f"Each time is the median of {repeats} identical-seed constructions after one warm-up. "
+        "Radius-based matched sketches time all configured radii, any fallback, and farthest-first "
+        "top-up. Hopper and Treehopper stop at the requested budget. Evaluation is outside the timer.",
+        "",
+        "| k | Baseline | Mean Hausdorff improvement | Mean speedup | Panels dominated | "
+        "Mean within-panel split SD (improvement, speedup) |",
+        "|---:|---|---:|---:|---:|---:|",
+    ]
+    for (budget, baseline), rows in pairs.groupby(["budget", "baseline"]):
+        lines.append(f"| {budget} | {baseline} | {rows.hausdorff_improvement_pct.mean():+.2f}% | "
+                     f"{rows.speedup.mean():.2f}× | {rows.dominates.sum()}/{len(rows)} | "
+                     f"{rows.split_hausdorff_improvement_sd.mean():.2f} pp, "
+                     f"{rows.split_speedup_sd.mean():.2f}× |")
+    lines += ["", "Averages weight embeddings equally. Improvement is positive when AM has smaller "
+              "Hausdorff distance. Speedup is baseline time divided by AM time. Dominance requires "
+              "neither metric to be worse and at least one to be better, using split means per panel.",
+              "", "## Pareto settings and CLUSTERFUCKS comparisons", ""]
+    settings = []
+    for table, setting, quality in ((fixed, "d", "k"), (matched, "budget", "hausdorff_distance")):
+        for (dataset, value), rows in table.groupby(["dataset", setting], sort=False):
+            am = rows[rows.algorithm == AM].iloc[0]
+            others = rows[rows.algorithm.str.startswith("CLUSTERFUCKS-") & (rows.algorithm != AM)]
+            beaten = others[dominates(am.median_ms, am[quality], others.median_ms, others[quality])]
+            settings.append({
+                "dataset": dataset, "setting": setting, "value": value,
+                "pareto_optimal": AM in set(pareto(rows, quality).algorithm),
+                "variants_dominated": "|".join(beaten.algorithm),
+                "variants_beaten_on_quality": "|".join(others[others[quality] > am[quality]].algorithm),
+            })
+    settings = pd.DataFrame(settings)
+    settings.to_csv(output / "am_pareto_settings.csv", index=False)
+    for setting, label in (("d", "Fixed radius, centers and time"),
+                           ("budget", "Matched budget, Hausdorff and time")):
+        front = settings[(settings.setting == setting) & settings.pareto_optimal]
+        where = ", ".join(f"{TITLES[row.dataset]} ({setting}={row.value:g})"
+                          for row in front.itertuples()) or "none"
+        lines.append(f"- **{label}** — {where}.")
+    lines += ["", "The paired CSVs show per-split differences and per-panel standard deviations. "
+              "am_pareto_settings.csv lists the CLUSTERFUCKS variants AM beats at each setting.", ""]
+
+    historical_runs = output / "hausdorff_runtime_runs.csv"
+    historical_summary = output / "hausdorff_runtime_summary.csv"
+    if historical_runs.exists() and historical_summary.exists():
+        old = pd.read_csv(historical_runs)
+        old_summary = pd.read_csv(historical_summary)
+        old_count = old_summary.loc[old_summary.algorithm == AM, "pareto_dominates_hopper"].sum()
+        fresh = runs[(runs.budget == 128) & ~runs.algorithm.isin(BASELINES)]
+        check = fresh.merge(old, on=["dataset", "split", "algorithm", "k"],
+                            suffixes=("", "_old"), validate="one_to_one")
+        same = check.representative_indices == check.representative_indices_old
+        am_check = check.algorithm == AM
+        now = pairs[(pairs.budget == 128) & (pairs.baseline == "hopper")]
+        lines += ["## Reproducibility at k = 128", "",
+                  f"The saved radius-search comparison reported {old_count}/8 panels dominated "
+                  f"versus Hopper. With native fixed-k Hopper the count is {now.dominates.sum()}/{len(now)}. "
+                  f"The radius-based methods reproduced {same.sum()}/{len(check)} ordered sketches, "
+                  f"including {same[am_check].sum()}/{am_check.sum()} for AM. The timing and "
+                  "baseline protocol changed, so the dominance counts are protocol-specific.", ""]
+    replay_path = output / "am_replay_k128.csv"
+    if replay_path.exists():
+        replay = pd.read_csv(replay_path, float_precision="round_trip")
+        replay_means = replay.groupby(["dataset", "algorithm", "budget"], as_index=False)[
+            ["median_ms", "hausdorff_distance", "macro_recall", "accuracy"]].mean()
+        replay_comparison = compare(replay_means, keys)
+        for baseline, rows in replay_comparison.groupby("baseline"):
+            lines.append(f"Replaying the old radius-search protocol with repeated timings yielded "
+                         f"{rows.dominates.sum()}/{len(rows)} panels dominated versus {baseline}.")
+        if historical_runs.exists():
+            check = replay.merge(pd.read_csv(historical_runs),
+                                 on=["dataset", "split", "algorithm", "k"],
+                                 suffixes=("", "_old"), validate="one_to_one")
+            equal = check.representative_indices.eq(check.representative_indices_old)
+            lines.append(f"The replay reproduced {equal.sum()}/{len(check)} historical ordered sketches.")
+        lines.append("")
+    (output / "am_summary.md").write_text("\n".join(lines))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("results", type=Path, nargs="?", default=Path("results/bio_panel"))
+    output = parser.parse_args().results
+    panel = json.loads(Path("config.json").read_text())["suite"]["bio_panel"]
+    runs = pd.read_csv(output / "am_comparison_runs.csv", float_precision="round_trip")
+    validate(runs, panel)
+    metrics = ["k", "hausdorff_distance", "macro_recall", "accuracy", "median_ms"]
+    fixed = runs[runs.regime == "radius"].groupby(["dataset", "algorithm", "d"])[metrics].mean().reset_index()
+    matched = runs[runs.regime == "matched-k"].groupby(["dataset", "algorithm", "budget"])[metrics].mean().reset_index()
+
+    reference = None
+    if (output / "bio_metrics.csv").exists():
+        saved = pd.read_csv(output / "bio_metrics.csv")
+        reference = saved[saved.algorithm == "all-train-1nn"].groupby("dataset").macro_recall.mean()
+    figure(fixed, panel, output, "fixed_radius", "k", "macro_recall",
+           "Mean center count", "Mean macro recall", "Fixed-radius label transfer", reference=reference)
+    figure(matched, panel, output, "matched_k", "budget", "macro_recall",
+           "Sketch size k", "Mean macro recall", "Matched-size label transfer", reference=reference)
+
+    relative = fixed[fixed.d == 0.06].copy()
+    relative["relative_centers"] = relative.k / relative.groupby("dataset").k.transform("min")
+    runtime = "Mean construction time (ms)"
+    figure(relative, panel, output, "quality_runtime_pareto", "median_ms", "relative_centers",
+           runtime, "Mean centers / best observed", "Fixed-radius center count and runtime · d = 0.06", frontier=True)
+    figure(matched[matched.budget == 128], panel, output, "hausdorff_runtime_pareto",
+           "median_ms", "hausdorff_distance", runtime, "Mean Hausdorff distance",
+           "Matched-size Hausdorff distance and runtime · k = 128", frontier=True)
+    figure(matched, panel, output, "achieved_radius_vs_budget", "budget", "hausdorff_distance",
+           "Sketch size k", "Mean Hausdorff distance", "Hausdorff distance across matched budgets")
+    summarize(runs, fixed, matched, output, panel["timing_repeats"])
+
+
+if __name__ == "__main__":
+    main()

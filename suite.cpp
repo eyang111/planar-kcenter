@@ -226,10 +226,7 @@ map<string, Algo> algorithms() {
         {"CLUSTERFUCKS-L", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, false, false); }},
         {"CLUSTERFUCKS-M", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, false); }},
         {"CLUSTERFUCKS-M-p", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, true); }},
-        {"CLUSTERFUCKS-AM", [](auto& p, double d) {
-            double delta = p.size() > 1 ? 2.0 * d * sqrt(log((double)p.size()) / p.size()) : 0.0;
-            return shiftSweepR(p, d, delta, true, false, 2.0 / 3.0);
-        }},
+        {"CLUSTERFUCKS-AM", [](auto& p, double d) { return clusterfucksAMR(p, d); }},
         {"CLUSTERFUCKS-W11", [=](auto& p, double d) { return clusterfucksWR(p, d, 11, wLambda, WGrid::Hash); }},
         {"CLUSTERFUCKS-W", [=](auto& p, double d) { return clusterfucksWR(p, d, 63, wLambda, WGrid::Hash); }},
         {"centroid", [](auto& p, double d) { return sweepCentroidGridR(p, d); }},
@@ -599,12 +596,12 @@ void modeBio() {
         {"pbmc3k_umap", "data/pbmc3k_umap_labels.csv", 20,
          {0.015, 0.02, 0.025, 0.03, 0.038, 0.048, 0.06, 0.075, 0.095, 0.12, 0.15, 0.19, 0.24},
          {8, 12, 16, 24, 32, 40, 50, 64, 96, 128, 192, 256, 384},
-         {"random", "maxcov", "farthest", "treehopper", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
+         {"random", "maxcov", "farthest", "treehopper", "CLUSTERFUCKS-AM", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
          0.06, 36},
         {"zheng68k_tsne", "data/zheng68k_tsne_labels.csv", 10,
          {0.02, 0.03, 0.045, 0.06, 0.085, 0.12, 0.17, 0.22},
          {16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768},
-         {"random", "farthest", "treehopper", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
+         {"random", "farthest", "treehopper", "CLUSTERFUCKS-AM", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
          0.06, 85}
     };
 
@@ -801,6 +798,166 @@ void modePlacements() {
     }
 }
 
+struct BioPanelSplit {
+    vector<Point> train, test;
+    vector<int> trainLabels, testLabels, trainIndices;
+};
+
+BioPanelSplit bioPanelSplit(const LabeledData& data, int split) {
+    vector<vector<int>> byClass(data.typeNames.size());
+    for (int i = 0; i < (int)data.labels.size(); ++i)
+        byClass[data.labels[i]].push_back(i);
+
+    BioPanelSplit result;
+    mt19937 splitRng(20260 + split);
+    for (auto& indices : byClass) {
+        for (int i = (int)indices.size() - 1; i > 0; --i)
+            swap(indices[i], indices[uniformInt(0, i, splitRng)]);
+        int trainingSize = max(1, (int)floor(0.8 * indices.size()));
+        result.trainIndices.insert(result.trainIndices.end(), indices.begin(),
+                                   indices.begin() + trainingSize);
+        for (auto i = indices.begin() + trainingSize; i != indices.end(); ++i) {
+            result.test.push_back(data.pts[*i]);
+            result.testLabels.push_back(data.labels[*i]);
+        }
+    }
+
+    sort(result.trainIndices.begin(), result.trainIndices.end());
+    mt19937 orderRng(78439 + split);
+    for (int i = (int)result.trainIndices.size() - 1; i > 0; --i)
+        swap(result.trainIndices[i], result.trainIndices[uniformInt(0, i, orderRng)]);
+    for (int i : result.trainIndices) {
+        result.train.push_back(data.pts[i]);
+        result.trainLabels.push_back(data.labels[i]);
+    }
+    return result;
+}
+
+struct BioSketch {
+    vector<int> centers;
+    int nativeCount = 0;
+    double chosenRadius = 0;
+};
+
+void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
+                  bool replayRadiusSearch) {
+    const auto& panel = cfg.at("bio_panel");
+    const auto datasets = panel.at("datasets").get<vector<string>>();
+    const auto methods = replayRadiusSearch ? vector<string>{"CLUSTERFUCKS-AM", "hopper", "treehopper"}
+                                           : panel.at("algorithms").get<vector<string>>();
+    const auto radii = panel.at("radii").get<vector<double>>();
+    const auto budgets = replayRadiusSearch ? vector<int>{128}
+                                           : panel.at("budgets").get<vector<int>>();
+    const int repeats = panel.at("timing_repeats");
+    const auto registry = algorithms();
+    if (repeats < 1) throw invalid_argument("Expected at least one timing repeat");
+
+    for (const string& name : datasets)
+        if (!filesystem::exists(input / (name + "_labels.csv")))
+            throw runtime_error("Missing labeled embedding " + (input / (name + "_labels.csv")).string());
+
+    filesystem::create_directories(output);
+    ofstream out(output / (replayRadiusSearch ? "am_replay_k128.csv" : "am_comparison_runs.csv"));
+    out.exceptions(ios::failbit | ios::badbit);
+    out << setprecision(17)
+        << "dataset,split,algorithm,regime,d,budget,k,native_k,chosen_d,hausdorff_distance,"
+           "macro_recall,accuracy,median_ms,runtimes_ms,representative_indices\n";
+
+    for (const string& dataset : datasets) {
+        const auto data = loadLabeledCsv(dataset, (input / (dataset + "_labels.csv")).string());
+        string seedName = dataset.substr(0, dataset.find_last_of('_'));
+        if (dataset.size() >= 7 && dataset.compare(dataset.size() - 7, 7, "_paired") == 0)
+            seedName = seedName.substr(0, seedName.find_last_of('_'));
+        cout << "bio-panel " << dataset << " n=" << data.pts.size() << endl;
+
+        for (int split = 0; split < (int)panel.at("splits"); ++split) {
+            const auto sample = bioPanelSplit(data, split);
+            const string seedSuffix = seedName + ":" + to_string(split) + ":";
+            for (const string& name : methods) {
+                if (!selected(name)) continue;
+                const auto& run = registry.at(name);
+                auto atRadius = [&](double d) {
+                    algRng.seed(seedFor("bio:" + seedSuffix + to_string(d) + ":" + name));
+                    return run(sample.train, d).centers;
+                };
+                auto construct = [&](double radius, int budget) -> BioSketch {
+                    BioSketch sketch;
+                    if (!budget) {
+                        sketch.centers = atRadius(radius);
+                        sketch.chosenRadius = radius;
+                    } else if (!replayRadiusSearch && name == "hopper") {
+                        sketch.centers = hopperK(sample.train, budget).centers;
+                    } else if (!replayRadiusSearch && name == "treehopper") {
+                        algRng.seed(seedFor("bio-k:" + seedSuffix + name));
+                        sketch.centers = treehopperK(sample.train, budget,
+                                                     cfg.value("treehopper_parts", 8), algRng).centers;
+                    } else {
+                        // Preserve the saved protocol: first feasible radius with the most centers.
+                        for (double d : radii) {
+                            auto centers = atRadius(d);
+                            if (centers.size() <= (size_t)budget && centers.size() > sketch.centers.size()) {
+                                sketch.centers = std::move(centers);
+                                sketch.chosenRadius = d;
+                            }
+                        }
+                        if (sketch.centers.empty()) {
+                            algRng.seed(seedFor("bio-k:" + seedSuffix + name));
+                            sketch.chosenRadius = sqrt(2.0) + 1e-12;
+                            sketch.centers = run(sample.train, sketch.chosenRadius).centers;
+                        }
+                        sketch.nativeCount = (int)sketch.centers.size();
+                        topUp(sample.train, sketch.centers, budget);
+                        return sketch;
+                    }
+                    sketch.nativeCount = (int)sketch.centers.size();
+                    return sketch;
+                };
+
+                auto measure = [&](double radius, int budget) {
+                    auto sketch = construct(radius, budget);  // same untimed warm-up for each method
+                    vector<double> times;
+                    for (int repeat = 0; repeat < repeats; ++repeat) {
+                        auto start = chrono::steady_clock::now();
+                        auto repeated = construct(radius, budget);
+                        times.push_back(ms(start));
+                        if (repeated.centers != sketch.centers)
+                            throw runtime_error(name + " chose different centers on a timing repeat");
+                    }
+                    sort(times.begin(), times.end());
+                    double median = (times[(times.size() - 1) / 2] + times[times.size() / 2]) / 2;
+
+                    vector<int> original;
+                    for (int center : sketch.centers) original.push_back(sample.trainIndices.at(center));
+                    auto sorted = original;
+                    sort(sorted.begin(), sorted.end());
+                    if (sorted.empty() || (budget && sorted.size() != (size_t)budget) ||
+                        adjacent_find(sorted.begin(), sorted.end()) != sorted.end())
+                        throw runtime_error(name + " returned an invalid sketch");
+
+                    const auto quality = evalCenters(sample.train, sample.trainLabels, sample.test,
+                                                     sample.testLabels, sketch.centers,
+                                                     (int)data.typeNames.size(), 0, 0);
+                    out << dataset << ',' << split << ',' << name << ','
+                        << (budget ? "matched-k" : "radius") << ',' << radius << ',' << budget << ','
+                        << original.size() << ',' << sketch.nativeCount << ',' << sketch.chosenRadius << ','
+                        << coverRadius(data.pts, original) << ',' << quality.macroRecall << ','
+                        << quality.accuracy << ',' << median << ',';
+                    for (size_t i = 0; i < times.size(); ++i)
+                        out << (i ? "|" : "") << times[i];
+                    out << ',';
+                    for (size_t i = 0; i < original.size(); ++i)
+                        out << (i ? "|" : "") << original[i];
+                    out << '\n';
+                };
+
+                if (!replayRadiusSearch)
+                    for (double d : radii) measure(d, 0);
+                for (int budget : budgets) measure(0, budget);
+            }
+        }
+    }
+}
+
 int main(int argc, char** argv) {
     ifstream cf("config.json");
     cfg = nlohmann::json::parse(cf)["suite"];
@@ -821,5 +978,8 @@ int main(int argc, char** argv) {
     else if (mode == "timing") modeTiming();
     else if (mode == "placements") modePlacements();
     else if (mode == "bio") modeBio();
+    else if (mode == "bio-panel" || mode == "bio-panel-replay")
+        modeBioPanel(argc > 2 ? argv[2] : "data", argc > 3 ? argv[3] : "results/bio_panel",
+                     mode == "bio-panel-replay");
     else { cerr << "unknown mode " << mode << '\n'; return 1; }
 }

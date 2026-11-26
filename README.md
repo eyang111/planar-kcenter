@@ -64,3 +64,20 @@ make plot        # regenerate legacy plots
 ```
 
 See [RESULTS.md](RESULTS.md) for plots and summary numbers, and [results/summary.md](results/summary.md) for the full tables.
+
+## Eight-embedding biological panel
+
+The as-supplied panel expects the eight labeled CSVs named in `suite.bio_panel.datasets`
+under `BIO_DATA`. Each CSV uses the `barcode,x,y,celltype` header. From this checkout,
+reuse the existing labeled coordinates in the sibling checkout with:
+
+```sh
+make bio-panel BIO_DATA=../Algorithms-Project-pr1/data
+make bio-panel-plots
+```
+
+The panel writes `am_comparison_runs.csv` under `results/bio_panel`. Plotting regenerates
+the five as-supplied panel figures as PNG and PDF, plus the AM paired summaries.
+To repeat the historical 128-center radius-search comparison for AM, Hopper, and
+Treehopper, run `./build/suite bio-panel-replay ../Algorithms-Project-pr1/data`
+before plotting. The saved historical measurements and the doublet-QC figures are kept.

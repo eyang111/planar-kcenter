@@ -34,7 +34,7 @@ COLORS = {
     "CLUSTERFUCKS-L": "#d62728",
     "CLUSTERFUCKS-M": "#8c564b",
     "CLUSTERFUCKS-M-p": "#e377c2",
-    "CLUSTERFUCKS-AM": "#c49c94",
+    "CLUSTERFUCKS-AM": "#805331",
     "CLUSTERFUCKS-W11": "#17becf",
     "CLUSTERFUCKS-W": "#9467bd",
     "CLUSTERFUCKS-W-best4": "#54278f",
@@ -612,10 +612,10 @@ bumap = read("bio_umap_centers.csv")
 if bio:
     bio_datasets = [
         ("pbmc3k_umap", "PBMC 3k UMAP (2,638 cells, 8 cell types, 20 stratified 80/20 splits)",
-         ["uniform-sample", "random", "farthest", "treehopper", "maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "centroid"],
+         ["uniform-sample", "random", "farthest", "treehopper", "maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-AM", "CLUSTERFUCKS-W", "centroid"],
          "rarest1_hit", "Megakaryocytes (n=15, 0.57%)"),
         ("zheng68k_tsne", "Zheng 68k t-SNE (68,579 cells, 11 types, held-out, 10 splits)",
-         ["uniform-sample", "random", "farthest", "treehopper", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "centroid"],
+         ["uniform-sample", "random", "farthest", "treehopper", "CLUSTERFUCKS-L", "CLUSTERFUCKS-AM", "CLUSTERFUCKS-W", "centroid"],
          "rarest2_hit", "CD34+ (n=277, 0.40%)"),
     ]
     bio_datasets = [x for x in bio_datasets if any(r["dataset"] == x[0] for r in bio)]

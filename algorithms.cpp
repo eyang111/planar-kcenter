@@ -529,7 +529,7 @@ Result farthestFirstGridR(const vector<Point>& pts, double d) {
     return res;
 }
 
-Result farthestFirstHopperR(const vector<Point>& pts, double d) {
+static Result hopper(const vector<Point>& pts, double d, int budget) {
     // Hopper (DeMeo & Berger 2020): exact Gonzalez with both triangle-inequality
     // pruning rules over Voronoi cells (same centers as farthestFirstR).
     Result res;
@@ -547,10 +547,14 @@ Result farthestFirstHopperR(const vector<Point>& pts, double d) {
         cell[0].push_back(i);
         heap.push({mind[i], -i});
     }
-    while (true) {
-        while (heap.top().first != mind[-heap.top().second]) heap.pop();
+    vector<char> chosen(budget ? n : 0, false);
+    if (budget) chosen[0] = true;
+    while (!budget || (int)res.centers.size() < budget) {
+        while (!heap.empty() && (heap.top().first != mind[-heap.top().second] ||
+                                 (budget && chosen[-heap.top().second])))
+            heap.pop();
         double r = heap.top().first;
-        if (r <= d * d) break;
+        if (!budget && r <= d * d) break;
         int c = -heap.top().second;
         vector<int> mine;
         for (size_t s = 0; s < cell.size(); ++s) {
@@ -569,13 +573,14 @@ Result farthestFirstHopperR(const vector<Point>& pts, double d) {
             }
             cell[s].resize(keep);
         }
+        if (budget) chosen[c] = true;
         res.centers.push_back(c);
         cell.push_back(std::move(mine));
     }
     return res;
 }
 
-Result treehopperR(const vector<Point>& pts, double d, int parts, mt19937& rng) {
+static Result treehopper(const vector<Point>& pts, double d, int parts, mt19937& rng, int budget) {
     // Treehopper (DeMeo & Berger 2020): median cuts along the leading principal
     // component until there are `parts` leaves, farthest-first inside each leaf,
     // always hopping in the leaf with the largest radius.
@@ -609,26 +614,48 @@ Result treehopperR(const vector<Point>& pts, double d, int parts, mt19937& rng) 
 
     vector<double> mind(n, numeric_limits<double>::infinity());
     priority_queue<tuple<double, int, int>> heap;
+    vector<char> chosen(budget ? n : 0, false);
     auto hop = [&](int L, int c) {
+        if (budget) chosen[c] = true;
         res.centers.push_back(c);
         mind[c] = 0.0;
-        int far = c;
+        int far = budget ? -1 : c;
         for (int i = leaf[L].first; i < leaf[L].second; ++i) {
             int j = idx[i];
             ++res.dists;
             mind[j] = min(mind[j], dist2(pts[j], pts[c]));
-            if (mind[j] > mind[far]) far = j;
+            if ((!budget || !chosen[j]) && (far < 0 || mind[j] > mind[far])) far = j;
         }
-        heap.push({mind[far], L, far});
+        if (far >= 0) heap.push({mind[far], L, far});
     };
     for (int L = 0; L < (int)leaf.size(); ++L)
         hop(L, idx[uniformInt(leaf[L].first, leaf[L].second - 1, rng)]);
-    while (get<0>(heap.top()) > d * d) {
+    while (!heap.empty() && (budget ? (int)res.centers.size() < budget : get<0>(heap.top()) > d * d)) {
         auto [r, L, far] = heap.top();
         heap.pop();
         hop(L, far);
     }
     return res;
+}
+
+Result farthestFirstHopperR(const vector<Point>& pts, double d) {
+    return hopper(pts, d, 0);
+}
+
+Result hopperK(const vector<Point>& pts, int k) {
+    if (k < 1 || k > (int)pts.size())
+        throw invalid_argument("Hopper budget must be between 1 and n");
+    return hopper(pts, 0, k);
+}
+
+Result treehopperR(const vector<Point>& pts, double d, int parts, mt19937& rng) {
+    return treehopper(pts, d, parts, rng, 0);
+}
+
+Result treehopperK(const vector<Point>& pts, int k, int parts, mt19937& rng) {
+    if (k < 1 || k > (int)pts.size())
+        throw invalid_argument("Treehopper budget must be between 1 and n");
+    return treehopper(pts, 0, min(k, parts), rng, k);
 }
 
 vector<int> farthestFirstK(const vector<Point>& pts, int k, double* radius) {
@@ -723,12 +750,16 @@ int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta, double o
     return shiftSweepR(points, d, delta, true, false, offsetRatio).centers.size();
 }
 
-int CLUSTERFUCKS_AM(const vector<Point>& points, double d, double c, double offsetRatio) {
+Result clusterfucksAMR(const vector<Point>& points, double d, double c, double offsetRatio) {
     if (d <= 0 || c <= 0) throw invalid_argument("d and c must be positive");
     int n = (int)points.size();
-    if (n == 0) return 0;
+    if (n == 0) return {};
     double delta = c * d * sqrt(log(n) / n);
-    return shiftSweepR(points, d, delta, true, false, offsetRatio).centers.size();
+    return shiftSweepR(points, d, delta, true, false, offsetRatio);
+}
+
+int CLUSTERFUCKS_AM(const vector<Point>& points, double d, double c, double offsetRatio) {
+    return clusterfucksAMR(points, d, c, offsetRatio).centers.size();
 }
 
 int CLUSTERFUCKS_W(const vector<Point>& points, double d, int K, double lambda, int directions, WGrid backend) {

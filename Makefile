@@ -12,8 +12,10 @@ HARD_TARGET = $(BUILD_DIR)/hard_experiments
 SUITE_TARGET = $(BUILD_DIR)/suite
 HARD_CONFIG ?= hard_config.json
 HARD_RESULTS ?= results
+BIO_DATA ?= data
+BIO_RESULTS ?= results/bio_panel
 
-.PHONY: all run exp deltas plot plot-deltas hard hard-plot suite lp plot-suite data clean
+.PHONY: all run exp deltas plot plot-deltas hard hard-plot suite lp plot-suite data bio bio-panel bio-panel-plots clean
 
 # Run main and scaling experiments, then plot
 all: run exp
@@ -53,6 +55,12 @@ suite: $(SUITE_TARGET)
 
 bio: $(SUITE_TARGET)
 	./$(SUITE_TARGET) bio
+
+bio-panel: $(SUITE_TARGET)
+	./$(SUITE_TARGET) bio-panel "$(BIO_DATA)" "$(BIO_RESULTS)"
+
+bio-panel-plots:
+	$(PYTHON) plot_bio_panel.py "$(BIO_RESULTS)"
 
 lp:
 	$(PYTHON) lp_bound.py
