@@ -81,7 +81,7 @@ Hopper remains one of the leading geometric sketching methods for single-cell da
 
 Across eight planar single-cell embeddings and three sketch budgets, CLUSTERFUCKS-L achieves a 5.73% reduction in Hausdorff distance and a 2.28× speedup over native fixed-budget Hopper, averaging the relative improvements equally across settings. It Pareto-dominates Hopper in 20 of 24 evaluated settings and lies on the overall Pareto frontier in 23 of 24 settings. CLUSTERFUCKS-AM also Pareto-dominates Hopper in 19 of 24 settings. Treehopper remains faster but generally achieves weaker geometric coverage. [Full fixed-budget analysis](results/bio_panel/wrapper/wrapper_algorithm_analysis.md)
 
-Across these 2D single-cell embeddings, local sweep heuristics outperform both the classical baselines and native fixed-budget Hopper on the Hausdorff-runtime frontier.
+In conclusion, not only did the baselines get clusterfucked, but so did the state of the art.
 
 #### Hausdorff–runtime Pareto frontiers
 
@@ -117,7 +117,9 @@ As the input radius increases from `d = 0.03` to `0.12`, CLUSTERFUCKS-L goes fro
 
 #### Matched-budget label transfer and geometric coverage
 
-CLUSTERFUCKS-AM achieves the highest mean macro recall at all three budgets. At `k = 32`, it reaches 66.07% compared with Hopper's 62.11%. By `k = 128`, both round to 70.4%. Averaging held-out macro recall equally across all three budgets and eight embeddings, CLUSTERFUCKS-AM leads at 68.53%, while Treehopper is lowest at 66.45%.
+CLUSTERFUCKS-AM achieves the highest mean macro recall at all three budgets. At `k = 32`, it reaches 66.07% compared with Hopper's 62.11%. By `k = 128`, both round to 70.4%.
+
+In conclusion, averaging held-out macro recall equally across all three budgets and eight embeddings, CLUSTERFUCKS-AM fucks up the least (68.53%), while Treehopper fucks up the most (66.45%).
 
 The lowest mean Hausdorff distance goes to CLUSTERFUCKS-L at `k = 32` (0.07444), centroid at `k = 64` (0.05020), and Hopper at `k = 128` (0.03589). L is close behind Hopper at `k = 128` (0.03594). Because the matched-budget wrapper in `bio-panel` searches only three coarse radii (`[0.03, 0.06, 0.12]`) before filling remaining centers with Gonzalez top-up, tighter covers like `centroid` and `CLUSTERFUCKS-W` average only 59.2/128 native centers at `k = 128` (compared with 69.1 for L and 78.6 for AM); `bio-panel-adaptive` adds adaptive radius bracketing and bisection to eliminate this coarse-grid top-up gap while keeping early `k+1` cutoff and workspace reuse (e.g., on `zheng68k_tsne` at `k = 128`, `centroid` rises from 99/128 native centers and -0.1% vs Hopper to 126/128 native centers and +13.6% Hausdorff improvement at 1.57× speedup). AM leads on mean recall while the coverage leader changes with the sketch size. [Matched-budget measurements](results/bio_panel/am_comparison_runs.csv) · [Per-embedding analysis](results/bio_panel/wrapper/wrapper_algorithm_analysis.md)
 
