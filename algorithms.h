@@ -14,6 +14,24 @@ struct Result {
     double setupMs = 0.0;
 };
 
+// Scratch space for consecutive radius trials on the same ordered input.
+struct SweepWorkspace {
+    std::vector<int> order, nearby, candidates, representatives;
+    std::vector<char> covered, seen;
+    std::vector<double> weights, targetDistances;
+};
+
+struct SweepProfile {
+    double setupMs = 0, enumerationMs = 0, scoringMs = 0, markingMs = 0;
+};
+
+struct SweepTrial {
+    SweepWorkspace* workspace = nullptr;
+    SweepProfile* profile = nullptr;
+    int budget = 0;  // Zero means finish the cover.
+    bool reuseBuffers = false;
+};
+
 // Random numbers built only from raw mt19937 output, so a seed gives the same
 // data on every machine (std::uniform_real_distribution does not).
 double uniform01(std::mt19937& rng);
@@ -57,10 +75,10 @@ Result treehopperK(const std::vector<Point>& pts, int k, int parts, std::mt19937
 // L takes the leftmost candidate, M the one covering the most points.
 // mustCoverP only allows candidates within d of p.
 Result shiftSweepR(const std::vector<Point>& pts, double d, double delta, bool maxCov, bool mustCoverP,
-                   double offsetRatio = 1.0);
+                   double offsetRatio = 1.0, SweepTrial trial = {});
 
 Result clusterfucksAMR(const std::vector<Point>& pts, double d, double c = 2.0,
-                      double offsetRatio = 2.0 / 3.0);
+                      double offsetRatio = 2.0 / 3.0, SweepTrial trial = {});
 
 // Sweep-centroid: p = leftmost uncovered point, mu = centroid of uncovered
 // points within gather*d of p; center = uncovered point within d of p closest
@@ -69,7 +87,8 @@ Result clusterfucksAMR(const std::vector<Point>& pts, double d, double c = 2.0,
 // gather = 1.5 by default: 2d reaches into neighboring clusters, d is too
 // local (see the centroid-g1 / centroid-g2 ablations).
 Result sweepCentroidR(const std::vector<Point>& pts, double d, double gather = 1.5);
-Result sweepCentroidGridR(const std::vector<Point>& pts, double d, double gather = 1.5);
+Result sweepCentroidGridR(const std::vector<Point>& pts, double d, double gather = 1.5,
+                           SweepTrial trial = {});
 
 // Weighted frontier sweep (CLUSTERFUCKS-W): p = leftmost uncovered point,
 // pick up to K representatives in B(p, d) closest to fixed half-disk targets,
@@ -77,7 +96,7 @@ Result sweepCentroidGridR(const std::vector<Point>& pts, double d, double gather
 void prepareCLUSTERFUCKS_W(int K);
 enum class WGrid { Tree, Hash };
 Result clusterfucksWR(const std::vector<Point>& pts, double d, int K = 63,
-                      double lambda = 8.0, WGrid backend = WGrid::Tree);
+                      double lambda = 8.0, WGrid backend = WGrid::Tree, SweepTrial trial = {});
 
 // Gonzalez with exactly k centers; also returns the radius.
 std::vector<int> farthestFirstK(const std::vector<Point>& pts, int k, double* radius);
@@ -98,3 +117,6 @@ int CLUSTERFUCKS_M(const std::vector<Point>& points, double d, double delta, dou
 int CLUSTERFUCKS_AM(const std::vector<Point>& points, double d, double c = 2.0, double offsetRatio = 2.0 / 3.0);
 int CLUSTERFUCKS_W(const std::vector<Point>& points, double d, int K = 63,
                    double lambda = 8.0, int directions = 1, WGrid backend = WGrid::Tree);
+
+// Extend a sketch with distinct farthest-first representatives.
+void topUpIncremental(const std::vector<Point>& pts, std::vector<int>& centers, int k);

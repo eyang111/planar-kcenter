@@ -14,8 +14,9 @@ HARD_CONFIG ?= hard_config.json
 HARD_RESULTS ?= results
 BIO_DATA ?= data
 BIO_RESULTS ?= results/bio_panel
+WRAPPER_RESULTS ?= $(BIO_RESULTS)/wrapper
 
-.PHONY: all run exp deltas plot plot-deltas hard hard-plot suite lp plot-suite data bio bio-panel bio-panel-plots clean
+.PHONY: all run exp deltas plot plot-deltas hard hard-plot suite lp plot-suite data bio bio-panel bio-panel-plots bio-wrapper bio-wrapper-plots clean
 
 # Run main and scaling experiments, then plot
 all: run exp
@@ -61,6 +62,12 @@ bio-panel: $(SUITE_TARGET)
 
 bio-panel-plots:
 	$(PYTHON) plot_bio_panel.py "$(BIO_RESULTS)"
+
+bio-wrapper: $(SUITE_TARGET)
+	./$(SUITE_TARGET) bio-wrapper "$(BIO_DATA)" "$(WRAPPER_RESULTS)"
+
+bio-wrapper-plots:
+	$(PYTHON) plot_bio_wrapper.py "$(WRAPPER_RESULTS)" --historical "$(BIO_RESULTS)/am_comparison_runs.csv"
 
 lp:
 	$(PYTHON) lp_bound.py

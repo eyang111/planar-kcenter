@@ -81,3 +81,12 @@ the five as-supplied panel figures as PNG and PDF, plus the AM paired summaries.
 To repeat the historical 128-center radius-search comparison for AM, Hopper, and
 Treehopper, run `./build/suite bio-panel-replay ../Algorithms-Project-pr1/data`
 before plotting. The saved historical measurements and the doublet-QC figures are kept.
+
+### Exact fixed-budget wrapper benchmark
+
+Run `make bio-wrapper BIO_DATA=../Algorithms-Project-pr1/data` for the matched-budget
+comparison, then `make bio-wrapper-plots PYTHON=python` for the verification, phase summaries, and
+three Pareto figures. These targets write to `results/bio_panel/wrapper` by default,
+separate from the historical eight-embedding outputs. Each phase-profile row is one
+radius trial from an instrumented run outside the timed samples. Construction-level
+top-up time, added-center counts, and duplicate-trial counts appear on its first row.

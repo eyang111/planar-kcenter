@@ -63,8 +63,9 @@ def pareto(group, quality):
 
 
 def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
-           frontier=False, reference=None):
+           frontier=False, reference=None, colors=None, shared_labels=False, markers=None):
     fig, axes = plt.subplots(4, 2, figsize=(10.6, 12.1), layout="constrained")
+    palette = COLORS if colors is None else colors
     legend = {}
     for dataset, ax in zip(panel["datasets"], axes.flat, strict=True):
         rows = data[data.dataset == dataset]
@@ -73,31 +74,41 @@ def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
             legend.setdefault("Full-training 1-NN", line)
         for method in panel["algorithms"]:
             values = rows[rows.algorithm == method]
-            artist, = ax.plot(values[x], values[y], marker="o", markersize=4,
+            marker = markers[method] if markers else "o"
+            artist, = ax.plot(values[x], values[y], marker=marker, markersize=6 if markers else 4,
+                              markeredgecolor="#202020" if markers else None, markeredgewidth=0.65,
                               linestyle="none" if frontier else STYLES.get(method, "-"),
-                              color=COLORS[method])
+                              color=palette[method])
             legend.setdefault(method, artist)
         if frontier:
             points = pareto(rows, y)
             ax.plot(points[x], points[y], color="0.55", linewidth=0.9, zorder=1)
-        ax.set(title=TITLES[dataset], xlabel=xlabel, ylabel=ylabel, xscale="log")
+        ax.set(title=TITLES[dataset], xscale="log")
+        if not shared_labels:
+            ax.set(xlabel=xlabel, ylabel=ylabel)
         if x == "budget":
             ax.set_xticks(panel["budgets"], [str(k) for k in panel["budgets"]])
             ax.minorticks_off()
         ax.grid(alpha=0.22)
+    if shared_labels:
+        fig.get_layout_engine().set(rect=(0, 0.08, 1, 0.92))
+        fig.supxlabel(xlabel, y=0.057)
+        fig.supylabel(ylabel)
+        fig.legend(legend.values(), legend.keys(), loc="lower center", ncol=3, fontsize=8)
+    else:
+        fig.legend(legend.values(), legend.keys(), loc="outside lower center", ncol=3, fontsize=8)
     fig.suptitle(title)
-    fig.legend(legend.values(), legend.keys(), loc="outside lower center", ncol=3, fontsize=8)
     for suffix in ("png", "pdf"):
         fig.savefig(output / f"{filename}.{suffix}", dpi=165)
     plt.close(fig)
 
 
-def compare(data, keys):
-    am = data[data.algorithm == AM]
+def compare(data, keys, algorithm=AM, baselines=BASELINES):
+    target = data[data.algorithm == algorithm]
     comparisons = []
-    for method in BASELINES:
+    for method in baselines:
         other = data[data.algorithm == method]
-        pair = am.merge(other, on=keys, suffixes=("_am", "_baseline"), validate="one_to_one")
+        pair = target.merge(other, on=keys, suffixes=("_am", "_baseline"), validate="one_to_one")
         comparisons.append(pair[keys].assign(
             baseline=method,
             hausdorff_improvement_pct=100 * (1 - pair.hausdorff_distance_am / pair.hausdorff_distance_baseline),

@@ -113,6 +113,26 @@ static vector<int> byX(const vector<Point>& pts) {
     return order;
 }
 
+using SweepClock = chrono::steady_clock;
+
+class SweepTimer {
+    double* elapsed;
+    SweepClock::time_point start;
+public:
+    explicit SweepTimer(double* elapsed) : elapsed(elapsed) {
+        if (elapsed) start = SweepClock::now();
+    }
+    ~SweepTimer() {
+        if (elapsed)
+            *elapsed += chrono::duration<double, milli>(SweepClock::now() - start).count();
+    }
+};
+
+static const vector<int>& sweepOrder(const vector<Point>& points, SweepWorkspace& work) {
+    if (work.order.empty()) work.order = byX(points);
+    return work.order;
+}
+
 // Visit the uncovered points within d of c, using the x-sorted order (only the
 // strip [c.x - d, c.x + d] is scanned).
 template <class F>
@@ -257,31 +277,47 @@ Result farthestFirstR(const vector<Point>& pts, double d) {
 }
 
 Result shiftSweepR(const vector<Point>& pts, double d, double delta, bool maxCov, bool mustCoverP,
-                   double offsetRatio) {
+                   double offsetRatio, SweepTrial trial) {
     if (delta < 0) throw invalid_argument("delta must be nonnegative");
     Result res;
     int n = pts.size(), left = n;
-    vector<int> order = byX(pts);
-    vector<char> covered(n, 0);
+    SweepWorkspace local;
+    auto& work = trial.workspace ? *trial.workspace : local;
+    auto& covered = trial.reuseBuffers ? work.covered : local.covered;
+    const vector<int>* sorted;
+    {
+        SweepTimer setup(trial.profile ? &trial.profile->setupMs : nullptr);
+        sorted = &sweepOrder(pts, work);
+        covered.assign(n, false);
+    }
+    const auto& order = *sorted;
     size_t first = 0;
     while (left > 0) {
         while (covered[order[first]]) ++first;
         int p = order[first], center = p, best = -1;
-        Point q = {pts[p].x + offsetRatio * d, pts[p].y};
-        auto it = lower_bound(order.begin() + first, order.end(), q.x - delta,
-                              [&](int i, double x) { return pts[i].x < x; });
-        for (; it != order.end() && pts[*it].x <= q.x + delta; ++it) {
-            int i = *it;
-            if (covered[i]) continue;
-            ++res.dists;
-            if (dist2(pts[i], q) > delta * delta) continue;
-            if (mustCoverP && dist2(pts[i], pts[p]) > d * d) continue;
-            if (!maxCov) { center = i; break; }
-            int count = 0;
-            inStrip(pts, order, covered, i, d, res.dists, [&](int) { ++count; });
-            if (count > best) { best = count; center = i; }
+        {
+            SweepTimer enumeration(trial.profile ? &trial.profile->enumerationMs : nullptr);
+            Point q = {pts[p].x + offsetRatio * d, pts[p].y};
+            auto it = lower_bound(order.begin() + first, order.end(), q.x - delta,
+                                  [&](int i, double x) { return pts[i].x < x; });
+            for (; it != order.end() && pts[*it].x <= q.x + delta; ++it) {
+                int i = *it;
+                if (covered[i]) continue;
+                ++res.dists;
+                if (dist2(pts[i], q) > delta * delta) continue;
+                if (mustCoverP && dist2(pts[i], pts[p]) > d * d) continue;
+                if (!maxCov) { center = i; break; }
+                int count = 0;
+                {
+                    SweepTimer scoring(trial.profile ? &trial.profile->scoringMs : nullptr);
+                    inStrip(pts, order, covered, i, d, res.dists, [&](int) { ++count; });
+                }
+                if (count > best) { best = count; center = i; }
+            }
         }
         res.centers.push_back(center);
+        if (trial.budget && (int)res.centers.size() > trial.budget) break;
+        SweepTimer marking(trial.profile ? &trial.profile->markingMs : nullptr);
         inStrip(pts, order, covered, center, d, res.dists, [&](int j) { covered[j] = 1; --left; });
     }
     return res;
@@ -322,36 +358,45 @@ Result sweepCentroidR(const vector<Point>& pts, double d, double gather) {
     return res;
 }
 
-Result sweepCentroidGridR(const vector<Point>& pts, double d, double gather) {
+Result sweepCentroidGridR(const vector<Point>& pts, double d, double gather, SweepTrial trial) {
     Result res;
     int n = pts.size(), left = n, rings = (int)ceil(gather);
     auto t0 = chrono::steady_clock::now();
-    vector<int> order = byX(pts);
-    vector<char> covered(n, 0);
+    SweepWorkspace local;
+    auto& work = trial.workspace ? *trial.workspace : local;
+    const auto& order = sweepOrder(pts, work);
+    auto& covered = trial.reuseBuffers ? work.covered : local.covered;
+    covered.assign(n, false);
     Grid grid(pts, d);
     res.setupMs = chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count();
+    if (trial.profile) trial.profile->setupMs += res.setupMs;
     size_t first = 0;
     while (left > 0) {
         while (covered[order[first]]) ++first;
         int p = order[first];
-        double sx = 0, sy = 0;
-        int m = 0;
-        grid.near(pts[p], rings, [&](int i) {
-            if (covered[i]) return;
-            ++res.dists;
-            if (dist2(pts[i], pts[p]) <= gather * gather * d * d) { sx += pts[i].x; sy += pts[i].y; ++m; }
-        });
-        Point mu = {sx / m, sy / m};
         int center = p;
-        double bestD = dist2(pts[p], mu);
-        grid.near(pts[p], 1, [&](int i) {
-            if (covered[i]) return;
-            ++res.dists;
-            if (dist2(pts[i], pts[p]) > d * d) return;
-            double e = dist2(pts[i], mu);
-            if (e < bestD || (e == bestD && i < center)) { bestD = e; center = i; }
-        });
+        {
+            SweepTimer enumeration(trial.profile ? &trial.profile->enumerationMs : nullptr);
+            double sx = 0, sy = 0;
+            int m = 0;
+            grid.near(pts[p], rings, [&](int i) {
+                if (covered[i]) return;
+                ++res.dists;
+                if (dist2(pts[i], pts[p]) <= gather * gather * d * d) { sx += pts[i].x; sy += pts[i].y; ++m; }
+            });
+            Point mu = {sx / m, sy / m};
+            double bestD = dist2(pts[p], mu);
+            grid.near(pts[p], 1, [&](int i) {
+                if (covered[i]) return;
+                ++res.dists;
+                if (dist2(pts[i], pts[p]) > d * d) return;
+                double e = dist2(pts[i], mu);
+                if (e < bestD || (e == bestD && i < center)) { bestD = e; center = i; }
+            });
+        }
         res.centers.push_back(center);
+        if (trial.budget && (int)res.centers.size() > trial.budget) break;
+        SweepTimer marking(trial.profile ? &trial.profile->markingMs : nullptr);
         grid.near(pts[center], 1, [&](int j) {
             if (covered[j]) return;
             ++res.dists;
@@ -401,7 +446,7 @@ void prepareCLUSTERFUCKS_W(int K) {
 }
 
 template <class GridType>
-static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K, double lambda) {
+static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K, double lambda, SweepTrial trial) {
     if (!isfinite(d) || d <= 0 || !isfinite(lambda) || lambda < 0)
         throw invalid_argument("d must be positive and lambda nonnegative and finite");
     const auto& targets = clusterfucksWTargets(K);
@@ -416,74 +461,93 @@ static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K
         return tie(points[i].x, points[i].y, i) <
                tie(points[j].x, points[j].y, j);
     };
-    vector<int> order = byX(points);
+    SweepWorkspace local;
+    auto& work = trial.workspace ? *trial.workspace : local;
+    const auto& order = sweepOrder(points, work);
     res.setupMs = chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count();
 
-    vector<char> covered(n, false), seen(n, false);
-    vector<int> nearby, candidates, reps(targets.size());
-    vector<double> weights, bestDist(targets.size());
+    auto& buffers = trial.reuseBuffers ? work : local;
+    auto& covered = buffers.covered;
+    auto& seen = buffers.seen;
+    covered.assign(n, false);
+    seen.assign(n, false);
+    auto& nearby = buffers.nearby;
+    auto& candidates = buffers.candidates;
+    auto& reps = buffers.representatives;
+    auto& weights = buffers.weights;
+    auto& bestDist = buffers.targetDistances;
+    reps.resize(targets.size());
+    bestDist.resize(targets.size());
+    if (trial.profile)
+        trial.profile->setupMs += chrono::duration<double, milli>(SweepClock::now() - t0).count();
     int remaining = n, first = 0;
 
     while (remaining > 0) {
         while (covered[order[first]]) ++first;
         int p = order[first];
         int center = p;
-        nearby.clear();
-        candidates.clear();
-        weights.clear();
-        fill(reps.begin(), reps.end(), p);
-        fill(bestDist.begin(), bestDist.end(), 1e300);
+        {
+            SweepTimer enumeration(trial.profile ? &trial.profile->enumerationMs : nullptr);
+            nearby.clear();
+            candidates.clear();
+            weights.clear();
+            fill(reps.begin(), reps.end(), p);
+            fill(bestDist.begin(), bestDist.end(), 1e300);
 
-        // Gather the 2d neighborhood once from the 5x5 grid cells around p.
-        grid.near(points[p], 2, [&](int i) {
-            if (covered[i]) return;
-            double dx = (points[i].x - points[p].x) / d;
-            double dy = (points[i].y - points[p].y) / d;
-            double r2 = dx * dx + dy * dy;
-            ++res.dists;
-            if (r2 > 4.0 + 1e-12) return;
-            nearby.push_back(i);
-            weights.push_back(1 + lambda * max(0.0, 1 - dx));
+            // Gather the 2d neighborhood once from the 5x5 grid cells around p.
+            grid.near(points[p], 2, [&](int i) {
+                if (covered[i]) return;
+                double dx = (points[i].x - points[p].x) / d;
+                double dy = (points[i].y - points[p].y) / d;
+                double r2 = dx * dx + dy * dy;
+                ++res.dists;
+                if (r2 > 4.0 + 1e-12) return;
+                nearby.push_back(i);
+                weights.push_back(1 + lambda * max(0.0, 1 - dx));
 
-            // Every representative must cover p.
-            if (dist2(points[i], points[p]) > d2) return;
-            res.targetDists += (long long)targets.size();
-            for (size_t k = 0; k < targets.size(); ++k) {
-                double tx = dx - targets[k].x;
-                double ty = dy - targets[k].y;
-                double e = tx * tx + ty * ty;
-                if (e < bestDist[k] ||
-                    (e == bestDist[k] && less(i, reps[k]))) {
-                    bestDist[k] = e;
-                    reps[k] = i;
+                // Every representative must cover p.
+                if (dist2(points[i], points[p]) > d2) return;
+                res.targetDists += (long long)targets.size();
+                for (size_t k = 0; k < targets.size(); ++k) {
+                    double tx = dx - targets[k].x;
+                    double ty = dy - targets[k].y;
+                    double e = tx * tx + ty * ty;
+                    if (e < bestDist[k] ||
+                        (e == bestDist[k] && less(i, reps[k]))) {
+                        bestDist[k] = e;
+                        reps[k] = i;
+                    }
+                }
+            });
+
+            for (int i : reps) {
+                if (!seen[i]) {
+                    seen[i] = true;
+                    candidates.push_back(i);
                 }
             }
-        });
-
-        for (int i : reps) {
-            if (!seen[i]) {
-                seen[i] = true;
-                candidates.push_back(i);
+            for (int i : candidates) seen[i] = false;
+        }
+        {
+            SweepTimer scoring(trial.profile ? &trial.profile->scoringMs : nullptr);
+            double bestScore = -1;
+            for (int i : candidates) {
+                double score = 0;
+                for (size_t j = 0; j < nearby.size(); ++j) {
+                    ++res.dists;
+                    if (dist2(points[i], points[nearby[j]]) <= d2)
+                        score += weights[j];
+                }
+                if (score > bestScore + 1e-12 ||
+                    (abs(score - bestScore) <= 1e-12 && less(i, center))) {
+                    bestScore = score;
+                    center = i;
+                }
             }
         }
-        for (int i : candidates) seen[i] = false;
-
-        double bestScore = -1;
-        for (int i : candidates) {
-            double score = 0;
-            for (size_t j = 0; j < nearby.size(); ++j) {
-                ++res.dists;
-                if (dist2(points[i], points[nearby[j]]) <= d2)
-                    score += weights[j];
-            }
-            if (score > bestScore + 1e-12 ||
-                (abs(score - bestScore) <= 1e-12 && less(i, center))) {
-                bestScore = score;
-                center = i;
-            }
-        }
-
         res.centers.push_back(center);
+        if (trial.budget && (int)res.centers.size() > trial.budget) break;
+        SweepTimer marking(trial.profile ? &trial.profile->markingMs : nullptr);
         for (int j : nearby) {
             ++res.dists;
             if (dist2(points[center], points[j]) <= d2) {
@@ -495,9 +559,9 @@ static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K
     return res;
 }
 
-Result clusterfucksWR(const vector<Point>& points, double d, int K, double lambda, WGrid backend) {
-    if (backend == WGrid::Hash) return clusterfucksWWithGrid<Grid>(points, d, K, lambda);
-    return clusterfucksWWithGrid<TreeGrid>(points, d, K, lambda);
+Result clusterfucksWR(const vector<Point>& points, double d, int K, double lambda, WGrid backend, SweepTrial trial) {
+    if (backend == WGrid::Hash) return clusterfucksWWithGrid<Grid>(points, d, K, lambda, trial);
+    return clusterfucksWWithGrid<TreeGrid>(points, d, K, lambda, trial);
 }
 
 Result farthestFirstGridR(const vector<Point>& pts, double d) {
@@ -658,6 +722,36 @@ Result treehopperK(const vector<Point>& pts, int k, int parts, mt19937& rng) {
     return treehopper(pts, 0, min(k, parts), rng, k);
 }
 
+void topUpIncremental(const vector<Point>& points, vector<int>& centers, int k) {
+    const int n = (int)points.size();
+    k = min(k, n);
+    if ((int)centers.size() >= k) return;
+    vector<double> nearest(n, INFINITY);
+    vector<char> selected(n, false);
+    for (int c : centers) {
+        selected[c] = true;
+        for (int i = 0; i < n; ++i)
+            nearest[i] = min(nearest[i], dist2(points[i], points[c]));
+    }
+
+    int farthest = -1;
+    for (int i = 0; i < n; ++i)
+        if (!selected[i] && (farthest < 0 || nearest[i] > nearest[farthest])) farthest = i;
+    while ((int)centers.size() < k) {
+        const int center = farthest;
+        centers.push_back(center);
+        if ((int)centers.size() == k) break;
+
+        // Scan in input order so an equal distance keeps the same representative.
+        selected[center] = true;
+        farthest = -1;
+        for (int i = 0; i < n; ++i) {
+            nearest[i] = min(nearest[i], dist2(points[i], points[center]));
+            if (!selected[i] && (farthest < 0 || nearest[i] > nearest[farthest])) farthest = i;
+        }
+    }
+}
+
 vector<int> farthestFirstK(const vector<Point>& pts, int k, double* radius) {
     vector<int> centers;
     int n = (int)pts.size();
@@ -750,12 +844,12 @@ int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta, double o
     return shiftSweepR(points, d, delta, true, false, offsetRatio).centers.size();
 }
 
-Result clusterfucksAMR(const vector<Point>& points, double d, double c, double offsetRatio) {
+Result clusterfucksAMR(const vector<Point>& points, double d, double c, double offsetRatio, SweepTrial trial) {
     if (d <= 0 || c <= 0) throw invalid_argument("d and c must be positive");
     int n = (int)points.size();
     if (n == 0) return {};
     double delta = c * d * sqrt(log(n) / n);
-    return shiftSweepR(points, d, delta, true, false, offsetRatio);
+    return shiftSweepR(points, d, delta, true, false, offsetRatio, trial);
 }
 
 int CLUSTERFUCKS_AM(const vector<Point>& points, double d, double c, double offsetRatio) {

@@ -10,6 +10,7 @@
 #include "algorithms.h"
 #include "grid.h"
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <filesystem>
@@ -186,14 +187,26 @@ vector<Point> rotate(const vector<Point>& pts, double angle) {
 
 // ----------------------------------------------------------------- algorithms
 
+struct RadiusContext {
+    array<SweepWorkspace, 4>* workspaces = nullptr;
+    SweepProfile* profile = nullptr;
+    int orientation = 0, budget = 0;
+    bool reuseBuffers = false;
+
+    SweepTrial trial() const {
+        return {workspaces ? &(*workspaces)[orientation] : nullptr, profile, budget, reuseBuffers};
+    }
+};
+
 // Run on the input turned by 0, 90, 180, 270 degrees (exact) and keep the fewest centers.
-Algo best4(Algo run) {
-    return [run](const vector<Point>& pts, double d) {
+Algo best4(Algo run, RadiusContext* context) {
+    return [run, context](const vector<Point>& pts, double d) {
         Result best;
         vector<Point> q = pts;
         long long totalDists = 0, totalTargets = 0;
         double totalSetup = 0.0;
         for (int r = 0; r < 4; ++r) {
+            if (context) context->orientation = r;
             Result res = run(q, d);
             totalDists += res.dists;
             totalTargets += res.targetDists;
@@ -201,6 +214,7 @@ Algo best4(Algo run) {
             if (r == 0 || res.centers.size() < best.centers.size()) best = res;
             for (auto& p : q) p = {-p.y, p.x};
         }
+        if (context) context->orientation = 0;
         best.dists = totalDists;
         best.targetDists = totalTargets;
         best.setupMs = totalSetup;
@@ -208,7 +222,8 @@ Algo best4(Algo run) {
     };
 }
 
-map<string, Algo> algorithms() {
+map<string, Algo> algorithms(RadiusContext* context = nullptr) {
+    auto trial = [context] { return context ? context->trial() : SweepTrial{}; };
     double ratio = cfg["delta_ratio"];
     double wLambda = cfg.value("w_lambda", 8.0);
     prepareCLUSTERFUCKS_W(11);
@@ -223,19 +238,19 @@ map<string, Algo> algorithms() {
         {"treehopper", [=](auto& p, double d) { return treehopperR(p, d, cfg.value("treehopper_parts", 8), algRng); }},
         {"treehopper32", [](auto& p, double d) { return treehopperR(p, d, 32, algRng); }},
         {"maxcov-any", [](auto& p, double d) { return gridMaxCoverageR(p, d, true); }},
-        {"CLUSTERFUCKS-L", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, false, false); }},
-        {"CLUSTERFUCKS-M", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, false); }},
-        {"CLUSTERFUCKS-M-p", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, true); }},
-        {"CLUSTERFUCKS-AM", [](auto& p, double d) { return clusterfucksAMR(p, d); }},
-        {"CLUSTERFUCKS-W11", [=](auto& p, double d) { return clusterfucksWR(p, d, 11, wLambda, WGrid::Hash); }},
-        {"CLUSTERFUCKS-W", [=](auto& p, double d) { return clusterfucksWR(p, d, 63, wLambda, WGrid::Hash); }},
-        {"centroid", [](auto& p, double d) { return sweepCentroidGridR(p, d); }},
+        {"CLUSTERFUCKS-L", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, false, false, 1.0, trial()); }},
+        {"CLUSTERFUCKS-M", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, false, 1.0, trial()); }},
+        {"CLUSTERFUCKS-M-p", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, true, 1.0, trial()); }},
+        {"CLUSTERFUCKS-AM", [=](auto& p, double d) { return clusterfucksAMR(p, d, 2.0, 2.0 / 3.0, trial()); }},
+        {"CLUSTERFUCKS-W11", [=](auto& p, double d) { return clusterfucksWR(p, d, 11, wLambda, WGrid::Hash, trial()); }},
+        {"CLUSTERFUCKS-W", [=](auto& p, double d) { return clusterfucksWR(p, d, 63, wLambda, WGrid::Hash, trial()); }},
+        {"centroid", [=](auto& p, double d) { return sweepCentroidGridR(p, d, 1.5, trial()); }},
         {"centroid-strip", [](auto& p, double d) { return sweepCentroidR(p, d); }},
-        {"centroid-g1", [](auto& p, double d) { return sweepCentroidGridR(p, d, 1.0); }},
-        {"centroid-g2", [](auto& p, double d) { return sweepCentroidGridR(p, d, 2.0); }},
+        {"centroid-g1", [=](auto& p, double d) { return sweepCentroidGridR(p, d, 1.0, trial()); }},
+        {"centroid-g2", [=](auto& p, double d) { return sweepCentroidGridR(p, d, 2.0, trial()); }},
     };
-    a["centroid-best4"] = best4(a["centroid"]);
-    a["CLUSTERFUCKS-W-best4"] = best4(a["CLUSTERFUCKS-W"]);
+    a["centroid-best4"] = best4(a["centroid"], context);
+    a["CLUSTERFUCKS-W-best4"] = best4(a["CLUSTERFUCKS-W"], context);
     return a;
 }
 
@@ -839,8 +854,87 @@ struct BioSketch {
     double chosenRadius = 0;
 };
 
+enum class WrapperStage { Original, SortOnce, Cutoff, ReuseBuffers, UniqueRadii, TopUp };
+const vector<string> wrapperStages = {
+    "original", "sort_once", "cutoff", "reuse_buffers", "unique_radii", "optimized"
+};
+
+struct RadiusProfile {
+    double radius, elapsed, winnerMs;
+    int centers;
+    bool fallback;
+    SweepProfile sweep;
+};
+
+struct WrapperProfile {
+    vector<RadiusProfile> trials;
+    int duplicates = 0, added = 0;
+    double topUpMs = 0;
+};
+
+BioSketch radiusSketch(const vector<Point>& points, const Algo& run, const string& name,
+                       const string& seedSuffix, const vector<double>& radii, int budget,
+                       RadiusContext& context, WrapperStage stage, WrapperProfile* profile = nullptr) {
+    array<SweepWorkspace, 4> workspaces;
+    if (stage >= WrapperStage::SortOnce) context.workspaces = &workspaces;
+    context.reuseBuffers = stage >= WrapperStage::ReuseBuffers;
+    BioSketch sketch;
+    for (auto radius = radii.begin(); radius != radii.end(); ++radius) {
+        const double d = *radius;
+        // Equal radii have equal seeds. A later duplicate cannot beat its earlier copy.
+        if (stage >= WrapperStage::UniqueRadii && find(radii.begin(), radius, d) != radius) {
+            if (profile) ++profile->duplicates;
+            continue;
+        }
+        RadiusProfile row{d, 0, 0, 0, false, {}};
+        auto start = profile ? chrono::steady_clock::now() : chrono::steady_clock::time_point{};
+        context.profile = profile ? &row.sweep : nullptr;
+        context.budget = stage >= WrapperStage::Cutoff ? budget : 0;
+        algRng.seed(seedFor("bio:" + seedSuffix + to_string(d) + ":" + name));
+        auto centers = run(points, d).centers;
+        if (profile) {
+            row.elapsed = ms(start);
+            row.centers = (int)centers.size();
+            start = chrono::steady_clock::now();
+        }
+        if (centers.size() <= (size_t)budget && centers.size() > sketch.centers.size()) {
+            sketch.centers = std::move(centers);
+            sketch.chosenRadius = d;
+        }
+        if (profile) {
+            row.winnerMs = ms(start);
+            profile->trials.push_back(row);
+        }
+    }
+    if (sketch.centers.empty()) {
+        // The fallback uses its own seed and must always finish, even at a repeated radius.
+        sketch.chosenRadius = sqrt(2.0) + 1e-12;
+        RadiusProfile row{sketch.chosenRadius, 0, 0, 0, true, {}};
+        auto start = profile ? chrono::steady_clock::now() : chrono::steady_clock::time_point{};
+        context.profile = profile ? &row.sweep : nullptr;
+        context.budget = 0;
+        algRng.seed(seedFor("bio-k:" + seedSuffix + name));
+        sketch.centers = run(points, sketch.chosenRadius).centers;
+        if (profile) {
+            row.elapsed = ms(start);
+            row.centers = (int)sketch.centers.size();
+            profile->trials.push_back(row);
+        }
+    }
+    context = {};
+    sketch.nativeCount = (int)sketch.centers.size();
+    const auto start = profile ? chrono::steady_clock::now() : chrono::steady_clock::time_point{};
+    if (stage == WrapperStage::TopUp) topUpIncremental(points, sketch.centers, budget);
+    else topUp(points, sketch.centers, budget);
+    if (profile) {
+        profile->topUpMs = ms(start);
+        profile->added = (int)sketch.centers.size() - sketch.nativeCount;
+    }
+    return sketch;
+}
+
 void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
-                  bool replayRadiusSearch) {
+                  bool replayRadiusSearch, bool compareWrappers) {
     const auto& panel = cfg.at("bio_panel");
     const auto datasets = panel.at("datasets").get<vector<string>>();
     const auto methods = replayRadiusSearch ? vector<string>{"CLUSTERFUCKS-AM", "hopper", "treehopper"}
@@ -849,7 +943,8 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
     const auto budgets = replayRadiusSearch ? vector<int>{128}
                                            : panel.at("budgets").get<vector<int>>();
     const int repeats = panel.at("timing_repeats");
-    const auto registry = algorithms();
+    RadiusContext context;
+    const auto registry = algorithms(&context);
     if (repeats < 1) throw invalid_argument("Expected at least one timing repeat");
 
     for (const string& name : datasets)
@@ -857,11 +952,24 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
             throw runtime_error("Missing labeled embedding " + (input / (name + "_labels.csv")).string());
 
     filesystem::create_directories(output);
-    ofstream out(output / (replayRadiusSearch ? "am_replay_k128.csv" : "am_comparison_runs.csv"));
+    string filename = replayRadiusSearch ? "am_replay_k128.csv" : "am_comparison_runs.csv";
+    if (compareWrappers) filename = "wrapper_runs.csv";
+    ofstream out(output / filename);
+    ofstream profiles;
     out.exceptions(ios::failbit | ios::badbit);
     out << setprecision(17)
         << "dataset,split,algorithm,regime,d,budget,k,native_k,chosen_d,hausdorff_distance,"
-           "macro_recall,accuracy,median_ms,runtimes_ms,representative_indices\n";
+           "macro_recall,accuracy,median_ms,runtimes_ms,representative_indices";
+    if (compareWrappers) {
+        out << ",stage";
+        profiles.open(output / "wrapper_profiles.csv");
+        profiles.exceptions(ios::failbit | ios::badbit);
+        profiles << setprecision(17)
+                 << "dataset,split,algorithm,budget,stage,trial,d,fallback,centers,infeasible,"
+                    "radius_ms,setup_ms,enumeration_ms,scoring_ms,marking_ms,winner_ms,"
+                    "top_up_ms,added_centers,duplicate_trials\n";
+    }
+    out << '\n';
 
     for (const string& dataset : datasets) {
         const auto data = loadLabeledCsv(dataset, (input / (dataset + "_labels.csv")).string());
@@ -880,45 +988,36 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                     algRng.seed(seedFor("bio:" + seedSuffix + to_string(d) + ":" + name));
                     return run(sample.train, d).centers;
                 };
-                auto construct = [&](double radius, int budget) -> BioSketch {
-                    BioSketch sketch;
+                const bool native = !replayRadiusSearch && (name == "hopper" || name == "treehopper");
+                auto construct = [&](double radius, int budget, WrapperStage stage,
+                                     WrapperProfile* profile = nullptr) -> BioSketch {
                     if (!budget) {
-                        sketch.centers = atRadius(radius);
-                        sketch.chosenRadius = radius;
-                    } else if (!replayRadiusSearch && name == "hopper") {
-                        sketch.centers = hopperK(sample.train, budget).centers;
-                    } else if (!replayRadiusSearch && name == "treehopper") {
-                        algRng.seed(seedFor("bio-k:" + seedSuffix + name));
-                        sketch.centers = treehopperK(sample.train, budget,
-                                                     cfg.value("treehopper_parts", 8), algRng).centers;
-                    } else {
-                        // Preserve the saved protocol: first feasible radius with the most centers.
-                        for (double d : radii) {
-                            auto centers = atRadius(d);
-                            if (centers.size() <= (size_t)budget && centers.size() > sketch.centers.size()) {
-                                sketch.centers = std::move(centers);
-                                sketch.chosenRadius = d;
-                            }
-                        }
-                        if (sketch.centers.empty()) {
-                            algRng.seed(seedFor("bio-k:" + seedSuffix + name));
-                            sketch.chosenRadius = sqrt(2.0) + 1e-12;
-                            sketch.centers = run(sample.train, sketch.chosenRadius).centers;
-                        }
-                        sketch.nativeCount = (int)sketch.centers.size();
-                        topUp(sample.train, sketch.centers, budget);
-                        return sketch;
+                        auto centers = atRadius(radius);
+                        int count = (int)centers.size();
+                        return {std::move(centers), count, radius};
                     }
-                    sketch.nativeCount = (int)sketch.centers.size();
-                    return sketch;
+                    if (native) {
+                        if (name == "hopper")
+                            return {hopperK(sample.train, budget).centers, budget, 0};
+                        algRng.seed(seedFor("bio-k:" + seedSuffix + name));
+                        return {treehopperK(sample.train, budget, cfg.value("treehopper_parts", 8),
+                                            algRng).centers, budget, 0};
+                    }
+                    return radiusSketch(sample.train, run, name, seedSuffix, radii, budget,
+                                        context, stage, profile);
                 };
 
-                auto measure = [&](double radius, int budget) {
-                    auto sketch = construct(radius, budget);  // same untimed warm-up for each method
+                auto measure = [&](double radius, int budget, WrapperStage stage,
+                                   const BioSketch* expected = nullptr) {
+                    auto sketch = construct(radius, budget, stage);
+                    if (expected && (sketch.centers != expected->centers ||
+                                     sketch.chosenRadius != expected->chosenRadius ||
+                                     sketch.nativeCount != expected->nativeCount))
+                        throw runtime_error(name + " changed the ordered sketch");
                     vector<double> times;
                     for (int repeat = 0; repeat < repeats; ++repeat) {
                         auto start = chrono::steady_clock::now();
-                        auto repeated = construct(radius, budget);
+                        auto repeated = construct(radius, budget, stage);
                         times.push_back(ms(start));
                         if (repeated.centers != sketch.centers)
                             throw runtime_error(name + " chose different centers on a timing repeat");
@@ -947,12 +1046,56 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                     out << ',';
                     for (size_t i = 0; i < original.size(); ++i)
                         out << (i ? "|" : "") << original[i];
+                    if (compareWrappers)
+                        out << ',' << (native ? "native" : wrapperStages[(int)stage]);
                     out << '\n';
+
+                    if (compareWrappers && !native &&
+                        (stage == WrapperStage::Original || stage == WrapperStage::TopUp)) {
+                        WrapperProfile profile;
+                        auto profiled = construct(radius, budget, stage, &profile);
+                        if (profiled.centers != sketch.centers)
+                            throw runtime_error(name + " changed while profiling");
+                        for (size_t i = 0; i < profile.trials.size(); ++i) {
+                            const auto& row = profile.trials[i];
+                            auto phases = row.sweep;
+                            // Strip scoring is timed inside the candidate loop.
+                            if (name == "CLUSTERFUCKS-AM" || name == "CLUSTERFUCKS-L")
+                                phases.enumerationMs -= phases.scoringMs;
+                            profiles << dataset << ',' << split << ',' << name << ',' << budget << ','
+                                     << wrapperStages[(int)stage] << ',' << i << ',' << row.radius << ','
+                                     << row.fallback << ',' << row.centers << ',' << (row.centers > budget)
+                                     << ',' << row.elapsed << ',' << phases.setupMs << ','
+                                     << phases.enumerationMs << ',' << phases.scoringMs << ','
+                                     << phases.markingMs << ',' << row.winnerMs << ','
+                                     << (i == 0 ? profile.topUpMs : 0) << ','
+                                     << (i == 0 ? profile.added : 0) << ','
+                                     << (i == 0 ? profile.duplicates : 0) << '\n';
+                        }
+                    }
+                    return sketch;
                 };
 
-                if (!replayRadiusSearch)
-                    for (double d : radii) measure(d, 0);
-                for (int budget : budgets) measure(0, budget);
+                if (compareWrappers) {
+                    for (int budget : budgets) {
+                        if (native) {
+                            measure(0, budget, WrapperStage::Original);
+                            continue;
+                        }
+                        BioSketch expected;
+                        // Rotate stage order across splits to reduce order effects.
+                        for (int i = 0; i < (int)wrapperStages.size(); ++i) {
+                            auto stage = (WrapperStage)((i + split) % wrapperStages.size());
+                            auto measured = measure(0, budget, stage, i ? &expected : nullptr);
+                            if (!i) expected = std::move(measured);
+                        }
+                    }
+                } else {
+                    if (!replayRadiusSearch)
+                        for (double d : radii) measure(d, 0, WrapperStage::Original);
+                    auto stage = replayRadiusSearch ? WrapperStage::Original : WrapperStage::TopUp;
+                    for (int budget : budgets) measure(0, budget, stage);
+                }
             }
         }
     }
@@ -978,8 +1121,10 @@ int main(int argc, char** argv) {
     else if (mode == "timing") modeTiming();
     else if (mode == "placements") modePlacements();
     else if (mode == "bio") modeBio();
-    else if (mode == "bio-panel" || mode == "bio-panel-replay")
-        modeBioPanel(argc > 2 ? argv[2] : "data", argc > 3 ? argv[3] : "results/bio_panel",
-                     mode == "bio-panel-replay");
+    else if (mode == "bio-panel" || mode == "bio-panel-replay" || mode == "bio-wrapper")
+        modeBioPanel(argc > 2 ? argv[2] : "data", argc > 3 ? argv[3] :
+                         mode == "bio-wrapper" ? "results/bio_panel/wrapper" : "results/bio_panel",
+                     mode == "bio-panel-replay", mode == "bio-wrapper");
     else { cerr << "unknown mode " << mode << '\n'; return 1; }
+    return 0;
 }

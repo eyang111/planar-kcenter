@@ -75,6 +75,14 @@ Centers selected from training coordinates only (no labels used during selection
 
 ![PBMC 3k UMAP centers at d = 0.06](results/plots/bio_umap.png)
 
+### CLUSTERFUCKS-L and CLUSTERFUCKS-AM versus Hopper at fixed sketch budgets
+
+Hopper remains one of the leading geometric sketching methods for single-cell data, with the Hopper entry ranking first in Hausdorff distance among seven sketching methods in a benchmark of 16 single-cell datasets, achieving an average rank of 1.3 (Huang et al., 2025). [Huang et al., Table 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC12165832/)
+
+Across eight planar single-cell embeddings and three sketch budgets, CLUSTERFUCKS-L achieves a 5.73% reduction in Hausdorff distance and a 2.28× speedup over native fixed-budget Hopper, averaging the relative improvements equally across settings. It Pareto-dominates Hopper in 20 of 24 evaluated settings and lies on the overall Pareto frontier in 23 of 24 settings. CLUSTERFUCKS-AM also Pareto-dominates Hopper in 19 of 24 settings. Treehopper remains faster but generally achieves weaker geometric coverage. [Full fixed-budget analysis](results/bio_panel/wrapper/wrapper_algorithm_analysis.md)
+
+In conclusion, not only did the baselines get clusterfucked, but so did the state of the art.
+
 ### Center counts across 17 datasets (`results/plots/suite_heatmap.png`, `results/plots/suite_centers.png`)
 13 synthetic datasets (`n = 30,000`, 10 seeds) and 4 real datasets (`pbmc3k_umap`, `usa13509`, `pbmc68k_tsne`, `pla85900`) at `d = 0.03, 0.06, 0.12`. Source: `results/suite.csv`. Paired per-seed `centroid / CLUSTERFUCKS-W` ratios with 95% CIs are in `results/summary.md`.
 
