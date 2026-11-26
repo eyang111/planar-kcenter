@@ -1,436 +1,374 @@
 #include "algorithms.h"
+#include "grid.h"
+
 #include <algorithm>
+#include <chrono>
 #include <cmath>
-#include <numeric>
+#include <limits>
 #include <map>
-#include <tuple>
-#include <utility>
+#include <numeric>
+#include <queue>
 #include <stdexcept>
+#include <tuple>
 using namespace std;
+
+const double PI = acos(-1.0);
+
+// ----------------------------------------------------------------- random
+
+double uniform01(mt19937& rng) {
+    unsigned long long a = rng() >> 5, b = rng() >> 6;
+    return (a * 67108864.0 + b) / 9007199254740992.0;
+}
+
+double normal01(mt19937& rng) {
+    double u = 1.0 - uniform01(rng), v = uniform01(rng);
+    return sqrt(-2.0 * log(u)) * cos(2 * PI * v);
+}
+
+int uniformInt(int lo, int hi, mt19937& rng) {
+    unsigned range = (unsigned)(hi - lo) + 1u, limit = 4294967295u - 4294967295u % range;
+    unsigned r;
+    do r = rng(); while (r >= limit);
+    return lo + (int)(r % range);
+}
 
 double dist2(const Point& a, const Point& b) {
     double dx = a.x - b.x, dy = a.y - b.y;
     return dx * dx + dy * dy;
 }
 
+// ----------------------------------------------------------------- generators
+
+static Point inDisk(Point c, double R, mt19937& rng) {
+    double t = 2 * PI * uniform01(rng), r = R * sqrt(uniform01(rng));
+    return {c.x + r * cos(t), c.y + r * sin(t)};
+}
+
 vector<Point> generateUniform(int n, mt19937& rng) {
-    uniform_real_distribution<double> uniform(0.0, 1.0);
-    vector<Point> points(n);
-    for (auto& p : points) p = {uniform(rng), uniform(rng)};
-    return points;
+    vector<Point> pts(n);
+    for (auto& p : pts) { p.x = uniform01(rng); p.y = uniform01(rng); }
+    return pts;
 }
 
 vector<Point> generateGaussianClusters(int n, const vector<Point>& centers, double sigma, mt19937& rng) {
-    normal_distribution<double> noise(0.0, sigma);
-    vector<Point> points;
-    points.reserve(n);
+    vector<Point> pts(n);
     for (int i = 0; i < n; ++i) {
-        const Point& c = centers[i % centers.size()];
-        points.push_back({c.x + noise(rng), c.y + noise(rng)});
+        Point c = centers[i % centers.size()];
+        pts[i].x = c.x + sigma * normal01(rng);
+        pts[i].y = c.y + sigma * normal01(rng);
     }
-    return points;
+    return pts;
 }
 
 vector<Point> generateUniformDisks(int n, const vector<Point>& centers, double R, mt19937& rng) {
-    const double pi = acos(-1.0);
-    uniform_real_distribution<double> uniform(0.0, 1.0);
-    vector<Point> points;
-    points.reserve(n);
+    return generateDisksMixedRadii(n, centers, {R}, rng);
+}
+
+vector<Point> generateDisksMixedRadii(int n, const vector<Point>& centers, const vector<double>& radii, mt19937& rng) {
+    vector<Point> pts(n);
     for (int i = 0; i < n; ++i) {
-        const Point& c = centers[i % centers.size()];
-        double theta = 2 * pi * uniform(rng);
-        double r = R * sqrt(uniform(rng));
-        points.push_back({c.x + r * cos(theta), c.y + r * sin(theta)});
+        int j = i % centers.size();
+        pts[i] = inDisk(centers[j], radii[j % radii.size()], rng);
     }
-    return points;
+    return pts;
 }
 
-vector<int> getUncovered(const vector<bool>& uncovered) {
-    vector<int> candidates;
-    for (int i = 0; i < (int)uncovered.size(); ++i)
-        if (uncovered[i]) candidates.push_back(i);
-    return candidates;
-}
-
-void removeCovered(const vector<Point>& points, const vector<int>& candidates, int center,
-                   double d2, vector<bool>& uncovered, int& remaining) {
-    for (int j : candidates) {
-        if (dist2(points[center], points[j]) <= d2) {
-            uncovered[j] = false;
-            --remaining;
-        }
+vector<Point> generateEllipses(int n, const vector<Point>& centers, double a, double b,
+                               const vector<double>& angles, mt19937& rng) {
+    vector<Point> pts(n);
+    for (int i = 0; i < n; ++i) {
+        int j = i % centers.size();
+        Point u = inDisk({0, 0}, 1, rng);
+        double t = angles[j % angles.size()], x = a * u.x, y = b * u.y;
+        pts[i] = {centers[j].x + x * cos(t) - y * sin(t), centers[j].y + x * sin(t) + y * cos(t)};
     }
+    return pts;
 }
 
-int bestCoverageCenter(const vector<Point>& points, const vector<int>& candidates,
-                       const vector<int>& choices, double d2, mt19937& rng) {
-    int best = -1;
-    vector<int> ties;
-    for (int i : choices) {
-        int count = 0;
-        for (int j : candidates)
-            if (dist2(points[i], points[j]) <= d2) ++count;
-        if (count > best) {
-            best = count;
-            ties = {i};
-        } else if (count == best) {
-            ties.push_back(i);
-        }
+vector<Point> generateMixture(int n, const vector<Point>& centers, const vector<double>& weights,
+                              const vector<double>& sigmas, mt19937& rng) {
+    double total = 0;
+    for (double w : weights) total += w;
+    vector<Point> pts(n);
+    for (int i = 0; i < n; ++i) {
+        double u = uniform01(rng) * total;
+        size_t j = 0;
+        while (j + 1 < weights.size() && u >= weights[j]) u -= weights[j++];
+        pts[i].x = centers[j].x + sigmas[j] * normal01(rng);
+        pts[i].y = centers[j].y + sigmas[j] * normal01(rng);
     }
-    uniform_int_distribution<int> pick(0, (int)ties.size() - 1);
-    return ties[pick(rng)];
+    return pts;
 }
 
-int randomGreedy(const vector<Point>& points, double d, mt19937& rng) {
-    vector<bool> uncovered(points.size(), true);
-    int remaining = (int)points.size(), clusters = 0;
-    double d2 = d * d;
-    while (remaining > 0) {
-        vector<int> candidates = getUncovered(uncovered);
-        uniform_int_distribution<int> pick(0, (int)candidates.size() - 1);
-        int center = candidates[pick(rng)];
-        removeCovered(points, candidates, center, d2, uncovered, remaining);
-        ++clusters;
-    }
-    return clusters;
-}
+// ----------------------------------------------------------------- helpers
 
-int maxCoverage(const vector<Point>& points, double d, mt19937& rng) {
-    vector<bool> uncovered(points.size(), true);
-    int remaining = (int)points.size(), clusters = 0;
-    double d2 = d * d;
-    while (remaining > 0) {
-        vector<int> candidates = getUncovered(uncovered);
-        int center = bestCoverageCenter(points, candidates, candidates, d2, rng);
-        removeCovered(points, candidates, center, d2, uncovered, remaining);
-        ++clusters;
-    }
-    return clusters;
-}
-
-int sampledMaxCoverage(const vector<Point>& points, double d, int sampleSize, mt19937& rng) {
-    if (sampleSize < 1) return -1;
-    vector<bool> uncovered(points.size(), true);
-    int remaining = (int)points.size(), clusters = 0;
-    double d2 = d * d;
-    while (remaining > 0) {
-        vector<int> candidates = getUncovered(uncovered);
-        vector<int> choices = candidates;
-        shuffle(choices.begin(), choices.end(), rng);
-        choices.resize(min(sampleSize, (int)choices.size()));
-        int center = bestCoverageCenter(points, candidates, choices, d2, rng);
-        removeCovered(points, candidates, center, d2, uncovered, remaining);
-        ++clusters;
-    }
-    return clusters;
-}
-
-
-int farthestFirst(const vector<Point>& points, double d, mt19937& rng) {
-    int n = (int)points.size();
-    if (n == 0) return 0;
-    if (d < 0) throw invalid_argument("d must be nonnegative");
-
-    double d2 = d * d;
-
-    // Choose an arbitrary first center.
-    uniform_int_distribution<int> pick(0, n - 1);
-    int center = pick(rng);
-    int clusters = 1;
-
-    // Distance from each point to its nearest chosen center.
-    vector<double> nearest(n);
-    for (int i = 0; i < n; ++i)
-        nearest[i] = dist2(points[i], points[center]);
-
-    while (true) {
-        // Find the point farthest from its nearest center.
-        int farthest = max_element(nearest.begin(), nearest.end())
-                       - nearest.begin();
-
-        // Stop once every point is covered.
-        if (nearest[farthest] <= d2)
-            break;
-
-        // Add the farthest point as a new center.
-        center = farthest;
-        ++clusters;
-
-        // Update distances to the nearest center.
-        for (int i = 0; i < n; ++i)
-            nearest[i] = min(nearest[i], dist2(points[i], points[center]));
-    }
-
-    return clusters;
-}
-
-
-// CLUSTERing via Fixed-offset Uncovered Candidate K-center Selection (Leftmost)
-
-int CLUSTERFUCKS_L(const vector<Point>& points, double d, double delta) {
-    int n = points.size();
-    if (n == 0) return 0;
-
-    // Sort indices lexicographically by (x, y).
-    vector<int> order(n);
+// Points sorted by x (then y, then index), for the sweep algorithms.
+static vector<int> byX(const vector<Point>& pts) {
+    vector<int> order(pts.size());
     iota(order.begin(), order.end(), 0);
-
-    sort(order.begin(), order.end(), [&](int a, int b) {
-        if (points[a].x != points[b].x)
-            return points[a].x < points[b].x;
-        return points[a].y < points[b].y;
+    sort(order.begin(), order.end(), [&](int i, int j) {
+        return tie(pts[i].x, pts[i].y, i) < tie(pts[j].x, pts[j].y, j);
     });
-
-    vector<bool> covered(n, false);
-    int remaining = n;
-    int clusters = 0;
-    int leftmost = 0;
-
-    double d2 = d * d;
-    double delta2 = delta * delta;
-
-    while (remaining > 0) {
-        // Find the leftmost uncovered point.
-        while (leftmost < n && covered[order[leftmost]])
-            leftmost++;
-
-        int p = order[leftmost];
-        Point q = {points[p].x + d, points[p].y};
-
-        // Binary-search to the left boundary of the delta circle.
-        auto it = lower_bound(
-            order.begin(), order.end(),
-            q.x - delta,
-            [&](int i, double x) {
-                return points[i].x < x;
-            }
-        );
-
-        int center = p;  // Fallback if no candidate exists.
-
-        // Find the leftmost uncovered point inside the delta circle.
-        for (auto jt = it; jt != order.end(); ++jt) {
-            int i = *jt;
-
-            if (points[i].x > q.x + delta)
-                break;
-
-            if (!covered[i] && dist2(points[i], q) <= delta2) {
-                center = i;
-                break;
-            }
-        }
-
-        // Cover all points within distance d of the chosen center.
-        for (int i = 0; i < n; i++) {
-            if (!covered[i] && dist2(points[i], points[center]) <= d2) {
-                covered[i] = true;
-                remaining--;
-            }
-        }
-
-        clusters++;
-    }
-
-    return clusters;
+    return order;
 }
 
-
-// CLUSTERing via Fixed-offset Uncovered Candidate K-center Selection (Max coverage)
-
-int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta, double offsetRatio) {
-    if (delta < 0)
-        throw invalid_argument("delta must be nonnegative");
-
-    int n = (int)points.size();
-    vector<bool> uncovered(n, true);
-    int remaining = n, clusters = 0;
-
-    double d2 = d * d;
-    double delta2 = delta * delta;
-
-    vector<int> order(n);
-    for (int i = 0; i < n; ++i)
-        order[i] = i;
-
-    sort(order.begin(), order.end(), [&](int i, int j) {
-        if (points[i].x != points[j].x)
-            return points[i].x < points[j].x;
-        return points[i].y < points[j].y;
-    });
-
-    int first = 0;
-
-    while (remaining > 0) {
-        // Leftmost uncovered point p.
-        while (first < n && !uncovered[order[first]])
-            ++first;
-
-        int p = order[first];
-        Point q = {points[p].x + offsetRatio * d, points[p].y};
-
-        // Find the first point in the candidate x-range.
-        auto start = lower_bound(
-            order.begin() + first, order.end(), q.x - delta,
-            [&](int i, double x) {
-                return points[i].x < x;
-            }
-        );
-
-        // Find maximum-coverage candidate within delta of q.
-        int center = p;
-        int bestCoverage = -1;
-
-        for (auto it = start; it != order.end(); ++it) {
-            int i = *it;
-
-            if (points[i].x > q.x + delta)
-                break;
-
-            if (!uncovered[i] || dist2(points[i], q) > delta2)
-                continue;
-
-            int coverage = 0;
-
-            for (int j = 0; j < n; ++j) {
-                if (uncovered[j] &&
-                    dist2(points[i], points[j]) <= d2)
-                    ++coverage;
-            }
-
-            if (coverage > bestCoverage) {
-                bestCoverage = coverage;
-                center = i;
-            }
+// Visit the uncovered points within d of c, using the x-sorted order (only the
+// strip [c.x - d, c.x + d] is scanned).
+template <class F>
+static void inStrip(const vector<Point>& pts, const vector<int>& order, const vector<char>& covered,
+                    int c, double d, long long& dists, F f) {
+    auto it = lower_bound(order.begin(), order.end(), pts[c].x - d,
+                          [&](int i, double x) { return pts[i].x < x; });
+    for (; it != order.end() && pts[*it].x <= pts[c].x + d; ++it)
+        if (!covered[*it]) {
+            ++dists;
+            if (dist2(pts[c], pts[*it]) <= d * d) f(*it);
         }
+}
 
-        // Remove all points covered by center.
+// ----------------------------------------------------------------- algorithms
+
+Result randomGreedyR(const vector<Point>& pts, double d, mt19937& rng) {
+    Result res;
+    Grid grid(pts, d);
+    vector<char> covered(pts.size(), 0);
+    vector<int> live(pts.size()), pos(pts.size());   // uncovered points, O(1) removal
+    for (size_t i = 0; i < pts.size(); ++i) live[i] = pos[i] = i;
+    while (!live.empty()) {
+        int c = live[uniformInt(0, live.size() - 1, rng)];
+        res.centers.push_back(c);
+        grid.near(pts[c], 1, [&](int j) {
+            if (covered[j]) return;
+            ++res.dists;
+            if (dist2(pts[c], pts[j]) > d * d) return;
+            covered[j] = 1;
+            pos[live.back()] = pos[j];
+            live[pos[j]] = live.back();
+            live.pop_back();
+        });
+    }
+    return res;
+}
+
+Result maxCoverageR(const vector<Point>& pts, double d) {
+    Result res;
+    int n = pts.size(), left = n;
+    vector<char> covered(n, 0);
+    while (left > 0) {
+        int best = -1, center = -1;
         for (int i = 0; i < n; ++i) {
-            if (uncovered[i] &&
-                dist2(points[i], points[center]) <= d2) {
-                uncovered[i] = false;
-                --remaining;
-            }
+            if (covered[i]) continue;
+            int count = 0;
+            for (int j = 0; j < n; ++j)
+                if (!covered[j]) { ++res.dists; count += dist2(pts[i], pts[j]) <= d * d; }
+            if (count > best) { best = count; center = i; }
         }
-
-        ++clusters;
+        res.centers.push_back(center);
+        for (int j = 0; j < n; ++j)
+            if (!covered[j]) { ++res.dists; if (dist2(pts[center], pts[j]) <= d * d) { covered[j] = 1; --left; } }
     }
-
-    return clusters;
+    return res;
 }
 
+Result gridMaxCoverageR(const vector<Point>& pts, double d, bool anyCenter) {
+    // cov[i] = number of uncovered points within d of i. When a point gets
+    // covered, its neighbors' counts drop by one. A lazy max-heap on
+    // (count, -index) returns the same center as the brute-force version.
+    Result res;
+    int n = pts.size(), left = n;
+    Grid grid(pts, d);
+    vector<char> covered(n, 0);
+    vector<int> cov(n, 0), newly;
+    priority_queue<pair<int, int>> heap;
+    for (int i = 0; i < n; ++i) {
+        grid.near(pts[i], 1, [&](int j) { ++res.dists; cov[i] += dist2(pts[i], pts[j]) <= d * d; });
+        heap.push({cov[i], -i});
+    }
+    while (left > 0) {
+        auto [c, neg] = heap.top();
+        heap.pop();
+        int i = -neg;
+        if ((covered[i] && !anyCenter) || c != cov[i] || c == 0) continue;   // stale heap entry
+        res.centers.push_back(i);
+        newly.clear();
+        grid.near(pts[i], 1, [&](int j) {
+            if (covered[j]) return;
+            ++res.dists;
+            if (dist2(pts[i], pts[j]) <= d * d) { covered[j] = 1; --left; newly.push_back(j); }
+        });
+        for (int j : newly)
+            grid.near(pts[j], 1, [&](int t) {
+                if (covered[t] && !anyCenter) return;
+                ++res.dists;
+                if (dist2(pts[j], pts[t]) <= d * d) heap.push({--cov[t], -t});
+            });
+    }
+    return res;
+}
 
-int CLUSTERFUCKS_AM(const vector<Point>& points, double d, double c, double offsetRatio) {
-    if (d <= 0 || c <= 0)
-        throw invalid_argument("d and c must be positive");
+Result sampledMaxCoverageR(const vector<Point>& pts, double d, int sample, mt19937& rng) {
+    Result res;
+    Grid grid(pts, d);
+    vector<char> covered(pts.size(), 0);
+    vector<int> live(pts.size()), pos(pts.size());
+    for (size_t i = 0; i < pts.size(); ++i) live[i] = pos[i] = i;
+    auto countNear = [&](int i) {
+        int count = 0;
+        grid.near(pts[i], 1, [&](int j) { if (!covered[j]) { ++res.dists; count += dist2(pts[i], pts[j]) <= d * d; } });
+        return count;
+    };
+    while (!live.empty()) {
+        int best = -1, center = -1;
+        for (int t = 0; t < sample; ++t) {           // sample with replacement
+            int i = live[uniformInt(0, live.size() - 1, rng)], count = countNear(i);
+            if (count > best) { best = count; center = i; }
+        }
+        res.centers.push_back(center);
+        grid.near(pts[center], 1, [&](int j) {
+            if (covered[j]) return;
+            ++res.dists;
+            if (dist2(pts[center], pts[j]) > d * d) return;
+            covered[j] = 1;
+            pos[live.back()] = pos[j];
+            live[pos[j]] = live.back();
+            live.pop_back();
+        });
+    }
+    return res;
+}
 
-    int n = (int)points.size();
-    if (n == 0) return 0;
+Result farthestFirstR(const vector<Point>& pts, double d) {
+    Result res;
+    vector<double> mind(pts.size(), numeric_limits<double>::infinity());
+    int c = 0;
+    while (!pts.empty()) {
+        res.centers.push_back(c);
+        int far = 0;
+        for (size_t i = 0; i < pts.size(); ++i) {
+            ++res.dists;
+            mind[i] = min(mind[i], dist2(pts[i], pts[c]));
+            if (mind[i] > mind[far]) far = i;
+        }
+        if (mind[far] <= d * d) break;
+        c = far;
+    }
+    return res;
+}
 
-    double d2 = d * d;
-    double delta = c * d * sqrt(log(n) / n);
-    double delta2 = delta * delta;
+Result shiftSweepR(const vector<Point>& pts, double d, double delta, bool maxCov, bool mustCoverP,
+                   double offsetRatio) {
+    if (delta < 0) throw invalid_argument("delta must be nonnegative");
+    Result res;
+    int n = pts.size(), left = n;
+    vector<int> order = byX(pts);
+    vector<char> covered(n, 0);
+    size_t first = 0;
+    while (left > 0) {
+        while (covered[order[first]]) ++first;
+        int p = order[first], center = p, best = -1;
+        Point q = {pts[p].x + offsetRatio * d, pts[p].y};
+        auto it = lower_bound(order.begin() + first, order.end(), q.x - delta,
+                              [&](int i, double x) { return pts[i].x < x; });
+        for (; it != order.end() && pts[*it].x <= q.x + delta; ++it) {
+            int i = *it;
+            if (covered[i]) continue;
+            ++res.dists;
+            if (dist2(pts[i], q) > delta * delta) continue;
+            if (mustCoverP && dist2(pts[i], pts[p]) > d * d) continue;
+            if (!maxCov) { center = i; break; }
+            int count = 0;
+            inStrip(pts, order, covered, i, d, res.dists, [&](int) { ++count; });
+            if (count > best) { best = count; center = i; }
+        }
+        res.centers.push_back(center);
+        inStrip(pts, order, covered, center, d, res.dists, [&](int j) { covered[j] = 1; --left; });
+    }
+    return res;
+}
 
-    vector<bool> uncovered(n, true);
-    int remaining = n, clusters = 0;
-
-    // Sort indices lexicographically.
-    vector<int> order(n);
-    iota(order.begin(), order.end(), 0);
-
-    sort(order.begin(), order.end(), [&](int i, int j) {
-        if (points[i].x != points[j].x)
-            return points[i].x < points[j].x;
-        return points[i].y < points[j].y;
-    });
-
-    int first = 0;
-
-    while (remaining > 0) {
-        // Find leftmost uncovered point p.
-        while (first < n && !uncovered[order[first]])
-            ++first;
-
+Result sweepCentroidR(const vector<Point>& pts, double d, double gather) {
+    Result res;
+    int n = pts.size(), left = n;
+    vector<int> order = byX(pts);
+    vector<char> covered(n, 0);
+    size_t first = 0;
+    while (left > 0) {
+        while (covered[order[first]]) ++first;
         int p = order[first];
-
-        // Shift q toward the expected cluster center.
-        Point q = {points[p].x + offsetRatio * d, points[p].y};
-
-        int center = p;  // Fallback if no candidate exists.
-        int bestCoverage = -1;
-
-        // Binary-search to the left boundary of B(q, delta).
-        auto start = lower_bound(
-            order.begin(), order.end(),
-            q.x - delta,
-            [&](int i, double x) {
-                return points[i].x < x;
-            }
-        );
-
-        // Evaluate uncovered candidates inside B(q, delta).
-        for (auto it = start; it != order.end(); ++it) {
-            int i = *it;
-
-            if (points[i].x > q.x + delta)
-                break;
-
-            if (!uncovered[i] || dist2(points[i], q) > delta2)
-                continue;
-
-            // Count uncovered points covered by candidate i.
-            int coverage = 0;
-
-            for (int j = 0; j < n; ++j) {
-                if (uncovered[j] &&
-                    dist2(points[i], points[j]) <= d2) {
-                    ++coverage;
-                }
-            }
-
-            if (coverage > bestCoverage) {
-                bestCoverage = coverage;
-                center = i;
-            }
+        // Uncovered points all have x >= p.x, so scanning forward suffices.
+        double sx = 0, sy = 0;
+        int m = 0;
+        for (size_t k = first; k < order.size() && pts[order[k]].x <= pts[p].x + gather * d; ++k) {
+            int i = order[k];
+            if (covered[i]) continue;
+            ++res.dists;
+            if (dist2(pts[i], pts[p]) <= gather * gather * d * d) { sx += pts[i].x; sy += pts[i].y; ++m; }
         }
-
-        // Cover all points within distance d of the chosen center.
-        const Point& chosen = points[center];
-
-        auto coverStart = lower_bound(
-            order.begin(), order.end(),
-            chosen.x - d,
-            [&](int i, double x) {
-                return points[i].x < x;
-            }
-        );
-
-        for (auto it = coverStart; it != order.end(); ++it) {
-            int i = *it;
-
-            if (points[i].x > chosen.x + d)
-                break;
-
-            if (uncovered[i] && dist2(points[i], chosen) <= d2) {
-                uncovered[i] = false;
-                --remaining;
-            }
+        Point mu = {sx / m, sy / m};
+        int center = p;
+        double bestD = dist2(pts[p], mu);
+        for (size_t k = first; k < order.size() && pts[order[k]].x <= pts[p].x + d; ++k) {
+            int i = order[k];
+            if (covered[i]) continue;
+            ++res.dists;
+            if (dist2(pts[i], pts[p]) > d * d) continue;
+            double e = dist2(pts[i], mu);
+            if (e < bestD || (e == bestD && i < center)) { bestD = e; center = i; }
         }
-
-        ++clusters;
+        res.centers.push_back(center);
+        inStrip(pts, order, covered, center, d, res.dists, [&](int j) { covered[j] = 1; --left; });
     }
-
-    return clusters;
+    return res;
 }
 
-// CLUSTERFUCKS-W: weighted coverage with farthest-first representative targets.
-// Generate and cache the fixed target offsets once per K.
+Result sweepCentroidGridR(const vector<Point>& pts, double d, double gather) {
+    Result res;
+    int n = pts.size(), left = n, rings = (int)ceil(gather);
+    auto t0 = chrono::steady_clock::now();
+    vector<int> order = byX(pts);
+    vector<char> covered(n, 0);
+    Grid grid(pts, d);
+    res.setupMs = chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count();
+    size_t first = 0;
+    while (left > 0) {
+        while (covered[order[first]]) ++first;
+        int p = order[first];
+        double sx = 0, sy = 0;
+        int m = 0;
+        grid.near(pts[p], rings, [&](int i) {
+            if (covered[i]) return;
+            ++res.dists;
+            if (dist2(pts[i], pts[p]) <= gather * gather * d * d) { sx += pts[i].x; sy += pts[i].y; ++m; }
+        });
+        Point mu = {sx / m, sy / m};
+        int center = p;
+        double bestD = dist2(pts[p], mu);
+        grid.near(pts[p], 1, [&](int i) {
+            if (covered[i]) return;
+            ++res.dists;
+            if (dist2(pts[i], pts[p]) > d * d) return;
+            double e = dist2(pts[i], mu);
+            if (e < bestD || (e == bestD && i < center)) { bestD = e; center = i; }
+        });
+        res.centers.push_back(center);
+        grid.near(pts[center], 1, [&](int j) {
+            if (covered[j]) return;
+            ++res.dists;
+            if (dist2(pts[center], pts[j]) <= d * d) { covered[j] = 1; --left; }
+        });
+    }
+    return res;
+}
+
+// ----------------------------------------------------------------- CLUSTERFUCKS-W
+
+// Generate and cache the K fixed target offsets in the unit right half-disk.
 static const vector<Point>& clusterfucksWTargets(int K) {
     static map<int, vector<Point>> cache;
     auto it = cache.find(K);
     if (it != cache.end()) return it->second;
 
-    // Normalized right half-disk, sampled on a lattice of spacing 1/40.
     vector<Point> pool;
     for (int i = 0; i <= 40; ++i)
         for (int j = -40; j <= 40; ++j)
@@ -445,7 +383,7 @@ static const vector<Point>& clusterfucksWTargets(int K) {
     for (size_t i = 0; i < pool.size(); ++i)
         nearest[i] = dist2(pool[i], targets[0]);
 
-    // Gonzalez on the fixed lattice, not on the input points.
+    // Gonzalez on the fixed lattice (input-independent).
     while ((int)targets.size() < K) {
         int farthest = 0;
         for (int i = 1; i < (int)pool.size(); ++i)
@@ -458,80 +396,69 @@ static const vector<Point>& clusterfucksWTargets(int K) {
     return cache.emplace(K, std::move(targets)).first->second;
 }
 
-// Call before starting the timer to exclude input-independent preprocessing.
 void prepareCLUSTERFUCKS_W(int K) {
     (void)clusterfucksWTargets(K);
 }
 
-static vector<int> clusterfucksWCenters(const vector<Point>& points, double d,
-                                      const vector<Point>& targets, double lambda) {
+Result clusterfucksWR(const vector<Point>& points, double d, int K, double lambda) {
+    if (!isfinite(d) || d <= 0 || !isfinite(lambda) || lambda < 0)
+        throw invalid_argument("d must be positive and lambda nonnegative and finite");
+    const auto& targets = clusterfucksWTargets(K);
+    Result res;
     int n = (int)points.size();
-    if (n == 0) return {};
+    if (n == 0) return res;
     double d2 = d * d;
 
-    // Grid cells have side length d. A balanced tree gives deterministic
-    // O(log n) cell lookup and avoids packed-key collisions.
-    using Cell = pair<long long, long long>;
-    auto cell = [d](const Point& p) -> Cell {
-        return {(long long)floor(p.x / d), (long long)floor(p.y / d)};
-    };
-    map<Cell, vector<int>> grid;
-    for (int i = 0; i < n; ++i)
-        grid[cell(points[i])].push_back(i);
-
+    auto t0 = chrono::steady_clock::now();
+    Grid grid(points, d);
     auto less = [&](int i, int j) {
         return tie(points[i].x, points[i].y, i) <
                tie(points[j].x, points[j].y, j);
     };
-    vector<int> order(n);
-    iota(order.begin(), order.end(), 0);
-    sort(order.begin(), order.end(), less);
+    vector<int> order = byX(points);
+    res.setupMs = chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count();
 
     vector<char> covered(n, false), seen(n, false);
-    vector<int> centers;
+    vector<int> nearby, candidates, reps(targets.size());
+    vector<double> weights, bestDist(targets.size());
     int remaining = n, first = 0;
 
     while (remaining > 0) {
         while (covered[order[first]]) ++first;
         int p = order[first];
         int center = p;
-        vector<int> nearby, candidates;
-        vector<double> weights;
-        vector<int> reps(targets.size(), p);
-        vector<double> bestDist(targets.size(), 1e300);
+        nearby.clear();
+        candidates.clear();
+        weights.clear();
+        fill(reps.begin(), reps.end(), p);
+        fill(bestDist.begin(), bestDist.end(), 1e300);
 
-        // Any point covered by a feasible center is within 2d of p.
-        // Gather this neighborhood once, scanning just 25 grid cells.
-        auto [a, b] = cell(points[p]);
-        for (long long x = a - 2; x <= a + 2; ++x) {
-            for (long long y = b - 2; y <= b + 2; ++y) {
-                auto it = grid.find({x, y});
-                if (it == grid.end()) continue;
-                for (int i : it->second) {
-                    if (covered[i]) continue;
-                    double dx = (points[i].x - points[p].x) / d;
-                    double dy = (points[i].y - points[p].y) / d;
-                    if (dx * dx + dy * dy > 4.0 + 1e-12) continue;
-                    nearby.push_back(i);
-                    weights.push_back(1 + lambda * max(0.0, 1 - dx));
+        // Gather the 2d neighborhood once from the 5x5 grid cells around p.
+        grid.near(points[p], 2, [&](int i) {
+            if (covered[i]) return;
+            double dx = (points[i].x - points[p].x) / d;
+            double dy = (points[i].y - points[p].y) / d;
+            double r2 = dx * dx + dy * dy;
+            ++res.dists;
+            if (r2 > 4.0 + 1e-12) return;
+            nearby.push_back(i);
+            weights.push_back(1 + lambda * max(0.0, 1 - dx));
 
-                    // Every representative must cover p.
-                    if (dist2(points[i], points[p]) > d2) continue;
-                    for (size_t k = 0; k < targets.size(); ++k) {
-                        double tx = dx - targets[k].x;
-                        double ty = dy - targets[k].y;
-                        double e = tx * tx + ty * ty;
-                        if (e < bestDist[k] ||
-                            (e == bestDist[k] && less(i, reps[k]))) {
-                            bestDist[k] = e;
-                            reps[k] = i;
-                        }
-                    }
+            // Every representative must cover p.
+            if (dist2(points[i], points[p]) > d2) return;
+            res.targetDists += (long long)targets.size();
+            for (size_t k = 0; k < targets.size(); ++k) {
+                double tx = dx - targets[k].x;
+                double ty = dy - targets[k].y;
+                double e = tx * tx + ty * ty;
+                if (e < bestDist[k] ||
+                    (e == bestDist[k] && less(i, reps[k]))) {
+                    bestDist[k] = e;
+                    reps[k] = i;
                 }
             }
-        }
+        });
 
-        // Deduplicate representatives without changing their order.
         for (int i : reps) {
             if (!seen[i]) {
                 seen[i] = true;
@@ -540,13 +467,14 @@ static vector<int> clusterfucksWCenters(const vector<Point>& points, double d,
         }
         for (int i : candidates) seen[i] = false;
 
-        // Choose the representative maximizing weighted coverage.
         double bestScore = -1;
         for (int i : candidates) {
             double score = 0;
-            for (size_t j = 0; j < nearby.size(); ++j)
+            for (size_t j = 0; j < nearby.size(); ++j) {
+                ++res.dists;
                 if (dist2(points[i], points[nearby[j]]) <= d2)
                     score += weights[j];
+            }
             if (score > bestScore + 1e-12 ||
                 (abs(score - bestScore) <= 1e-12 && less(i, center))) {
                 bestScore = score;
@@ -554,30 +482,256 @@ static vector<int> clusterfucksWCenters(const vector<Point>& points, double d,
             }
         }
 
-        centers.push_back(center);
+        res.centers.push_back(center);
         for (int j : nearby) {
+            ++res.dists;
             if (dist2(points[center], points[j]) <= d2) {
                 covered[j] = true;
                 --remaining;
             }
         }
     }
+    return res;
+}
+
+Result farthestFirstGridR(const vector<Point>& pts, double d) {
+    // A new center c can only lower mind[i] for points closer to c than the
+    // current covering radius r, so only cells within r of c are visited.
+    // A lazy max-heap on (mind, -index) gives the farthest point.
+    Result res;
+    int n = pts.size();
+    if (n == 0) return res;
+    Grid grid(pts, d);
+    vector<double> mind(n, numeric_limits<double>::infinity());
+    priority_queue<pair<double, int>> heap;
+    int c = 0;
+    double r = numeric_limits<double>::infinity();
+    while (true) {
+        res.centers.push_back(c);
+        auto update = [&](int i) {
+            ++res.dists;
+            double e = dist2(pts[i], pts[c]);
+            if (e < mind[i]) { mind[i] = e; heap.push({e, -i}); }
+        };
+        if (std::isinf(r)) for (int i = 0; i < n; ++i) update(i);
+        else grid.near(pts[c], (int)ceil(sqrt(r) / d), update);
+        while (heap.top().first != mind[-heap.top().second]) heap.pop();   // drop stale entries
+        r = heap.top().first;
+        if (r <= d * d) break;
+        c = -heap.top().second;
+    }
+    return res;
+}
+
+Result farthestFirstHopperR(const vector<Point>& pts, double d) {
+    // Hopper (DeMeo & Berger 2020): exact Gonzalez with both triangle-inequality
+    // pruning rules over Voronoi cells (same centers as farthestFirstR).
+    Result res;
+    int n = (int)pts.size();
+    if (n == 0) return res;
+    const double slack = 1.0 - 1e-12;
+    vector<double> mind(n);
+    vector<vector<int>> cell(1);
+    priority_queue<pair<double, int>> heap;
+    res.centers.push_back(0);
+    cell[0].reserve(n);
+    for (int i = 0; i < n; ++i) {
+        ++res.dists;
+        mind[i] = dist2(pts[i], pts[0]);
+        cell[0].push_back(i);
+        heap.push({mind[i], -i});
+    }
+    while (true) {
+        while (heap.top().first != mind[-heap.top().second]) heap.pop();
+        double r = heap.top().first;
+        if (r <= d * d) break;
+        int c = -heap.top().second;
+        vector<int> mine;
+        for (size_t s = 0; s < cell.size(); ++s) {
+            ++res.dists;
+            double D = dist2(pts[res.centers[s]], pts[c]);
+            if (D * slack > 4.0 * r) continue;          // rule 2: d(s, c) >= 2r -> cell(s) unchanged
+            size_t keep = 0;
+            for (int i : cell[s]) {
+                bool moved = false;
+                if (4.0 * mind[i] >= D * slack) {       // rule 1: needs d(i, s) >= d(s, c) / 2
+                    ++res.dists;
+                    double e = dist2(pts[i], pts[c]);
+                    if (e < mind[i]) { mind[i] = e; heap.push({e, -i}); mine.push_back(i); moved = true; }
+                }
+                if (!moved) cell[s][keep++] = i;
+            }
+            cell[s].resize(keep);
+        }
+        res.centers.push_back(c);
+        cell.push_back(std::move(mine));
+    }
+    return res;
+}
+
+Result treehopperR(const vector<Point>& pts, double d, int parts, mt19937& rng) {
+    // Treehopper (DeMeo & Berger 2020): median cuts along the leading principal
+    // component until there are `parts` leaves, farthest-first inside each leaf,
+    // always hopping in the leaf with the largest radius.
+    Result res;
+    int n = (int)pts.size();
+    if (n == 0) return res;
+    auto t0 = chrono::steady_clock::now();
+    vector<int> idx(n);
+    iota(idx.begin(), idx.end(), 0);
+    vector<pair<int, int>> leaf = {{0, n}};
+    while ((int)leaf.size() < parts) {
+        auto it = max_element(leaf.begin(), leaf.end(),
+                              [](auto& a, auto& b) { return a.second - a.first < b.second - b.first; });
+        auto [b, e] = *it;
+        if (e - b < 2) break;
+        double mx = 0, my = 0, sxx = 0, sxy = 0, syy = 0;
+        for (int i = b; i < e; ++i) { mx += pts[idx[i]].x; my += pts[idx[i]].y; }
+        mx /= e - b; my /= e - b;
+        for (int i = b; i < e; ++i) {
+            double x = pts[idx[i]].x - mx, y = pts[idx[i]].y - my;
+            sxx += x * x; sxy += x * y; syy += y * y;
+        }
+        double th = 0.5 * atan2(2.0 * sxy, sxx - syy), ux = cos(th), uy = sin(th);
+        int m = b + (e - b) / 2;
+        nth_element(idx.begin() + b, idx.begin() + m, idx.begin() + e,
+                    [&](int i, int j) { return pts[i].x * ux + pts[i].y * uy < pts[j].x * ux + pts[j].y * uy; });
+        *it = {b, m};
+        leaf.push_back({m, e});
+    }
+    res.setupMs = chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count();
+
+    vector<double> mind(n, numeric_limits<double>::infinity());
+    priority_queue<tuple<double, int, int>> heap;
+    auto hop = [&](int L, int c) {
+        res.centers.push_back(c);
+        mind[c] = 0.0;
+        int far = c;
+        for (int i = leaf[L].first; i < leaf[L].second; ++i) {
+            int j = idx[i];
+            ++res.dists;
+            mind[j] = min(mind[j], dist2(pts[j], pts[c]));
+            if (mind[j] > mind[far]) far = j;
+        }
+        heap.push({mind[far], L, far});
+    };
+    for (int L = 0; L < (int)leaf.size(); ++L)
+        hop(L, idx[uniformInt(leaf[L].first, leaf[L].second - 1, rng)]);
+    while (get<0>(heap.top()) > d * d) {
+        auto [r, L, far] = heap.top();
+        heap.pop();
+        hop(L, far);
+    }
+    return res;
+}
+
+vector<int> farthestFirstK(const vector<Point>& pts, int k, double* radius) {
+    vector<int> centers;
+    int n = (int)pts.size();
+    vector<double> mind(n, numeric_limits<double>::infinity());
+    vector<char> used(n, 0);
+    int c = 0, far = 0;
+    for (int t = 0; t < k && t < n; ++t) {
+        centers.push_back(c);
+        used[c] = 1;
+        far = -1;
+        for (int i = 0; i < n; ++i) {
+            mind[i] = min(mind[i], dist2(pts[i], pts[c]));
+            if (!used[i] && (far < 0 || mind[i] > mind[far])) far = i;
+        }
+        if (far < 0) break;
+        c = far;
+    }
+    double worst = 0.0;
+    for (double v : mind) worst = max(worst, v);
+    *radius = sqrt(worst);
     return centers;
 }
 
-int CLUSTERFUCKS_W(const vector<Point>& points, double d, int K,
-                   double lambda, int directions) {
-    if (!isfinite(d) || d <= 0 || !isfinite(lambda) || lambda < 0)
-        throw invalid_argument("d must be positive and lambda nonnegative and finite");
+double coverRadius(const vector<Point>& pts, const vector<int>& centers) {
+    double worst = 0;
+    for (const Point& p : pts) {
+        double best = numeric_limits<double>::infinity();
+        for (int c : centers) best = min(best, dist2(p, pts[c]));
+        worst = max(worst, best);
+    }
+    return sqrt(worst);
+}
+
+bool verifyCover(const vector<Point>& pts, const vector<int>& centers, double d, bool checkSeparated) {
+    if (pts.empty()) return centers.empty();
+    if (centers.empty()) return false;
+    vector<Point> cpts;
+    cpts.reserve(centers.size());
+    for (int c : centers) cpts.push_back(pts[c]);
+    Grid cgrid(cpts, max(d, 1e-12));
+    double covLim = (d + 1e-11) * (d + 1e-11);
+    double sepLim = max(0.0, d - 1e-11) * max(0.0, d - 1e-11);
+    for (const Point& p : pts) {
+        bool ok = false;
+        cgrid.near(p, 1, [&](int ci) { if (!ok && dist2(p, cpts[ci]) <= covLim) ok = true; });
+        if (!ok) return false;
+    }
+    if (checkSeparated) {
+        for (size_t i = 0; i < cpts.size(); ++i) {
+            bool bad = false;
+            cgrid.near(cpts[i], 1, [&](int j) {
+                if ((size_t)j > i && dist2(cpts[i], cpts[j]) <= sepLim) bad = true;
+            });
+            if (bad) return false;
+        }
+    }
+    return true;
+}
+
+// ----------------------------------------------------------------- legacy count interface
+
+int randomGreedy(const vector<Point>& points, double d, mt19937& rng) { return randomGreedyR(points, d, rng).centers.size(); }
+int maxCoverage(const vector<Point>& points, double d, mt19937&) { return gridMaxCoverageR(points, d).centers.size(); }
+int sampledMaxCoverage(const vector<Point>& points, double d, int s, mt19937& rng) { return sampledMaxCoverageR(points, d, s, rng).centers.size(); }
+
+int farthestFirst(const vector<Point>& points, double d, mt19937& rng) {
+    int n = (int)points.size();
+    if (n == 0) return 0;
+    if (d < 0) throw invalid_argument("d must be nonnegative");
+    double d2 = d * d;
+    int center = uniformInt(0, n - 1, rng);
+    int clusters = 1;
+    vector<double> nearest(n);
+    for (int i = 0; i < n; ++i) nearest[i] = dist2(points[i], points[center]);
+    while (true) {
+        int farthest = max_element(nearest.begin(), nearest.end()) - nearest.begin();
+        if (nearest[farthest] <= d2) break;
+        center = farthest;
+        ++clusters;
+        for (int i = 0; i < n; ++i) nearest[i] = min(nearest[i], dist2(points[i], points[center]));
+    }
+    return clusters;
+}
+
+int CLUSTERFUCKS_L(const vector<Point>& points, double d, double delta) {
+    return shiftSweepR(points, d, delta, false, false).centers.size();
+}
+
+int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta, double offsetRatio) {
+    return shiftSweepR(points, d, delta, true, false, offsetRatio).centers.size();
+}
+
+int CLUSTERFUCKS_AM(const vector<Point>& points, double d, double c, double offsetRatio) {
+    if (d <= 0 || c <= 0) throw invalid_argument("d and c must be positive");
+    int n = (int)points.size();
+    if (n == 0) return 0;
+    double delta = c * d * sqrt(log(n) / n);
+    return shiftSweepR(points, d, delta, true, false, offsetRatio).centers.size();
+}
+
+int CLUSTERFUCKS_W(const vector<Point>& points, double d, int K, double lambda, int directions) {
     if (directions != 1 && directions != 2 && directions != 4)
         throw invalid_argument("directions must be 1, 2, or 4");
-    const auto& targets = clusterfucksWTargets(K);
+    prepareCLUSTERFUCKS_W(K);
     if (points.empty()) return 0;
-
-    int best = (int)clusterfucksWCenters(points, d, targets, lambda).size();
+    int best = (int)clusterfucksWR(points, d, K, lambda).centers.size();
     if (directions == 1) return best;
-
-    // Try opposite directions, or all four axis-aligned directions.
     for (int r = 1; r < 4; ++r) {
         if (directions == 2 && r != 2) continue;
         vector<Point> rotated = points;
@@ -586,7 +740,7 @@ int CLUSTERFUCKS_W(const vector<Point>& points, double d, int K,
             if (r == 2) p = {-p.x, -p.y};
             if (r == 3) p = {p.y, -p.x};
         }
-        best = min(best, (int)clusterfucksWCenters(rotated, d, targets, lambda).size());
+        best = min(best, (int)clusterfucksWR(rotated, d, K, lambda).centers.size());
     }
     return best;
 }

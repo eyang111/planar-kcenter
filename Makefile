@@ -1,6 +1,7 @@
 CXX = g++
-CXXFLAGS = -O2 -std=c++17 -Wall -Wextra -I$(shell brew --prefix nlohmann-json)/include
-PYTHON = python
+NLOHMANN_INC := $(shell brew --prefix nlohmann-json 2>/dev/null)/include
+CXXFLAGS = -O2 -std=c++17 -Wall -Wextra $(if $(wildcard $(NLOHMANN_INC)/nlohmann/json.hpp),-I$(NLOHMANN_INC),)
+PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
 BUILD_DIR = build
 
@@ -8,10 +9,11 @@ TARGET = $(BUILD_DIR)/kcenter
 EXP_TARGET = $(BUILD_DIR)/experiments
 DELTA_TARGET = $(BUILD_DIR)/try_clusterfucks_deltas
 HARD_TARGET = $(BUILD_DIR)/hard_experiments
+SUITE_TARGET = $(BUILD_DIR)/suite
 HARD_CONFIG ?= hard_config.json
 HARD_RESULTS ?= results
 
-.PHONY: all run exp deltas plot plot-deltas hard hard-plot clean
+.PHONY: all run exp deltas plot plot-deltas hard hard-plot suite lp plot-suite data clean
 
 # Run main and scaling experiments, then plot
 all: run exp
@@ -21,24 +23,46 @@ $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
 # Compile executables
-$(TARGET): kcenter.cpp algorithms.cpp algorithms.h algorithm_registry.h | $(BUILD_DIR)
+$(TARGET): kcenter.cpp algorithms.cpp algorithms.h algorithm_registry.h grid.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) kcenter.cpp algorithms.cpp -o $@
 
-$(EXP_TARGET): experiments.cpp algorithms.cpp algorithms.h algorithm_registry.h | $(BUILD_DIR)
+$(EXP_TARGET): experiments.cpp algorithms.cpp algorithms.h algorithm_registry.h grid.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) experiments.cpp algorithms.cpp -o $@
 
-$(DELTA_TARGET): try_clusterfucks_deltas.cpp algorithms.cpp algorithms.h | $(BUILD_DIR)
+$(DELTA_TARGET): try_clusterfucks_deltas.cpp algorithms.cpp algorithms.h grid.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) try_clusterfucks_deltas.cpp algorithms.cpp -o $@
 
-$(HARD_TARGET): hard_experiments.cpp algorithms.cpp algorithms.h algorithm_registry.h | $(BUILD_DIR)
+$(HARD_TARGET): hard_experiments.cpp algorithms.cpp algorithms.h algorithm_registry.h grid.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) hard_experiments.cpp algorithms.cpp -o $@
 
+$(SUITE_TARGET): suite.cpp algorithms.cpp algorithms.h grid.h | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) suite.cpp algorithms.cpp -o $@
+
+# Anna's hard benchmark (hard_config.json / hard_large_config.json)
 hard: $(HARD_TARGET)
 	"$(abspath $(HARD_TARGET))" "$(HARD_CONFIG)" "$(HARD_RESULTS)"
 	$(MAKE) hard-plot
 
 hard-plot:
 	$(PYTHON) plotting_hard.py --results-dir "$(HARD_RESULTS)"
+
+# Full comparison on synthetic + real data (config.json "suite"), then LP bounds and plots
+suite: $(SUITE_TARGET)
+	for m in main radius certified rotation delta placements bio; do ./$(SUITE_TARGET) $$m; done
+	./$(SUITE_TARGET) timing   # alone, so other runs do not disturb the timings
+
+bio: $(SUITE_TARGET)
+	./$(SUITE_TARGET) bio
+
+lp:
+	$(PYTHON) lp_bound.py
+
+plot-suite:
+	$(PYTHON) plot_suite.py
+
+# Download usa13509 and the PBMC 3k UMAP embedding into data/
+data:
+	$(PYTHON) fetch_data.py
 
 # Run original experiments
 run: $(TARGET)
@@ -56,7 +80,7 @@ deltas: $(DELTA_TARGET)
 # Plot existing results without rerunning experiments
 plot:
 	$(PYTHON) plotting.py
-	$(PYTHON) plotting_scaling.py --mode $(shell python -c 'import json; print(json.load(open("config.json"))["scaling"]["mode"])')
+	$(PYTHON) plotting_scaling.py --mode $(shell $(PYTHON) -c 'import json; print(json.load(open("config.json"))["scaling"]["mode"])')
 
 plot-deltas:
 	$(PYTHON) plotting_deltas.py

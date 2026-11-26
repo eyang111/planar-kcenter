@@ -4,20 +4,89 @@
 
 struct Point { double x, y; };
 
+// One run of a covering algorithm at radius d: the chosen centers (indices
+// into the input, in order), point-to-point distance evaluations, target
+// comparisons (used by CLUSTERFUCKS-W), and setup (sort/grid) time in ms.
+struct Result {
+    std::vector<int> centers;
+    long long dists = 0;
+    long long targetDists = 0;
+    double setupMs = 0.0;
+};
+
+// Random numbers built only from raw mt19937 output, so a seed gives the same
+// data on every machine (std::uniform_real_distribution does not).
+double uniform01(std::mt19937& rng);
+double normal01(std::mt19937& rng);
+int uniformInt(int lo, int hi, std::mt19937& rng);
+double dist2(const Point& a, const Point& b);
+
+// Data generators. Cluster i gets every k-th point (equal sizes) except
+// generateMixture, which draws cluster sizes from `weights`.
 std::vector<Point> generateUniform(int n, std::mt19937& rng);
 std::vector<Point> generateGaussianClusters(int n, const std::vector<Point>& centers, double sigma, std::mt19937& rng);
 std::vector<Point> generateUniformDisks(int n, const std::vector<Point>& centers, double R, std::mt19937& rng);
+std::vector<Point> generateDisksMixedRadii(int n, const std::vector<Point>& centers, const std::vector<double>& radii, std::mt19937& rng);
+std::vector<Point> generateEllipses(int n, const std::vector<Point>& centers, double a, double b,
+                                    const std::vector<double>& angles, std::mt19937& rng);
+std::vector<Point> generateMixture(int n, const std::vector<Point>& centers, const std::vector<double>& weights,
+                                   const std::vector<double>& sigmas, std::mt19937& rng);
 
-// Random greedy (baseline) + existing heuristics
+// Covering algorithms. Each repeatedly picks an uncovered point as a center
+// and deletes every point within distance d, so centers end up more than d
+// apart and |centers| <= OPT(d/2).
+Result randomGreedyR(const std::vector<Point>& pts, double d, std::mt19937& rng);
+Result maxCoverageR(const std::vector<Point>& pts, double d);              // brute force, ties -> smallest index
+// Same centers as maxCoverageR, fast. With anyCenter, already-covered points
+// may also be chosen (plain greedy set cover); centers are then not separated.
+Result gridMaxCoverageR(const std::vector<Point>& pts, double d, bool anyCenter = false);
+Result sampledMaxCoverageR(const std::vector<Point>& pts, double d, int sample, std::mt19937& rng);
+Result farthestFirstR(const std::vector<Point>& pts, double d);            // Gonzalez until all within d
+Result farthestFirstGridR(const std::vector<Point>& pts, double d);        // same centers, grid + lazy heap
+// Hopper (DeMeo & Berger 2020): Gonzalez with metric triangle-inequality pruning over Voronoi cells.
+Result farthestFirstHopperR(const std::vector<Point>& pts, double d);
+// Treehopper (DeMeo & Berger 2020): median PC-tree partition into `parts` leaves,
+// farthest-first inside each leaf, hopping in the largest-radius leaf.
+Result treehopperR(const std::vector<Point>& pts, double d, int parts, std::mt19937& rng);
+
+// Shift-sweep (CLUSTERFUCKS-L / M): p = leftmost uncovered point,
+// q = p + (offsetRatio * d, 0), candidates = uncovered points within delta of q.
+// L takes the leftmost candidate, M the one covering the most points.
+// mustCoverP only allows candidates within d of p.
+Result shiftSweepR(const std::vector<Point>& pts, double d, double delta, bool maxCov, bool mustCoverP,
+                   double offsetRatio = 1.0);
+
+// Sweep-centroid: p = leftmost uncovered point, mu = centroid of uncovered
+// points within gather*d of p; center = uncovered point within d of p closest
+// to mu. The strip version scans the x-strip [p.x, p.x + gather*d] (O(n d) per
+// round); the grid version scans the cells around p (O(1) cells per round).
+// gather = 1.5 by default: 2d reaches into neighboring clusters, d is too
+// local (see the centroid-g1 / centroid-g2 ablations).
+Result sweepCentroidR(const std::vector<Point>& pts, double d, double gather = 1.5);
+Result sweepCentroidGridR(const std::vector<Point>& pts, double d, double gather = 1.5);
+
+// Weighted frontier sweep (CLUSTERFUCKS-W): p = leftmost uncovered point,
+// pick up to K representatives in B(p, d) closest to fixed half-disk targets,
+// and choose the one maximizing left-weighted coverage over the 2d ball.
+void prepareCLUSTERFUCKS_W(int K);
+Result clusterfucksWR(const std::vector<Point>& pts, double d, int K = 63, double lambda = 8.0);
+
+// Gonzalez with exactly k centers; also returns the radius.
+std::vector<int> farthestFirstK(const std::vector<Point>& pts, int k, double* radius);
+// Largest distance from a point to its nearest center.
+double coverRadius(const std::vector<Point>& pts, const std::vector<int>& centers);
+// Fast O(n) verification: every point is within d + 1e-12 of some center, and
+// (when checkSeparated) all distinct centers are more than d - 1e-12 apart.
+bool verifyCover(const std::vector<Point>& pts, const std::vector<int>& centers, double d, bool checkSeparated = true);
+
+// Legacy count-only interface used by kcenter.cpp, experiments.cpp,
+// try_clusterfucks_deltas.cpp, and hard_experiments.cpp.
 int randomGreedy(const std::vector<Point>& points, double d, std::mt19937& rng);
 int maxCoverage(const std::vector<Point>& points, double d, std::mt19937& rng);
 int sampledMaxCoverage(const std::vector<Point>& points, double d, int sampleSize, std::mt19937& rng);
 int farthestFirst(const std::vector<Point>& points, double d, std::mt19937& rng);
-
-// Our heuristics :)
 int CLUSTERFUCKS_L(const std::vector<Point>& points, double d, double delta);
 int CLUSTERFUCKS_M(const std::vector<Point>& points, double d, double delta, double offsetRatio = 1.0);
 int CLUSTERFUCKS_AM(const std::vector<Point>& points, double d, double c = 2.0, double offsetRatio = 2.0 / 3.0);
-void prepareCLUSTERFUCKS_W(int K);
 int CLUSTERFUCKS_W(const std::vector<Point>& points, double d, int K = 63,
                    double lambda = 8.0, int directions = 1);
