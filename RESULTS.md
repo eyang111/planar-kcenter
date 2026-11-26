@@ -169,6 +169,37 @@ The fixed-radius comparison plots each geometric method at the mean center count
 
 [Method rankings by budget and overall](results/bio_panel/scvalue/rerun/rankings.csv) · [Per-embedding means and frontier membership](results/bio_panel/scvalue/rerun/per_embedding.csv) · [Paired split differences](results/bio_panel/scvalue/rerun/paired_splits.csv) · [Mean and SD of paired differences](results/bio_panel/scvalue/rerun/paired_summary.csv) · [Per-cell-type recall and counts](results/bio_panel/scvalue/rerun/per_type.csv)
 
+#### Multi-objective single-cell analysis
+
+We average the five saved splits within each of the 24 embedding–budget settings. A method dominates another if it is at least as good on every objective and strictly better on at least one. The primary objectives are lower Hausdorff distance, lower construction time, and higher held-out macro recall. The secondary objectives are lower Gini, higher preservation of the two rarest types, and higher accuracy. The table shows optimized-protocol frontier membership out of 24. We compute the coarse and adaptive protocols separately. [All protocol counts](results/bio_panel/scvalue/rerun/multiobjective/frontier_counts.csv) · [Per-setting results](results/bio_panel/scvalue/rerun/multiobjective/per_setting.csv)
+
+| Algorithm | Hausdorff + time | Recall + time | Hausdorff + recall | Primary three | Gini + time | Rare types + time | All six |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| centroid | 11 | 6 | 13 | 16 | 2 | 1 | 17 |
+| centroid-best4 | 1 | 4 | 9 | 8 | 0 | 0 | 14 |
+| CLUSTERFUCKS-L | 23 | 13 | 10 | 23 | 11 | 7 | 23 |
+| CLUSTERFUCKS-AM | 3 | 11 | 10 | 13 | 8 | 4 | 20 |
+| CLUSTERFUCKS-W | 2 | 1 | 4 | 7 | 4 | 0 | 15 |
+| CLUSTERFUCKS-W11 | 1 | 3 | 4 | 7 | 7 | 2 | 18 |
+| CLUSTERFUCKS-W-best4 | 3 | 3 | 6 | 6 | 3 | 0 | 14 |
+| hopper | 2 | 1 | 2 | 4 | 4 | 0 | 13 |
+| treehopper | 24 | 24 | 3 | 24 | 24 | 24 | 24 |
+| scValue | 0 | 10 | 10 | 10 | 14 | 0 | 16 |
+
+On the three primary objectives, Treehopper is on the frontier in 24/24 settings, CLUSTERFUCKS-L in 23/24, centroid in 16/24, and CLUSTERFUCKS-AM in 13/24. At least one CLUSTERFUCKS variant dominates native Hopper in 20/24 settings and scValue in 12/24. Individually, AM dominates them in 15/24 and 10/24, and L in 11/24 and 5/24. No method dominates Treehopper on all three. However, Treehopper's impressive Pareto frontier membership is largely attributable to how quickly it fucks up. Removing runtime from the three primary objectives reduces its frontier membership from 24/24 to 3/24. [Pairwise counts](results/bio_panel/scvalue/rerun/multiobjective/primary_dominance_counts.csv) · [Pairwise results by setting](results/bio_panel/scvalue/rerun/multiobjective/primary_dominance_by_setting.csv)
+
+scValue gains 0.65 percentage points of mean recall over AM (69.18% versus 68.53%) and 2.36 points over Hopper. Its mean construction time is 471 ms versus 5.62 ms for AM and 6.39 ms for Hopper. By the ratio of means, scValue takes 83.7× as long and has 2.89× the Hausdorff distance of AM. scValue uses the training cell-type labels for selection. The geometric methods use coordinates alone. The evaluation is limited to planar embeddings, so its results apply to this two-dimensional adaptation. [scValue comparisons by setting](results/bio_panel/scvalue/rerun/multiobjective/scvalue_tradeoffs.csv)
+
+After subtracting the mean across methods within each embedding–budget setting, the optimized Pearson correlation is +0.087 between Hausdorff distance and macro recall and −0.140 between Gini and rare-type preservation. Among label-free methods, the correlations are −0.100 and −0.298, respectively. Better geometric coverage has little association with better label transfer in this panel, and lower Gini is only weakly associated with better rare-type preservation. Adding the three secondary metrics increases mean frontier size from 4.92 to 7.25 of 10 methods per setting. One six-objective frontier contains all ten, so the three-objective frontier is more selective. [Correlations by protocol](results/bio_panel/scvalue/rerun/multiobjective/conditional_correlations.csv)
+
+The tradeoff figure shows equal-weight means across 24 settings. Its lines connect frontiers of those displayed means. The heatmap counts frontiers computed separately within each setting.
+
+![Primary tradeoffs across the 24 optimized settings](results/bio_panel/scvalue/rerun/multiobjective/primary_tradeoffs.png)
+
+![Pareto frontier membership by method and objective combination](results/bio_panel/scvalue/rerun/multiobjective/frontier_membership.png)
+
+[Tradeoffs vector PDF](results/bio_panel/scvalue/rerun/multiobjective/primary_tradeoffs.pdf) · [Frontier membership vector PDF](results/bio_panel/scvalue/rerun/multiobjective/frontier_membership.pdf)
+
 ### Center counts across 17 datasets (`results/plots/suite_heatmap.png`, `results/plots/suite_centers.png`)
 13 synthetic datasets (`n = 30,000`, 10 seeds) and 4 real datasets (`pbmc3k_umap`, `usa13509`, `pbmc68k_tsne`, `pla85900`) at `d = 0.03, 0.06, 0.12`. Source: `results/suite.csv`. Paired per-seed `centroid / CLUSTERFUCKS-W` ratios with 95% CIs are in `results/summary.md`.
 

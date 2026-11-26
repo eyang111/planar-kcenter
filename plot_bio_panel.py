@@ -55,11 +55,15 @@ def dominates(time, quality, other_time, other_quality):
             & ((time < other_time) | (quality < other_quality)))
 
 
+def nondominated(values):
+    dominates = (values[:, None, :] <= values[None, :, :]).all(axis=2)
+    dominates &= (values[:, None, :] < values[None, :, :]).any(axis=2)
+    return ~dominates.any(axis=0)
+
+
 def pareto(group, quality):
-    time = group.median_ms.to_numpy()
-    scores = group[quality].to_numpy()
-    dominated = dominates(time[:, None], scores[:, None], time, scores).any(axis=0)
-    return group.loc[~dominated].sort_values("median_ms")
+    frontier = nondominated(group[["median_ms", quality]].to_numpy())
+    return group.loc[frontier].sort_values("median_ms")
 
 
 def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,

@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from scipy.spatial.distance import cdist
 
-from plot_bio_panel import AM, COLORS, compare, figure, pareto
+from plot_bio_panel import AM, COLORS, compare, figure, nondominated, pareto
 
 PANEL = Path("results/bio_panel")
 KEYS = ["dataset", "split", "budget"]
@@ -29,12 +29,6 @@ def evaluate(points, labels, train, selected):
     active = tested > 0
     return np.sqrt(distance.min(axis=1).max()), (correct[active]/tested[active]).mean(), (
         correct.sum()/tested.sum()), gini, counts, tested, correct
-
-
-def nondominated(values):
-    dominates = (values[:, None, :] <= values[None, :, :]).all(axis=2)
-    dominates &= (values[:, None, :] < values[None, :, :]).any(axis=2)
-    return ~dominates.any(axis=0)
 
 
 def summarize(data, output):

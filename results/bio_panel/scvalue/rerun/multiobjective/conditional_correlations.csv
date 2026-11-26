@@ -1,0 +1,13 @@
+protocol,methods,first,second,pearson_r,settings,observations
+coarse,all_methods,hausdorff_distance,macro_recall,0.08665332481118562,24,240
+coarse,all_methods,gini,rare_preservation,-0.140374929041626,24,240
+coarse,label_free,hausdorff_distance,macro_recall,-0.09951203015845429,24,216
+coarse,label_free,gini,rare_preservation,-0.29822789150208157,24,216
+adaptive,all_methods,hausdorff_distance,macro_recall,0.03288547131217974,24,240
+adaptive,all_methods,gini,rare_preservation,-0.012122226243209836,24,240
+adaptive,label_free,hausdorff_distance,macro_recall,-0.18910170196695664,24,216
+adaptive,label_free,gini,rare_preservation,-0.12385822607443714,24,216
+optimized,all_methods,hausdorff_distance,macro_recall,0.08665332481118562,24,240
+optimized,all_methods,gini,rare_preservation,-0.140374929041626,24,240
+optimized,label_free,hausdorff_distance,macro_recall,-0.09951203015845429,24,216
+optimized,label_free,gini,rare_preservation,-0.29822789150208157,24,216
