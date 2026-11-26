@@ -230,8 +230,8 @@ map<string, Algo> algorithms() {
             double delta = p.size() > 1 ? 2.0 * d * sqrt(log((double)p.size()) / p.size()) : 0.0;
             return shiftSweepR(p, d, delta, true, false, 2.0 / 3.0);
         }},
-        {"CLUSTERFUCKS-W11", [=](auto& p, double d) { return clusterfucksWR(p, d, 11, wLambda); }},
-        {"CLUSTERFUCKS-W", [=](auto& p, double d) { return clusterfucksWR(p, d, 63, wLambda); }},
+        {"CLUSTERFUCKS-W11", [=](auto& p, double d) { return clusterfucksWR(p, d, 11, wLambda, WGrid::Hash); }},
+        {"CLUSTERFUCKS-W", [=](auto& p, double d) { return clusterfucksWR(p, d, 63, wLambda, WGrid::Hash); }},
         {"centroid", [](auto& p, double d) { return sweepCentroidGridR(p, d); }},
         {"centroid-strip", [](auto& p, double d) { return sweepCentroidR(p, d); }},
         {"centroid-g1", [](auto& p, double d) { return sweepCentroidGridR(p, d, 1.0); }},

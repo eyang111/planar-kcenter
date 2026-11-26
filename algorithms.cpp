@@ -400,7 +400,8 @@ void prepareCLUSTERFUCKS_W(int K) {
     (void)clusterfucksWTargets(K);
 }
 
-Result clusterfucksWR(const vector<Point>& points, double d, int K, double lambda) {
+template <class GridType>
+static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K, double lambda) {
     if (!isfinite(d) || d <= 0 || !isfinite(lambda) || lambda < 0)
         throw invalid_argument("d must be positive and lambda nonnegative and finite");
     const auto& targets = clusterfucksWTargets(K);
@@ -410,7 +411,7 @@ Result clusterfucksWR(const vector<Point>& points, double d, int K, double lambd
     double d2 = d * d;
 
     auto t0 = chrono::steady_clock::now();
-    Grid grid(points, d);
+    GridType grid(points, d);
     auto less = [&](int i, int j) {
         return tie(points[i].x, points[i].y, i) <
                tie(points[j].x, points[j].y, j);
@@ -492,6 +493,11 @@ Result clusterfucksWR(const vector<Point>& points, double d, int K, double lambd
         }
     }
     return res;
+}
+
+Result clusterfucksWR(const vector<Point>& points, double d, int K, double lambda, WGrid backend) {
+    if (backend == WGrid::Hash) return clusterfucksWWithGrid<Grid>(points, d, K, lambda);
+    return clusterfucksWWithGrid<TreeGrid>(points, d, K, lambda);
 }
 
 Result farthestFirstGridR(const vector<Point>& pts, double d) {
@@ -725,12 +731,12 @@ int CLUSTERFUCKS_AM(const vector<Point>& points, double d, double c, double offs
     return shiftSweepR(points, d, delta, true, false, offsetRatio).centers.size();
 }
 
-int CLUSTERFUCKS_W(const vector<Point>& points, double d, int K, double lambda, int directions) {
+int CLUSTERFUCKS_W(const vector<Point>& points, double d, int K, double lambda, int directions, WGrid backend) {
     if (directions != 1 && directions != 2 && directions != 4)
         throw invalid_argument("directions must be 1, 2, or 4");
     prepareCLUSTERFUCKS_W(K);
     if (points.empty()) return 0;
-    int best = (int)clusterfucksWR(points, d, K, lambda).centers.size();
+    int best = (int)clusterfucksWR(points, d, K, lambda, backend).centers.size();
     if (directions == 1) return best;
     for (int r = 1; r < 4; ++r) {
         if (directions == 2 && r != 2) continue;
@@ -740,7 +746,7 @@ int CLUSTERFUCKS_W(const vector<Point>& points, double d, int K, double lambda, 
             if (r == 2) p = {-p.x, -p.y};
             if (r == 3) p = {p.y, -p.x};
         }
-        best = min(best, (int)clusterfucksWR(rotated, d, K, lambda).centers.size());
+        best = min(best, (int)clusterfucksWR(rotated, d, K, lambda, backend).centers.size());
     }
     return best;
 }

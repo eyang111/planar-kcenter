@@ -3,14 +3,15 @@
 // lie in the 3x3 block of cells around p's cell.
 #include "algorithms.h"
 #include <cmath>
+#include <map>
 #include <unordered_map>
 #include <vector>
 
-struct Grid {
+template <class Cells> struct UniformGrid {
     double cell;
-    std::unordered_map<long long, std::vector<int>> cells;
+    Cells cells;
 
-    Grid(const std::vector<Point>& pts, double cell) : cell(cell) {
+    UniformGrid(const std::vector<Point>& pts, double cell) : cell(cell) {
         for (int i = 0; i < (int)pts.size(); ++i) cells[key(cx(pts[i].x), cx(pts[i].y))].push_back(i);
     }
     long long cx(double v) const { return (long long)std::floor(v / cell); }
@@ -26,3 +27,6 @@ struct Grid {
             }
     }
 };
+
+using Grid = UniformGrid<std::unordered_map<long long, std::vector<int>>>;
+using TreeGrid = UniformGrid<std::map<long long, std::vector<int>>>;

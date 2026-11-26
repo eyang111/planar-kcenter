@@ -92,7 +92,7 @@ vector<Algorithm> hardAlgorithms(const Config& c) {
         algorithms.push_back({name.str(),
             [K, lambda = c.lambda, directions = c.directions](
                 const vector<Point>& points, double d, mt19937&) {
-                return CLUSTERFUCKS_W(points, d, K, lambda, directions);
+                return CLUSTERFUCKS_W(points, d, K, lambda, directions, WGrid::Hash);
             }
         });
     }

@@ -69,7 +69,9 @@ Result sweepCentroidGridR(const std::vector<Point>& pts, double d, double gather
 // pick up to K representatives in B(p, d) closest to fixed half-disk targets,
 // and choose the one maximizing left-weighted coverage over the 2d ball.
 void prepareCLUSTERFUCKS_W(int K);
-Result clusterfucksWR(const std::vector<Point>& pts, double d, int K = 63, double lambda = 8.0);
+enum class WGrid { Tree, Hash };
+Result clusterfucksWR(const std::vector<Point>& pts, double d, int K = 63,
+                      double lambda = 8.0, WGrid backend = WGrid::Tree);
 
 // Gonzalez with exactly k centers; also returns the radius.
 std::vector<int> farthestFirstK(const std::vector<Point>& pts, int k, double* radius);
@@ -89,4 +91,4 @@ int CLUSTERFUCKS_L(const std::vector<Point>& points, double d, double delta);
 int CLUSTERFUCKS_M(const std::vector<Point>& points, double d, double delta, double offsetRatio = 1.0);
 int CLUSTERFUCKS_AM(const std::vector<Point>& points, double d, double c = 2.0, double offsetRatio = 2.0 / 3.0);
 int CLUSTERFUCKS_W(const std::vector<Point>& points, double d, int K = 63,
-                   double lambda = 8.0, int directions = 1);
+                   double lambda = 8.0, int directions = 1, WGrid backend = WGrid::Tree);
