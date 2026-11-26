@@ -89,6 +89,9 @@ def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
         if x == "budget":
             ax.set_xticks(panel["budgets"], [str(k) for k in panel["budgets"]])
             ax.minorticks_off()
+        elif x == "d":
+            ax.set_xticks(panel["radii"], [f"{d:g}" for d in panel["radii"]])
+            ax.minorticks_off()
         ax.grid(alpha=0.22)
     if shared_labels:
         fig.get_layout_engine().set(rect=(0, 0.08, 1, 0.92))
@@ -234,6 +237,8 @@ def main():
         reference = saved[saved.algorithm == "all-train-1nn"].groupby("dataset").macro_recall.mean()
     figure(fixed, panel, output, "fixed_radius", "k", "macro_recall",
            "Mean center count", "Mean macro recall", "Fixed-radius label transfer", reference=reference)
+    figure(fixed, panel, output, "centers_vs_input_radius", "d", "k",
+           "Input radius d", "Mean center count", "Center count across input radii")
     figure(matched, panel, output, "matched_k", "budget", "macro_recall",
            "Sketch size k", "Mean macro recall", "Matched-size label transfer", reference=reference)
 

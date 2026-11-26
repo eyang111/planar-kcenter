@@ -83,6 +83,54 @@ Across eight planar single-cell embeddings and three sketch budgets, CLUSTERFUCK
 
 In conclusion, not only did the baselines get clusterfucked, but so did the state of the art.
 
+#### Hausdorff–runtime Pareto frontiers
+
+The three figures below compare the optimized heuristics with native fixed-budget Hopper and Treehopper at `k = 32, 64, 128`. Each point averages five splits for one embedding.
+
+![Hausdorff distance versus sketch construction runtime at k = 32](results/bio_panel/wrapper/hausdorff_runtime_pareto_k32.png)
+
+[Vector PDF for k = 32](results/bio_panel/wrapper/hausdorff_runtime_pareto_k32.pdf)
+
+![Hausdorff distance versus sketch construction runtime at k = 64](results/bio_panel/wrapper/hausdorff_runtime_pareto_k64.png)
+
+[Vector PDF for k = 64](results/bio_panel/wrapper/hausdorff_runtime_pareto_k64.pdf)
+
+![Hausdorff distance versus sketch construction runtime at k = 128](results/bio_panel/wrapper/hausdorff_runtime_pareto.png)
+
+[Vector PDF for k = 128](results/bio_panel/wrapper/hausdorff_runtime_pareto.pdf)
+
+### Additional single-cell results for the paper
+
+Across eight planar single-cell embeddings, we select sketch representatives from the training cells in five stratified 80/20 splits and predict held-out cell types by nearest-neighbor label transfer. We compare three input radii (`d = 0.03, 0.06, 0.12`) and three matched sketch budgets (`k = 32, 64, 128`). Hausdorff distance measures coverage of the full normalized embedding. [Panel results](results/bio_panel/am_summary.md)
+
+#### Fixed-radius label transfer, center count, and runtime
+
+As the input radius increases from `d = 0.03` to `0.12`, CLUSTERFUCKS-L goes from 148.35 to 16.00 centers on average, and mean held-out macro recall falls from 69.77% to 60.11%. At `d = 0.06`, L uses fewer centers than Hopper on all eight embeddings, with a 17.03% reduction in center count and a 4.45× speedup, averaging the relative improvements equally across embeddings. Its mean macro recall is 0.74 percentage points higher. Centroid reduces the center count by 28.80% with a 2.83× speedup over Hopper. Treehopper is 8.30× faster than Hopper at this radius and uses 33.99% more centers. [Fixed-radius measurements](results/bio_panel/am_comparison_runs.csv)
+
+![Fixed-radius macro recall versus mean center count](results/bio_panel/fixed_radius.png)
+
+![Mean center count versus input radius](results/bio_panel/centers_vs_input_radius.png)
+
+![Relative center count versus construction runtime at d = 0.06](results/bio_panel/quality_runtime_pareto.png)
+
+[Vector PDFs for macro recall](results/bio_panel/fixed_radius.pdf) · [Center count](results/bio_panel/centers_vs_input_radius.pdf) · [Runtime](results/bio_panel/quality_runtime_pareto.pdf)
+
+#### Matched-budget label transfer and geometric coverage
+
+CLUSTERFUCKS-AM achieves the highest mean macro recall at all three budgets. At `k = 32`, it reaches 66.07% compared with Hopper's 62.11%. By `k = 128`, both round to 70.4%.
+
+In conclusion, averaging held-out macro recall equally across all three budgets and eight embeddings, CLUSTERFUCKS-AM fucks up the least (68.53%), while Treehopper fucks up the most (66.45%).
+
+The lowest mean Hausdorff distance goes to CLUSTERFUCKS-L at `k = 32` (0.07444), centroid at `k = 64` (0.05020), and Hopper at `k = 128` (0.03589). L is close behind Hopper at `k = 128` (0.03594). AM leads on mean recall while the coverage leader changes with the sketch size. [Matched-budget measurements](results/bio_panel/am_comparison_runs.csv) · [Per-embedding analysis](results/bio_panel/wrapper/wrapper_algorithm_analysis.md)
+
+![Macro recall versus matched sketch size](results/bio_panel/matched_k.png)
+
+![Hausdorff distance versus matched sketch size](results/bio_panel/achieved_radius_vs_budget.png)
+
+[Vector PDFs for macro recall](results/bio_panel/matched_k.pdf) · [Hausdorff distance](results/bio_panel/achieved_radius_vs_budget.pdf)
+
+The separate biological-panel timing rerun at `k = 128` is also available. [PNG](results/bio_panel/hausdorff_runtime_pareto.png) · [Vector PDF](results/bio_panel/hausdorff_runtime_pareto.pdf)
+
 ### Center counts across 17 datasets (`results/plots/suite_heatmap.png`, `results/plots/suite_centers.png`)
 13 synthetic datasets (`n = 30,000`, 10 seeds) and 4 real datasets (`pbmc3k_umap`, `usa13509`, `pbmc68k_tsne`, `pla85900`) at `d = 0.03, 0.06, 0.12`. Source: `results/suite.csv`. Paired per-seed `centroid / CLUSTERFUCKS-W` ratios with 95% CIs are in `results/summary.md`.
 

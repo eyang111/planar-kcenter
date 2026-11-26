@@ -6,12 +6,12 @@ Each time is the median of 5 identical-seed constructions after one warm-up. Rad
 
 | k | Baseline | Mean Hausdorff improvement | Mean speedup | Panels dominated | Mean within-panel split SD (improvement, speedup) |
 |---:|---|---:|---:|---:|---:|
-| 32 | hopper | +7.61% | 0.72× | 1/8 | 4.57 pp, 0.07× |
-| 32 | treehopper | +24.76% | 0.11× | 0/8 | 4.85 pp, 0.02× |
-| 64 | hopper | +5.41% | 0.84× | 1/8 | 6.46 pp, 0.08× |
-| 64 | treehopper | +17.30% | 0.11× | 0/8 | 4.88 pp, 0.02× |
-| 128 | hopper | +0.42% | 0.86× | 1/8 | 9.59 pp, 0.07× |
-| 128 | treehopper | +11.00% | 0.12× | 0/8 | 8.81 pp, 0.01× |
+| 32 | hopper | +7.61% | 1.40× | 7/8 | 4.57 pp, 0.17× |
+| 32 | treehopper | +24.76% | 0.16× | 0/8 | 4.85 pp, 0.02× |
+| 64 | hopper | +5.41% | 1.42× | 7/8 | 6.46 pp, 0.14× |
+| 64 | treehopper | +17.30% | 0.15× | 0/8 | 4.88 pp, 0.01× |
+| 128 | hopper | +0.42% | 1.35× | 5/8 | 9.59 pp, 0.09× |
+| 128 | treehopper | +11.00% | 0.17× | 0/8 | 8.81 pp, 0.02× |
 
 Averages weight embeddings equally. Improvement is positive when AM has smaller Hausdorff distance. Speedup is baseline time divided by AM time. Dominance requires neither metric to be worse and at least one to be better, using split means per panel.
 
@@ -24,7 +24,7 @@ The paired CSVs show per-split differences and per-panel standard deviations. am
 
 ## Reproducibility at k = 128
 
-The saved radius-search comparison reported 6/8 panels dominated versus Hopper. With native fixed-k Hopper the count is 1/8. The radius-based methods reproduced 280/280 ordered sketches, including 40/40 for AM. The timing and baseline protocol changed, so the dominance counts are protocol-specific.
+The saved radius-search comparison reported 6/8 panels dominated versus Hopper. With native fixed-k Hopper the count is 5/8. The radius-based methods reproduced 280/280 ordered sketches, including 40/40 for AM. The timing and baseline protocol changed, so the dominance counts are protocol-specific.
 
 Replaying the old radius-search protocol with repeated timings yielded 6/8 panels dominated versus hopper.
 Replaying the old radius-search protocol with repeated timings yielded 0/8 panels dominated versus treehopper.
