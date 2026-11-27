@@ -43,7 +43,7 @@ Full tables are in [results/summary.md](results/summary.md). All plots below are
 | `centroid` | 1.211 | 1.149 | 7.2 / 0 | 63% | `n^1.02 d^-0.17` | 89 (2.92 ms) | 99 (5.28 ms) | 138 (3.81 ms) |
 | `centroid-best4` | 1.180 | 1.118 | 28.4 / 0 | 63% | `n^1.00 d^-0.16` | 87 (12.71 ms) | 91 (20.99 ms) | 134 (17.80 ms) |
 
-Timing rows use 10 repeats for single-pass fast methods and 3 repeats for `maxcov`, `CLUSTERFUCKS-M/M-p`, and `best4`. `CLUSTERFUCKS-W` and `centroid` share the same `Grid` implementation; `centroid` vs `centroid-strip` and `hopper` vs `farthest` produce identical center counts across all timing cells. In `results/timing.csv`, `centroid` reported `6.98` dist evals/pt on `uniform` 100k (`d = 0.06`, cross-configuration median `7.2`) prior to adding the candidate-to-centroid `dist2(pts[i], mu)` increment; on that same `uniform` 100k (`d = 0.06`) input with complete instrumentation (`results/paper/phase_breakdown.csv`), `centroid` performs `7.51` dist evals/pt. Hopper and Treehopper are metric-only, anytime algorithms built for high-dimensional (~100D) sketching and are evaluated here on the same 2D embeddings; Treehopper is omitted from LP/OPT, `k = 9`, and `usa13509` (`k = 2..30`) tables where `k` is near or below `P`.
+Timing rows use 10 repeats for single-pass fast methods and 3 repeats for `maxcov`, `CLUSTERFUCKS-M/M-p`, and `best4`. `CLUSTERFUCKS-W` and `centroid` share the same `Grid` implementation; `centroid` vs `centroid-strip` and `hopper` vs `farthest` produce identical center counts across all timing cells. On the exact same `uniform` 100k (`d = 0.06`, seed `100000`, `147` centers) input, `centroid` reported `6.98` dist evals/pt in `results/timing.csv` (`7.2` cross-configuration median) prior to adding the candidate-to-centroid `dist2(pts[i], mu)` increment, and reports `7.34` dist evals/pt with complete instrumentation (`results/paper/phase_breakdown.csv`). Hopper and Treehopper are metric-only, anytime algorithms built for high-dimensional (~100D) sketching and are evaluated here on the same 2D embeddings; Treehopper is omitted from LP/OPT, `k = 9`, and `usa13509` (`k = 2..30`) tables where `k` is near or below `P`.
 
 ### Peak RSS memory (standalone process, `/usr/bin/time -l`)
 
@@ -371,20 +371,20 @@ Practical 2-for-1 local-search post-pass (`localSearch2to1`, deterministic first
 
 | Method | LP ratio (237) | Exact OPT (202) | Mean ms (LP suite) | Untouched TSPLIB `c / Hopper` (12) | Untouched TSPLIB mean ms |
 |---|---:|---:|---:|---:|---:|
-| `hopper` | 1.663 | 1.604 | 0.39 | 1.000 | 3.96 |
-| `hopper-best4` (4-start) | 1.606 | 1.547 | 1.53 | 0.962 | 15.97 |
-| `maxcov` | 1.347 | 1.261 | - | 0.942 | 156.44 |
-| `CLUSTERFUCKS-L` | 1.464 | 1.409 | - | 0.861 | 0.80 |
-| `centroid` | 1.211 | 1.149 | 0.12 | 0.746 | 0.54 |
-| `centroid-best4` | 1.180 | 1.118 | 0.43 | 0.721 | 3.25 |
-| `centroid + 2-for-1 LS` | **1.143** | **1.082** | 0.33 | **0.688** | **2.97** |
-| `CLUSTERFUCKS-W` | 1.168 | 1.109 | 0.24 | 0.737 | 2.20 |
-| `CLUSTERFUCKS-W-best4` | 1.132 | 1.074 | 1.02 | 0.711 | 9.85 |
-| `CLUSTERFUCKS-W + 2-for-1 LS` | **1.122** | **1.064** | 0.42 | **0.681** | 4.81 |
+| `hopper` | 1.663 | 1.604 | 0.39 | 1.000 | 3.90 |
+| `hopper-best4` (4-start) | 1.606 | 1.547 | 1.53 | 0.962 | 15.39 |
+| `maxcov` | 1.347 | 1.261 | - | 0.942 | 154.99 |
+| `CLUSTERFUCKS-L` | 1.464 | 1.409 | - | 0.861 | 0.79 |
+| `centroid` | 1.211 | 1.149 | 0.12 | 0.746 | 0.52 |
+| `centroid-best4` | 1.180 | 1.118 | 0.43 | 0.721 | 3.18 |
+| `centroid + 2-for-1 LS` | **1.143** | **1.082** | 0.33 | **0.688** | **2.87** |
+| `CLUSTERFUCKS-W` | 1.168 | 1.109 | 0.24 | 0.737 | 2.14 |
+| `CLUSTERFUCKS-W-best4` | 1.132 | 1.074 | 1.01 | 0.711 | 9.58 |
+| `CLUSTERFUCKS-W + 2-for-1 LS` | **1.122** | **1.064** | 0.42 | **0.681** | 4.63 |
 | `CLUSTERFUCKS-W-best4 + 2-for-1 LS` | **1.107** | **1.049** | 1.20 | - | - |
 
-- Adding 2-for-1 local search cuts `centroid`'s excess over exact OPT by 45% (`1.149×` to `1.082×`) while beating `centroid-best4` (`1.118×`) in less time (`0.33` vs `0.43 ms`), and `W + LS` beats `W-best4` (`1.064×` vs `1.074×`) at `2.4×` faster speed (`0.42` vs `1.02 ms`).
-- On the 4 untouched TSPLIB datasets, `centroid` uses 25.4% fewer centers than Hopper at `7.4×` faster speed (`0.54` vs `3.96 ms`), and `centroid + LS` uses 31.2% fewer centers while remaining `1.3×` faster than Hopper (`2.97` vs `3.96 ms`).
+- Adding 2-for-1 local search cuts `centroid`'s excess over exact OPT by 45% (`1.149×` to `1.082×`) while beating `centroid-best4` (`1.118×`) in less time (`0.33` vs `0.43 ms`), and `W + LS` beats `W-best4` (`1.064×` vs `1.074×`) at `2.4×` faster speed (`0.42` vs `1.01 ms`).
+- On the 4 untouched TSPLIB datasets, `centroid` uses 25.4% fewer centers than Hopper at `7.5×` faster speed (`0.52` vs `3.90 ms`), and `centroid + LS` uses 31.2% fewer centers while remaining `1.4×` faster than Hopper (`2.87` vs `3.90 ms`).
 
 ![Exact OPT gap closure and untouched TSPLIB validation](results/plots/untouched_and_ls.png)
 
@@ -395,7 +395,7 @@ Uniform `[0, 1]^2` (`n = 10k..300k`, `d = 0.015, 0.03, 0.06`, `results/paper/ker
 
 - **Covering density (`n = 300k, d = 0.03`, vs continuum Kershner reference `2/(3√3) = 0.3849`):** `centroid` `0.4986`, `CLUSTERFUCKS-W` `0.5355`, `CLUSTERFUCKS-L` `0.6093`, `maxcov` `0.6750`, `hopper` `0.6876`, `random` `0.7056`. At `n = 30k`, `centroid + LS` reaches `0.4524` and `W + LS` reaches `0.4386`.
 - **Packing bound verification:** Counting distinct triggering center steps per occupied cell across `480×` density variation (`n d² ∈ [2.25, 1080]`), visits stay flat: `centroid` max `19` (mean `10.3`), `CLUSTERFUCKS-W` max `20` (mean `10.0`), `CLUSTERFUCKS-L` (grid-backed) max `11` (mean `5.3`), all `9.8×` or more below the `4 × 49 = 196` packing bound.
-- **Deterministic `TreeGrid` vs `Hash`:** `centroid` and `CLUSTERFUCKS-W` produce bit-for-bit identical ordered center lists on 24/24 `(n, d, seed)` cells across both backends; at `n = 300k, d = 0.03`, `centroid` runs in `22.1 ms` (Hash) / `30.0 ms` (TreeGrid) vs `155.4 ms` for Hopper (`7.0×` speedup).
+- **Deterministic `TreeGrid` vs `Hash`:** `centroid` and `CLUSTERFUCKS-W` produce bit-for-bit identical ordered center lists on 24/24 `(n, d, seed)` cells across both backends; at `n = 300k, d = 0.03`, `centroid` runs in `22.0 ms` (Hash) / `30.5 ms` (TreeGrid) vs `143.6 ms` for Hopper (`6.5×` speedup).
 
 ![Kershner constant, packing cell visits, and fitted runtime models](results/plots/kershner_packing.png)
 
@@ -404,19 +404,19 @@ Uniform `[0, 1]^2` (`n = 10k..300k`, `d = 0.015, 0.03, 0.06`, `results/paper/ker
 ### Sweep phase breakdown & Hopper bookkeeping overhead (`results/plots/phase_and_hopper.png`)
 Mutually exclusive per-phase instrumentation using the same compacting grid traversal as production (`results/paper/phase_breakdown.csv`) and heap/Voronoi operation counts (`results/paper/hopper_overhead.csv`).
 
-- **Where time goes (`uniform100k, d = 0.06`):** On the instrumented run, `centroid-hash` phases sum to `6.62 ms` (separate clean median `6.33 ms`, `7.51` dist evals/pt), with sorting taking `4.76 ms` (`71.9%` of the timed phase sum). `CLUSTERFUCKS-W-hash` phases sum to `20.89 ms` (clean `20.80 ms`, `70.8` dist evals/pt), with candidate scoring taking `11.20 ms` (`53.6%` of the phase sum).
-- **Hopper vs Gonzalez in 2D (`uniform100k, d = 0.06`):** `hopper` reduces distance evaluations `17×` relative to `farthest-scan` (`10.95` vs `191.0` evals/pt) and `2.2×` relative to `farthest-grid` (`24.35` evals/pt), yet finishes slowest in 2D (`33.8 ms` vs `28.7 ms` grid vs `24.8 ms` scan), alongside `4.72` heap pushes/pt, `3.31` heap pops/pt, and `3.72` Voronoi cell vector moves/pt (versus `0` cell moves for `farthest-grid` and `0` heap operations for `farthest-scan`).
+- **Where time goes (`uniform100k, d = 0.06`, exact suite seed `100000`, `147` centers):** On the instrumented run, `centroid-hash` phases sum to `7.16 ms` (separate clean median `7.00 ms`, `7.34` dist evals/pt), with sorting taking `5.21 ms` (`72.8%` of the timed phase sum). `CLUSTERFUCKS-W-hash` phases sum to `23.12 ms` (clean `22.26 ms`, `69.5` dist evals/pt), with candidate scoring taking `12.12 ms` (`52.4%` of the phase sum).
+- **Hopper vs Gonzalez in 2D (`uniform100k, d = 0.06`, seed `100000`):** `hopper` reduces distance evaluations `17×` relative to `farthest-scan` (`10.86` vs `189.0` evals/pt) and `2.2×` relative to `farthest-grid` (`24.02` evals/pt), yet finishes slowest in 2D (`35.7 ms` vs `30.5 ms` grid, `26.0 ms` scan, and `7.0 ms` `centroid-hash`), alongside `4.78` heap pushes/pt, `3.38` heap pops/pt, and `3.78` Voronoi cell vector moves/pt (versus `0` cell moves for `farthest-grid` and `0` heap operations for `farthest-scan`).
 
 ![Sweep phase breakdown and Hopper overhead](results/plots/phase_and_hopper.png)
 
 [Vector PDF](results/plots/phase_and_hopper.pdf)
 
 ### Strip-vs-grid crossover, vertical-line adversary, & frozen selector (`results/plots/crossover_and_selector.png`)
-Counterbalanced execution-order timings (1 shared warm-up + 9 cyclic repeats). Sources: `results/paper/strip_grid_crossover.csv`, `results/paper/vertical_adversary.csv`, `results/paper/selector_eval.csv`.
+Counterbalanced execution-order timings (1 shared warm-up + 9 cyclic repeats across 3 orders for crossover/selector; 8 cyclic repeats across 4 orders for the vertical adversary). Sources: `results/paper/strip_grid_crossover.csv`, `results/paper/vertical_adversary.csv`, `results/paper/selector_eval.csv`.
 
-- **Output-preserving crossover:** Rotating a 30:1 cloud (`n = 40k, d = 0.03`) from `0°` to `90°` produces bit-for-bit identical ordered centers across `centroid-strip`, `centroid-grid`, and `centroid-auto` at all 12 angles. Strip is faster through `60°` (`1.77` vs `2.04 ms` at `0°`; `2.22` vs `2.27 ms` at `60°`), crosses over before `75°` (`2.85` vs `2.37 ms`), and blows up to `7.63 ms` at `90°` while hash grid stays flat (`2.39 ms`).
-- **Vertical-line `Θ(nk)` adversary & grid fix (`d = 0.01, n = 40k`):** Switching from strip to grid cuts `centroid` from `15.03 ms` to `2.18 ms` (`6.9×`) and `CLUSTERFUCKS-L` from `6.50 ms` to `1.99 ms` (`3.3×`) with identical ordered centers.
-- **Frozen `O(1)` selector (`sweepCentroidAutoR`):** Across 14 held-out synthetic and real geometries (including the 4 untouched TSPLIB sets), the frozen 256-sample vertical-span rule matches the oracle backend on 13/14 instances (the sole miss is a `0.9%` tie on `thin20_deg35`), with max runtime excess `+1.73%` (median `-0.66%`) vs `+562%` for always-strip and `+19.5%` for always-grid. All three backends return identical center counts on 14/14 instances and identical ordered centers on 13/14 (`pla85900` differs at step 174 on a 1-ULP symmetric lattice summation tie while producing the same `265`-center valid cover).
+- **Output-preserving crossover:** Rotating a 30:1 cloud (`n = 40k, d = 0.03`) from `0°` to `90°` produces bit-for-bit identical ordered centers across `centroid-strip`, `centroid-grid`, and `centroid-auto` at all 12 angles. Strip is faster through `60°` (`1.81` vs `2.06 ms` at `0°`; `2.20` vs `2.25 ms` at `60°`), crosses over before `75°` (`2.82` vs `2.31 ms`), and blows up to `7.27 ms` at `90°` while hash grid stays flat (`2.27 ms`).
+- **Vertical-line `Θ(nk)` adversary & grid fix (`d = 0.01, n = 40k`):** Switching from strip to grid cuts `centroid` from `14.76 ms` to `2.16 ms` (`6.8×`) and `CLUSTERFUCKS-L` from `6.48 ms` to `1.97 ms` (`3.3×`) with identical ordered centers.
+- **Frozen `O(1)` selector (`sweepCentroidAutoR`):** Across 14 held-out synthetic and real geometries (including the 4 untouched TSPLIB sets), the frozen 256-sample vertical-span rule matches the oracle backend on 13/14 instances (the sole miss is a `0.9%` tie on `thin20_deg35`), with median runtime excess `-0.49%` and max `+9.18%` (a `0.015 ms` jitter on sub-millisecond `usa13509`) vs `+594%` for always-strip and `+19.6%` for always-grid. All three backends return identical center counts on 14/14 instances and identical ordered centers on 13/14 (`pla85900` differs at zero-based index 174 on a 1-ULP symmetric lattice summation tie while producing the same `265`-center valid cover).
 
 ![Strip-vs-grid crossover, vertical adversary, and frozen selector](results/plots/crossover_and_selector.png)
 

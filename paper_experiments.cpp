@@ -37,6 +37,7 @@ static double ms(Clock::time_point t) { return chrono::duration<double, milli>(C
 static ofstream openOut(const string& path) {
     ofstream f(path);
     if (!f) throw runtime_error("cannot open output file: " + path);
+    f.exceptions(ofstream::failbit | ofstream::badbit);
     return f;
 }
 
@@ -71,9 +72,11 @@ static vector<Point> loadCsv(const string& path) {
     vector<Point> pts;
     string line;
     while (getline(f, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
         auto c = line.find(',');
-        if (c == string::npos) continue;
+        if (c == string::npos)
+            throw runtime_error("malformed CSV row without comma in " + path + ": " + line);
         pts.push_back({stod(line.substr(0, c)), stod(line.substr(c + 1))});
     }
     normalizePts(pts);
@@ -277,11 +280,12 @@ static void runSanityChecks() {
         throw runtime_error("empty input sanity check failed");
 
     // Floating-point tie-break regression: strip (sorted sum) and grid (cell sum)
-    // can break exact floating-point ties differently, while both produce valid 1-covers.
+    // break this exact tie differently (0 vs 1) while both produce valid 1-covers.
     vector<Point> tiePts = {{0.3, 0.0}, {0.1, 0.0}, {0.3, 0.0}, {0.1, 0.0}};
     auto rStrip = sweepCentroidR(tiePts, 1.0);
     auto rGrid = sweepCentroidGridR(tiePts, 1.0);
     if (rStrip.centers.size() != 1 || rGrid.centers.size() != 1 ||
+        rStrip.centers[0] != 0 || rGrid.centers[0] != 1 ||
         !verifyCover(tiePts, rStrip.centers, 1.0, true) ||
         !verifyCover(tiePts, rGrid.centers, 1.0, true))
         throw runtime_error("tie-break regression failed");
@@ -406,7 +410,8 @@ static void runPhaseAndHopper() {
        << "dataset,n,d,algorithm,centers,clean_ms,dists_per_pt,point_dists_per_pt,center_checks_per_pt,"
           "heap_pushes_per_pt,heap_pops_per_pt,cell_moves_per_pt,entries_per_pt,grid_build_ms\n";
 
-    mt19937 urng(seedFor("phase:uniform100k"));
+    // Match suite.cpp's exact uniform 100k seed (100000) so distance counts compare on the exact same points.
+    mt19937 urng(100000);
     vector<pair<string, vector<Point>>> sets = {
         {"uniform100k", generateUniform(100000, urng)},
         {"pla85900", loadCsv("data/pla85900.csv")},
@@ -875,7 +880,7 @@ static void runValidationLocalSearchAndAttribution() {
         << "dataset,n,seed,d,lp,opt,algorithm,centers,lp_ratio,opt_ratio,swaps,ms\n";
     string line;
     getline(flp, line);  // header: dataset,n,seed,d,lp,opt
-    set<tuple<string, int, int, string>> seenKeys;
+    set<tuple<string, int, int, long long>> seenKeys;
     while (getline(flp, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
@@ -888,8 +893,9 @@ static void runValidationLocalSearchAndAttribution() {
         double d = stod(dsStr), lp = stod(lpStr);
         bool hasOpt = !optStr.empty();
         double opt = hasOpt ? stod(optStr) : 0.0;
-        if (!seenKeys.insert({ds, n, seed, dsStr}).second)
-            throw runtime_error("duplicate key in results/lp.csv: " + ds);
+        long long dKey = (long long)llround(d * 1e9);
+        if (!seenKeys.insert({ds, n, seed, dKey}).second)
+            throw runtime_error("duplicate numeric key in results/lp.csv: " + ds);
         auto pts = makeSuiteShape(ds, n, seed);
 
         struct LpSpec {

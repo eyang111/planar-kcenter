@@ -277,7 +277,7 @@ def plot_kershner_and_packing():
     ax.axhline(196, color="#0f172a", linestyle=":", linewidth=1.6, label="Theorem 2 bound (4×49 = 196)")
     obs_max = int(dfv[dfv.algorithm.isin(["centroid", "CLUSTERFUCKS-W"])]["max_cell_visits"].max())
     dens_ratio = dfv["nd2"].max() / dfv["nd2"].min()
-    ax.annotate(f"Flat O(1) work per cell:\nmax ≤ {obs_max} across {dens_ratio:.0f}× density\n({196.0 / obs_max:.1f}× below bound)",
+    ax.annotate(f"O(1) triggering centers per cell:\nmax ≤ {obs_max} across {dens_ratio:.0f}× density\n({196.0 / obs_max:.1f}× below bound)",
                 xy=(90, obs_max + 2), xytext=(2.4, 132),
                 arrowprops=dict(arrowstyle="->", color="#0f766e", lw=1.2),
                 fontsize=7.5, color="#0f172a",
@@ -429,18 +429,19 @@ def plot_crossover_and_selector():
     ax = axes[0]
     diff = (fc.strip_ms - fc.grid_ms).to_numpy()
     angles = fc.angle_deg.to_numpy()
-    cross_deg = 60.0
+    cross_deg = None
     for i in range(len(diff) - 1):
         if diff[i] <= 0 < diff[i + 1]:
             t = -diff[i] / (diff[i + 1] - diff[i])
             cross_deg = angles[i] + t * (angles[i + 1] - angles[i])
             break
-    ax.axvspan(0, cross_deg, color="#fffbeb", alpha=0.75)
-    ax.axvspan(cross_deg, 90, color="#f0fdfa", alpha=0.75)
-    ax.axvline(cross_deg, color="#64748b", linestyle=":", linewidth=1.1)
     y_bot = min(fc.strip_ms.min(), fc.grid_ms.min(), fc.auto_ms.min()) * 0.84
-    ax.text(cross_deg * 0.32, y_bot * 1.07, "Strip faster", fontsize=7.6, color="#92400e", fontweight="bold")
-    ax.text(min(cross_deg + 4, 68), y_bot * 1.07, "Grid faster", fontsize=7.6, color="#0f766e", fontweight="bold")
+    if cross_deg is not None:
+        ax.axvspan(0, cross_deg, color="#fffbeb", alpha=0.75)
+        ax.axvspan(cross_deg, 90, color="#f0fdfa", alpha=0.75)
+        ax.axvline(cross_deg, color="#64748b", linestyle=":", linewidth=1.1)
+        ax.text(cross_deg * 0.32, y_bot * 1.07, "Strip faster", fontsize=7.6, color="#92400e", fontweight="bold")
+        ax.text(min(cross_deg + 4, 68), y_bot * 1.07, "Grid faster", fontsize=7.6, color="#0f766e", fontweight="bold")
     ax.plot(fc.angle_deg, fc.strip_ms, marker="o", color=PAL["l"], linewidth=2.1, markersize=5.8,
             markeredgecolor="white", markeredgewidth=0.5, label="centroid-strip (ours)")
     ax.plot(fc.angle_deg, fc.grid_ms, marker="s", color=PAL["centroid"], linewidth=2.1, markersize=5.8,
@@ -500,6 +501,8 @@ def plot_crossover_and_selector():
                label=f"Frozen selector (ours, max +{max_a:.1f}%)", zorder=4)
     ax.set_xscale("log")
     ax.set_xlim(0.78, max(9.2, ratio_strip.max() * 1.25))
+    ax.set_xticks([1, 2, 3, 5, 7], ["1×", "2×", "3×", "5×", "7×"])
+    ax.xaxis.set_minor_formatter(plt.NullFormatter())
     ax.set_yticks(y, fs_s.instance, fontsize=7.8)
     ax.set_xlabel("Runtime / hindsight oracle (1.0 = optimal)")
     ax.set_title("(c) Frozen selector (14 geometries)")
@@ -565,6 +568,8 @@ def plot_adversaries_and_attribution():
                 fontsize=7.5, color="#0f172a",
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="#fff7ed", edgecolor="#fed7aa"))
     ax.set_xscale("log")
+    ax.set_xticks([0.03, 0.06, 0.10, 0.20, 0.40, 0.70], ["0.03", "0.06", "0.10", "0.20", "0.40", "0.70"])
+    ax.xaxis.set_minor_formatter(plt.NullFormatter())
     ax.set_xlabel("Actual left-bait / right-lobe mass ratio m_bait / 30 (d = 0.05)")
     ax.set_ylabel("Centers / Max Coverage (1.0 = OPT)")
     ax.set_title("(b) Left-weight trap (W)")
