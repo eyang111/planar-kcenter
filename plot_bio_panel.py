@@ -68,12 +68,16 @@ def pareto(group, quality):
 
 def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
            frontier=False, reference=None, colors=None, shared_labels=False, markers=None,
-           formats=("png", "pdf")):
+           formats=("png", "pdf"), percentage_axis=False):
     fig, axes = plt.subplots(4, 2, figsize=(10.6, 12.1), layout="constrained")
     palette = COLORS if colors is None else colors
     legend = {}
     for dataset, ax in zip(panel["datasets"], axes.flat, strict=True):
         rows = data[data.dataset == dataset]
+        if percentage_axis:
+            ax.set(ylim=(0, 100), yticks=[0, 25, 50, 75, 100])
+            ax.spines["top"].set_visible(False)
+            ax.axhline(100, color="0.6", linewidth=0.8, linestyle="--", zorder=1)
         if reference is not None and dataset in reference.index:
             line = ax.axhline(reference.loc[dataset], color="#777777", linestyle=":")
             legend.setdefault("Full-training 1-NN", line)

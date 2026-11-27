@@ -80,6 +80,10 @@ def summarize(data, output):
 
 def plot_panel(frame, panel, output, stem, ylabel, metric, budget=None, fixed_counts=False,
                reference=None, formats=("pdf",)):
+    percentage_axis = metric == "rare_preservation"
+    if percentage_axis:
+        frame = frame.assign(rare_preservation=100 * frame.rare_preservation)
+        ylabel = "Mean rare-type preservation (%)"
     if fixed_counts:
         x, xlabel = "k", "Mean centers (fixed-radius methods) or budget k (scValue)"
         title = "Fixed-radius sketches and separate scValue budgets"
@@ -95,7 +99,24 @@ def plot_panel(frame, panel, output, stem, ylabel, metric, budget=None, fixed_co
     palette = {**COLORS, "scValue": "#222222"}
     figure(frame.sort_values(x), panel, output, stem, x, metric, xlabel, ylabel, title,
            frontier=budget is not None, reference=reference,
-           colors=palette, shared_labels=True, formats=formats)
+           colors=palette, shared_labels=True, formats=formats, percentage_axis=percentage_axis)
+
+
+def plot_saved_rare_preservation(panel, output):
+    methods = [*panel["algorithms"], "scValue"]
+    raw = pd.read_csv(output / "evaluated_runs.csv", float_precision="round_trip")
+    matched = raw[raw.regime.eq("matched-k") & raw.budget.isin(panel["budgets"])]
+    matched = matched[matched.protocol.isin(["coarse", "scValue"])]
+    keys = ["dataset", "algorithm", "budget", "split"]
+    expected = pd.MultiIndex.from_product(
+        [panel["datasets"], methods, panel["budgets"], range(panel["splits"])], names=keys)
+    if not expected.sort_values().equals(pd.MultiIndex.from_frame(matched[keys]).sort_values()):
+        raise ValueError("Incomplete or duplicate rare-type preservation measurements")
+    if not matched.rare_preservation.between(0, 1).all():
+        raise ValueError("Expected rare-type preservation fractions between 0 and 1")
+    means = matched.groupby(keys[:-1], as_index=False).rare_preservation.mean()
+    plot_panel(means, {**panel, "algorithms": methods}, output, "coarse_rare_preservation_vs_k",
+               "Mean rare-type preservation (%)", "rare_preservation", formats=("png", "pdf"))
 
 
 def verify_rerun(protocol, fresh, saved):
@@ -148,15 +169,22 @@ def historical_claims(panel_results):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("inputs",type=Path)
+    parser.add_argument("inputs",type=Path,nargs="?")
     parser.add_argument("--out",type=Path,default=PANEL/"scvalue")
     parser.add_argument("--panel-results",type=Path,default=PANEL,
                         help="directory containing the coarse, adaptive, and wrapper CSVs")
     parser.add_argument("--verify-against",type=Path,
                         help="saved panel results to compare before generating plots")
     parser.add_argument("--png",action="store_true",help="also render PNGs of the main figures")
+    parser.add_argument("--rare-preservation-only", action="store_true",
+                        help="plot coarse rare-type preservation from the saved evaluated CSV")
     args=parser.parse_args()
     panel=json.loads(Path("config.json").read_text())["suite"]["bio_panel"]
+    if args.rare_preservation_only:
+        plot_saved_rare_preservation(panel, args.out)
+        return
+    if args.inputs is None:
+        parser.error("inputs are required unless --rare-preservation-only is used")
     datasets=panel["datasets"]
     sc=pd.concat([pd.read_csv(args.out/f"{name}_sketches.csv") for name in datasets],ignore_index=True)
     main_budgets = panel["budgets"]
