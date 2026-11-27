@@ -72,18 +72,18 @@ def plot_untouched_and_ls():
     fls = pd.read_csv(PAPER / "local_search_lp.csv")
     fuv = pd.read_csv(PAPER / "untouched_validation.csv")
 
-    fig, axes = plt.subplots(1, 2, figsize=(13.8, 5.1), constrained_layout=True)
+    fig, axes = plt.subplots(1, 2, figsize=(14.0, 5.1), constrained_layout=True)
 
     # Panel A: Gap to Exact ILP OPT (202 solved) and LP lower bound (237 total)
     ax = axes[0]
     order = [
         ("hopper", "Hopper (baseline)", PAL["hopper"], False),
         ("hopper-best4", "Hopper-best4 (baseline)", PAL["hopper4"], False),
+        ("maxcov", "Max Coverage (baseline)", PAL["maxcov"], False),
+        ("CLUSTERFUCKS-L", "CLUSTERFUCKS-L (ours, BLMS)", PAL["l"], True),
         ("centroid", "centroid (ours)", PAL["centroid"], True),
-        ("centroid-best4", "centroid-best4 (ours)", PAL["centroid4"], True),
         ("CLUSTERFUCKS-W", "CLUSTERFUCKS-W (ours)", PAL["w"], True),
         ("centroid+LS", "centroid + 2-for-1 LS (ours)", PAL["centroid_ls"], True),
-        ("CLUSTERFUCKS-W-best4", "W-best4 (ours)", PAL["w4"], True),
         ("CLUSTERFUCKS-W+LS", "W + 2-for-1 LS (ours)", PAL["w_ls"], True),
         ("CLUSTERFUCKS-W-best4+LS", "W-best4 + 2-for-1 LS (ours)", PAL["w4_ls"], True),
     ]
@@ -99,11 +99,11 @@ def plot_untouched_and_ls():
     lp_vals = [lp_means[a] for a, _, _, _ in order]
     colors = [c for _, _, c, _ in order]
 
-    # Subtle background tint behind our methods
-    ax.axhspan(1.5, len(order) - 0.45, color="#f0fdfa", alpha=0.55, zorder=0)
-    ax.axhline(1.5, color="#94a3b8", linestyle="--", linewidth=0.9, zorder=1)
-    ax.text(1.955, 1.32, "Baselines ↑", ha="right", va="bottom", fontsize=7.6, color="#64748b", style="italic")
-    ax.text(1.955, 1.68, "Our methods ↓", ha="right", va="top", fontsize=7.8, color="#0f766e", fontweight="bold")
+    # Subtle background tint behind our methods (rows 3..8)
+    ax.axhspan(2.5, len(order) - 0.45, color="#f0fdfa", alpha=0.55, zorder=0)
+    ax.axhline(2.5, color="#94a3b8", linestyle="--", linewidth=0.9, zorder=1)
+    ax.text(2.04, 2.38, "Baselines ↑", ha="right", va="bottom", fontsize=7.6, color="#64748b", style="italic")
+    ax.text(2.04, 2.64, "Our methods ↓", ha="right", va="top", fontsize=7.8, color="#0f766e", fontweight="bold")
 
     ax.barh(y, [v - 1.0 for v in opt_vals], left=1.0, height=0.58,
             color=colors, alpha=0.90, edgecolor="none", zorder=3,
@@ -118,21 +118,21 @@ def plot_untouched_and_ls():
         l = lp_vals[i]
         t = ms_means[alg]
         tag = f"{o:.3f}× OPT ({l:.3f}× LP, {t:.2f} ms)"
-        ax.text(max(o, l) + 0.015, i, tag, va="center", fontsize=7.5,
+        ax.text(max(o, l) + 0.014, i, tag, va="center", fontsize=7.4,
                 color="#0f172a" if is_ours else "#475569",
                 fontweight="bold" if "+LS" in alg else "normal")
 
-    ax.set_yticks(y, [lbl for _, lbl, _, _ in order], fontsize=8.4)
+    ax.set_yticks(y, [lbl for _, lbl, _, _ in order], fontsize=8.3)
     for tick, (_, _, _, is_ours) in zip(ax.get_yticklabels(), order):
         tick.set_color("#0f172a" if is_ours else "#64748b")
         if is_ours:
             tick.set_fontweight("bold")
     ax.invert_yaxis()
-    ax.set_xlim(0.99, 1.98)
+    ax.set_xlim(0.99, 2.06)
     ax.set_xlabel("Approximation ratio (1.00 = exact OPT, lower is better)")
     ax.set_title("(a) OPT / LP gap closure")
     ax.grid(axis="x")
-    ax.legend(fontsize=7.5, loc="lower right")
+    ax.legend(fontsize=7.4, loc="lower right")
 
     # Panel B: Untouched TSPLIB Pareto frontier (winning quadrant clearly shaded)
     ax = axes[1]
@@ -159,7 +159,6 @@ def plot_untouched_and_ls():
     cls_red = 100.0 * (1.0 - agg.loc["centroid+LS", "ratio"])
     wls_red = 100.0 * (1.0 - agg.loc["CLUSTERFUCKS-W+LS", "ratio"])
 
-    # Shade the "strictly dominates Hopper" quadrant (faster than Hopper AND fewer centers)
     ax.fill_between([0.14, hop_ms], 0.625, 1.0, color="#f0fdfa", alpha=0.80, zorder=0)
     ax.axvline(hop_ms, color="#94a3b8", linestyle=":", linewidth=1.1, zorder=1)
     ax.axhline(1.0, color="#94a3b8", linestyle=":", linewidth=1.1, zorder=1)
@@ -171,15 +170,15 @@ def plot_untouched_and_ls():
         ("random", "Random (baseline)", PAL["random"], "x", 60, (6, 4), False),
         ("hopper", "Hopper (baseline, 1.00×)", PAL["hopper"], "s", 76, (-8, 8), False),
         ("hopper-best4", "Hopper-best4 (baseline)", PAL["hopper4"], "s", 62, (6, 4), False),
-        ("maxcov", "Max Coverage (baseline)", PAL["maxcov"], "^", 68, (-78, 8), False),
+        ("maxcov", "Max Coverage (baseline)", PAL["maxcov"], "^", 68, (-98, -14), False),
         # Ours (bold colors)
         ("CLUSTERFUCKS-L", "CLUSTERFUCKS-L (ours)", PAL["l"], "D", 68, (8, -3), True),
         ("centroid", f"centroid (ours)\n{c_spd:.1f}× faster, −{c_red:.1f}%", PAL["centroid"], "o", 90, (-34, -32), True),
         ("centroid+LS", f"centroid + LS (ours)\n{cls_spd:.1f}× faster, −{cls_red:.1f}%", PAL["centroid_ls"], "v", 96, (-88, -26), True),
-        ("centroid-best4", "centroid-best4", PAL["centroid4"], "^", 62, (7, 4), True),
+        ("centroid-best4", "centroid-best4 (ours)", PAL["centroid4"], "^", 62, (7, 4), True),
         ("CLUSTERFUCKS-W", "W (ours)", PAL["w"], "s", 72, (-26, 7), True),
         ("CLUSTERFUCKS-W+LS", f"W + LS (ours, −{wls_red:.1f}%)", PAL["w_ls"], "*", 140, (9, -4), True),
-        ("CLUSTERFUCKS-W-best4", "W-best4", PAL["w4"], "P", 68, (8, -3), True),
+        ("CLUSTERFUCKS-W-best4", "W-best4 (ours)", PAL["w4"], "P", 68, (8, -3), True),
     ]
 
     fx = [agg.loc[a, "ms"] for a in frontier_algs]
@@ -196,7 +195,7 @@ def plot_untouched_and_ls():
                    edgecolors=edge, linewidths=0.75)
         weight = "bold" if alg in ("centroid", "centroid+LS", "CLUSTERFUCKS-W+LS") else "normal"
         ax.annotate(lbl, (xval, yval), xytext=(dx, dy), textcoords="offset points",
-                    fontsize=7.5, color="#0f172a" if is_ours else "#64748b",
+                    fontsize=7.4, color="#0f172a" if is_ours else "#64748b",
                     fontweight=weight)
 
     ax.set_xscale("log")
@@ -213,20 +212,20 @@ def plot_untouched_and_ls():
 
 def plot_kershner_and_packing():
     df = pd.read_csv(PAPER / "kershner_packing.csv")
-    fig, axes = plt.subplots(1, 3, figsize=(14.6, 4.6), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(14.8, 4.6), constrained_layout=True)
 
-    # Panel A: Kershner covering constant — Baselines gray dashed on top, Ours bold solid below
+    # Panel A: Finite-sample covering density vs n (d = 0.03) + W/centroid density crossover
     ax = axes[0]
     sub = df[np.isclose(df.d, 0.03)]
     order = [
         ("random", PAL["random"], "x", "--", 1.5, "Random (baseline)"),
         ("hopper", PAL["hopper"], "s", "--", 1.8, "Hopper (baseline)"),
         ("maxcov", PAL["maxcov"], "^", ":", 1.7, "Max Coverage (baseline)"),
-        ("CLUSTERFUCKS-L", PAL["l"], "D", "-", 2.1, "CLUSTERFUCKS-L (ours)"),
+        ("CLUSTERFUCKS-L", PAL["l"], "D", "-", 2.0, "CLUSTERFUCKS-L (ours)"),
         ("CLUSTERFUCKS-W", PAL["w"], "P", "-", 2.2, "CLUSTERFUCKS-W (ours)"),
         ("centroid", PAL["centroid"], "o", "-", 2.3, "centroid (ours)"),
-        ("centroid+LS", PAL["centroid_ls"], "v", "-", 2.1, "centroid + LS (ours)"),
-        ("CLUSTERFUCKS-W+LS", PAL["w_ls"], "*", "-", 2.1, "W + LS (ours)"),
+        ("centroid+LS", PAL["centroid_ls"], "v", "-", 2.0, "centroid + LS (ours)"),
+        ("CLUSTERFUCKS-W+LS", PAL["w_ls"], "*", "-", 2.0, "W + LS (ours)"),
     ]
     for alg, col, mk, ls, lw, lbl in order:
         g = sub[sub.algorithm == alg].groupby("n")["kd2"].mean()
@@ -237,28 +236,34 @@ def plot_kershner_and_packing():
     ax.axhline(KERSHNER, color="#0f172a", linestyle="--", linewidth=1.3,
                label=f"Continuum Kershner = {KERSHNER:.3f}")
     ax.axhspan(0.35, KERSHNER, color="#e2e8f0", alpha=0.55)
-    ax.text(11500, 0.363, "Continuum Kershner reference (finite samples may vary)",
-            fontsize=6.8, color="#475569", style="italic")
+    ax.text(11200, 0.363, "Continuum Kershner reference (finite-sample density rises with n)",
+            fontsize=6.6, color="#475569", style="italic")
 
-    # Direct vertical gap arrow showing why ours are better at n = 300k
+    # Direct vertical gap arrow at n = 300k
     h300_k = sub[(sub.algorithm == "hopper") & (sub.n == 300000)]["kd2"].mean()
     c300_k = sub[(sub.algorithm == "centroid") & (sub.n == 300000)]["kd2"].mean()
     pct_tighter = 100.0 * (1.0 - c300_k / h300_k)
-    ax.annotate("", xy=(285000, c300_k + 0.008), xytext=(285000, h300_k - 0.008),
+    ax.annotate("", xy=(288000, c300_k + 0.008), xytext=(288000, h300_k - 0.008),
                 arrowprops=dict(arrowstyle="<->", color="#0f766e", lw=1.4))
-    ax.text(260000, (h300_k + c300_k) / 2.0 + 0.015, f"Ours:\n−{pct_tighter:.0f}% fewer\ncenters",
-            ha="right", va="center", fontsize=7.4, color="#0f766e", fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.25", facecolor="#f0fdfa", edgecolor="#99f6e4"))
+    ax.text(266000, 0.556, f"centroid:\n−{pct_tighter:.0f}% vs Hopper",
+            ha="right", va="center", fontsize=7.2, color="#0f766e", fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="#f0fdfa", edgecolor="#99f6e4"))
+
+    ax.annotate("Density crossover:\nW wins at 10k;\ncentroid wins at 300k",
+                xy=(100000, 0.481), xytext=(45000, 0.405),
+                arrowprops=dict(arrowstyle="->", color=PAL["w"], lw=1.1),
+                fontsize=6.8, color="#7c2d12",
+                bbox=dict(boxstyle="round,pad=0.22", facecolor="#fff7ed", edgecolor="#fed7aa"))
 
     ax.set_xscale("log")
     ax.set_xticks([10000, 30000, 100000, 300000], ["10k", "30k", "100k", "300k"])
     ax.minorticks_off()
     ax.set_xlabel("Uniform points n (d = 0.03)")
-    ax.set_ylabel("Covering density k · d² (lower is tighter)")
+    ax.set_ylabel("Finite-sample covering density k · d²")
     ax.set_title("(a) Covering density")
     ax.set_ylim(0.355, 0.88)
     ax.grid(True)
-    ax.legend(fontsize=6.7, ncol=2, loc="upper left")
+    ax.legend(fontsize=6.5, ncol=2, loc="upper left")
 
     # Panel B: Theorem 2 distinct triggering centers per occupied cell vs density n*d^2
     ax = axes[1]
@@ -267,20 +272,22 @@ def plot_kershner_and_packing():
     for alg, col, mk, lbl in [
         ("centroid", PAL["centroid"], "o", "centroid (ours, max)"),
         ("CLUSTERFUCKS-W", PAL["w"], "s", "CLUSTERFUCKS-W (ours, max)"),
+        ("CLUSTERFUCKS-L", PAL["l"], "D", "CLUSTERFUCKS-L (ours, max)"),
     ]:
         g_max = dfv[dfv.algorithm == alg].groupby("nd2")["max_cell_visits"].max()
         g_mean = dfv[dfv.algorithm == alg].groupby("nd2")["mean_cell_visits"].mean()
-        ax.plot(g_max.index, g_max.values, marker=mk, color=col, linewidth=2.2, markersize=5.8,
+        ax.plot(g_max.index, g_max.values, marker=mk, color=col, linewidth=2.1, markersize=5.5,
                 markeredgecolor="white", markeredgewidth=0.5, label=lbl)
-        ax.plot(g_mean.index, g_mean.values, marker=mk, color=col, linestyle="--", linewidth=1.4,
-                markersize=4.4, alpha=0.78, label=lbl.replace("max", "mean"))
+        if alg != "CLUSTERFUCKS-L":
+            ax.plot(g_mean.index, g_mean.values, marker=mk, color=col, linestyle="--", linewidth=1.3,
+                    markersize=4.2, alpha=0.75, label=lbl.replace("max", "mean"))
     ax.axhline(196, color="#0f172a", linestyle=":", linewidth=1.6, label="Theorem 2 bound (4×49 = 196)")
     obs_max = int(dfv[dfv.algorithm.isin(["centroid", "CLUSTERFUCKS-W"])]["max_cell_visits"].max())
     dens_ratio = dfv["nd2"].max() / dfv["nd2"].min()
     ax.annotate(f"O(1) triggering centers per cell:\nmax ≤ {obs_max} across {dens_ratio:.0f}× density\n({196.0 / obs_max:.1f}× below bound)",
-                xy=(90, obs_max + 2), xytext=(2.4, 132),
+                xy=(90, obs_max + 2), xytext=(2.4, 134),
                 arrowprops=dict(arrowstyle="->", color="#0f766e", lw=1.2),
-                fontsize=7.5, color="#0f172a",
+                fontsize=7.4, color="#0f172a",
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="#f0fdfa", edgecolor="#99f6e4"))
     ax.set_xscale("log")
     ax.set_xlabel("Expected points per cell (n · d²)")
@@ -288,45 +295,43 @@ def plot_kershner_and_packing():
     ax.set_title("(b) Cell visits vs density")
     ax.set_ylim(0, 215)
     ax.grid(True)
-    ax.legend(fontsize=7.2, loc="center right")
+    ax.legend(fontsize=6.9, loc="center right")
 
-    # Panel C: Fitted asymptotic runtime models — Hopper gray dashed on top, Ours bold solid below
+    # Panel C: Runtime vs k at fixed n = 300k (direct test of Theorem 2 k-independence + Hash vs TreeGrid)
     ax = axes[2]
+    s300 = df[df.n == 300000].copy()
     for alg, col, mk, ls, lbl in [
         ("hopper", PAL["hopper"], "P", "--", "Hopper (baseline)"),
         ("CLUSTERFUCKS-W-tree", PAL["w4"], "D", "-", "W TreeGrid (ours)"),
         ("CLUSTERFUCKS-W", PAL["w"], "s", "-", "W Hash (ours)"),
         ("centroid-tree", PAL["centroid_ls"], "^", "-", "centroid TreeGrid (ours)"),
         ("centroid", PAL["centroid"], "o", "-", "centroid Hash (ours)"),
+        ("CLUSTERFUCKS-L", PAL["l"], "v", "-.", "L Hash (ours)"),
     ]:
-        g = sub[sub.algorithm == alg].groupby("n")["median_ms"].mean()
+        g = s300[s300.algorithm == alg].sort_values("centers")
         if g.empty:
             continue
-        ns = g.index.to_numpy(dtype=float)
-        ys = g.values
-        X = np.column_stack([ns * np.log2(ns), ns])
-        coef, *_ = np.linalg.lstsq(X, ys, rcond=None)
-        fit_ns = np.geomspace(ns.min(), ns.max(), 60)
-        fit_ys = coef[0] * fit_ns * np.log2(fit_ns) + coef[1] * fit_ns
-        ax.plot(ns, ys, marker=mk, linestyle="none", color=col, markersize=6.2,
-                markeredgecolor="white", markeredgewidth=0.5, label=lbl)
-        ax.plot(fit_ns, fit_ys, linestyle=ls, color=col, linewidth=1.8, alpha=0.88)
-    c300 = sub[(sub.algorithm == "centroid") & (sub.n == 300000)]["median_ms"].mean()
-    h300 = sub[(sub.algorithm == "hopper") & (sub.n == 300000)]["median_ms"].mean()
-    ax.annotate(f"Ours: {h300 / c300:.1f}× faster\nthan Hopper at n = 300k",
-                xy=(300000, c300), xytext=(42000, 2.8),
-                arrowprops=dict(arrowstyle="->", color="#0f766e", lw=1.3),
-                fontsize=7.6, color="#0f766e", fontweight="bold",
-                bbox=dict(boxstyle="round,pad=0.3", facecolor="#f0fdfa", edgecolor="#99f6e4"))
+        ax.plot(g["centers"], g["median_ms"], marker=mk, linestyle=ls, color=col, linewidth=2.0,
+                markersize=6.0, markeredgecolor="white", markeredgewidth=0.5, label=lbl)
+    c_hi = s300[(s300.algorithm == "centroid") & np.isclose(s300.d, 0.015)].iloc[0]
+    h_hi = s300[(s300.algorithm == "hopper") & np.isclose(s300.d, 0.015)].iloc[0]
+    ax.annotate(f"Flat in k (Theorem 2):\n{h_hi.median_ms / c_hi.median_ms:.1f}× faster than Hopper\nat k ≈ {int(c_hi.centers):,}",
+                xy=(c_hi.centers, c_hi.median_ms), xytext=(170, 42.0),
+                arrowprops=dict(arrowstyle="->", color="#0f766e", lw=1.2),
+                fontsize=7.3, color="#0f766e", fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.28", facecolor="#f0fdfa", edgecolor="#99f6e4"))
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_xticks([10000, 30000, 100000, 300000], ["10k", "30k", "100k", "300k"])
+    ax.set_xticks([200, 500, 1000, 2000], ["200", "500", "1,000", "2,000"])
+    ax.set_yticks([20, 30, 50, 100, 200], ["20", "30", "50", "100", "200"])
     ax.minorticks_off()
-    ax.set_xlabel("Uniform points n (d = 0.03)")
-    ax.set_ylabel("Median runtime (ms, lower is faster)")
-    ax.set_title("(c) Hash vs TreeGrid scaling")
+    ax.set_xlim(130, 3400)
+    ax.set_ylim(16, 360)
+    ax.set_xlabel("Centers k at fixed n = 300k (d = 0.06 → 0.015)")
+    ax.set_ylabel("Median runtime (ms, log scale)")
+    ax.set_title("(c) k-independence & TreeGrid (n = 300k)")
     ax.grid(True, which="major")
-    ax.legend(fontsize=7.2, loc="upper left")
+    ax.legend(fontsize=6.7, ncol=2, loc="upper left")
 
     save_fig(fig, "kershner_packing")
 
@@ -364,15 +369,19 @@ def plot_phase_and_hopper():
         ax.text(left[i] + 0.35, i, f"{psum:.1f} ms (clean {clean:.1f}, {dpt:.1f} d/pt)",
                 va="center", fontsize=7.5, color="#1e293b",
                 fontweight="bold" if alg == "centroid-hash" else "normal")
+    c_sort_pct = 100.0 * sub.loc["centroid-hash", "sort_ms"] / sub.loc["centroid-hash", "phase_sum_ms"]
+    ax.text(left.max() * 1.43, 2.5, f"Sort = {c_sort_pct:.0f}% of centroid\n(selection < 2 ms)",
+            ha="right", va="center", fontsize=7.5, color="#0f766e", fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.28", facecolor="#f0fdfa", edgecolor="#99f6e4"))
     ax.set_yticks(y_pos, labels, fontsize=8.3)
     ax.invert_yaxis()
     ax.set_xlabel("Mutually exclusive timed phase sum (ms, uniform n = 100k, d = 0.06)")
     ax.set_title("(a) Sweep phase breakdown")
-    ax.set_xlim(0, left.max() * 1.64)
+    ax.set_xlim(0, left.max() * 1.48)
     ax.grid(axis="x")
-    ax.legend(fontsize=7.5, loc="upper right")
+    ax.legend(fontsize=7.4, loc="upper right")
 
-    # Panel B: Baseline overhead (Hopper vs Gonzalez) + our centroid-hash dashed reference line
+    # Panel B: Baseline overhead (Hopper vs Gonzalez) + our centroid-hash overlay
     ax = axes[1]
     subh = fh[np.isclose(fh.d, 0.06)].copy()
     datasets = ["uniform100k", "pla85900", "pbmc68k_tsne", "zheng68k_tsne"]
@@ -390,12 +399,12 @@ def plot_phase_and_hopper():
             note = f"{dpt:.0f}d" if alg == "farthest-scan" else f"{dpt:.0f}d\n{mv:.1f}p"
             ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.55, note,
                     ha="center", va="bottom", fontsize=6.9, color="#1e293b")
-    # Overlay our centroid-hash clean runtime per dataset so reader immediately sees how much faster ours is!
     subc = fp[(fp.algorithm == "centroid-hash") & np.isclose(fp.d, 0.06)].set_index("dataset").loc[datasets]
     ax.plot(x, subc["clean_ms"].to_numpy(), marker="o", color=PAL["centroid"], linewidth=2.3, markersize=7.0,
             markeredgecolor="white", markeredgewidth=0.8, zorder=6, label="centroid-hash (ours)")
     for xi, val in zip(x, subc["clean_ms"].to_numpy()):
-        ax.text(xi, val - 1.5 if val > 5 else val + 1.0, f"{val:.1f} ms", ha="center", va="top" if val > 5 else "bottom",
+        ax.text(xi, val - 1.5 if val > 5 else val + 1.1, f"{val:.1f} ms", ha="center",
+                va="top" if val > 5 else "bottom",
                 fontsize=7.3, color="#0f766e", fontweight="bold",
                 bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="#99f6e4", alpha=0.9))
 
@@ -404,11 +413,12 @@ def plot_phase_and_hopper():
     ax.annotate(f"Hopper: {u_scn.dists_per_pt / u_hop.dists_per_pt:.0f}× fewer distances,\n"
                 f"but {u_hop.heap_pushes_per_pt:.1f} heap pushes + {u_hop.cell_moves_per_pt:.1f} cell moves/pt\n"
                 f"({u_hop.clean_ms / subc.loc['uniform100k', 'clean_ms']:.1f}× slower than our centroid)",
-                xy=(0.25, u_hop.clean_ms), xytext=(0.98, subh["clean_ms"].max() * 1.02),
+                xy=(0.25, u_hop.clean_ms), xytext=(0.95, subh["clean_ms"].max() * 1.03),
                 arrowprops=dict(arrowstyle="->", color="#334155", lw=1.2),
-                fontsize=7.3, color="#0f172a",
+                fontsize=7.2, color="#0f172a",
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="#f8fafc", edgecolor="#cbd5e1"))
     ax.set_xticks(x, datasets, fontsize=8.5)
+    ax.set_xlabel("Dataset (bar labels: d = dist evals/pt, p = heap pops/pt)")
     ax.set_ylabel("Median runtime (ms, d = 0.06)")
     ax.set_title("(b) Baseline overhead vs centroid (ours)")
     ax.set_ylim(0, subh["clean_ms"].max() * 1.38)
@@ -440,49 +450,54 @@ def plot_crossover_and_selector():
         ax.axvspan(0, cross_deg, color="#fffbeb", alpha=0.75)
         ax.axvspan(cross_deg, 90, color="#f0fdfa", alpha=0.75)
         ax.axvline(cross_deg, color="#64748b", linestyle=":", linewidth=1.1)
-        ax.text(cross_deg * 0.32, y_bot * 1.07, "Strip faster", fontsize=7.6, color="#92400e", fontweight="bold")
+        ax.text(cross_deg * 0.30, y_bot * 1.07, "Strip faster", fontsize=7.6, color="#92400e", fontweight="bold")
         ax.text(min(cross_deg + 4, 68), y_bot * 1.07, "Grid faster", fontsize=7.6, color="#0f766e", fontweight="bold")
     ax.plot(fc.angle_deg, fc.strip_ms, marker="o", color=PAL["l"], linewidth=2.1, markersize=5.8,
             markeredgecolor="white", markeredgewidth=0.5, label="centroid-strip (ours)")
     ax.plot(fc.angle_deg, fc.grid_ms, marker="s", color=PAL["centroid"], linewidth=2.1, markersize=5.8,
             markeredgecolor="white", markeredgewidth=0.5, label="centroid-grid (ours)")
     ax.plot(fc.angle_deg, fc.auto_ms, marker="^", linestyle="--", color="#0f172a", linewidth=1.8,
-            markersize=5.6, label="centroid-auto (ours, frozen)")
+            markersize=5.6, label="centroid-auto (ours)")
     ax.set_yscale("log")
-    ax.set_ylim(y_bot, fc.strip_ms.max() * 1.25)
+    ax.set_yticks([1.5, 2, 3, 5, 7], ["1.5", "2", "3", "5", "7"])
+    ax.yaxis.set_minor_formatter(plt.NullFormatter())
+    ax.set_ylim(y_bot, fc.strip_ms.max() * 1.22)
     ax.set_xlabel("Rotation angle of 30:1 cloud (0° = horizontal, 90° = vertical)")
     ax.set_ylabel("Median runtime (ms, identical centers)")
     ax.set_title("(a) Strip vs grid crossover")
     ax.grid(True, which="major")
     ax.legend(fontsize=7.3, loc="upper left")
 
-    # Panel B: Vertical-line Theta(nk) adversary vs Grid O(n log n) fix
+    # Panel B: Vertical-line Theta(nk) adversary vs Grid O(n log n) fix — varying k at fixed n = 20k
     ax = axes[1]
-    ax.plot(fv.n, fv.C_strip_ms, marker="o", color=PAL["w_ls"], linewidth=2.1, markersize=5.8,
+    ax.plot(fv.centers_C, fv.C_strip_ms, marker="o", color=PAL["w_ls"], linewidth=2.2, markersize=5.8,
             markeredgecolor="white", markeredgewidth=0.5, label="centroid strip (Θ(nk))")
-    ax.plot(fv.n, fv.L_strip_ms, marker="D", color=PAL["l"], linewidth=2.1, markersize=5.8,
+    ax.plot(fv.centers_L, fv.L_strip_ms, marker="D", color=PAL["l"], linewidth=2.1, markersize=5.5,
             markeredgecolor="white", markeredgewidth=0.5, label="CLUSTERFUCKS-L strip (Θ(nk))")
-    ax.plot(fv.n, fv.C_grid_ms, marker="s", linestyle="--", color=PAL["centroid"], linewidth=2.1, markersize=5.8,
+    ax.plot(fv.centers_C, fv.C_grid_ms, marker="s", linestyle="--", color=PAL["centroid"], linewidth=2.2, markersize=5.8,
             markeredgecolor="white", markeredgewidth=0.5, label="centroid grid (ours, O(n log n))")
-    ax.plot(fv.n, fv.L_grid_ms, marker="D", linestyle="--", color=PAL["centroid_ls"], linewidth=2.1, markersize=5.8,
+    ax.plot(fv.centers_L, fv.L_grid_ms, marker="D", linestyle="--", color=PAL["centroid_ls"], linewidth=2.0, markersize=5.2,
             markeredgecolor="white", markeredgewidth=0.5, label="L grid (ours, O(n log n))")
-    v40 = fv[fv.n == fv.n.max()].iloc[0]
-    ax.annotate(f"Grid fix: {v40.C_strip_ms / v40.C_grid_ms:.1f}× faster\n(identical centers)",
-                xy=(v40.n, v40.C_grid_ms), xytext=(9500, 0.25),
+    vhi = fv.iloc[-1]
+    ax.annotate(f"Grid fix: {vhi.C_strip_ms / vhi.C_grid_ms:.0f}× faster\nat k ≈ {int(vhi.centers_C):,} (identical centers)",
+                xy=(vhi.centers_C, vhi.C_grid_ms), xytext=(80, 3.0),
                 arrowprops=dict(arrowstyle="->", color="#0f766e", lw=1.2),
-                fontsize=7.6, color="#0f172a", fontweight="bold",
+                fontsize=7.5, color="#0f172a", fontweight="bold",
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="#f0fdfa", edgecolor="#99f6e4"))
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_xticks(fv.n, [f"{n//1000}k" for n in fv.n])
+    ax.set_xticks([15, 50, 150, 500, 1000], ["15", "50", "150", "500", "1,000"])
+    ax.set_yticks([1, 2, 5, 10, 20, 50], ["1", "2", "5", "10", "20", "50"])
     ax.minorticks_off()
-    ax.set_xlabel("Points n on vertical line (d = 0.01)")
+    ax.set_xlim(10, 1400)
+    ax.set_ylim(0.6, 100)
+    ax.set_xlabel("Centers k on vertical line (fixed n = 20k)")
     ax.set_ylabel("Median runtime (ms)")
-    ax.set_title("(b) Vertical-line adversary")
+    ax.set_title("(b) Vertical-line Θ(nk) blowup")
     ax.grid(True, which="major")
-    ax.legend(fontsize=7.1, loc="upper left")
+    ax.legend(fontsize=7.0, loc="upper left")
 
-    # Panel C: Held-out frozen selector excess runtime (counterbalanced timings)
+    # Panel C: Heuristic selector evaluation across 14 geometries (counterbalanced timings)
     ax = axes[2]
     fs_s = fs.sort_values("strip_ms")
     y = np.arange(len(fs_s))
@@ -498,16 +513,16 @@ def plot_crossover_and_selector():
     ax.scatter(ratio_grid, y, color=PAL["centroid"], marker="s", s=38, edgecolors="white", linewidths=0.5,
                label=f"Always grid (max +{max_g:.0f}%)", zorder=3)
     ax.scatter(ratio_auto, y, color="#0f172a", marker="^", s=50, edgecolors="white", linewidths=0.5,
-               label=f"Frozen selector (ours, max +{max_a:.1f}%)", zorder=4)
+               label=f"Auto selector (ours, max +{max_a:.1f}%)", zorder=4)
     ax.set_xscale("log")
     ax.set_xlim(0.78, max(9.2, ratio_strip.max() * 1.25))
     ax.set_xticks([1, 2, 3, 5, 7], ["1×", "2×", "3×", "5×", "7×"])
     ax.xaxis.set_minor_formatter(plt.NullFormatter())
     ax.set_yticks(y, fs_s.instance, fontsize=7.8)
     ax.set_xlabel("Runtime / hindsight oracle (1.0 = optimal)")
-    ax.set_title("(c) Frozen selector (14 geometries)")
+    ax.set_title("(c) Backend selector (14 geometries)")
     ax.grid(axis="x", which="major")
-    ax.legend(fontsize=7.1, loc="upper right")
+    ax.legend(fontsize=7.0, loc="upper right")
 
     save_fig(fig, "crossover_and_selector")
 
@@ -518,7 +533,7 @@ def plot_adversaries_and_attribution():
     ft = pd.read_csv(PAPER / "topup_attribution.csv")
     fr = pd.read_csv(PAPER / "rare_threshold.csv")
 
-    fig, axes = plt.subplots(2, 2, figsize=(12.8, 8.6), constrained_layout=True)
+    fig, axes = plt.subplots(2, 2, figsize=(13.0, 8.7), constrained_layout=True)
 
     # Panel A: Sampled decoy sweep — Hopper gray dashed, Ours bold solid
     ax = axes[0, 0]
@@ -540,88 +555,98 @@ def plot_adversaries_and_attribution():
                 fontsize=7.6, color="#0f172a",
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="#f0fdfa", edgecolor="#99f6e4"))
     ax.set_xlabel("Decoy lobe mass ratio ρ (fixed n = 9,000, d = 0.08)")
-    ax.set_ylabel("Centers / Max Coverage (1.0 = OPT)")
+    ax.set_ylabel("Centers / OPT (MaxCov attains OPT)")
     ax.set_title("(a) Decoy sweep")
     ax.grid(True)
     ax.legend(fontsize=7.6, loc="center right")
 
-    # Panel B: Targeted adversary breaking CLUSTERFUCKS-W
+    # Panel B: Targeted adversary breaking CLUSTERFUCKS-W (all 5 curves visually legible)
     ax = axes[0, 1]
     xcol = fw["actual_ratio"] if "actual_ratio" in fw.columns else fw["bait_ratio"]
-    ax.plot(xcol, fw.W_K63_L8 / fw.maxcov, marker="s", color=PAL["w"], linewidth=2.2, markersize=6.2,
-            markeredgecolor="white", markeredgewidth=0.5, label="W (ours, K=63, λ=8)")
-    ax.plot(xcol, fw.W_oracle_L8 / fw.maxcov, marker="x", linestyle="--", color=PAL["hopper"], linewidth=1.8,
-            markersize=6.5, label="All-cands oracle (λ=8)")
-    ax.plot(xcol, fw.W_K63_L0 / fw.maxcov, marker="D", color=PAL["centroid_ls"], linewidth=2.0, markersize=5.5,
-            label="W (ours, K=63, λ=0)")
-    ax.plot(xcol, fw.W_oracle_L0 / fw.maxcov, marker="+", linestyle=":", color=PAL["centroid"], linewidth=1.9,
-            markersize=6.8, label="All-cands oracle (λ=0)")
-    ax.plot(xcol, fw.W_plus_LS / fw.maxcov, marker="*", color=PAL["w_ls"], linewidth=2.0, markersize=8.2,
-            label="W + 2-for-1 LS (ours, fix)")
-    ax.axhline(1.0, color="#475569", linestyle=":", linewidth=1.1)
+    ax.plot(xcol, fw.W_K63_L8 / fw.maxcov, marker="s", color=PAL["w"], linewidth=2.3, markersize=6.6,
+            markeredgecolor="white", markeredgewidth=0.5, label="W (ours, K=63, λ=8)", zorder=4)
+    ax.plot(xcol, fw.W_oracle_L8 / fw.maxcov + 0.015, marker="x", linestyle="--", color=PAL["hopper"], linewidth=1.7,
+            markersize=6.6, label="All-cands oracle (λ=8, +0.015 offset)", zorder=5)
+    ax.plot(xcol, fw.W_K63_L0 / fw.maxcov, marker="D", color=PAL["centroid_ls"], linewidth=2.2, markersize=6.4,
+            markerfacecolor="none", markeredgewidth=1.4, label="W (ours, K=63, λ=0)", zorder=4)
+    ax.plot(xcol, fw.W_oracle_L0 / fw.maxcov - 0.015, marker="+", linestyle=":", color=PAL["centroid"], linewidth=1.8,
+            markersize=7.0, label="All-cands oracle (λ=0, −0.015 offset)", zorder=3)
+    ax.plot(xcol, fw.W_plus_LS / fw.maxcov + 0.015, marker="*", linestyle="--", color=PAL["w_ls"], linewidth=1.7,
+            markersize=8.2, label="W + 2-for-1 LS (ours, +0.015 offset)", zorder=5)
+    ax.axhline(1.0, color="#475569", linestyle=":", linewidth=1.0)
     first_fail = fw[fw.W_K63_L8 > fw.maxcov].iloc[0]
     fx0 = first_fail["actual_ratio"] if "actual_ratio" in fw.columns else first_fail["bait_ratio"]
     mb0 = int(first_fail["m_bait"]) if "m_bait" in fw.columns else 5
-    ax.annotate(f"λ=8 left-weight triggers 2.0× failure\nat m_bait={mb0}/30 ({fx0:.3f});\nλ=0 or our 2-for-1 LS restores 1.0× OPT",
-                xy=(fx0, first_fail.W_K63_L8 / first_fail.maxcov), xytext=(fx0 * 0.88, 1.28),
+    ax.annotate(f"λ=8 left-weight triggers 2.0× failure\nat m_bait={mb0}/30 ({fx0:.3f});\nλ=0 or 2-for-1 LS restores 1.0× OPT",
+                xy=(fx0, first_fail.W_K63_L8 / first_fail.maxcov), xytext=(fx0 * 0.85, 1.30),
                 arrowprops=dict(arrowstyle="->", color=PAL["w"], lw=1.2),
-                fontsize=7.5, color="#0f172a",
+                fontsize=7.4, color="#0f172a",
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="#fff7ed", edgecolor="#fed7aa"))
     ax.set_xscale("log")
     ax.set_xticks([0.03, 0.06, 0.10, 0.20, 0.40, 0.70], ["0.03", "0.06", "0.10", "0.20", "0.40", "0.70"])
     ax.xaxis.set_minor_formatter(plt.NullFormatter())
+    ax.set_ylim(0.92, 2.15)
     ax.set_xlabel("Actual left-bait / right-lobe mass ratio m_bait / 30 (d = 0.05)")
-    ax.set_ylabel("Centers / Max Coverage (1.0 = OPT)")
+    ax.set_ylabel("Centers / OPT (MaxCov attains OPT)")
     ax.set_title("(b) Left-weight trap (W)")
     ax.grid(True)
-    ax.legend(fontsize=7.3, loc="upper left")
+    ax.legend(fontsize=6.9, loc="upper left")
 
-    # Panel C: Paired fixed-k top-up attribution — Ours bold teal/blue above 0, Random controls muted gray below 0
+    # Panel C: Paired fixed-k top-up attribution across BOTH zheng68k_tsne AND pbmc3k_umap
     ax = axes[1, 0]
-    sub = ft[ft.dataset == "zheng68k_tsne"]
     ks = [32, 64, 128]
-    x = np.arange(len(ks))
-    hop = sub[(sub.protocol == "native") & (sub.algorithm == "hopper")].groupby("budget")["radius_after_topup"].mean()
-    specs = [
-        ("coarse", "centroid", PAL["centroid_ls"], "Coarse centroid + top-up (ours)"),
-        ("coarse-rand-ctrl", "centroid-rand-seed", "#94a3b8", "Matched coarse random control"),
-        ("adaptive", "centroid", PAL["centroid"], "Adaptive centroid + top-up (ours)"),
-        ("adaptive-rand-ctrl", "centroid-rand-seed", "#475569", "Matched adaptive random control"),
-    ]
-    w = 0.19
-    ymin_c, ymax_c = 0.0, 0.0
-    for idx, (proto, alg, col, lbl) in enumerate(specs):
-        g = sub[(sub.protocol == proto) & (sub.algorithm == alg)].groupby("budget")[["radius_after_topup", "native_k"]].mean()
-        imp = 100.0 * (1.0 - g["radius_after_topup"] / hop)
-        vals = imp.loc[ks].to_numpy()
-        ymin_c = min(ymin_c, float(vals.min()))
-        ymax_c = max(ymax_c, float(vals.max()))
-        bars = ax.bar(x + (idx - 1.5) * w, vals, width=w, color=col,
-                      edgecolor="white", linewidth=0.5, label=lbl)
-        for b, nk in zip(bars, g["native_k"].loc[ks]):
+    positions = np.array([0.0, 1.0, 2.0, 3.45, 4.45, 5.45])
+    xlabels = ["k=32", "k=64", "k=128", "k=32", "k=64", "k=128"]
+    ours_vals, ours_nks, ctrl_vals, ctrl_nks = [], [], [], []
+    for ds in ["zheng68k_tsne", "pbmc3k_umap"]:
+        sub = ft[ft.dataset == ds]
+        hop = sub[(sub.protocol == "native") & (sub.algorithm == "hopper")].groupby("budget")["radius_after_topup"].mean()
+        g_o = sub[(sub.protocol == "adaptive") & (sub.algorithm == "centroid")].groupby("budget")[["radius_after_topup", "native_k"]].mean()
+        g_c = sub[(sub.protocol == "adaptive-rand-ctrl") & (sub.algorithm == "centroid-rand-seed")].groupby("budget")[["radius_after_topup", "native_k"]].mean()
+        for k in ks:
+            ours_vals.append(float(100.0 * (1.0 - g_o.loc[k, "radius_after_topup"] / hop.loc[k])))
+            ours_nks.append(float(g_o.loc[k, "native_k"]))
+            ctrl_vals.append(float(100.0 * (1.0 - g_c.loc[k, "radius_after_topup"] / hop.loc[k])))
+            ctrl_nks.append(float(g_c.loc[k, "native_k"]))
+    w = 0.34
+    b1 = ax.bar(positions - w / 2, ours_vals, width=w, color=PAL["centroid"],
+                edgecolor="white", linewidth=0.5, label="Adaptive centroid + top-up (ours)")
+    b2 = ax.bar(positions + w / 2, ctrl_vals, width=w, color="#64748b",
+                edgecolor="white", linewidth=0.5, label="Matched random-prefix control")
+    for bars, nks in [(b1, ours_nks), (b2, ctrl_nks)]:
+        for b, nk in zip(bars, nks):
             yval = b.get_height()
             va = "bottom" if yval >= 0 else "top"
-            off = 0.7 if yval >= 0 else -0.8
+            off = 1.6 if yval >= 0 else -1.8
             ax.text(b.get_x() + b.get_width() / 2, yval + off, f"{nk:.0f}", ha="center", va=va,
-                    fontsize=6.9, color="#1e293b")
-    ax.axhspan(0, ymax_c + 8.0, color="#f0fdfa", alpha=0.55, zorder=0)
+                    fontsize=6.8, color="#1e293b")
+    ymin_c = min(min(ours_vals), min(ctrl_vals))
+    ymax_c = max(max(ours_vals), max(ctrl_vals))
+    ax.axhspan(0, ymax_c + 16.0, color="#f0fdfa", alpha=0.55, zorder=0)
     ax.axhline(0.0, color="#0f172a", linewidth=1.0)
-    ax.text(2.42, ymax_c + 5.8, "Better than Hopper ↑", ha="right", fontsize=7.4, color="#0f766e", fontweight="bold", va="top")
-    ax.set_xticks(x, [f"k = {k}" for k in ks], fontsize=8.8)
+    ax.axvline(2.725, color="#94a3b8", linestyle="--", linewidth=1.0)
+    ax.text(1.0, ymax_c + 13.0, "zheng68k_tsne (n=32k)", ha="center", va="top",
+            fontsize=8.0, color="#0f172a", fontweight="bold")
+    ax.text(4.45, ymax_c + 13.0, "pbmc3k_umap (n=2.1k)", ha="center", va="top",
+            fontsize=8.0, color="#0f172a", fontweight="bold")
+    ax.text(5.85, 2.5, "Better than Hopper ↑", ha="right", va="bottom",
+            fontsize=7.2, color="#0f766e", fontweight="bold")
+    ax.set_xticks(positions, xlabels, fontsize=8.3)
+    ax.set_xlabel("Budget k (bar labels = native_k sweep prefix size)")
     ax.set_ylabel("Hausdorff improvement over Hopper (%)")
-    ax.set_title("(c) Paired top-up attribution (zheng68k)")
-    ax.set_ylim(ymin_c - 12.0, ymax_c + 8.0)
+    ax.set_title("(c) Paired top-up attribution (both datasets)")
+    ax.set_ylim(ymin_c - 18.0, ymax_c + 16.0)
     ax.grid(axis="y")
-    ax.legend(fontsize=7.2, loc="lower left")
+    ax.legend(fontsize=7.3, loc="lower left")
 
-    # Panel D: Theorem 3 margin threshold test — Baselines gray dashed, Ours bold solid
+    # Panel D: Theorem 3 margin threshold test — honest framing across all valid covers
     ax = axes[1, 1]
     safe_c = fr[(fr.algorithm == "centroid") & (fr.d_over_rT < 1.0)]
     n_safe = len(safe_c)
     n_safe_hit = int((safe_c.preservation_rate >= 1.0 - 1e-12).sum())
     ax.axvspan(0.20, 1.0, color="#f0fdfa", alpha=0.85)
-    ax.text(0.24, 0.48, f"Theorem 3 zone (d < r_T):\n100% preservation ({n_safe_hit}/{n_safe})",
-            fontsize=7.6, color="#0f766e", fontweight="bold")
+    ax.text(0.23, 0.45, f"Theorem 3 (d < r_T):\nall valid covers hit 100%\n({n_safe_hit}/{n_safe} cells)",
+            fontsize=7.5, color="#0f766e", fontweight="bold")
     bins = [0.0, 0.5, 0.85, 1.0, 1.5, 2.5, 5.0, 20.0]
     for alg, col, mk, ls, lw, lbl in [
         ("centroid", PAL["centroid"], "o", "-", 2.3, "centroid (ours)"),
@@ -655,7 +680,7 @@ def plot_adversaries_and_attribution():
     ax.set_title("(d) Rare-type margin threshold")
     ax.set_ylim(-0.04, 1.08)
     ax.grid(True)
-    ax.legend(fontsize=7.1, loc="lower left")
+    ax.legend(fontsize=7.0, loc="lower left")
 
     save_fig(fig, "adversaries_and_attribution")
 

@@ -299,12 +299,16 @@ static void runKershnerAndPacking() {
       << "n,d,seed,algorithm,centers,kd2,dists_per_pt,max_cell_visits,mean_cell_visits,median_ms\n";
 
     for (int n : {10000, 30000, 100000, 300000}) {
-        int nSeeds = n <= 30000 ? 3 : 1;
+        int nSeedsMax = (n <= 100000) ? 3 : 1;
         int reps = n <= 30000 ? 5 : 3;
-        for (int seed = 0; seed < nSeeds; ++seed) {
+        vector<double> dList = (n == 300000)
+            ? vector<double>{0.06, 0.04, 0.03, 0.02, 0.015}
+            : vector<double>{0.06, 0.03, 0.015};
+        for (int seed = 0; seed < nSeedsMax; ++seed) {
             mt19937 drng(seedFor("kershner:" + to_string(n) + ":" + to_string(seed)));
             auto pts = generateUniform(n, drng);
-            for (double d : {0.06, 0.03, 0.015}) {
+            for (double d : dList) {
+                if (n == 100000 && seed > 0 && fabs(d - 0.03) > 1e-9) continue;
                 auto logAlg = [&](const string& alg, bool checkSep, bool hasVisits, auto&& runClean, auto&& runDiag) {
                     DiagStats ds;
                     Result ref = runDiag(&ds);
@@ -544,15 +548,17 @@ static void runCrossoverAndSelector() {
            << (double)rStrip.dists / n << ',' << (double)rGrid.dists / n << ',' << dsGrid.gridBuildMs << '\n';
     }
 
-    // Vertical-line Theta(nk) runtime adversary for CLUSTERFUCKS-L & centroid
+    // Vertical-line Theta(nk) runtime adversary for CLUSTERFUCKS-L & centroid:
+    // Hold n = 20,000 fixed and sweep d across ~85x range in k (~12 to ~1,000) so strip's
+    // linear-in-k Theta(nk) blowup separates directly from grid's flat O(n log n) scaling.
     ofstream fv = openOut("results/paper/vertical_adversary.csv");
     fv << setprecision(8)
        << "n,d,centers_L,L_strip_ms,L_grid_ms,centers_C,C_strip_ms,C_grid_ms\n";
-    for (int nv : {2000, 5000, 10000, 20000, 40000}) {
-        double dv = 0.01;
-        mt19937 vrng(seedFor("vert:" + to_string(nv)));
-        vector<Point> vpts(nv);
-        for (int i = 0; i < nv; ++i) vpts[i] = {1e-4 * uniform01(vrng), uniform01(vrng)};
+    int nv = 20000;
+    mt19937 vrng(seedFor("vert_k:20000"));
+    vector<Point> vpts(nv);
+    for (int i = 0; i < nv; ++i) vpts[i] = {1e-5 * uniform01(vrng), uniform01(vrng)};
+    for (double dv : {0.06, 0.03, 0.015, 0.008, 0.004, 0.002, 0.001, 0.0007}) {
         auto rLs = shiftSweepR(vpts, dv, 0.5 * dv, false, false, 1.0);
         auto rLg = shiftSweepGridLR(vpts, dv, 0.5 * dv, 1.0, WGrid::Hash);
         auto rCs = sweepCentroidR(vpts, dv, 1.5);
@@ -823,6 +829,46 @@ static void runAdversaries() {
         }
         runMisGadget("pentagon_weighted_rim", p5w);
     }
+
+    // D4: Lambda & K ablation for CLUSTERFUCKS-W vs centroid across sparse/dense uniform & real data.
+    // Diagnoses why W beats centroid at low density / sparse real data yet loses at high uniform density.
+    ofstream fl = openOut("results/paper/lambda_ablation.csv");
+    fl << setprecision(6)
+       << "dataset,n,d,nd2,algorithm,K,lambda,centers,kd2,vs_centroid_pct\n";
+    mt19937 r10(seedFor("kershner:10000:0")), r100(100000), r300(seedFor("kershner:300000:0"));
+    vector<tuple<string, vector<Point>, double>> abSets = {
+        {"uniform_10k", generateUniform(10000, r10), 0.03},
+        {"uniform_100k", generateUniform(100000, r100), 0.06},
+        {"uniform_300k", generateUniform(300000, r300), 0.03},
+        {"pla85900", loadCsv("data/pla85900.csv"), 0.06},
+        {"pbmc68k_tsne", loadCsv("data/pbmc68k_tsne.csv"), 0.06},
+    };
+    for (const auto& entry : abSets) {
+        const string& ds = get<0>(entry);
+        const vector<Point>& pts = get<1>(entry);
+        double rad = get<2>(entry);
+        int n = (int)pts.size();
+        double nd2 = (double)n * rad * rad;
+        auto rC = sweepCentroidGridR(pts, rad);
+        if (!verifyCover(pts, rC.centers, rad, true))
+            throw runtime_error("INVALID cover in lambda ablation: centroid " + ds);
+        double cBase = (double)rC.centers.size();
+        fl << ds << ',' << n << ',' << rad << ',' << nd2 << ",centroid,0,0,"
+           << rC.centers.size() << ',' << (cBase * rad * rad) << ",0.0\n";
+        for (int K : {11, 63, 191}) {
+            vector<double> lams = (K == 63) ? vector<double>{0.0, 2.0, 4.0, 8.0, 16.0}
+                                            : vector<double>{0.0, 8.0};
+            for (double lam : lams) {
+                auto rW = clusterfucksWR(pts, rad, K, lam, WGrid::Hash);
+                if (!verifyCover(pts, rW.centers, rad, true))
+                    throw runtime_error("INVALID cover in lambda ablation: W " + ds);
+                double kc = (double)rW.centers.size();
+                fl << ds << ',' << n << ',' << rad << ',' << nd2 << ",CLUSTERFUCKS-W," << K << ',' << lam << ','
+                   << rW.centers.size() << ',' << (kc * rad * rad) << ','
+                   << (100.0 * (kc - cBase) / cBase) << '\n';
+            }
+        }
+    }
 }
 
 // ----------------------------------------------------------------- Experiment E
@@ -906,6 +952,8 @@ static void runValidationLocalSearchAndAttribution() {
         vector<LpSpec> specs = {
             {"hopper", true, [&](int*) { return farthestFirstHopperR(pts, d).centers; }},
             {"hopper-best4", true, [&](int*) { return hopperBest4R(pts, d).centers; }},
+            {"maxcov", true, [&](int*) { return gridMaxCoverageR(pts, d, false).centers; }},
+            {"CLUSTERFUCKS-L", true, [&](int*) { return shiftSweepGridLR(pts, d, 0.5 * d, 1.0, WGrid::Hash).centers; }},
             {"centroid", true, [&](int*) { return sweepCentroidGridR(pts, d).centers; }},
             {"centroid+LS", false, [&](int* sw) { return localSearch2to1(pts, sweepCentroidGridR(pts, d).centers, d, sw); }},
             {"centroid-best4", true, [&](int*) { return best4R(pts, d, [](const auto& p, double rad) { return sweepCentroidGridR(p, rad); }).centers; }},
@@ -921,7 +969,7 @@ static void runValidationLocalSearchAndAttribution() {
                 return localSearch2to1(pts, std::move(c), d, sw);
             }},
         };
-        // Shared warm-up + 3 cyclic counterbalanced repetitions across all 10 methods.
+        // Shared warm-up + 3 cyclic counterbalanced repetitions across all 12 methods.
         size_t M = specs.size();
         vector<vector<int>> refCtrs(M);
         vector<int> refSwaps(M, 0);
@@ -935,7 +983,7 @@ static void runValidationLocalSearchAndAttribution() {
         }
         for (int rep = 0; rep < 3; ++rep) {
             for (size_t k = 0; k < M; ++k) {
-                size_t idx = (k + (size_t)(rep * 3)) % M;
+                size_t idx = (k + (size_t)(rep * 4)) % M;
                 int tmpSw = 0;
                 auto t0 = Clock::now();
                 specs[idx].fn(&tmpSw);
