@@ -305,7 +305,9 @@ def plot_kershner_and_packing():
             ax.plot(g_mean.index, g_mean.values, marker=mk, color=col, linestyle="--", linewidth=1.3,
                     markersize=4.2, alpha=0.75, label=lbl.replace("max", "mean"))
     ax.axhline(196, color="#0f172a", linestyle=":", linewidth=1.6,
-               label="Theorem 2: FS-C/FS-W ≤ 196 (FS-L ≤ 100)")
+               label="Theorem 2: FS-C/FS-W ≤ 196")
+    ax.axhline(100, color=PAL["l"], linestyle=":", linewidth=1.5,
+               label="Theorem 2: FS-L ≤ 100")
     obs_max = int(dfv[dfv.algorithm.isin(["centroid", "CLUSTERFUCKS-W"])]["max_cell_visits"].max())
     dens_ratio = dfv["nd2"].max() / dfv["nd2"].min()
     ax.annotate(f"O(1) triggering centers per cell:\nFS-C/FS-W max ≤ {obs_max} ({196.0 / obs_max:.1f}× below 196)\nFS-L max ≤ 11 (9.1× below 100, {dens_ratio:.0f}× density)",
@@ -319,7 +321,7 @@ def plot_kershner_and_packing():
     ax.set_title("(b) Cell visits vs density")
     ax.set_ylim(0, 215)
     ax.grid(True)
-    ax.legend(fontsize=6.6, loc="center right")
+    ax.legend(fontsize=6.4, loc="upper right", bbox_to_anchor=(0.99, 0.90))
 
     # Panel C: Runtime vs k at fixed n = 300k (direct test of Theorem 2 k-independence + Hash vs TreeGrid)
     ax = axes[2]
@@ -520,14 +522,15 @@ def plot_crossover_and_selector():
     ax.legend(fontsize=7.3, loc="upper left")
 
     # Panel B: Vertical-line Theta(nk) adversary vs Grid O(n log n) fix — varying k at fixed n = 20k
+    # Consistent color = algorithm (teal = FS-C, amber = FS-L); linestyle = backend (solid = strip, dashed = grid)
     ax = axes[1]
-    ax.plot(fv.centers_C, fv.C_strip_ms, marker="o", color=PAL["w_ls"], linewidth=2.2, markersize=5.8,
+    ax.plot(fv.centers_C, fv.C_strip_ms, marker="o", color=PAL["centroid"], linewidth=2.2, markersize=5.8,
             markeredgecolor="white", markeredgewidth=0.5, label="FS-C strip (ours, Θ(nk))")
     ax.plot(fv.centers_L, fv.L_strip_ms, marker="D", color=PAL["l"], linewidth=2.1, markersize=5.5,
             markeredgecolor="white", markeredgewidth=0.5, label="FS-L strip (ours, BLMS-style, Θ(nk))")
     ax.plot(fv.centers_C, fv.C_grid_ms, marker="s", linestyle="--", color=PAL["centroid"], linewidth=2.2, markersize=5.8,
             markeredgecolor="white", markeredgewidth=0.5, label="FS-C grid (ours, O(n log n))")
-    ax.plot(fv.centers_L, fv.L_grid_ms, marker="D", linestyle="--", color=PAL["centroid_ls"], linewidth=2.0, markersize=5.2,
+    ax.plot(fv.centers_L, fv.L_grid_ms, marker="D", linestyle="--", color=PAL["l"], linewidth=2.0, markersize=5.2,
             markeredgecolor="white", markeredgewidth=0.5, label="FS-L grid (ours, BLMS-style, O(n log n))")
     vhi = fv.iloc[-1]
     # Placed cleanly in the open wedge below FS-L strip (5.5-20 ms) and above FS-C grid (1.1-1.4 ms)
