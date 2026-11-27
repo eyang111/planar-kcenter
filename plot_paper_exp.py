@@ -266,9 +266,9 @@ def plot_kershner_and_packing():
     h300_k = sub[(sub.algorithm == "hopper") & (sub.n == 300000)]["kd2"].mean()
     c300_k = sub[(sub.algorithm == "centroid") & (sub.n == 300000)]["kd2"].mean()
     pct_tighter = 100.0 * (1.0 - c300_k / h300_k)
-    ax.annotate("", xy=(288000, c300_k + 0.008), xytext=(288000, h300_k - 0.008),
+    ax.annotate("", xy=(296000, c300_k + 0.002), xytext=(296000, h300_k - 0.002),
                 arrowprops=dict(arrowstyle="<->", color="#0f766e", lw=1.4))
-    ax.text(266000, 0.556, f"FS-C:\n−{pct_tighter:.0f}% vs Hopper",
+    ax.text(274000, 0.556, f"FS-C:\n−{pct_tighter:.0f}% vs Hopper",
             ha="right", va="center", fontsize=7.2, color="#0f766e", fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.22", facecolor="#f0fdfa", edgecolor="#99f6e4"))
 
@@ -305,13 +305,13 @@ def plot_kershner_and_packing():
             ax.plot(g_mean.index, g_mean.values, marker=mk, color=col, linestyle="--", linewidth=1.3,
                     markersize=4.2, alpha=0.75, label=lbl.replace("max", "mean"))
     ax.axhline(196, color="#0f172a", linestyle=":", linewidth=1.6,
-               label="Theorem 2: FS-C/FS-W ≤ 196 (FS-L ≤ 324)")
+               label="Theorem 2: FS-C/FS-W ≤ 196 (FS-L ≤ 100)")
     obs_max = int(dfv[dfv.algorithm.isin(["centroid", "CLUSTERFUCKS-W"])]["max_cell_visits"].max())
     dens_ratio = dfv["nd2"].max() / dfv["nd2"].min()
-    ax.annotate(f"O(1) triggering centers per cell:\nFS-C/FS-W max ≤ {obs_max} ({196.0 / obs_max:.1f}× below 196)\nFS-L max ≤ 11 across {dens_ratio:.0f}× density",
+    ax.annotate(f"O(1) triggering centers per cell:\nFS-C/FS-W max ≤ {obs_max} ({196.0 / obs_max:.1f}× below 196)\nFS-L max ≤ 11 (9.1× below 100, {dens_ratio:.0f}× density)",
                 xy=(90, obs_max + 2), xytext=(2.4, 134),
                 arrowprops=dict(arrowstyle="->", color="#0f766e", lw=1.2),
-                fontsize=7.2, color="#0f172a",
+                fontsize=7.0, color="#0f172a",
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="#f0fdfa", edgecolor="#99f6e4"))
     ax.set_xscale("log")
     ax.set_xlabel("Expected points per cell (n · d²)")
@@ -330,7 +330,7 @@ def plot_kershner_and_packing():
         ("CLUSTERFUCKS-W", PAL["w"], "s", "-", "FS-W Hash (ours)"),
         ("centroid-tree", PAL["centroid_ls"], "^", "-", "FS-C TreeGrid (ours)"),
         ("centroid", PAL["centroid"], "o", "-", "FS-C Hash (ours)"),
-        ("CLUSTERFUCKS-L", PAL["l"], "v", "-.", "FS-L Hash (ours, BLMS)"),
+        ("CLUSTERFUCKS-L", PAL["l"], "v", "-.", "FS-L Hash (ours, BLMS-style)"),
     ]:
         g = s300[s300.algorithm == alg].sort_values("centers")
         if g.empty:
@@ -390,7 +390,7 @@ def plot_phase_and_hopper():
         psum = sub.loc[alg, "phase_sum_ms"]
         clean = sub.loc[alg, "clean_ms"]
         dpt = sub.loc[alg, "dists_per_pt"]
-        ax.text(left[i] + 0.32, i, f"{psum:.1f} ms ({dpt:.1f} d/pt)",
+        ax.text(left[i] + 0.32, i, f"{psum:.1f} ms ({dpt:.1f} e/pt)",
                 va="center", fontsize=7.2, color="#1e293b",
                 fontweight="bold" if alg == "centroid-hash" else "normal")
     c_sort_pct = 100.0 * sub.loc["centroid-hash", "sort_ms"] / sub.loc["centroid-hash", "phase_sum_ms"]
@@ -423,7 +423,7 @@ def plot_phase_and_hopper():
         bars = ax.bar(x + (idx - 1) * w, rows["clean_ms"].to_numpy(), width=w, color=col,
                       label=lbl, edgecolor="white", linewidth=0.5)
         for b, dpt, mv in zip(bars, rows["dists_per_pt"], rows["heap_pops_per_pt"]):
-            note = f"{dpt:.0f}d" if alg == "farthest-scan" else f"{dpt:.0f}d\n{mv:.1f}p"
+            note = f"{dpt:.0f}e" if alg == "farthest-scan" else f"{dpt:.0f}e\n{mv:.1f}p"
             ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.55, note,
                     ha="center", va="bottom", fontsize=6.4, color="#1e293b")
     subc = fp[(fp.algorithm == "centroid-hash") & np.isclose(fp.d, 0.06)].set_index("dataset").loc[datasets]
@@ -434,7 +434,7 @@ def plot_phase_and_hopper():
                 va="top" if val > 5 else "bottom", fontsize=7.0, color="#0f766e", fontweight="bold",
                 bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="#99f6e4", alpha=0.92))
     ax.set_xticks(x, short_ds, fontsize=8.3)
-    ax.set_xlabel("d = dist evals/pt, p = heap pops/pt")
+    ax.set_xlabel("e = dist evals/pt, p = heap pops/pt")
     ax.set_ylabel("Median runtime (ms, d = 0.06)")
     ax.set_title("(b) Moderate k (d = 0.06)")
     ax.set_ylim(0, subh["clean_ms"].max() * 1.42)
@@ -453,7 +453,7 @@ def plot_phase_and_hopper():
         bars = ax.bar(x + (idx - 1) * w, rows["clean_ms"].to_numpy(), width=w, color=col,
                       label=lbl, edgecolor="white", linewidth=0.5)
         for b, dpt in zip(bars, rows["dists_per_pt"]):
-            lbl_d = f"{dpt/1000:.1f}kd" if dpt >= 1000 else f"{dpt:.0f}d"
+            lbl_d = f"{dpt/1000:.1f}ke" if dpt >= 1000 else f"{dpt:.0f}e"
             ax.text(b.get_x() + b.get_width() / 2, b.get_height() * 1.08, lbl_d,
                     ha="center", va="bottom", fontsize=6.4, color="#1e293b")
     subc2 = fp[(fp.algorithm == "centroid-hash") & np.isclose(fp.d, 0.015)].set_index("dataset").loc[datasets]
@@ -524,11 +524,11 @@ def plot_crossover_and_selector():
     ax.plot(fv.centers_C, fv.C_strip_ms, marker="o", color=PAL["w_ls"], linewidth=2.2, markersize=5.8,
             markeredgecolor="white", markeredgewidth=0.5, label="FS-C strip (ours, Θ(nk))")
     ax.plot(fv.centers_L, fv.L_strip_ms, marker="D", color=PAL["l"], linewidth=2.1, markersize=5.5,
-            markeredgecolor="white", markeredgewidth=0.5, label="FS-L strip (ours, BLMS, Θ(nk))")
+            markeredgecolor="white", markeredgewidth=0.5, label="FS-L strip (ours, BLMS-style, Θ(nk))")
     ax.plot(fv.centers_C, fv.C_grid_ms, marker="s", linestyle="--", color=PAL["centroid"], linewidth=2.2, markersize=5.8,
             markeredgecolor="white", markeredgewidth=0.5, label="FS-C grid (ours, O(n log n))")
     ax.plot(fv.centers_L, fv.L_grid_ms, marker="D", linestyle="--", color=PAL["centroid_ls"], linewidth=2.0, markersize=5.2,
-            markeredgecolor="white", markeredgewidth=0.5, label="FS-L grid (ours, BLMS, O(n log n))")
+            markeredgecolor="white", markeredgewidth=0.5, label="FS-L grid (ours, BLMS-style, O(n log n))")
     vhi = fv.iloc[-1]
     # Placed cleanly in the open wedge below FS-L strip (5.5-20 ms) and above FS-C grid (1.1-1.4 ms)
     ax.annotate(f"Grid fix: {vhi.C_strip_ms / vhi.C_grid_ms:.0f}× faster\nat k = {int(vhi.centers_C):,} (identical centers)",
@@ -629,10 +629,10 @@ def plot_adversaries_and_attribution():
     first_fail = fw[fw.W_K63_L8 > fw.maxcov].iloc[0]
     fx0 = first_fail["actual_ratio"] if "actual_ratio" in fw.columns else first_fail["bait_ratio"]
     mb0 = int(first_fail["m_bait"]) if "m_bait" in fw.columns else 5
-    ax.annotate(f"λ=8 left-weight triggers 2.0× failure\nat m_bait={mb0}/30 ({fx0:.3f});\nλ=0 or 2-for-1 LS restores 1.0× OPT",
-                xy=(fx0, first_fail.W_K63_L8 / first_fail.maxcov), xytext=(fx0 * 0.85, 1.30),
+    ax.annotate(f"λ=8 left-weight triggers 2.0× failure\nat m_bait={mb0}/30 ({fx0:.3f}); λ=0 or LS restores 1.0×\n(FS-C hits 2.0× at 1/30 only, 1.0× above)",
+                xy=(fx0, first_fail.W_K63_L8 / first_fail.maxcov), xytext=(fx0 * 0.85, 1.28),
                 arrowprops=dict(arrowstyle="->", color=PAL["w"], lw=1.2),
-                fontsize=7.4, color="#0f172a",
+                fontsize=7.2, color="#0f172a",
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="#fff7ed", edgecolor="#fed7aa"))
     ax.set_xscale("log")
     ax.set_xticks([0.03, 0.06, 0.10, 0.20, 0.40, 0.70], ["0.03", "0.06", "0.10", "0.20", "0.40", "0.70"])
