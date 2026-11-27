@@ -1,6 +1,7 @@
 """Compute empirical clusterfuck rates and severity from the verified single-cell panel."""
 import argparse
 import json
+import math
 import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
@@ -107,6 +108,37 @@ METRICS = {
 }
 
 
+LOG_METRICS = ("hausdorff_distance", "median_ms")
+
+
+def log_severity(reference, value):
+    if reference < 0 or value < 0:
+        raise ValueError("Logarithmic severity requires nonnegative metric values")
+    if reference == value:
+        return 0.0
+    if not value:
+        return math.inf
+    if not reference:
+        return -math.inf
+    high, low = max(reference, value), min(reference, value)
+    relative_gap = (high - low) / low
+    magnitude = (math.log1p(relative_gap) / math.log(2) if math.isfinite(relative_gap)
+                 else math.log2(high) - math.log2(low))
+    return math.copysign(magnitude, reference - value)
+
+
+def severity_mean(scores):
+    if scores.empty:
+        return math.nan, "undefined_no_wins"
+    positive = scores.eq(math.inf).any()
+    negative = scores.eq(-math.inf).any()
+    if positive and negative:
+        return math.nan, "undefined_mixed_infinities"
+    if positive or negative:
+        return (math.inf if positive else -math.inf), "infinite"
+    return scores.mean(), "finite"
+
+
 def metric_comparisons(panel):
     variants = [name for name in panel["algorithms"] if name.startswith("CLUSTERFUCKS-")]
     for protocol, means in setting_means(panel):
@@ -116,22 +148,23 @@ def metric_comparisons(panel):
                 for metric in METRICS:
                     reference = results.at[baseline, metric]
                     values = results.loc[variants, metric]
-                    relative = DIRECTIONS[metric] == 1
-                    best = values.idxmin() if relative else values.idxmax()
+                    minimize = DIRECTIONS[metric] == 1
+                    logarithmic = metric in LOG_METRICS
+                    best = values.idxmin() if minimize else values.idxmax()
                     for algorithm in [*variants, FAMILY]:
                         chosen = best if algorithm == FAMILY else algorithm
                         value = values.loc[chosen]
                         difference = (reference - value) * DIRECTIONS[metric]
-                        undefined = relative and reference == 0
-                        severity = None if undefined else 100 * (difference / reference if relative else difference)
+                        severity = log_severity(reference, value) if logarithmic else 100 * difference
                         yield {
                             "protocol": protocol, **dict(zip(SETTING, setting)), "algorithm": algorithm,
                             "baseline": baseline, "metric": metric,
-                            "unit": "percent" if relative else "percentage_points",
+                            "unit": ("log2_factor" if logarithmic else "gini_points" if metric == "gini"
+                                     else "percentage_points"),
                             "family_best_variant": best if algorithm == FAMILY else "",
                             "algorithm_value": value, "baseline_value": reference,
                             "oriented_absolute_difference": difference,
-                            "undefined_zero_baseline": undefined, "severity": severity,
+                            "severity": severity,
                             "outcome": "win" if difference > 0 else "loss" if difference < 0 else "tie",
                         }
 
@@ -142,22 +175,33 @@ def severity_summary(details, settings):
         if len(rows) != settings or rows.duplicated(SETTING).any():
             raise ValueError(f"Incomplete or duplicate severity settings for {names}")
         wins = rows.outcome.eq("win")
-        zero = rows.undefined_zero_baseline
         scores = rows.severity
-        # An undefined instance makes the corresponding summary undefined.
+        mean, mean_status = severity_mean(scores)
+        winning_mean, winning_status = severity_mean(scores[wins])
+        middle = (len(scores) - 1) // 2
+        median, median_status = severity_mean(scores.sort_values().iloc[middle:len(scores) // 2 + 1])
+        logarithmic = names[-1] == "log2_factor"
         yield {
             **dict(zip(keys, names)), "settings": len(rows), "wins": wins.sum(),
             "ties": rows.outcome.eq("tie").sum(), "losses": rows.outcome.eq("loss").sum(),
             "cf_rate": wins.mean(), "cf_percent": 100 * wins.mean(),
-            "mean_severity": scores.mean(skipna=False),
-            "median_severity": scores.median(skipna=False),
-            "min_severity": scores.min(skipna=False),
-            "max_severity": scores.max(skipna=False),
-            "mean_severity_when_winning": scores[wins].mean(skipna=False),
-            "undefined_zero_baseline_count": zero.sum(),
-            "undefined_wins": (wins & zero).sum(),
-            "zero_baseline_mean_absolute_difference": rows.loc[zero, "oriented_absolute_difference"].mean(),
+            "mean_severity": mean, "mean_status": mean_status,
+            "median_severity": median, "median_status": median_status,
+            "min_severity": scores.min(), "max_severity": scores.max(),
+            "mean_severity_when_winning": winning_mean, "winning_mean_status": winning_status,
+            "geometric_mean_improvement_factor": np.exp2(mean) if logarithmic else math.nan,
+            "positive_infinite_cases": scores.eq(math.inf).sum(),
+            "negative_infinite_cases": scores.eq(-math.inf).sum(),
         }
+
+
+def factor_label(exponent, precision):
+    if np.isnan(exponent):
+        return "Undefined"
+    if not np.isfinite(exponent):
+        return "∞×" if exponent > 0 else "0×"
+    magnitude = f"{2 ** abs(exponent):.{precision}f}".rstrip("0").rstrip(".") if precision else f"{2 ** abs(exponent):.0f}"
+    return f"{'1/' if exponent < 0 else ''}{magnitude}×"
 
 
 def plot_severity(summary):
@@ -168,17 +212,20 @@ def plot_severity(summary):
     fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.3))
     fig.subplots_adjust(left=0.14, right=0.96, top=0.80, bottom=0.33, wspace=0.42)
     fig.suptitle("Clusterfuck severity", y=0.96, fontsize=16, fontweight="semibold")
-    for ax, metrics, title, suffix in zip(
-        axes, [list(METRICS)[:3], list(METRICS)[3:]],
-        ["Relative improvement (%)", "Absolute improvement (percentage points)"],
-        ["%", " pp"], strict=True,
+    for ax, metrics, title in zip(
+        axes, [LOG_METRICS, [metric for metric in METRICS if metric not in LOG_METRICS]],
+        ["Geometric mean improvement factor", "Absolute severity (points)"], strict=True,
     ):
-        values = means.loc[comparators, metrics].to_numpy()
-        limit = max(1, np.nanmax(np.abs(values))) if np.isfinite(values).any() else 1
-        heat = ax.pcolormesh(values, cmap="RdBu", vmin=-limit, vmax=limit,
+        logarithmic = ax is axes[0]
+        values = means.loc[comparators, list(metrics)].to_numpy()
+        finite = values[np.isfinite(values)]
+        limit = max(1, np.max(np.abs(finite))) if finite.size else 1
+        if logarithmic:
+            limit = 2 * math.ceil(limit / 2)
+        heat = ax.pcolormesh(np.clip(values, -limit, limit), cmap="RdBu", vmin=-limit, vmax=limit,
                              edgecolors="white", linewidth=1)
         ax.set_title(title, fontsize=12)
-        ax.set_xticks([0.5, 1.5, 2.5], [METRICS[metric] for metric in metrics])
+        ax.set_xticks(np.arange(len(metrics)) + 0.5, [METRICS[metric] for metric in metrics])
         ax.set_yticks([i + 0.5 for i in range(5)], labels)
         ax.invert_yaxis()
         ax.tick_params(length=0, pad=6)
@@ -186,15 +233,22 @@ def plot_severity(summary):
             spine.set_visible(False)
         for i, row in enumerate(values):
             for j, value in enumerate(row):
-                label = "Undefined" if np.isnan(value) else f"{value:+.1f}{suffix}"
-                ax.text(j + 0.5, i + 0.5, label, ha="center", va="center", fontsize=10,
+                if logarithmic:
+                    label = factor_label(value, 2 if abs(value) < 1 else 1)
+                else:
+                    unit = " Gini pts" if metrics[j] == "gini" else " pp"
+                    label = "Undefined" if np.isnan(value) else f"{value:+.1f}{unit}"
+                ax.text(j + 0.5, i + 0.5, label, ha="center", va="center", fontsize=9,
                         color="white" if abs(value) > 0.62 * limit else "#202630")
         bounds = ax.get_position()
         color_axis = fig.add_axes([bounds.x0 + 0.02, 0.19, bounds.width - 0.04, 0.028])
         colorbar = fig.colorbar(heat, cax=color_axis, orientation="horizontal")
+        if logarithmic:
+            ticks = sorted({-limit, limit, *(tick for tick in (-4, -2, 0, 2, 4) if abs(tick) <= limit)})
+            colorbar.set_ticks(ticks, labels=[factor_label(tick, 0) for tick in ticks])
         colorbar.ax.tick_params(length=3, pad=4, labelsize=9)
-        describe_colorbar(colorbar, [(heat.norm.vmin, "Reverse-clusterfucked"),
-                                     (0, "Neutral"), (heat.norm.vmax, "Clusterfucked")])
+        describe_colorbar(colorbar, [(-limit, "Reverse-clusterfucked"),
+                                     (0, "Neutral"), (limit, "Clusterfucked")])
         colorbar.solids.set_rasterized(False)
     save(fig, "clusterfuck_severity")
 

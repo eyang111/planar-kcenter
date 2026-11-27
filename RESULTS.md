@@ -200,50 +200,81 @@ The tradeoff figure shows equal-weight means across 24 settings. Its lines conne
 
 [Tradeoffs vector PDF](results/bio_panel/scvalue/rerun/multiobjective/primary_tradeoffs.pdf) · [Frontier membership vector PDF](results/bio_panel/scvalue/rerun/multiobjective/frontier_membership.pdf)
 
-##### Clusterfuck rates and severity
+#### Clusterfuck rates and severity
 
-Let $E$ be a nonempty set of evaluation instances, $O$ a fixed nonempty set of objectives, and $\mathcal C$ the CLUSTERFUCKS family. Compare algorithms under the same instances, protocol, constraints, and objective definitions. Write $C\succ_{e,O}A$ if $C$ is at least as good as $A$ on every objective and strictly better on at least one. Exact ties contribute zero.
+**Clusterfuck rate.** How frequently does an algorithm get clusterfucked?
 
-The individual and family-wise **clusterfuck rates** are
+Let $E$ be a finite, nonempty set of evaluation instances and $O$ a finite, nonempty set of objectives. Compare algorithms under the same instances, protocol, constraints, and objective definitions. Write $C\succ_{e,O}A$ if $C$ is at least as good as $A$ on every objective and strictly better on at least one. Exact ties contribute zero.
+
+The individual **clusterfuck rate** is the fraction of instances on which $C$ dominates $A$.
 
 $$
-\begin{aligned}
-\mathrm{CF}_{O}(C,A;E)&=\frac{1}{|E|}\sum_{e\in E}\mathbf{1}[C\succ_{e,O}A],\\
-\mathrm{CF}_{O}(\mathcal C,A;E)&=\frac{1}{|E|}\sum_{e\in E}\mathbf{1}[\exists\,C\in\mathcal C:\ C\succ_{e,O}A].
-\end{aligned}
+\mathrm{CF}_O(C,A;E)=\frac{1}{|E|}\sum_{e\in E}\mathbf{1}[C\succ_{e,O}A].
 $$
 
-For a single metric $m$, use $\mathrm{CF}_m=\mathrm{CF}_{\{m\}}$ for either rate. We call $A$ **unclusterfucked**, **partially clusterfucked**, or **completely clusterfucked** at rates of $0$, strictly between $0$ and $1$, or $1$, respectively.
+For the CLUSTERFUCKS family $\mathcal C$, the **family-wise clusterfuck rate** counts an instance once if any variant dominates $A$.
 
-For $a=m(A,e)$ and $c=m(C,e)$, **clusterfuck severity** is
+$$
+\mathrm{CF}_O(\mathcal C,A;E)=\frac{1}{|E|}\sum_{e\in E}\mathbf{1}[\exists\,C\in\mathcal C:\ C\succ_{e,O}A].
+$$
+
+For a single metric $m$, use $\mathrm{CF}_m=\mathrm{CF}_{\{m\}}$ for either rate. An algorithm is **unclusterfucked** if it is never dominated, **partially clusterfucked** if it is dominated on a proper nonempty subset, and **completely clusterfucked** if it is dominated on every instance.
+
+**Clusterfuck severity.** How badly does an algorithm get clusterfucked?
+
+CF counts wins equally. **Clusterfuck severity** measures their magnitude and records losses as well. Write $a=m(A,e)$ and $c=m(C,e)$ for the two measurements on instance $e$. For Hausdorff distance and runtime, use
+
+$$
+\mathrm{CS}_m(C,A;e)=\log_2\frac{a}{c},\qquad a,c>0.
+$$
+
+Zero represents a tie. Positive values mean $A$ gets clusterfucked. Negative values mean $C$ gets **reverse-clusterfucked**. Swapping the algorithms negates the severity. Each additional unit doubles the improvement factor. A severity of $+3$ means an eightfold improvement, and $-3$ means an eightfold disadvantage.
+
+If both measurements are zero, the comparison is a tie with severity zero. If only $c$ is zero, severity is $+\infty$. If only $a$ is zero, severity is $-\infty$.
+
+For bounded metrics, use signed absolute differences on a 0–100 scale:
 
 $$
 \mathrm{CS}_m(C,A;e)=
 \begin{cases}
-(a-c)/a, & \text{minimize }m,\ a>0,\\
-c-a, & \text{maximize }m.
+100(a-c), & m=\text{Gini},\\
+100(c-a), & m=\text{macro recall, rare-type preservation, or accuracy}.
 \end{cases}
 $$
 
-We report Hausdorff, runtime, and Gini severity in percent and macro recall, rare-type preservation, and accuracy severity in percentage points. Positive severity means $A$ gets clusterfucked, zero is a tie, and negative severity means $C$ gets **reverse-clusterfucked**.
+The units are Gini points for Gini and percentage points for the other three metrics.
 
-The unconditional mean includes all instances. With $E^+=\{e\in E:\mathrm{CS}_m(C,A;e)>0\}$, the conditional mean includes only wins:
+**Aggregating clusterfuck severity.** How severe is the clusterfucking across evaluation instances?
+
+The **unconditional mean** includes wins, ties, and losses.
 
 $$
-\overline{\mathrm{CS}}_m=\frac{1}{|E|}\sum_{e\in E}\mathrm{CS}_m(C,A;e),
-\qquad
-\overline{\mathrm{CS}}_m^{+}=\frac{1}{|E^+|}\sum_{e\in E^+}\mathrm{CS}_m(C,A;e).
+\overline{\mathrm{CS}}_m(C,A;E)=\frac{1}{|E|}\sum_{e\in E}\mathrm{CS}_m(C,A;e).
 $$
 
-The conditional mean is undefined when $E^+$ is empty. A zero baseline for a minimizing metric leaves relative severity and any summary requiring it undefined. The instance stays in the win/tie/loss counts, with its signed absolute difference reported separately. The saved panel has no zero denominators.
+For logarithmic severity, $2^{\overline{\mathrm{CS}}_m}$ is the geometric mean improvement factor. A zero–zero tie contributes a factor of 1 by convention.
 
-Family-wise severity is $\mathrm{CS}_m(\mathcal C,A;e)=\max_{C\in\mathcal C}\mathrm{CS}_m(C,A;e)$, with the same means applied to these maxima. Both family-wise statistics are retrospective best-of-family measurements. The winning variant can differ by instance and, for severity, by metric.
+Let $E^+=\{e\in E:\mathrm{CS}_m(C,A;e)>0\}$. The **conditional mean** measures severity on wins.
+
+$$
+\overline{\mathrm{CS}}_m^+(C,A;E)=\frac{1}{|E^+|}\sum_{e\in E^+}\mathrm{CS}_m(C,A;e).
+$$
+
+The conditional mean is undefined when $E^+$ is empty. A mean with infinite values of one sign takes that infinity. A mean containing both signs of infinity is undefined and flagged. No saved Hausdorff or runtime measurement is zero.
+
+**Family-wise severity** selects the best variant on each instance and metric.
+
+$$
+\mathrm{CS}_m(\mathcal C,A;e)=\max_{C\in\mathcal C}\mathrm{CS}_m(C,A;e).
+$$
+
+Apply the same unconditional and conditional means to these maxima. Both family-wise statistics are retrospective best-of-family measurements. The contributing variant can change by instance and, for severity, by metric.
 
 **Optimized planar benchmark.** We compare unrounded five-split means in 24 embedding–budget settings. The rates and severities are empirical and carry no claim of statistical significance or mathematical novelty.
 
 - Every variant completely clusterfucks scValue on Hausdorff distance and runtime. The family beats Hopper on each primary pair in 22/24 settings and on all three jointly in 20/24. Treehopper stays unclusterfucked whenever runtime is included, but the family beats it in 20/24 settings on Hausdorff distance and recall alone.
-- The family wins on Hausdorff distance in all 24 settings against both Hopper and scValue. The mean reductions are 8.25% and 64.33%, respectively. The same frequency can hide very different severity.
-- CLUSTERFUCKS-L leads the family in geometric coverage and runtime, CLUSTERFUCKS-AM in macro recall and accuracy, and CLUSTERFUCKS-W-best4 in rare-type preservation. Treehopper reverse-clusterfucks even the fastest family variant on runtime in all 24 settings. scValue beats the retrospective family on mean Gini and every individual variant on mean macro recall.
+- The family wins on Hausdorff distance in all 24 settings against both Hopper and scValue. The geometric mean improvement factors are 1.09× and 2.97×, respectively. The same frequency can hide very different severity.
+- CLUSTERFUCKS-L leads the family in geometric coverage and runtime, CLUSTERFUCKS-AM in macro recall and accuracy, and CLUSTERFUCKS-W-best4 in rare-type preservation. Treehopper reverse-clusterfucks even the fastest family variant on runtime in all 24 settings, with a 2.71× geometric mean speedup. scValue beats the retrospective family on mean Gini and every individual variant on mean macro recall.
 
 ![Family-wise clusterfuck rates for the optimized protocol](results/bio_panel/scvalue/rerun/multiobjective/familywise_clusterfuck_rates.png)
 
