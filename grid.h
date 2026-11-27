@@ -26,6 +26,45 @@ template <class Cells> struct UniformGrid {
                 if (it != cells.end()) for (int k : it->second) f(k);
             }
     }
+
+    // Visit uncovered points in the (2r+1)x(2r+1) block, compacting covered
+    // entries out in-place while preserving exact original insertion order.
+    template <class F>
+    void nearUncovered(const Point& p, int r, const std::vector<char>& covered, F f) {
+        long long a = cx(p.x), b = cx(p.y);
+        for (long long i = a - r; i <= a + r; ++i)
+            for (long long j = b - r; j <= b + r; ++j) {
+                auto it = cells.find(key(i, j));
+                if (it == cells.end()) continue;
+                auto& vec = it->second;
+                size_t keep = 0;
+                for (int k : vec) {
+                    if (covered[k]) continue;
+                    vec[keep++] = k;
+                    f(k);
+                }
+                vec.resize(keep);
+            }
+    }
+
+    // Mark points for which shouldCover(k) is true, compacting covered entries out.
+    template <class F>
+    void coverNear(const Point& p, int r, std::vector<char>& covered, F shouldCover) {
+        long long a = cx(p.x), b = cx(p.y);
+        for (long long i = a - r; i <= a + r; ++i)
+            for (long long j = b - r; j <= b + r; ++j) {
+                auto it = cells.find(key(i, j));
+                if (it == cells.end()) continue;
+                auto& vec = it->second;
+                size_t keep = 0;
+                for (int k : vec) {
+                    if (covered[k]) continue;
+                    if (shouldCover(k)) { covered[k] = 1; continue; }
+                    vec[keep++] = k;
+                }
+                vec.resize(keep);
+            }
+    }
 };
 
 using Grid = UniformGrid<std::unordered_map<long long, std::vector<int>>>;

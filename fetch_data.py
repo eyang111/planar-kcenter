@@ -35,6 +35,11 @@ def pbmc68k():
         for row in rows:
             _, x, y = row.split(",")
             f.write(f"{x},{y}\n")
+    pca_rows = tar.extractfile("analysis_csv/pca/projection.csv").read().decode().splitlines()[1:]
+    with open(DATA / "pbmc68k_pca10.csv", "w") as f:
+        for row in pca_rows:
+            parts = row.split(",")
+            f.write(",".join(parts[1:]) + "\n")
 
 def pbmc3k():
     import anndata
@@ -43,6 +48,7 @@ def pbmc3k():
     path.write_bytes(urllib.request.urlopen(url).read())
     ad = anndata.read_h5ad(path)
     umap = ad.obsm["X_umap"]
+    pca = ad.obsm["X_pca"]
     barcodes = list(ad.obs_names)
     labels = list(ad.obs["louvain"].astype(str))
     with open(DATA / "pbmc3k_umap.csv", "w") as f, open(DATA / "pbmc3k_umap_labels.csv", "w", newline="") as fl:
@@ -51,6 +57,11 @@ def pbmc3k():
         for bc, (x, y), lab in zip(barcodes, umap, labels):
             f.write(f"{x},{y}\n")
             w.writerow([bc, f"{x:.8g}", f"{y:.8g}", lab])
+    with open(DATA / "pbmc3k_pca50_labels.csv", "w", newline="") as fp:
+        w = csv.writer(fp)
+        w.writerow(["barcode", "celltype"] + [f"pc{i}" for i in range(pca.shape[1])])
+        for bc, row, lab in zip(barcodes, pca, labels):
+            w.writerow([bc, lab] + [f"{v:.8g}" for v in row])
     path.unlink()
 
 def zheng68k():

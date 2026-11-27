@@ -342,3 +342,22 @@ Median and IQR runtime on uniform `[0, 1]^2` (`n = 10k..300k`, `d = 0.015..0.12`
 ![Timing scaling](results/plots/timing.png)
 
 ![Out-of-sample timing prediction](results/plots/timing_oos.png)
+
+### High-dimensional generalization (`D = 2..50`, `results/plots/highd.png`)
+PC1-strip generalization of `centroid` (`centroid-pc`, `centroid-pc-best4`, scanning $|z_0[i] - z_0[p]| \le 1.5d$ with an exact 4-PC lower-bound prefilter and $D$-D centroid selection) and `CLUSTERFUCKS-L-pc`, compared against exact metric `hopper`, `treehopper` (`P = 8`), and `random` on real single-cell PCA (`pbmc3k_pca` 2D–50D, `pbmc68k_pca` 40k cells 2D–10D) and synthetic $\mathbb{R}^D$ distributions (`clustered`, `manifold`, `uniform`, `n = 10,000`, 3 seeds). Sources: `results/highd_fixed_d.csv`, `results/highd_bio_pca.csv`.
+
+| Dataset (calibrated to Hopper `target_k`) | `D` | `hopper` | `treehopper` | `CLUSTERFUCKS-L-pc` | `centroid-pc` | `centroid-pc-best4` |
+|---|---:|---:|---:|---:|---:|---:|
+| `pbmc3k_pca` (`n = 2,638`, `k = 50`) | 2 / 10 / 50 | 1.00 / 1.00 / 1.00 | 1.43 / 1.50 / 1.22 | 0.86 / 1.00 / 0.92 | 0.84 / 0.80 / 0.66 | 0.82 / 0.70 / 0.56 |
+| `pbmc3k_pca` (`n = 2,638`, `k = 128`) | 2 / 10 / 50 | 1.00 / 1.00 / 1.00 | 1.16 / 1.35 / 1.12 | 0.90 / 0.94 / 0.88 | 0.81 / 0.77 / 0.69 | 0.78 / 0.69 / 0.69 |
+| `pbmc68k_pca` (`n = 40,000`, `k = 150`) | 2 / 5 / 10 | 1.00 / 1.00 / 1.00 | 1.05 / 1.38 / 1.25 | 0.91 / 0.92 / 1.03 | 0.85 / 0.82 / 0.89 | 0.82 / 0.77 / 0.85 |
+| `clustered` (`n = 10,000`, 20 Gaussians) | 2 / 10 / 50 | 1.00 / 1.00 / 1.00 | 1.27 / 1.38 / 1.23 | 0.85 / 0.67 / 0.87 | 0.77 / 0.24 / 0.21 | 0.73 / 0.22 / 0.21 |
+| `manifold` (`n = 10,000`, 3D in $\mathbb{R}^D$) | 2 / 10 / 50 | 1.00 / 1.00 / 1.00 | 1.25 / 1.37 / 1.43 | 0.84 / 0.93 / 1.19 | 0.77 / 0.70 / 0.76 | 0.76 / 0.65 / 0.75 |
+| `uniform` (`n = 10,000`, $[0,1]^D$) | 2 / 10 / 50 | 1.00 / 1.00 / 1.00 | 1.31 / 2.29 / 2.59 | 0.88 / 0.96 / 0.92 | 0.71 / 0.67 / 0.39 | 0.69 / 0.63 / 0.34 |
+
+- Fixed-`k` sketching on `pbmc3k_pca` (`10` stratified 80/20 splits): `centroid-pc` and `centroid-pc-best4` retain 100% of rare cell types (`D >= 5`, vs 20%–75% for `uniform-sample`), beat Hopper on held-out 1-NN macro recall at `D = 10` (`0.906` vs `0.865` at `k = 64`; `0.875` vs `0.839` at `k = 32`) and `D = 20` (`0.897` vs `0.867` at `k = 128`), and reduce Hausdorff distance by `2.4%–4.8%` across `D = 10..50`.
+- Runtime tradeoff: without a 2D grid, 1D PC-strip scanning runs `1.2x–3.5x` slower than Hopper at fixed `d` in `D = 50` (`3.27` vs `0.99 ms` on `pbmc3k_pca`, `14.3` vs `11.8 ms` on `uniform 10k`) while cutting center counts by `31%–79%`.
+
+![High-dimensional generalization](results/plots/highd.png)
+
+[Vector PDF](results/plots/highd.pdf)

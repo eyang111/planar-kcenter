@@ -379,15 +379,13 @@ Result sweepCentroidGridR(const vector<Point>& pts, double d, double gather, Swe
             SweepTimer enumeration(trial.profile ? &trial.profile->enumerationMs : nullptr);
             double sx = 0, sy = 0;
             int m = 0;
-            grid.near(pts[p], rings, [&](int i) {
-                if (covered[i]) return;
+            grid.nearUncovered(pts[p], rings, covered, [&](int i) {
                 ++res.dists;
                 if (dist2(pts[i], pts[p]) <= gather * gather * d * d) { sx += pts[i].x; sy += pts[i].y; ++m; }
             });
             Point mu = {sx / m, sy / m};
             double bestD = dist2(pts[p], mu);
-            grid.near(pts[p], 1, [&](int i) {
-                if (covered[i]) return;
+            grid.nearUncovered(pts[p], 1, covered, [&](int i) {
                 ++res.dists;
                 if (dist2(pts[i], pts[p]) > d * d) return;
                 double e = dist2(pts[i], mu);
@@ -397,10 +395,10 @@ Result sweepCentroidGridR(const vector<Point>& pts, double d, double gather, Swe
         res.centers.push_back(center);
         if (trial.budget && (int)res.centers.size() > trial.budget) break;
         SweepTimer marking(trial.profile ? &trial.profile->markingMs : nullptr);
-        grid.near(pts[center], 1, [&](int j) {
-            if (covered[j]) return;
+        grid.coverNear(pts[center], 1, covered, [&](int j) {
             ++res.dists;
-            if (dist2(pts[center], pts[j]) <= d * d) { covered[j] = 1; --left; }
+            if (dist2(pts[center], pts[j]) <= d * d) { --left; return true; }
+            return false;
         });
     }
     return res;
