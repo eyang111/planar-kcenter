@@ -356,7 +356,7 @@ PC1-strip generalization of `centroid` (`centroid-pc`, `centroid-pc-best4`, scan
 | `uniform` (`n = 10,000`, $[0,1]^D$) | 2 / 10 / 50 | 1.00 / 1.00 / 1.00 | 1.31 / 2.29 / 2.59 | 0.88 / 0.96 / 0.92 | 0.71 / 0.67 / 0.39 | 0.69 / 0.63 / 0.34 |
 
 - Fixed-`k` sketching on `pbmc3k_pca` (`10` stratified 80/20 splits): `centroid-pc` and `centroid-pc-best4` retain 100% of rare cell types (`D >= 5`, vs 20%–75% for `uniform-sample`), beat Hopper on held-out 1-NN macro recall at `D = 10` (`0.906` vs `0.865` at `k = 64`; `0.875` vs `0.839` at `k = 32`) and `D = 20` (`0.897` vs `0.867` at `k = 128`), and reduce Hausdorff distance by `2.4%–4.8%` across `D = 10..50`.
-- Runtime tradeoff: without a 2D grid, 1D PC-strip scanning runs `1.2x–4.3x` slower than Hopper at fixed `d` in `D = 50` (`1.2x–3.3x` on `pbmc3k_pca`, e.g., `3.27` vs `0.99 ms`; `1.2x` on `uniform 10k`, `14.3` vs `11.8 ms`; `4.3x` on `clustered`, where the `79%` reduction occurs) while cutting center counts by `31%–79%`.
+- Runtime tradeoff: without a 2D grid, 1D PC-strip scanning (`centroid-pc`) runs `1.2x–4.3x` slower than Hopper at fixed `d` in `D = 50` (`1.2x–3.3x` on `pbmc3k_pca`, e.g., `3.27` vs `0.99 ms`; `1.2x` on `uniform 10k`, `14.3` vs `11.8 ms`; `4.3x` on `clustered`, where the `79%` reduction occurs) while cutting center counts by `24%–79%`.
 
 ![High-dimensional generalization](results/plots/highd.png)
 
