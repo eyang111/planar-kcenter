@@ -200,6 +200,57 @@ The tradeoff figure shows equal-weight means across 24 settings. Its lines conne
 
 [Tradeoffs vector PDF](results/bio_panel/scvalue/rerun/multiobjective/primary_tradeoffs.pdf) · [Frontier membership vector PDF](results/bio_panel/scvalue/rerun/multiobjective/frontier_membership.pdf)
 
+##### Clusterfuck rates and severity
+
+Let $E$ be a nonempty set of evaluation instances, $O$ a fixed nonempty set of objectives, and $\mathcal C$ the CLUSTERFUCKS family. Compare algorithms under the same instances, protocol, constraints, and objective definitions. Write $C\succ_{e,O}A$ if $C$ is at least as good as $A$ on every objective and strictly better on at least one. Exact ties contribute zero.
+
+The individual and family-wise **clusterfuck rates** are
+
+$$
+\begin{aligned}
+\operatorname{CF}_{O}(C,A;E)&=\frac{1}{|E|}\sum_{e\in E}\mathbf{1}[C\succ_{e,O}A],\\
+\operatorname{CF}_{O}(\mathcal C,A;E)&=\frac{1}{|E|}\sum_{e\in E}\mathbf{1}[\exists\,C\in\mathcal C:\ C\succ_{e,O}A].
+\end{aligned}
+$$
+
+For a single metric $m$, use $\operatorname{CF}_m=\operatorname{CF}_{\{m\}}$ for either rate. We call $A$ **unclusterfucked**, **partially clusterfucked**, or **completely clusterfucked** at rates of $0$, strictly between $0$ and $1$, or $1$, respectively.
+
+For $a=m(A,e)$ and $c=m(C,e)$, **clusterfuck severity** is
+
+$$
+\operatorname{CS}_m(C,A;e)=
+\begin{cases}
+(a-c)/a, & \text{minimize }m,\ a>0,\\
+c-a, & \text{maximize }m.
+\end{cases}
+$$
+
+We report Hausdorff, runtime, and Gini severity in percent and macro recall, rare-type preservation, and accuracy severity in percentage points. Positive severity means $A$ gets clusterfucked, zero is a tie, and negative severity means $C$ gets **reverse-clusterfucked**.
+
+The unconditional mean includes all instances. With $E^+=\{e\in E:\operatorname{CS}_m(C,A;e)>0\}$, the conditional mean includes only wins:
+
+$$
+\overline{\operatorname{CS}}_m=\frac{1}{|E|}\sum_{e\in E}\operatorname{CS}_m(C,A;e),
+\qquad
+\overline{\operatorname{CS}}_m^{+}=\frac{1}{|E^+|}\sum_{e\in E^+}\operatorname{CS}_m(C,A;e).
+$$
+
+The conditional mean is undefined when $E^+$ is empty. A zero baseline for a minimizing metric leaves relative severity and any summary requiring it undefined. The instance stays in the win/tie/loss counts, with its signed absolute difference reported separately. The saved panel has no zero denominators.
+
+Family-wise severity is $\operatorname{CS}_m(\mathcal C,A;e)=\max_{C\in\mathcal C}\operatorname{CS}_m(C,A;e)$, with the same means applied to these maxima. Both family-wise statistics are retrospective best-of-family measurements. The winning variant can differ by instance and, for severity, by metric.
+
+**Optimized planar benchmark.** We compare unrounded five-split means in 24 embedding–budget settings. The rates and severities are empirical and carry no claim of statistical significance or mathematical novelty.
+
+- Every variant completely clusterfucks scValue on Hausdorff distance and runtime. The family beats Hopper on each primary pair in 22/24 settings and on all three jointly in 20/24. Treehopper stays unclusterfucked whenever runtime is included, but the family beats it in 20/24 settings on Hausdorff distance and recall alone.
+- The family wins on Hausdorff distance in all 24 settings against both Hopper and scValue. The mean reductions are 8.25% and 64.33%, respectively. The same frequency can hide very different severity.
+- CLUSTERFUCKS-L leads the family in geometric coverage and runtime, CLUSTERFUCKS-AM in macro recall and accuracy, and CLUSTERFUCKS-W-best4 in rare-type preservation. Treehopper reverse-clusterfucks even the fastest family variant on runtime in all 24 settings. scValue beats the retrospective family on mean Gini and every individual variant on mean macro recall.
+
+![Family-wise clusterfuck rates for the optimized protocol](results/bio_panel/scvalue/rerun/multiobjective/familywise_clusterfuck_rates.png)
+
+![Clusterfuck severity by comparator and metric](results/bio_panel/scvalue/rerun/multiobjective/clusterfuck_severity.png)
+
+[Supplementary tables](results/bio_panel/scvalue/rerun/multiobjective/clusterfuck_supplement.md) · [CF rates CSV](results/bio_panel/scvalue/rerun/multiobjective/clusterfuck_rates.csv) · [Metric-specific CF and CS CSV](results/bio_panel/scvalue/rerun/multiobjective/clusterfuck_metric_summary.csv) · [Setting-level severity CSV](results/bio_panel/scvalue/rerun/multiobjective/clusterfuck_severity_by_setting.csv) · [Rate vector PDF](results/bio_panel/scvalue/rerun/multiobjective/familywise_clusterfuck_rates.pdf) · [Severity vector PDF](results/bio_panel/scvalue/rerun/multiobjective/clusterfuck_severity.pdf)
+
 ### Center counts across 17 datasets (`results/plots/suite_heatmap.png`, `results/plots/suite_centers.png`)
 13 synthetic datasets (`n = 30,000`, 10 seeds) and 4 real datasets (`pbmc3k_umap`, `usa13509`, `pbmc68k_tsne`, `pla85900`) at `d = 0.03, 0.06, 0.12`. Source: `results/suite.csv`. Paired per-seed `centroid / CLUSTERFUCKS-W` ratios with 95% CIs are in `results/summary.md`.
 
