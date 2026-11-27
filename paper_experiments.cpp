@@ -2,7 +2,7 @@
 //   A. Kershner covering constant + Theorem 2 measured cell visits & fitted timing models
 //   B. Mutually exclusive phase breakdown + Hopper vs grid-farthest bookkeeping overhead
 //   C. Output-preserving strip-vs-grid rotation crossover, vertical-line Theta(nk) adversary,
-//      and frozen O(1) backend selector evaluation on held-out geometries
+//      and heuristic O(1) backend selector evaluation across 14 synthetic and real geometries
 //   D. Continuous decoy4 reversal, targeted CLUSTERFUCKS-W adversary (shortlist vs score oracle),
 //      and unit-disk-graph MIS 5x packing gadget check
 //   E. Untouched TSPLIB validation (brd14051, d15112, d18512, rl11849), 2-for-1 local-search
@@ -497,7 +497,7 @@ static void runPhaseAndHopper() {
 
 // ----------------------------------------------------------------- Experiment C
 static void runCrossoverAndSelector() {
-    cout << "[C] Strip-vs-grid rotation crossover, vertical adversary, & frozen selector..." << endl;
+    cout << "[C] Strip-vs-grid rotation crossover, vertical adversary, & heuristic selector..." << endl;
     ofstream fc = openOut("results/paper/strip_grid_crossover.csv");
     fc << setprecision(8)
        << "angle_deg,n,d,centers,strip_ms,grid_ms,auto_ms,auto_chose_grid,"
@@ -549,7 +549,7 @@ static void runCrossoverAndSelector() {
     }
 
     // Vertical-line Theta(nk) runtime adversary for CLUSTERFUCKS-L & centroid:
-    // Hold n = 20,000 fixed and sweep d across ~85x range in k (~12 to ~1,000) so strip's
+    // Hold n = 20,000 fixed and sweep d across ~77x range in k (13 to ~1,000) so strip's
     // linear-in-k Theta(nk) blowup separates directly from grid's flat O(n log n) scaling.
     ofstream fv = openOut("results/paper/vertical_adversary.csv");
     fv << setprecision(8)
@@ -582,7 +582,7 @@ static void runCrossoverAndSelector() {
            << ',' << rCg.centers.size() << ',' << medianOf(tcs) << ',' << medianOf(tcg) << '\n';
     }
 
-    // Frozen selector held-out evaluation across diverse synthetic + untouched real geometries
+    // Heuristic selector evaluation across 14 synthetic and real geometries
     ofstream fs = openOut("results/paper/selector_eval.csv");
     fs << setprecision(8)
        << "instance,n,d,strip_centers,grid_centers,strip_ms,grid_ms,auto_ms,oracle_ms,"

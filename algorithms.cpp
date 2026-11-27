@@ -602,7 +602,7 @@ Result sweepCentroidGridR(const vector<Point>& pts, double d, double gather,
     return sweepCentroidWithGrid<TreeGrid>(pts, d, gather, trial, diag);
 }
 
-// Frozen O(1) backend selector: sample 256 strided points, estimate mean vertical
+// Heuristic O(1) backend selector: sample 256 strided points, estimate mean vertical
 // span (in multiples of d) inside each gather*d x-strip. Thin horizontal inputs
 // stack few centers per strip, so skipping hash-grid build wins; vertically thick
 // inputs rescan strips many times, so the hash grid wins.
