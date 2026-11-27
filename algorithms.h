@@ -25,6 +25,16 @@ struct SweepProfile {
     double setupMs = 0, enumerationMs = 0, scoringMs = 0, markingMs = 0;
 };
 
+// Optional fine-grained diagnostics (mutually exclusive phases + primitive/bookkeeping
+// counters) used by paper_experiments.cpp; null in timed production runs.
+struct DiagStats {
+    double sortMs = 0, gridBuildMs = 0, enumMs = 0, scoreMs = 0, markMs = 0;
+    long long cellLookups = 0, occupiedHits = 0, entriesScanned = 0, coveredSkipped = 0;
+    long long maxCellVisits = 0;
+    double meanCellVisits = 0.0;
+    long long heapPushes = 0, heapPops = 0, cellMoves = 0, centerChecks = 0, pointDists = 0;
+};
+
 struct SweepTrial {
     SweepWorkspace* workspace = nullptr;
     SweepProfile* profile = nullptr;
@@ -60,14 +70,14 @@ Result maxCoverageR(const std::vector<Point>& pts, double d);              // br
 Result gridMaxCoverageR(const std::vector<Point>& pts, double d, bool anyCenter = false);
 Result sampledMaxCoverageR(const std::vector<Point>& pts, double d, int sample, std::mt19937& rng);
 Result farthestFirstR(const std::vector<Point>& pts, double d);            // Gonzalez until all within d
-Result farthestFirstGridR(const std::vector<Point>& pts, double d);        // same centers, grid + lazy heap
+Result farthestFirstGridR(const std::vector<Point>& pts, double d, DiagStats* diag = nullptr);
 // Hopper (DeMeo & Berger 2020): Gonzalez with metric triangle-inequality pruning over Voronoi cells.
-Result farthestFirstHopperR(const std::vector<Point>& pts, double d);
+Result farthestFirstHopperR(const std::vector<Point>& pts, double d, DiagStats* diag = nullptr, int startIdx = 0);
 // Treehopper (DeMeo & Berger 2020): median PC-tree partition into `parts` leaves,
 // farthest-first inside each leaf, hopping in the largest-radius leaf.
 Result treehopperR(const std::vector<Point>& pts, double d, int parts, std::mt19937& rng);
 
-Result hopperK(const std::vector<Point>& pts, int k);
+Result hopperK(const std::vector<Point>& pts, int k, int startIdx = 0);
 Result treehopperK(const std::vector<Point>& pts, int k, int parts, std::mt19937& rng);
 
 // Shift-sweep (CLUSTERFUCKS-L / M): p = leftmost uncovered point,
@@ -76,6 +86,9 @@ Result treehopperK(const std::vector<Point>& pts, int k, int parts, std::mt19937
 // mustCoverP only allows candidates within d of p.
 Result shiftSweepR(const std::vector<Point>& pts, double d, double delta, bool maxCov, bool mustCoverP,
                    double offsetRatio = 1.0, SweepTrial trial = {});
+enum class WGrid { Tree, Hash };
+Result shiftSweepGridLR(const std::vector<Point>& pts, double d, double delta, double offsetRatio = 1.0,
+                        WGrid backend = WGrid::Hash, DiagStats* diag = nullptr);
 
 Result clusterfucksAMR(const std::vector<Point>& pts, double d, double c = 2.0,
                       double offsetRatio = 2.0 / 3.0, SweepTrial trial = {});
@@ -86,17 +99,26 @@ Result clusterfucksAMR(const std::vector<Point>& pts, double d, double c = 2.0,
 // round); the grid version scans the cells around p (O(1) cells per round).
 // gather = 1.5 by default: 2d reaches into neighboring clusters, d is too
 // local (see the centroid-g1 / centroid-g2 ablations).
-Result sweepCentroidR(const std::vector<Point>& pts, double d, double gather = 1.5);
+Result sweepCentroidR(const std::vector<Point>& pts, double d, double gather = 1.5, DiagStats* diag = nullptr);
 Result sweepCentroidGridR(const std::vector<Point>& pts, double d, double gather = 1.5,
-                           SweepTrial trial = {});
+                          SweepTrial trial = {}, WGrid backend = WGrid::Hash, DiagStats* diag = nullptr);
+// Frozen backend selector: samples x-strip occupancy in O(1) to pick strip vs hash grid,
+// preserving bit-for-bit identical ordered centers.
+Result sweepCentroidAutoR(const std::vector<Point>& pts, double d, double gather = 1.5,
+                          bool* choseGrid = nullptr);
 
 // Weighted frontier sweep (CLUSTERFUCKS-W): p = leftmost uncovered point,
 // pick up to K representatives in B(p, d) closest to fixed half-disk targets,
 // and choose the one maximizing left-weighted coverage over the 2d ball.
 void prepareCLUSTERFUCKS_W(int K);
-enum class WGrid { Tree, Hash };
 Result clusterfucksWR(const std::vector<Point>& pts, double d, int K = 63,
-                      double lambda = 8.0, WGrid backend = WGrid::Tree, SweepTrial trial = {});
+                      double lambda = 8.0, WGrid backend = WGrid::Tree, SweepTrial trial = {},
+                      DiagStats* diag = nullptr);
+
+// Practical Mustafa-Ray 2-for-1 local-search post-pass: repeatedly replaces a pair
+// of centers whose uniquely covered points all fit inside a single radius-d ball.
+std::vector<int> localSearch2to1(const std::vector<Point>& pts, std::vector<int> centers,
+                                 double d, int* swapsOut = nullptr);
 
 // Gonzalez with exactly k centers; also returns the radius.
 std::vector<int> farthestFirstK(const std::vector<Point>& pts, int k, double* radius);

@@ -78,8 +78,8 @@ def zheng68k():
             w.writerow([bc, x, y, lab])
 
 if __name__ == "__main__":
-    tsplib("usa13509")
-    tsplib("pla85900")
+    for name in ("usa13509", "pla85900", "brd14051", "d15112", "d18512", "rl11849"):
+        tsplib(name)
     pbmc3k()
     pbmc68k()
     zheng68k()

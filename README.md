@@ -8,14 +8,23 @@ which allows already-covered centers).
 ## Code
 
 - `algorithms.h/.cpp`: shared generators and covering algorithms. Each `...R`
-  function returns the chosen centers and distance-evaluation count; legacy
-  count-only wrappers (`randomGreedy`, `maxCoverage`, `farthestFirst`,
-  `CLUSTERFUCKS_L/M/AM/W`) remain compatible with the earlier drivers.
-- `grid.h`: uniform spatial grid (cell side `d`, `Grid` / `TreeGrid`) with order-preserving in-place cell compaction (`nearUncovered` / `coverNear`) for $O(1)$-cell neighborhood queries.
+  function returns the chosen centers and distance-evaluation count; includes
+  deterministic `WGrid::Tree` support for both `CLUSTERFUCKS-W` and `centroid`,
+  grid-backed `shiftSweepGridLR`, frozen $O(1)$ backend selector `sweepCentroidAutoR`,
+  practical 2-for-1 local search `localSearch2to1`, and optional `DiagStats`
+  instrumentation. Legacy count-only wrappers (`randomGreedy`, `maxCoverage`,
+  `farthestFirst`, `CLUSTERFUCKS_L/M/AM/W`) remain compatible with the earlier drivers.
+- `grid.h`: uniform spatial grid (cell side `d`, `Grid` / `TreeGrid`) with order-preserving in-place cell compaction (`nearUncovered` / `coverNear`) and optional cell-visit diagnostics (`nearDiag`) for $O(1)$-cell neighborhood queries.
 - `suite.cpp`: full 17-dataset benchmark suite (`main`, `radius`, `certified`,
   `rotation`, `delta`, `timing`, `placements`, `bio`, `bio-panel*`), comparing baselines,
   `CLUSTERFUCKS-L/M/M-p/AM/W/W11/W-best4`, and `centroid` (`centroid`,
   `centroid-g1`, `centroid-g2`, `centroid-best4`).
+- `paper_experiments.cpp`, `plot_paper_exp.py`: targeted experiments and publication
+  figures (`results/paper/*.csv`, `results/plots/{untouched_and_ls,kershner_packing,phase_and_hopper,crossover_and_selector,adversaries_and_attribution}.{png,pdf}`)
+  covering Kershner constants, cell-visit packing bounds, mutually exclusive phase
+  profiling, Hopper bookkeeping overhead, strip-vs-grid crossover and frozen selector,
+  targeted adversaries, untouched TSPLIB validation, 2-for-1 local search LP/ILP gap
+  closure, top-up attribution, and rare-type margin thresholds.
 - `highd.cpp`, `plot_highd.py`: 2D-to-50D generalization study (`centroid-pc`,
   `centroid-pc-best4`, `CLUSTERFUCKS-L-pc` vs `hopper` and `treehopper`) on real
   single-cell PCA (`pbmc3k_pca50`, `pbmc68k_pca10`) and synthetic $\mathbb{R}^D$ data.
@@ -49,12 +58,14 @@ Random numbers use only raw `mt19937` output, so a seed produces identical data 
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install numpy scipy pandas matplotlib anndata
-make data        # download usa13509, pla85900, pbmc3k_umap, pbmc68k_tsne, zheng68k_tsne into data/
-make suite       # run every suite mode -> results/*.csv
-make lp          # LP / ILP lower bounds for n <= 3000 -> results/lp.csv
-make plot-suite  # regenerate results/plots/*.png and results/summary.md
-make highd       # run 2D-to-50D PCA & synthetic high-D benchmark -> results/highd_*.csv
-make plot-highd  # regenerate results/plots/highd.png and highd.pdf
+make data           # download core datasets + 4 untouched TSPLIB sets (brd14051, d15112, d18512, rl11849) into data/
+make suite          # run every suite mode -> results/*.csv
+make lp             # LP / ILP lower bounds for n <= 3000 -> results/lp.csv
+make plot-suite     # regenerate results/plots/*.png and results/summary.md
+make highd          # run 2D-to-50D PCA & synthetic high-D benchmark -> results/highd_*.csv
+make plot-highd     # regenerate results/plots/highd.png and highd.pdf
+make paper-exp      # run deep-dive experiments -> results/paper/*.csv
+make plot-paper-exp # regenerate the 5 publication figures in results/plots/
 ```
 
 Anna's hard benchmark and legacy targets also work:

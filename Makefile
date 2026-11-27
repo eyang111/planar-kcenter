@@ -11,6 +11,7 @@ DELTA_TARGET = $(BUILD_DIR)/try_clusterfucks_deltas
 HARD_TARGET = $(BUILD_DIR)/hard_experiments
 SUITE_TARGET = $(BUILD_DIR)/suite
 HIGHD_TARGET = $(BUILD_DIR)/highd
+PAPER_TARGET = $(BUILD_DIR)/paper_experiments
 HARD_CONFIG ?= hard_config.json
 HARD_RESULTS ?= results
 BIO_DATA ?= data
@@ -18,7 +19,7 @@ BIO_RESULTS ?= results/bio_panel
 WRAPPER_RESULTS ?= $(BIO_RESULTS)/wrapper
 ADAPTIVE_RESULTS ?= $(BIO_RESULTS)/adaptive
 
-.PHONY: all run exp deltas plot plot-deltas hard hard-plot suite highd plot-highd lp plot-suite data bio bio-panel bio-panel-plots bio-panel-adaptive bio-panel-adaptive-plots bio-wrapper bio-wrapper-plots clean
+.PHONY: all run exp deltas plot plot-deltas hard hard-plot suite highd plot-highd paper-exp plot-paper-exp lp plot-suite data bio bio-panel bio-panel-plots bio-panel-adaptive bio-panel-adaptive-plots bio-wrapper bio-wrapper-plots clean
 
 # Run main and scaling experiments, then plot
 all: run exp
@@ -46,11 +47,20 @@ $(SUITE_TARGET): suite.cpp algorithms.cpp algorithms.h grid.h | $(BUILD_DIR)
 $(HIGHD_TARGET): highd.cpp | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) highd.cpp -o $@
 
+$(PAPER_TARGET): paper_experiments.cpp algorithms.cpp algorithms.h grid.h | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) paper_experiments.cpp algorithms.cpp -o $@
+
 highd: $(HIGHD_TARGET)
 	./$(HIGHD_TARGET)
 
 plot-highd:
 	$(PYTHON) plot_highd.py
+
+paper-exp: $(PAPER_TARGET)
+	./$(PAPER_TARGET)
+
+plot-paper-exp:
+	$(PYTHON) plot_paper_exp.py
 
 # Anna's hard benchmark (hard_config.json / hard_large_config.json)
 hard: $(HARD_TARGET)

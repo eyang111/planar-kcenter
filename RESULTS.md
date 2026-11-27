@@ -25,7 +25,7 @@ Full tables are in [results/summary.md](results/summary.md). All plots below are
 
 ## Summary numbers
 
-| Method | LP ratio (237) | Exact OPT (202) | Dist/target evals per pt | Setup share | Scaling (`n >= 30k`) | `pbmc68k_tsne` (`d=0.06`) | `zheng68k_tsne` held-out (`d=0.06`) | `pla85900` (`d=0.06`) |
+| Method | LP ratio (237) | Exact OPT (202) | Dist/target evals per pt | Setup share | Scaling (`n >= 30k`) | `pbmc68k_tsne` (`d=0.06`) | `zheng68k_tsne` (`d=0.06`) | `pla85900` (`d=0.06`) |
 |---|---:|---:|---:|---:|---|---:|---:|---:|
 | `random` | 1.619 | 1.547 | 2.2 / 0 | - | `n^0.88 d^-0.41` | 119 (0.58 ms) | 122 (0.96 ms) | 190 (0.67 ms) |
 | `sampled20` | 1.403 | 1.313 | 33.0 / 0 | - | `n^1.00 d^-0.44` | 114 (2.71 ms) | 115 (4.60 ms) | 179 (4.49 ms) |
@@ -43,7 +43,7 @@ Full tables are in [results/summary.md](results/summary.md). All plots below are
 | `centroid` | 1.211 | 1.149 | 7.2 / 0 | 63% | `n^1.02 d^-0.17` | 89 (2.92 ms) | 99 (5.28 ms) | 138 (3.81 ms) |
 | `centroid-best4` | 1.180 | 1.118 | 28.4 / 0 | 63% | `n^1.00 d^-0.16` | 87 (12.71 ms) | 91 (20.99 ms) | 134 (17.80 ms) |
 
-Timing rows use 10 repeats for single-pass fast methods and 3 repeats for `maxcov`, `CLUSTERFUCKS-M/M-p`, and `best4`. `CLUSTERFUCKS-W` and `centroid` share the same `Grid` implementation; `centroid` vs `centroid-strip` and `hopper` vs `farthest` produce identical center counts across all timing cells. Hopper and Treehopper are metric-only, anytime algorithms built for high-dimensional (~100D) sketching and are evaluated here on the same 2D embeddings; Treehopper is omitted from LP/OPT, `k = 9`, and `usa13509` (`k = 2..30`) tables where `k` is near or below `P`.
+Timing rows use 10 repeats for single-pass fast methods and 3 repeats for `maxcov`, `CLUSTERFUCKS-M/M-p`, and `best4`. `CLUSTERFUCKS-W` and `centroid` share the same `Grid` implementation; `centroid` vs `centroid-strip` and `hopper` vs `farthest` produce identical center counts across all timing cells. Note that `results/timing.csv` recorded `centroid` at `7.2` dist evals/pt prior to adding the candidate-to-centroid `dist2(pts[i], mu)` increment; with complete instrumentation (`results/paper/phase_breakdown.csv`), `centroid` performs `7.5` dist evals/pt on `uniform` 100k (`d = 0.06`). Hopper and Treehopper are metric-only, anytime algorithms built for high-dimensional (~100D) sketching and are evaluated here on the same 2D embeddings; Treehopper is omitted from LP/OPT, `k = 9`, and `usa13509` (`k = 2..30`) tables where `k` is near or below `P`.
 
 ### Peak RSS memory (standalone process, `/usr/bin/time -l`)
 
@@ -56,7 +56,7 @@ Timing rows use 10 repeats for single-pass fast methods and 3 repeats for `maxco
 ## Figures
 
 ### Quality vs runtime (`results/plots/pareto.png`)
-Median runtime vs `centers / fewest found` on `pbmc68k_tsne`, held-out `zheng68k_tsne`, `pla85900`, and `uniform` (`n = 100,000`). Source: `results/timing.csv`.
+Median runtime vs `centers / fewest found` on `pbmc68k_tsne`, `zheng68k_tsne` (a separate t-SNE embedding of the same 10x 68k PBMC cohort), `pla85900`, and `uniform` (`n = 100,000`). Source: `results/timing.csv`.
 
 ![Pareto frontier](results/plots/pareto.png)
 
@@ -67,7 +67,7 @@ Centers selected from training coordinates only (no labels used during selection
   - At `d = 0.06`: `centroid` uses 38.7 centers (macro recall 0.917, accuracy 0.945, 0% rare miss rate) and `CLUSTERFUCKS-W` uses 38.2 centers (macro recall 0.934, accuracy 0.952, 0% rare miss rate), vs `maxcov` 47.5 (0.912), `farthest`/Hopper 55.1 (0.936), and `treehopper` (`P = 8`) 67.3 (0.915).
   - `uniform-sample` at `k = 40`: macro recall 0.746, held-out radius 0.205 (vs 0.072-0.078), Megakaryocyte miss rate 78%, Dendritic miss rate 56%.
   - Matched `k = 8` (secondary partition check, `results/bio_k8.csv`): `farthest` radius 0.206 / ARI 0.806 / 7 of 8 types; `centroid` radius 0.173 / ARI 0.733 / 7 of 8 types; `CLUSTERFUCKS-W` radius 0.178 / ARI 0.682 / 6 of 8 types.
-- **`zheng68k_tsne`** (68,579 cells, 11 types, held-out unseen dataset, 10 stratified 80/20 splits; full-train 1-NN ceiling macro recall = 0.519; `CD34+` `r_t = 0.020`, `CD4+ T Helper2` `r_t = 0.004`):
+- **`zheng68k_tsne`** (68,579 cells, 11 types, separate t-SNE of the Zheng et al. 10x 68k PBMC cohort, 10 stratified 80/20 splits; full-train 1-NN ceiling macro recall = 0.519; `CD34+` `r_t = 0.020`, `CD4+ T Helper2` `r_t = 0.004`):
   - At `d = 0.03`: `centroid` uses 318.3 centers (macro recall 0.495, held-out radius 0.037, `CD34+` miss rate 0%) and `CLUSTERFUCKS-W` uses 313.5 centers (0.455), vs `farthest`/Hopper 418.8 (0.487), `treehopper` 476.6 (0.481), and `uniform-sample` at `k = 384` (0.464, held-out radius 0.115, `CD34+` miss rate 27%).
   - At matched `k`, all geometric covers have similar label-transfer macro recall; `centroid` and `CLUSTERFUCKS-W` achieve smaller covering radius at small `k` and 20-45% fewer centers at equal `d`, while `farthest`/Hopper retains rare types most reliably at extreme small `k`.
 
@@ -337,7 +337,7 @@ Left: `centroid` gather radius (`1.0d`, `1.5d`, `2.0d`, `best4`) and `CLUSTERFUC
 ![Ablations](results/plots/ablations.png)
 
 ### Runtime scaling and out-of-sample check (`results/plots/timing.png`, `results/plots/timing_oos.png`)
-Median and IQR runtime on uniform `[0, 1]^2` (`n = 10k..300k`, `d = 0.015..0.12`). Uniform power-law fits (`n >= 30k`) applied out-of-sample to `pbmc68k_tsne`, held-out `zheng68k_tsne`, and `pla85900` match the measured faster method in 44 of 44 pairs. Source: `results/timing.csv`.
+Median and IQR runtime on uniform `[0, 1]^2` (`n = 10k..300k`, `d = 0.015..0.12`). Applying the uniform power-law fits (`n >= 30k`) to `pbmc68k_tsne`, `zheng68k_tsne`, and `pla85900` preserves pairwise ordering (where no crossover occurs on these 2D sets) while absolute runtimes deviate by up to ~2.4× on structured inputs like `pla85900`; a genuine output-preserving crossover and frozen backend selector are evaluated below. Source: `results/timing.csv`.
 
 ![Timing scaling](results/plots/timing.png)
 
@@ -361,3 +361,76 @@ PC1-strip generalization of `centroid` (`centroid-pc`, `centroid-pc-best4`, scan
 ![High-dimensional generalization](results/plots/highd.png)
 
 [Vector PDF](results/plots/highd.pdf)
+
+## Deep-dive implementation & validation experiments
+
+Generated by `make paper-exp && make plot-paper-exp` (`paper_experiments.cpp`, `plot_paper_exp.py`). Source CSVs live under `results/paper/`.
+
+### Exact OPT/LP gap closure (2-for-1 local search) & untouched TSPLIB validation (`results/plots/untouched_and_ls.png`)
+Practical 2-for-1 local-search post-pass (`localSearch2to1`, replacing pairs of centers with a single valid input point using the shared `Grid`) and fair 4-start `hopper-best4` evaluated across all 237 LP / 202 ILP-solved instances (`results/paper/local_search_lp.csv`, matching `results/suite.csv` on 237/237 `centroid` counts) and 4 newly fetched, untouched TSPLIB datasets (`brd14051`, `d15112`, `d18512`, `rl11849`; 12 instances at `d = 0.03, 0.06, 0.12`, `results/paper/untouched_validation.csv`).
+
+| Method | LP ratio (237) | Exact OPT (202) | Mean ms (LP suite) | Untouched TSPLIB `c / Hopper` (12) | Untouched TSPLIB mean ms |
+|---|---:|---:|---:|---:|---:|
+| `hopper` | 1.663 | 1.604 | 0.40 | 1.000 | 3.96 |
+| `hopper-best4` (4-start) | 1.606 | 1.547 | 1.53 | 0.962 | 15.71 |
+| `maxcov` | 1.347 | 1.261 | - | 0.942 | 154.39 |
+| `CLUSTERFUCKS-L` | 1.464 | 1.409 | - | 0.861 | 0.80 |
+| `centroid` | 1.211 | 1.149 | 0.09 | 0.746 | 0.51 |
+| `centroid-best4` | 1.180 | 1.118 | 0.46 | 0.721 | 3.20 |
+| `centroid + 2-for-1 LS` | **1.143** | **1.082** | 0.33 | **0.688** | **2.83** |
+| `CLUSTERFUCKS-W` | 1.168 | 1.109 | 0.27 | 0.737 | 2.15 |
+| `CLUSTERFUCKS-W-best4` | 1.132 | 1.074 | 1.08 | 0.711 | 9.62 |
+| `CLUSTERFUCKS-W + 2-for-1 LS` | **1.122** | **1.064** | 0.45 | **0.681** | 4.65 |
+| `CLUSTERFUCKS-W-best4 + 2-for-1 LS` | **1.107** | **1.049** | 1.26 | - | - |
+
+- Adding 2-for-1 local search cuts `centroid`'s excess over exact OPT by 45% (`1.149×` to `1.082×`) while beating `centroid-best4` (`1.118×`) in less time (`0.33` vs `0.46 ms`), and `W + LS` beats `W-best4` (`1.064×` vs `1.074×`) at `2.4×` faster speed.
+- On the 4 untouched TSPLIB datasets, `centroid` uses 25.4% fewer centers than Hopper at `7.8×` faster speed, and `centroid + LS` uses 31.2% fewer centers while remaining `1.4×` faster than Hopper (`2.83` vs `3.96 ms`).
+
+![Exact OPT gap closure and untouched TSPLIB validation](results/plots/untouched_and_ls.png)
+
+[Vector PDF](results/plots/untouched_and_ls.pdf)
+
+### Asymptotic Kershner constant, occupied-cell visits, & Hash vs `TreeGrid` (`results/plots/kershner_packing.png`)
+Uniform `[0, 1]^2` (`n = 10k..300k`, `d = 0.015, 0.03, 0.06`, `results/paper/kershner_packing.csv`).
+
+- **Covering density (`n = 300k, d = 0.03`, vs Kershner lower bound `2/(3√3) = 0.3849`):** `centroid` `0.4986`, `CLUSTERFUCKS-W` `0.5355`, `CLUSTERFUCKS-L` `0.6093`, `maxcov` `0.6750`, `hopper` `0.6876`, `random` `0.7056`. At `n = 30k`, `centroid + LS` reaches `0.4524` and `W + LS` reaches `0.4386`.
+- **Packing bound verification:** Across 480× density variation (`n d² ∈ [2.25, 1080]`), max visits per occupied cell stay flat: `centroid` max `30` (mean `18.1`), `CLUSTERFUCKS-W` max `20` (mean `10.0`), `CLUSTERFUCKS-L` max `18` (mean `9.0`), far below the worst-case `4 × 49 = 196` bound.
+- **Deterministic `TreeGrid` vs `Hash`:** `centroid` and `CLUSTERFUCKS-W` produce bit-for-bit identical center counts on 24/24 `(n, d, seed)` cells across both backends; at `n = 300k, d = 0.03`, `centroid` runs in `21.9 ms` (Hash) / `30.1 ms` (TreeGrid) vs `143.3 ms` for Hopper (`6.5×` speedup).
+
+![Kershner constant, packing cell visits, and fitted runtime models](results/plots/kershner_packing.png)
+
+[Vector PDF](results/plots/kershner_packing.pdf)
+
+### Sweep phase breakdown & Hopper bookkeeping overhead (`results/plots/phase_and_hopper.png`)
+Mutually exclusive per-phase instrumentation (`results/paper/phase_breakdown.csv`) and heap/Voronoi operation counts (`results/paper/hopper_overhead.csv`).
+
+- **Where time goes (`uniform100k, d = 0.06`):** Sorting consumes `4.72 ms` (74% of `centroid-hash`'s `6.38 ms` clean runtime; `7.51` dist evals/pt). `CLUSTERFUCKS-W-hash` spends `11.23 ms` in candidate scoring (`69.3` dist evals/pt, `21.0 ms` total).
+- **Why Hopper is slower than linear-scan Gonzalez in 2D:** On `uniform100k` (`d = 0.06`), `hopper` cuts distance evaluations `17×` (`10.95` vs `191.0` evals/pt for `farthest-scan`) and `2.2×` vs `farthest-grid` (`24.35` evals/pt), yet runs slowest (`34.1 ms` vs `29.3 ms` grid vs `24.7 ms` scan) because it performs `4.72` heap pushes/pt, `3.31` heap pops/pt, and `3.72` Voronoi cell vector moves/pt (vs `0` cell moves for `farthest-grid` and `0` heap ops for `farthest-scan`).
+
+![Sweep phase breakdown and Hopper overhead](results/plots/phase_and_hopper.png)
+
+[Vector PDF](results/plots/phase_and_hopper.pdf)
+
+### Strip-vs-grid crossover, vertical-line adversary, & frozen selector (`results/plots/crossover_and_selector.png`)
+Sources: `results/paper/strip_grid_crossover.csv`, `results/paper/vertical_adversary.csv`, `results/paper/selector_eval.csv`.
+
+- **Output-preserving crossover:** Rotating a 30:1 cloud (`n = 40k, d = 0.03`) from `0°` to `90°` produces bit-for-bit identical centers across `centroid-strip`, `centroid-grid`, and `centroid-auto`. Strip wins from `0°–45°` (`1.74 ms` vs `2.03 ms` at `0°`) and blows up to `6.87 ms` at `90°`, while hash grid stays flat (`2.26 ms`).
+- **Vertical-line `Θ(nk)` adversary & grid fix (`d = 0.01, n = 40k`):** Switching from strip to grid cuts `centroid` from `14.86 ms` to `2.16 ms` (`6.9×`) and `CLUSTERFUCKS-L` from `6.40 ms` to `1.99 ms` (`3.2×`) with identical centers.
+- **Frozen `O(1)` selector (`sweepCentroidAutoR`):** Across 14 held-out synthetic and real geometries (including the 4 untouched TSPLIB sets), the frozen 256-sample vertical-span rule matches the oracle backend on 13/14 instances (the sole mismatch is a 0.7% tie on `thin20_deg35`), with max runtime excess `+1.16%` vs `+583%` for always-strip and `+17.2%` for always-grid (identical centers on 14/14).
+
+![Strip-vs-grid crossover, vertical adversary, and frozen selector](results/plots/crossover_and_selector.png)
+
+[Vector PDF](results/plots/crossover_and_selector.pdf)
+
+### Targeted adversaries, top-up attribution, & margin threshold (`results/plots/adversaries_and_attribution.png`)
+Sources: `results/paper/adversary_decoy.csv`, `results/paper/adversary_w.csv`, `results/paper/mis_packing_check.csv`, `results/paper/topup_attribution.csv`, `results/paper/rare_threshold.csv`.
+
+- **Continuous `decoy4` sweep:** Sweeping decoy lobe mass ratio `ρ ∈ [0, 5]` (`n = 9,000, d = 0.08`) triggers an exact reversal for `centroid` at `ρ = 1.0` (`1.0×` to `2.78×`, then `3.0×` `maxcov` for `ρ ≥ 1.5`), while `CLUSTERFUCKS-W` and `CLUSTERFUCKS-L` stay at `1.0×`.
+- **Breaking `CLUSTERFUCKS-W` (shortlist vs score oracle):** On 16 disjoint left-bait gadgets (`d = 0.05`, `OPT = 32`), both `W (K = 63, λ = 8)` and an all-candidates `λ = 8` oracle jump to `64` (`2.0× OPT`) once bait ratio reaches `0.15`, while `λ = 0` (both `K = 63` and oracle), `maxcov`, and `W (λ = 8) + 2-for-1 LS` stay at `32` (`1.0× OPT`). This isolates the failure to the `λ = 8` left-weighting rather than the `K = 63` shortlist.
+- **Unit-disk-graph MIS 5× packing gadget (`OPT(d) = 1`):** On `pentagon_weighted_rim`, `centroid` takes `5` centers (tight against the Marathe et al. 1995 `5·OPT(d)` bound), while `CLUSTERFUCKS-W`, `CLUSTERFUCKS-L`, and `centroid + 2-for-1 LS` all recover `1`.
+- **Fixed-`k` Gonzalez top-up attribution (`zheng68k_tsne`):** Replacing a sweep's `native_k` prefix with `native_k` random centers plus the exact same Gonzalez top-up degrades Hausdorff distance by `-2.7%` to `-34.4%` vs native Hopper (versus `+0.3%` to `+15.5%` improvement for sweep + top-up), showing the gain comes from the sweep prefix rather than the Gonzalez tail.
+- **Rare-type margin threshold (`pbmc3k_umap` & `zheng68k_tsne`):** Across all 63 `(dataset, type, d)` cells with `d < r_T`, `centroid`, `CLUSTERFUCKS-W`, and `hopper` achieve `100.0%` preservation (`min = 1.000`) versus `uniform-sample` down to `8.0%` (mean `84.6%`), matching exact hypergeometric curves.
+
+![Adversaries, top-up attribution, and margin threshold](results/plots/adversaries_and_attribution.png)
+
+[Vector PDF](results/plots/adversaries_and_attribution.pdf)

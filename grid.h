@@ -27,6 +27,24 @@ template <class Cells> struct UniformGrid {
             }
     }
 
+    // Visit points in the (2r+1)x(2r+1) block with cell-visit & entry diagnostics.
+    template <class F, class VisitMap>
+    void nearDiag(const Point& p, int r, VisitMap& visits, long long& lookups,
+                  long long& occupiedHits, long long& scanned, F f) const {
+        long long a = cx(p.x), b = cx(p.y);
+        for (long long i = a - r; i <= a + r; ++i)
+            for (long long j = b - r; j <= b + r; ++j) {
+                ++lookups;
+                long long id = key(i, j);
+                auto it = cells.find(id);
+                if (it == cells.end()) continue;
+                ++occupiedHits;
+                ++visits[id];
+                scanned += (long long)it->second.size();
+                for (int k : it->second) f(k);
+            }
+    }
+
     // Visit uncovered points in the (2r+1)x(2r+1) block, compacting covered
     // entries out in-place while preserving exact original insertion order.
     template <class F>

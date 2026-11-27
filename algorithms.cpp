@@ -323,85 +323,274 @@ Result shiftSweepR(const vector<Point>& pts, double d, double delta, bool maxCov
     return res;
 }
 
-Result sweepCentroidR(const vector<Point>& pts, double d, double gather) {
+template <class GridType>
+static Result shiftSweepGridLWith(const vector<Point>& pts, double d, double delta,
+                                  double offsetRatio, DiagStats* diag) {
+    if (delta < 0) throw invalid_argument("delta must be nonnegative");
+    Result res;
+    int n = (int)pts.size(), left = n;
+    if (n == 0) return res;
+    auto t0 = SweepClock::now();
+    vector<int> order = byX(pts);
+    auto t1 = SweepClock::now();
+    GridType grid(pts, d);
+    auto t2 = SweepClock::now();
+    if (diag) {
+        diag->sortMs += chrono::duration<double, milli>(t1 - t0).count();
+        diag->gridBuildMs += chrono::duration<double, milli>(t2 - t1).count();
+    }
+    res.setupMs = chrono::duration<double, milli>(t2 - t0).count();
+    vector<char> covered(n, 0);
+    auto less = [&](int a, int b) {
+        return tie(pts[a].x, pts[a].y, a) < tie(pts[b].x, pts[b].y, b);
+    };
+    int rings = max(1, (int)ceil(delta / d));
+    unordered_map<long long, int> visits;
+    size_t first = 0;
+    while (left > 0) {
+        while (covered[order[first]]) ++first;
+        int p = order[first];
+        int center = -1;
+        Point q = {pts[p].x + offsetRatio * d, pts[p].y};
+        auto te0 = SweepClock::now();
+        if (diag) {
+            grid.nearDiag(q, rings, visits, diag->cellLookups, diag->occupiedHits, diag->entriesScanned, [&](int i) {
+                if (covered[i]) { ++diag->coveredSkipped; return; }
+                ++res.dists;
+                if (dist2(pts[i], q) <= delta * delta && (center < 0 || less(i, center))) center = i;
+            });
+        } else {
+            grid.nearUncovered(q, rings, covered, [&](int i) {
+                ++res.dists;
+                if (dist2(pts[i], q) <= delta * delta && (center < 0 || less(i, center))) center = i;
+            });
+        }
+        if (center < 0) center = p;
+        auto te1 = SweepClock::now();
+        res.centers.push_back(center);
+        if (diag) {
+            grid.nearDiag(pts[center], 1, visits, diag->cellLookups, diag->occupiedHits, diag->entriesScanned, [&](int j) {
+                if (covered[j]) { ++diag->coveredSkipped; return; }
+                ++res.dists;
+                if (dist2(pts[center], pts[j]) <= d * d) { covered[j] = 1; --left; }
+            });
+            auto te2 = SweepClock::now();
+            diag->enumMs += chrono::duration<double, milli>(te1 - te0).count();
+            diag->markMs += chrono::duration<double, milli>(te2 - te1).count();
+        } else {
+            grid.coverNear(pts[center], 1, covered, [&](int j) {
+                ++res.dists;
+                if (dist2(pts[center], pts[j]) <= d * d) { --left; return true; }
+                return false;
+            });
+        }
+    }
+    if (diag && !visits.empty()) {
+        long long sum = 0, mx = 0;
+        for (auto& [k, v] : visits) { sum += v; mx = max<long long>(mx, v); }
+        diag->maxCellVisits = mx;
+        diag->meanCellVisits = (double)sum / (double)grid.cells.size();
+    }
+    return res;
+}
+
+Result shiftSweepGridLR(const vector<Point>& pts, double d, double delta, double offsetRatio,
+                        WGrid backend, DiagStats* diag) {
+    if (backend == WGrid::Hash) return shiftSweepGridLWith<Grid>(pts, d, delta, offsetRatio, diag);
+    return shiftSweepGridLWith<TreeGrid>(pts, d, delta, offsetRatio, diag);
+}
+
+Result sweepCentroidR(const vector<Point>& pts, double d, double gather, DiagStats* diag) {
     Result res;
     int n = pts.size(), left = n;
+    auto t0 = SweepClock::now();
     vector<int> order = byX(pts);
+    auto t1 = SweepClock::now();
+    if (diag) diag->sortMs += chrono::duration<double, milli>(t1 - t0).count();
+    res.setupMs = chrono::duration<double, milli>(t1 - t0).count();
     vector<char> covered(n, 0);
     size_t first = 0;
     while (left > 0) {
         while (covered[order[first]]) ++first;
         int p = order[first];
+        auto te0 = SweepClock::now();
         // Uncovered points all have x >= p.x, so scanning forward suffices.
         double sx = 0, sy = 0;
         int m = 0;
         for (size_t k = first; k < order.size() && pts[order[k]].x <= pts[p].x + gather * d; ++k) {
             int i = order[k];
-            if (covered[i]) continue;
+            if (diag) ++diag->entriesScanned;
+            if (covered[i]) { if (diag) ++diag->coveredSkipped; continue; }
             ++res.dists;
             if (dist2(pts[i], pts[p]) <= gather * gather * d * d) { sx += pts[i].x; sy += pts[i].y; ++m; }
         }
         Point mu = {sx / m, sy / m};
         int center = p;
+        ++res.dists;
         double bestD = dist2(pts[p], mu);
         for (size_t k = first; k < order.size() && pts[order[k]].x <= pts[p].x + d; ++k) {
             int i = order[k];
-            if (covered[i]) continue;
+            if (diag) ++diag->entriesScanned;
+            if (covered[i]) { if (diag) ++diag->coveredSkipped; continue; }
             ++res.dists;
             if (dist2(pts[i], pts[p]) > d * d) continue;
+            ++res.dists;
             double e = dist2(pts[i], mu);
             if (e < bestD || (e == bestD && i < center)) { bestD = e; center = i; }
         }
+        auto te1 = SweepClock::now();
         res.centers.push_back(center);
-        inStrip(pts, order, covered, center, d, res.dists, [&](int j) { covered[j] = 1; --left; });
+        if (diag) {
+            auto it = lower_bound(order.begin(), order.end(), pts[center].x - d,
+                                  [&](int i, double x) { return pts[i].x < x; });
+            for (; it != order.end() && pts[*it].x <= pts[center].x + d; ++it) {
+                ++diag->entriesScanned;
+                if (covered[*it]) { ++diag->coveredSkipped; continue; }
+                ++res.dists;
+                if (dist2(pts[*it], pts[center]) <= d * d) { covered[*it] = 1; --left; }
+            }
+            auto te2 = SweepClock::now();
+            diag->enumMs += chrono::duration<double, milli>(te1 - te0).count();
+            diag->markMs += chrono::duration<double, milli>(te2 - te1).count();
+        } else {
+            inStrip(pts, order, covered, center, d, res.dists, [&](int j) { covered[j] = 1; --left; });
+        }
     }
     return res;
 }
 
-Result sweepCentroidGridR(const vector<Point>& pts, double d, double gather, SweepTrial trial) {
+template <class GridType>
+static Result sweepCentroidWithGrid(const vector<Point>& pts, double d, double gather,
+                                    SweepTrial trial, DiagStats* diag) {
     Result res;
     int n = pts.size(), left = n, rings = (int)ceil(gather);
-    auto t0 = chrono::steady_clock::now();
+    auto t0 = SweepClock::now();
     SweepWorkspace local;
     auto& work = trial.workspace ? *trial.workspace : local;
     const auto& order = sweepOrder(pts, work);
+    auto t1 = SweepClock::now();
     auto& covered = trial.reuseBuffers ? work.covered : local.covered;
     covered.assign(n, false);
-    Grid grid(pts, d);
-    res.setupMs = chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count();
+    GridType grid(pts, d);
+    auto t2 = SweepClock::now();
+    if (diag) {
+        diag->sortMs += chrono::duration<double, milli>(t1 - t0).count();
+        diag->gridBuildMs += chrono::duration<double, milli>(t2 - t1).count();
+    }
+    res.setupMs = chrono::duration<double, milli>(t2 - t0).count();
     if (trial.profile) trial.profile->setupMs += res.setupMs;
+    unordered_map<long long, int> visits;
     size_t first = 0;
     while (left > 0) {
         while (covered[order[first]]) ++first;
         int p = order[first];
         int center = p;
+        auto te0 = SweepClock::now();
         {
             SweepTimer enumeration(trial.profile ? &trial.profile->enumerationMs : nullptr);
             double sx = 0, sy = 0;
             int m = 0;
-            grid.nearUncovered(pts[p], rings, covered, [&](int i) {
-                ++res.dists;
-                if (dist2(pts[i], pts[p]) <= gather * gather * d * d) { sx += pts[i].x; sy += pts[i].y; ++m; }
-            });
+            if (diag) {
+                grid.nearDiag(pts[p], rings, visits, diag->cellLookups, diag->occupiedHits, diag->entriesScanned, [&](int i) {
+                    if (covered[i]) { ++diag->coveredSkipped; return; }
+                    ++res.dists;
+                    if (dist2(pts[i], pts[p]) <= gather * gather * d * d) { sx += pts[i].x; sy += pts[i].y; ++m; }
+                });
+            } else {
+                grid.nearUncovered(pts[p], rings, covered, [&](int i) {
+                    ++res.dists;
+                    if (dist2(pts[i], pts[p]) <= gather * gather * d * d) { sx += pts[i].x; sy += pts[i].y; ++m; }
+                });
+            }
             Point mu = {sx / m, sy / m};
+            ++res.dists;
             double bestD = dist2(pts[p], mu);
-            grid.nearUncovered(pts[p], 1, covered, [&](int i) {
-                ++res.dists;
-                if (dist2(pts[i], pts[p]) > d * d) return;
-                double e = dist2(pts[i], mu);
-                if (e < bestD || (e == bestD && i < center)) { bestD = e; center = i; }
-            });
+            if (diag) {
+                grid.nearDiag(pts[p], 1, visits, diag->cellLookups, diag->occupiedHits, diag->entriesScanned, [&](int i) {
+                    if (covered[i]) { ++diag->coveredSkipped; return; }
+                    ++res.dists;
+                    if (dist2(pts[i], pts[p]) > d * d) return;
+                    ++res.dists;
+                    double e = dist2(pts[i], mu);
+                    if (e < bestD || (e == bestD && i < center)) { bestD = e; center = i; }
+                });
+            } else {
+                grid.nearUncovered(pts[p], 1, covered, [&](int i) {
+                    ++res.dists;
+                    if (dist2(pts[i], pts[p]) > d * d) return;
+                    ++res.dists;
+                    double e = dist2(pts[i], mu);
+                    if (e < bestD || (e == bestD && i < center)) { bestD = e; center = i; }
+                });
+            }
         }
+        auto te1 = SweepClock::now();
         res.centers.push_back(center);
         if (trial.budget && (int)res.centers.size() > trial.budget) break;
         SweepTimer marking(trial.profile ? &trial.profile->markingMs : nullptr);
-        grid.coverNear(pts[center], 1, covered, [&](int j) {
-            ++res.dists;
-            if (dist2(pts[center], pts[j]) <= d * d) { --left; return true; }
-            return false;
-        });
+        if (diag) {
+            grid.nearDiag(pts[center], 1, visits, diag->cellLookups, diag->occupiedHits, diag->entriesScanned, [&](int j) {
+                if (covered[j]) { ++diag->coveredSkipped; return; }
+                ++res.dists;
+                if (dist2(pts[center], pts[j]) <= d * d) { covered[j] = 1; --left; }
+            });
+            auto te2 = SweepClock::now();
+            diag->enumMs += chrono::duration<double, milli>(te1 - te0).count();
+            diag->markMs += chrono::duration<double, milli>(te2 - te1).count();
+        } else {
+            grid.coverNear(pts[center], 1, covered, [&](int j) {
+                ++res.dists;
+                if (dist2(pts[center], pts[j]) <= d * d) { --left; return true; }
+                return false;
+            });
+        }
+    }
+    if (diag && !visits.empty()) {
+        long long sum = 0, mx = 0;
+        for (auto& [k, v] : visits) { sum += v; mx = max<long long>(mx, v); }
+        diag->maxCellVisits = mx;
+        diag->meanCellVisits = (double)sum / (double)grid.cells.size();
     }
     return res;
+}
+
+Result sweepCentroidGridR(const vector<Point>& pts, double d, double gather,
+                          SweepTrial trial, WGrid backend, DiagStats* diag) {
+    if (backend == WGrid::Hash) return sweepCentroidWithGrid<Grid>(pts, d, gather, trial, diag);
+    return sweepCentroidWithGrid<TreeGrid>(pts, d, gather, trial, diag);
+}
+
+// Frozen O(1) backend selector: sample 256 strided points, estimate mean vertical
+// span (in multiples of d) inside each gather*d x-strip. Thin horizontal inputs
+// stack few centers per strip, so skipping hash-grid build wins; vertically thick
+// inputs rescan strips many times, so the hash grid wins. Output is bit-for-bit identical.
+Result sweepCentroidAutoR(const vector<Point>& pts, double d, double gather, bool* choseGrid) {
+    int n = (int)pts.size();
+    if (n <= 512) {
+        if (choseGrid) *choseGrid = false;
+        return sweepCentroidR(pts, d, gather);
+    }
+    int S = min(n, 256);
+    vector<Point> sample;
+    sample.reserve(S);
+    for (int i = 0; i < S; ++i) sample.push_back(pts[(long long)i * n / S]);
+    sort(sample.begin(), sample.end(), [](const Point& a, const Point& b) { return a.x < b.x; });
+    double halfW = gather * d;
+    double sumYBlocks = 0.0;
+    int lo = 0, hi = 0;
+    for (int i = 0; i < S; ++i) {
+        while (lo < S && sample[lo].x < sample[i].x - halfW) ++lo;
+        while (hi < S && sample[hi].x <= sample[i].x + halfW) ++hi;
+        double yMin = sample[i].y, yMax = sample[i].y;
+        for (int j = lo; j < hi; ++j) {
+            yMin = min(yMin, sample[j].y);
+            yMax = max(yMax, sample[j].y);
+        }
+        sumYBlocks += (yMax - yMin) / d;
+    }
+    bool useGrid = (sumYBlocks / S) > 2.5;
+    if (choseGrid) *choseGrid = useGrid;
+    return useGrid ? sweepCentroidGridR(pts, d, gather) : sweepCentroidR(pts, d, gather);
 }
 
 // ----------------------------------------------------------------- CLUSTERFUCKS-W
@@ -444,7 +633,8 @@ void prepareCLUSTERFUCKS_W(int K) {
 }
 
 template <class GridType>
-static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K, double lambda, SweepTrial trial) {
+static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K, double lambda,
+                                    SweepTrial trial, DiagStats* diag) {
     if (!isfinite(d) || d <= 0 || !isfinite(lambda) || lambda < 0)
         throw invalid_argument("d must be positive and lambda nonnegative and finite");
     const auto& targets = clusterfucksWTargets(K);
@@ -453,16 +643,22 @@ static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K
     if (n == 0) return res;
     double d2 = d * d;
 
-    auto t0 = chrono::steady_clock::now();
+    auto t0 = SweepClock::now();
+    SweepWorkspace local;
+    auto& work = trial.workspace ? *trial.workspace : local;
+    const auto& order = sweepOrder(points, work);
+    auto t1 = SweepClock::now();
     GridType grid(points, d);
+    auto t2 = SweepClock::now();
     auto less = [&](int i, int j) {
         return tie(points[i].x, points[i].y, i) <
                tie(points[j].x, points[j].y, j);
     };
-    SweepWorkspace local;
-    auto& work = trial.workspace ? *trial.workspace : local;
-    const auto& order = sweepOrder(points, work);
-    res.setupMs = chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count();
+    if (diag) {
+        diag->sortMs += chrono::duration<double, milli>(t1 - t0).count();
+        diag->gridBuildMs += chrono::duration<double, milli>(t2 - t1).count();
+    }
+    res.setupMs = chrono::duration<double, milli>(t2 - t0).count();
 
     auto& buffers = trial.reuseBuffers ? work : local;
     auto& covered = buffers.covered;
@@ -478,12 +674,14 @@ static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K
     bestDist.resize(targets.size());
     if (trial.profile)
         trial.profile->setupMs += chrono::duration<double, milli>(SweepClock::now() - t0).count();
+    unordered_map<long long, int> visits;
     int remaining = n, first = 0;
 
     while (remaining > 0) {
         while (covered[order[first]]) ++first;
         int p = order[first];
         int center = p;
+        auto te0 = SweepClock::now();
         {
             SweepTimer enumeration(trial.profile ? &trial.profile->enumerationMs : nullptr);
             nearby.clear();
@@ -492,9 +690,8 @@ static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K
             fill(reps.begin(), reps.end(), p);
             fill(bestDist.begin(), bestDist.end(), 1e300);
 
-            // Gather the 2d neighborhood once from the 5x5 grid cells around p.
-            grid.near(points[p], 2, [&](int i) {
-                if (covered[i]) return;
+            auto visitPt = [&](int i) {
+                if (covered[i]) { if (diag) ++diag->coveredSkipped; return; }
                 double dx = (points[i].x - points[p].x) / d;
                 double dy = (points[i].y - points[p].y) / d;
                 double r2 = dx * dx + dy * dy;
@@ -516,7 +713,10 @@ static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K
                         reps[k] = i;
                     }
                 }
-            });
+            };
+            // Gather the 2d neighborhood once from the 5x5 grid cells around p.
+            if (diag) grid.nearDiag(points[p], 2, visits, diag->cellLookups, diag->occupiedHits, diag->entriesScanned, visitPt);
+            else grid.near(points[p], 2, visitPt);
 
             for (int i : reps) {
                 if (!seen[i]) {
@@ -526,6 +726,7 @@ static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K
             }
             for (int i : candidates) seen[i] = false;
         }
+        auto te1 = SweepClock::now();
         {
             SweepTimer scoring(trial.profile ? &trial.profile->scoringMs : nullptr);
             double bestScore = -1;
@@ -543,6 +744,7 @@ static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K
                 }
             }
         }
+        auto te2 = SweepClock::now();
         res.centers.push_back(center);
         if (trial.budget && (int)res.centers.size() > trial.budget) break;
         SweepTimer marking(trial.profile ? &trial.profile->markingMs : nullptr);
@@ -553,23 +755,38 @@ static Result clusterfucksWWithGrid(const vector<Point>& points, double d, int K
                 --remaining;
             }
         }
+        if (diag) {
+            auto te3 = SweepClock::now();
+            diag->enumMs += chrono::duration<double, milli>(te1 - te0).count();
+            diag->scoreMs += chrono::duration<double, milli>(te2 - te1).count();
+            diag->markMs += chrono::duration<double, milli>(te3 - te2).count();
+        }
+    }
+    if (diag && !visits.empty()) {
+        long long sum = 0, mx = 0;
+        for (auto& [k, v] : visits) { sum += v; mx = max<long long>(mx, v); }
+        diag->maxCellVisits = mx;
+        diag->meanCellVisits = (double)sum / (double)grid.cells.size();
     }
     return res;
 }
 
-Result clusterfucksWR(const vector<Point>& points, double d, int K, double lambda, WGrid backend, SweepTrial trial) {
-    if (backend == WGrid::Hash) return clusterfucksWWithGrid<Grid>(points, d, K, lambda, trial);
-    return clusterfucksWWithGrid<TreeGrid>(points, d, K, lambda, trial);
+Result clusterfucksWR(const vector<Point>& points, double d, int K, double lambda,
+                      WGrid backend, SweepTrial trial, DiagStats* diag) {
+    if (backend == WGrid::Hash) return clusterfucksWWithGrid<Grid>(points, d, K, lambda, trial, diag);
+    return clusterfucksWWithGrid<TreeGrid>(points, d, K, lambda, trial, diag);
 }
 
-Result farthestFirstGridR(const vector<Point>& pts, double d) {
+Result farthestFirstGridR(const vector<Point>& pts, double d, DiagStats* diag) {
     // A new center c can only lower mind[i] for points closer to c than the
     // current covering radius r, so only cells within r of c are visited.
     // A lazy max-heap on (mind, -index) gives the farthest point.
     Result res;
     int n = pts.size();
     if (n == 0) return res;
+    auto t0 = SweepClock::now();
     Grid grid(pts, d);
+    if (diag) diag->gridBuildMs += chrono::duration<double, milli>(SweepClock::now() - t0).count();
     vector<double> mind(n, numeric_limits<double>::infinity());
     priority_queue<pair<double, int>> heap;
     int c = 0;
@@ -578,12 +795,20 @@ Result farthestFirstGridR(const vector<Point>& pts, double d) {
         res.centers.push_back(c);
         auto update = [&](int i) {
             ++res.dists;
+            if (diag) { ++diag->pointDists; ++diag->entriesScanned; }
             double e = dist2(pts[i], pts[c]);
-            if (e < mind[i]) { mind[i] = e; heap.push({e, -i}); }
+            if (e < mind[i]) {
+                mind[i] = e;
+                heap.push({e, -i});
+                if (diag) ++diag->heapPushes;
+            }
         };
         if (std::isinf(r)) for (int i = 0; i < n; ++i) update(i);
         else grid.near(pts[c], (int)ceil(sqrt(r) / d), update);
-        while (heap.top().first != mind[-heap.top().second]) heap.pop();   // drop stale entries
+        while (heap.top().first != mind[-heap.top().second]) {
+            heap.pop();
+            if (diag) ++diag->heapPops;
+        }
         r = heap.top().first;
         if (r <= d * d) break;
         c = -heap.top().second;
@@ -591,45 +816,59 @@ Result farthestFirstGridR(const vector<Point>& pts, double d) {
     return res;
 }
 
-static Result hopper(const vector<Point>& pts, double d, int budget) {
+static Result hopper(const vector<Point>& pts, double d, int budget, DiagStats* diag = nullptr, int startIdx = 0) {
     // Hopper (DeMeo & Berger 2020): exact Gonzalez with both triangle-inequality
     // pruning rules over Voronoi cells (same centers as farthestFirstR).
     Result res;
     int n = (int)pts.size();
     if (n == 0) return res;
+    startIdx = max(0, min(n - 1, startIdx));
     const double slack = 1.0 - 1e-12;
     vector<double> mind(n);
     vector<vector<int>> cell(1);
     priority_queue<pair<double, int>> heap;
-    res.centers.push_back(0);
+    res.centers.push_back(startIdx);
     cell[0].reserve(n);
     for (int i = 0; i < n; ++i) {
         ++res.dists;
-        mind[i] = dist2(pts[i], pts[0]);
+        if (diag) ++diag->pointDists;
+        mind[i] = dist2(pts[i], pts[startIdx]);
         cell[0].push_back(i);
         heap.push({mind[i], -i});
+        if (diag) ++diag->heapPushes;
     }
     vector<char> chosen(budget ? n : 0, false);
-    if (budget) chosen[0] = true;
+    if (budget) chosen[startIdx] = true;
     while (!budget || (int)res.centers.size() < budget) {
         while (!heap.empty() && (heap.top().first != mind[-heap.top().second] ||
-                                 (budget && chosen[-heap.top().second])))
+                                 (budget && chosen[-heap.top().second]))) {
             heap.pop();
+            if (diag) ++diag->heapPops;
+        }
         double r = heap.top().first;
         if (!budget && r <= d * d) break;
         int c = -heap.top().second;
         vector<int> mine;
         for (size_t s = 0; s < cell.size(); ++s) {
             ++res.dists;
+            if (diag) ++diag->centerChecks;
             double D = dist2(pts[res.centers[s]], pts[c]);
             if (D * slack > 4.0 * r) continue;          // rule 2: d(s, c) >= 2r -> cell(s) unchanged
             size_t keep = 0;
             for (int i : cell[s]) {
+                if (diag) ++diag->entriesScanned;
                 bool moved = false;
                 if (4.0 * mind[i] >= D * slack) {       // rule 1: needs d(i, s) >= d(s, c) / 2
                     ++res.dists;
+                    if (diag) ++diag->pointDists;
                     double e = dist2(pts[i], pts[c]);
-                    if (e < mind[i]) { mind[i] = e; heap.push({e, -i}); mine.push_back(i); moved = true; }
+                    if (e < mind[i]) {
+                        mind[i] = e;
+                        heap.push({e, -i});
+                        mine.push_back(i);
+                        moved = true;
+                        if (diag) { ++diag->heapPushes; ++diag->cellMoves; }
+                    }
                 }
                 if (!moved) cell[s][keep++] = i;
             }
@@ -700,14 +939,128 @@ static Result treehopper(const vector<Point>& pts, double d, int parts, mt19937&
     return res;
 }
 
-Result farthestFirstHopperR(const vector<Point>& pts, double d) {
-    return hopper(pts, d, 0);
+Result farthestFirstHopperR(const vector<Point>& pts, double d, DiagStats* diag, int startIdx) {
+    return hopper(pts, d, 0, diag, startIdx);
 }
 
-Result hopperK(const vector<Point>& pts, int k) {
+Result hopperK(const vector<Point>& pts, int k, int startIdx) {
     if (k < 1 || k > (int)pts.size())
         throw invalid_argument("Hopper budget must be between 1 and n");
-    return hopper(pts, 0, k);
+    return hopper(pts, 0, k, nullptr, startIdx);
+}
+
+vector<int> localSearch2to1(const vector<Point>& pts, vector<int> centers, double d, int* swapsOut) {
+    int n = (int)pts.size();
+    int m = (int)centers.size();
+    if (swapsOut) *swapsOut = 0;
+    if (n == 0 || m <= 1) return centers;
+    const double d2 = d * d;
+    Grid grid(pts, d);
+
+    // Track per-point coverage count and up to 2 covering center slots (xor trick for count == 1).
+    vector<int> covCount(n, 0);
+    vector<vector<int>> covList(n);
+    vector<char> alive(m, 1);
+    auto addCenter = [&](int slot, int ptIdx) {
+        grid.near(pts[ptIdx], 1, [&](int i) {
+            if (dist2(pts[i], pts[ptIdx]) <= d2) {
+                ++covCount[i];
+                covList[i].push_back(slot);
+            }
+        });
+    };
+    auto removeCenter = [&](int slot, int ptIdx) {
+        grid.near(pts[ptIdx], 1, [&](int i) {
+            if (dist2(pts[i], pts[ptIdx]) <= d2) {
+                auto& v = covList[i];
+                for (size_t t = 0; t < v.size(); ++t) {
+                    if (v[t] == slot) { v[t] = v.back(); v.pop_back(); --covCount[i]; break; }
+                }
+            }
+        });
+    };
+    for (int s = 0; s < m; ++s) addCenter(s, centers[s]);
+
+    vector<int> need, cands;
+    vector<char> inNeed(n, 0);
+    int swaps = 0;
+    bool improved = true;
+    while (improved) {
+        improved = false;
+        // Index alive centers in a grid of side 2d so candidate pairs within 4d (actually 2d) are local.
+        vector<Point> cPts;
+        vector<int> cSlots;
+        for (int s = 0; s < (int)centers.size(); ++s)
+            if (alive[s]) { cPts.push_back(pts[centers[s]]); cSlots.push_back(s); }
+        Grid cgrid(cPts, 2.0 * d);
+        for (size_t idxA = 0; idxA < cSlots.size(); ++idxA) {
+            int sa = cSlots[idxA];
+            if (!alive[sa]) continue;
+            bool swappedA = false;
+            cgrid.near(cPts[idxA], 1, [&](int idxB) {
+                if (swappedA || idxB <= (int)idxA) return;
+                int sb = cSlots[idxB];
+                if (!alive[sb]) return;
+                if (dist2(pts[centers[sa]], pts[centers[sb]]) > 4.0 * d2) return;
+                // Collect points that become uncovered if both sa and sb are removed.
+                need.clear();
+                auto collectFrom = [&](int s) {
+                    grid.near(pts[centers[s]], 1, [&](int i) {
+                        if (inNeed[i] || covCount[i] > 2) return;
+                        if (dist2(pts[i], pts[centers[s]]) > d2) return;
+                        bool onlyAB = true;
+                        for (int cs : covList[i]) if (cs != sa && cs != sb) { onlyAB = false; break; }
+                        if (onlyAB) { inNeed[i] = 1; need.push_back(i); }
+                    });
+                };
+                collectFrom(sa);
+                collectFrom(sb);
+                for (int i : need) inNeed[i] = 0;
+                if (need.empty()) {
+                    // One center was completely redundant! Drop sb.
+                    removeCenter(sb, centers[sb]);
+                    alive[sb] = 0;
+                    ++swaps;
+                    improved = true;
+                    swappedA = true;
+                    return;
+                }
+                // Check bounding box of `need` first (fast reject if diameter > 2d).
+                double x0 = pts[need[0]].x, x1 = x0, y0 = pts[need[0]].y, y1 = y0;
+                for (int i : need) {
+                    x0 = min(x0, pts[i].x); x1 = max(x1, pts[i].x);
+                    y0 = min(y0, pts[i].y); y1 = max(y1, pts[i].y);
+                }
+                if ((x1 - x0) > 2.0 * d + 1e-12 || (y1 - y0) > 2.0 * d + 1e-12) return;
+                // Candidate replacement u must lie within d of need[0] (and of the extreme points).
+                int anchor = need[0];
+                int rep = -1;
+                grid.near(pts[anchor], 1, [&](int u) {
+                    if (rep >= 0) return;
+                    if (dist2(pts[u], pts[anchor]) > d2) return;
+                    for (int i : need) if (dist2(pts[u], pts[i]) > d2) return;
+                    rep = u;
+                });
+                if (rep >= 0) {
+                    removeCenter(sa, centers[sa]);
+                    removeCenter(sb, centers[sb]);
+                    alive[sa] = 0;
+                    alive[sb] = 0;
+                    int newSlot = (int)centers.size();
+                    centers.push_back(rep);
+                    alive.push_back(1);
+                    addCenter(newSlot, rep);
+                    ++swaps;
+                    improved = true;
+                    swappedA = true;
+                }
+            });
+        }
+    }
+    vector<int> out;
+    for (size_t s = 0; s < centers.size(); ++s) if (alive[s]) out.push_back(centers[s]);
+    if (swapsOut) *swapsOut = swaps;
+    return out;
 }
 
 Result treehopperR(const vector<Point>& pts, double d, int parts, mt19937& rng) {
