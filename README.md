@@ -1,9 +1,14 @@
 # K-center experiments
 
 Greedy covering at a fixed radius `d`: repeatedly pick an uncovered point as a
-center and cover everything within `d`. Every method selects centers more than
-`d` apart and therefore uses at most `OPT(d/2)` centers (except `maxcov-any`,
-which allows already-covered centers).
+center and cover everything within `d`. Every single-pass covering method selects
+centers more than `d` apart and therefore uses at most `OPT(d/2)` centers (except
+`maxcov-any`, which allows already-covered centers). The optional `localSearch2to1`
+post-pass preserves a valid `d`-cover and monotonically reduces cardinality (keeping
+any count bound inherited from a separated starting cover), uses deterministic
+first-fit traversal for a fixed input order, and may place two centers within `d`
+of each other (filtering candidate pairs by distance `<= 2d` rather than certifying
+unrestricted 2-for-1 local optimality).
 
 ## Code
 

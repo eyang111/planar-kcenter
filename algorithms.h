@@ -102,8 +102,9 @@ Result clusterfucksAMR(const std::vector<Point>& pts, double d, double c = 2.0,
 Result sweepCentroidR(const std::vector<Point>& pts, double d, double gather = 1.5, DiagStats* diag = nullptr);
 Result sweepCentroidGridR(const std::vector<Point>& pts, double d, double gather = 1.5,
                           SweepTrial trial = {}, WGrid backend = WGrid::Hash, DiagStats* diag = nullptr);
-// Frozen backend selector: samples x-strip occupancy in O(1) to pick strip vs hash grid,
-// preserving bit-for-bit identical ordered centers.
+// Frozen backend selector: samples x-strip occupancy in O(1) to pick strip vs hash grid.
+// Both backends implement the same mathematical sweep rule (exact tie-breaks on
+// floating-point sums can depend on summation order; equality is checked on eval inputs).
 Result sweepCentroidAutoR(const std::vector<Point>& pts, double d, double gather = 1.5,
                           bool* choseGrid = nullptr);
 
@@ -115,10 +116,14 @@ Result clusterfucksWR(const std::vector<Point>& pts, double d, int K = 63,
                       double lambda = 8.0, WGrid backend = WGrid::Tree, SweepTrial trial = {},
                       DiagStats* diag = nullptr);
 
-// Practical Mustafa-Ray 2-for-1 local-search post-pass: repeatedly replaces a pair
-// of centers whose uniquely covered points all fit inside a single radius-d ball.
+// Practical 2-for-1 local-search post-pass: deterministic first-fit traversal for a
+// fixed input order that replaces pairs of centers within 2d whose uniquely covered
+// points fit inside a single radius-d ball. Always preserves a valid d-cover and
+// monotonically reduces cardinality (preserving any count bound inherited from a
+// separated starting cover), but may place centers within d of each other and does
+// not certify unrestricted 2-for-1 local optimality once separation is lost.
 std::vector<int> localSearch2to1(const std::vector<Point>& pts, std::vector<int> centers,
-                                 double d, int* swapsOut = nullptr);
+                                 double d, int* swapsOut = nullptr, long long* distsOut = nullptr);
 
 // Gonzalez with exactly k centers; also returns the radius.
 std::vector<int> farthestFirstK(const std::vector<Point>& pts, int k, double* radius);

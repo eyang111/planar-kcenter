@@ -23,6 +23,7 @@
 #include <map>
 #include <numeric>
 #include <random>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -32,6 +33,22 @@
 using namespace std;
 using Clock = chrono::steady_clock;
 static double ms(Clock::time_point t) { return chrono::duration<double, milli>(Clock::now() - t).count(); }
+
+static ofstream openOut(const string& path) {
+    ofstream f(path);
+    if (!f) throw runtime_error("cannot open output file: " + path);
+    return f;
+}
+
+static double iqrOf(vector<double> v) {
+    sort(v.begin(), v.end());
+    auto q = [&](double p) {
+        double idx = p * (double)(v.size() - 1);
+        size_t lo = (size_t)floor(idx), hi = (size_t)ceil(idx);
+        return v[lo] + (idx - (double)lo) * (v[hi] - v[lo]);
+    };
+    return q(0.75) - q(0.25);
+}
 
 static uint32_t seedFor(const string& key) {
     uint32_t h = 2166136261u;
@@ -229,10 +246,51 @@ static vector<Point> makeSuiteShape(const string& shape, int n, int seed) {
     throw runtime_error("unknown suite shape: " + shape);
 }
 
+// ----------------------------------------------------------------- Boundary & regression checks
+static void runSanityChecks() {
+    vector<Point> sample = {{0.0, 0.0}, {0.5, 0.0}};
+    auto expectThrow = [](auto&& fn, const string& label) {
+        bool threw = false;
+        try { fn(); } catch (const invalid_argument&) { threw = true; }
+        if (!threw) throw runtime_error("expected invalid_argument for: " + label);
+    };
+    double nanVal = numeric_limits<double>::quiet_NaN();
+    double infVal = numeric_limits<double>::infinity();
+    expectThrow([&] { Grid g(sample, 0.0); }, "Grid d=0");
+    expectThrow([&] { Grid g(sample, -0.5); }, "Grid d<0");
+    expectThrow([&] { Grid g(sample, nanVal); }, "Grid d=NaN");
+    expectThrow([&] { shiftSweepGridLR(sample, 0.0, 0.5); }, "shiftSweepGridLR d=0");
+    expectThrow([&] { shiftSweepGridLR(sample, 0.5, -0.1); }, "shiftSweepGridLR delta<0");
+    expectThrow([&] { sweepCentroidGridR(sample, 0.0); }, "sweepCentroidGridR d=0");
+    expectThrow([&] { sweepCentroidGridR(sample, 0.5, 0.5); }, "sweepCentroidGridR gather<1");
+    expectThrow([&] { sweepCentroidGridR(sample, 0.5, infVal); }, "sweepCentroidGridR gather=inf");
+    expectThrow([&] { sweepCentroidAutoR(sample, 0.0); }, "sweepCentroidAutoR d=0");
+    expectThrow([&] { localSearch2to1(sample, {0}, 0.0); }, "localSearch2to1 d=0");
+    expectThrow([&] { farthestFirstGridR(sample, -1.0); }, "farthestFirstGridR d<0");
+
+    // Empty inputs return 0 centers cleanly.
+    vector<Point> empty;
+    if (!sweepCentroidGridR(empty, 0.1).centers.empty() ||
+        !shiftSweepGridLR(empty, 0.1, 0.05).centers.empty() ||
+        !sweepCentroidAutoR(empty, 0.1).centers.empty() ||
+        !localSearch2to1(empty, {}, 0.1).empty())
+        throw runtime_error("empty input sanity check failed");
+
+    // Floating-point tie-break regression: strip (sorted sum) and grid (cell sum)
+    // can break exact floating-point ties differently, while both produce valid 1-covers.
+    vector<Point> tiePts = {{0.3, 0.0}, {0.1, 0.0}, {0.3, 0.0}, {0.1, 0.0}};
+    auto rStrip = sweepCentroidR(tiePts, 1.0);
+    auto rGrid = sweepCentroidGridR(tiePts, 1.0);
+    if (rStrip.centers.size() != 1 || rGrid.centers.size() != 1 ||
+        !verifyCover(tiePts, rStrip.centers, 1.0, true) ||
+        !verifyCover(tiePts, rGrid.centers, 1.0, true))
+        throw runtime_error("tie-break regression failed");
+}
+
 // ----------------------------------------------------------------- Experiment A
 static void runKershnerAndPacking() {
     cout << "[A] Kershner constant & Theorem 2 packing visits..." << endl;
-    ofstream f("results/paper/kershner_packing.csv");
+    ofstream f = openOut("results/paper/kershner_packing.csv");
     f << setprecision(8)
       << "n,d,seed,algorithm,centers,kd2,dists_per_pt,max_cell_visits,mean_cell_visits,median_ms\n";
 
@@ -243,7 +301,7 @@ static void runKershnerAndPacking() {
             mt19937 drng(seedFor("kershner:" + to_string(n) + ":" + to_string(seed)));
             auto pts = generateUniform(n, drng);
             for (double d : {0.06, 0.03, 0.015}) {
-                auto logAlg = [&](const string& alg, bool checkSep, auto&& runClean, auto&& runDiag) {
+                auto logAlg = [&](const string& alg, bool checkSep, bool hasVisits, auto&& runClean, auto&& runDiag) {
                     DiagStats ds;
                     Result ref = runDiag(&ds);
                     if (!verifyCover(pts, ref.centers, d, checkSep))
@@ -256,29 +314,32 @@ static void runKershnerAndPacking() {
                     }
                     double k = (double)ref.centers.size();
                     f << n << ',' << d << ',' << seed << ',' << alg << ',' << ref.centers.size() << ','
-                      << (k * d * d) << ',' << (double)ref.dists / n << ','
-                      << ds.maxCellVisits << ',' << ds.meanCellVisits << ',' << medianOf(times) << '\n';
+                      << (k * d * d) << ',' << (double)ref.dists / n << ',';
+                    if (hasVisits) f << ds.maxCellVisits << ',' << ds.meanCellVisits;
+                    else f << ',';
+                    f << ',' << medianOf(times) << '\n';
                 };
 
-                logAlg("random", true,
+                logAlg("random", true, false,
                        [&] { mt19937 r(seedFor("kr:" + to_string(n) + ":" + to_string(seed))); return randomGreedyR(pts, d, r); },
                        [&](DiagStats*) { mt19937 r(seedFor("kr:" + to_string(n) + ":" + to_string(seed))); return randomGreedyR(pts, d, r); });
-                logAlg("hopper", true,
+                logAlg("hopper", true, false,
                        [&] { return farthestFirstHopperR(pts, d); },
                        [&](DiagStats* ds) { return farthestFirstHopperR(pts, d, ds); });
                 if ((double)n * n * d * d <= 1.2e8) {
-                    logAlg("maxcov", true,
+                    logAlg("maxcov", true, false,
                            [&] { return gridMaxCoverageR(pts, d, false); },
                            [&](DiagStats*) { return gridMaxCoverageR(pts, d, false); });
                 }
-                logAlg("CLUSTERFUCKS-L", true,
-                       [&] { return shiftSweepR(pts, d, 0.5 * d, false, false, 1.0); },
+                // Time and count CLUSTERFUCKS-L on the same grid-backed implementation.
+                logAlg("CLUSTERFUCKS-L", true, true,
+                       [&] { return shiftSweepGridLR(pts, d, 0.5 * d, 1.0, WGrid::Hash); },
                        [&](DiagStats* ds) { return shiftSweepGridLR(pts, d, 0.5 * d, 1.0, WGrid::Hash, ds); });
                 Result cHashRef;
-                logAlg("centroid", true,
+                logAlg("centroid", true, true,
                        [&] { return sweepCentroidGridR(pts, d); },
                        [&](DiagStats* ds) { cHashRef = sweepCentroidGridR(pts, d, 1.5, {}, WGrid::Hash, ds); return cHashRef; });
-                logAlg("centroid-tree", true,
+                logAlg("centroid-tree", true, true,
                        [&] { return sweepCentroidGridR(pts, d, 1.5, {}, WGrid::Tree); },
                        [&](DiagStats* ds) {
                            auto r = sweepCentroidGridR(pts, d, 1.5, {}, WGrid::Tree, ds);
@@ -286,10 +347,10 @@ static void runKershnerAndPacking() {
                            return r;
                        });
                 Result wHashRef;
-                logAlg("CLUSTERFUCKS-W", true,
+                logAlg("CLUSTERFUCKS-W", true, true,
                        [&] { return clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash); },
                        [&](DiagStats* ds) { wHashRef = clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash, {}, ds); return wHashRef; });
-                logAlg("CLUSTERFUCKS-W-tree", true,
+                logAlg("CLUSTERFUCKS-W-tree", true, true,
                        [&] { return clusterfucksWR(pts, d, 63, 8.0, WGrid::Tree); },
                        [&](DiagStats* ds) {
                            auto r = clusterfucksWR(pts, d, 63, 8.0, WGrid::Tree, {}, ds);
@@ -297,12 +358,36 @@ static void runKershnerAndPacking() {
                            return r;
                        });
                 if (n <= 30000) {
-                    logAlg("centroid+LS", false,
-                           [&] { Result r = sweepCentroidGridR(pts, d); r.centers = localSearch2to1(pts, std::move(r.centers), d); return r; },
-                           [&](DiagStats*) { Result r = sweepCentroidGridR(pts, d); r.centers = localSearch2to1(pts, std::move(r.centers), d); return r; });
-                    logAlg("CLUSTERFUCKS-W+LS", false,
-                           [&] { Result r = clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash); r.centers = localSearch2to1(pts, std::move(r.centers), d); return r; },
-                           [&](DiagStats*) { Result r = clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash); r.centers = localSearch2to1(pts, std::move(r.centers), d); return r; });
+                    logAlg("centroid+LS", false, false,
+                           [&] {
+                               Result r = sweepCentroidGridR(pts, d);
+                               long long lsd = 0;
+                               r.centers = localSearch2to1(pts, std::move(r.centers), d, nullptr, &lsd);
+                               r.dists += lsd;
+                               return r;
+                           },
+                           [&](DiagStats*) {
+                               Result r = sweepCentroidGridR(pts, d);
+                               long long lsd = 0;
+                               r.centers = localSearch2to1(pts, std::move(r.centers), d, nullptr, &lsd);
+                               r.dists += lsd;
+                               return r;
+                           });
+                    logAlg("CLUSTERFUCKS-W+LS", false, false,
+                           [&] {
+                               Result r = clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash);
+                               long long lsd = 0;
+                               r.centers = localSearch2to1(pts, std::move(r.centers), d, nullptr, &lsd);
+                               r.dists += lsd;
+                               return r;
+                           },
+                           [&](DiagStats*) {
+                               Result r = clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash);
+                               long long lsd = 0;
+                               r.centers = localSearch2to1(pts, std::move(r.centers), d, nullptr, &lsd);
+                               r.dists += lsd;
+                               return r;
+                           });
                 }
             }
         }
@@ -312,11 +397,11 @@ static void runKershnerAndPacking() {
 // ----------------------------------------------------------------- Experiment B
 static void runPhaseAndHopper() {
     cout << "[B] Mutually exclusive phase breakdown & Hopper overhead..." << endl;
-    ofstream fp("results/paper/phase_breakdown.csv");
+    ofstream fp = openOut("results/paper/phase_breakdown.csv");
     fp << setprecision(8)
-       << "dataset,n,d,algorithm,centers,clean_ms,sort_ms,grid_build_ms,enum_ms,score_ms,mark_ms,"
+       << "dataset,n,d,algorithm,centers,clean_ms,phase_sum_ms,sort_ms,grid_build_ms,enum_ms,score_ms,mark_ms,"
           "dists_per_pt,entries_per_pt,skipped_per_pt,max_cell_visits,mean_cell_visits\n";
-    ofstream fh("results/paper/hopper_overhead.csv");
+    ofstream fh = openOut("results/paper/hopper_overhead.csv");
     fh << setprecision(8)
        << "dataset,n,d,algorithm,centers,clean_ms,dists_per_pt,point_dists_per_pt,center_checks_per_pt,"
           "heap_pushes_per_pt,heap_pops_per_pt,cell_moves_per_pt,entries_per_pt,grid_build_ms\n";
@@ -333,39 +418,47 @@ static void runPhaseAndHopper() {
         const vector<Point>& pts = entry.second;
         int n = (int)pts.size();
         for (double d : {0.06, 0.015}) {
-            auto logPhase = [&](const string& alg, auto&& runClean, auto&& runDiag) {
+            auto logPhase = [&](const string& alg, bool hasVisits, auto&& runClean, auto&& runDiag) {
                 DiagStats ds;
                 Result ref = runDiag(&ds);
+                if (!verifyCover(pts, ref.centers, d, true))
+                    throw runtime_error("INVALID cover in phase breakdown: " + dsName + " " + alg);
                 vector<double> times;
                 for (int r = 0; r < 5; ++r) { auto t0 = Clock::now(); runClean(); times.push_back(ms(t0)); }
+                double phaseSum = ds.sortMs + ds.gridBuildMs + ds.enumMs + ds.scoreMs + ds.markMs;
                 fp << dsName << ',' << n << ',' << d << ',' << alg << ',' << ref.centers.size() << ','
-                   << medianOf(times) << ',' << ds.sortMs << ',' << ds.gridBuildMs << ','
+                   << medianOf(times) << ',' << phaseSum << ',' << ds.sortMs << ',' << ds.gridBuildMs << ','
                    << ds.enumMs << ',' << ds.scoreMs << ',' << ds.markMs << ','
                    << (double)ref.dists / n << ',' << (double)ds.entriesScanned / n << ','
-                   << (double)ds.coveredSkipped / n << ',' << ds.maxCellVisits << ',' << ds.meanCellVisits << '\n';
+                   << (double)ds.coveredSkipped / n << ',';
+                if (hasVisits) fp << ds.maxCellVisits << ',' << ds.meanCellVisits;
+                else fp << ',';
+                fp << '\n';
             };
-            logPhase("centroid-hash",
+            logPhase("centroid-hash", true,
                      [&] { return sweepCentroidGridR(pts, d, 1.5, {}, WGrid::Hash); },
                      [&](DiagStats* ds) { return sweepCentroidGridR(pts, d, 1.5, {}, WGrid::Hash, ds); });
-            logPhase("centroid-tree",
+            logPhase("centroid-tree", true,
                      [&] { return sweepCentroidGridR(pts, d, 1.5, {}, WGrid::Tree); },
                      [&](DiagStats* ds) { return sweepCentroidGridR(pts, d, 1.5, {}, WGrid::Tree, ds); });
-            logPhase("centroid-strip",
+            logPhase("centroid-strip", false,
                      [&] { return sweepCentroidR(pts, d, 1.5); },
                      [&](DiagStats* ds) { return sweepCentroidR(pts, d, 1.5, ds); });
-            logPhase("CLUSTERFUCKS-W-hash",
+            logPhase("CLUSTERFUCKS-W-hash", true,
                      [&] { return clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash); },
                      [&](DiagStats* ds) { return clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash, {}, ds); });
-            logPhase("CLUSTERFUCKS-W-tree",
+            logPhase("CLUSTERFUCKS-W-tree", true,
                      [&] { return clusterfucksWR(pts, d, 63, 8.0, WGrid::Tree); },
                      [&](DiagStats* ds) { return clusterfucksWR(pts, d, 63, 8.0, WGrid::Tree, {}, ds); });
-            logPhase("CLUSTERFUCKS-L-grid",
+            logPhase("CLUSTERFUCKS-L-grid", true,
                      [&] { return shiftSweepGridLR(pts, d, 0.5 * d, 1.0, WGrid::Hash); },
                      [&](DiagStats* ds) { return shiftSweepGridLR(pts, d, 0.5 * d, 1.0, WGrid::Hash, ds); });
 
             auto logHop = [&](const string& alg, auto&& runClean, auto&& runDiag) {
                 DiagStats ds;
                 Result ref = runDiag(&ds);
+                if (!verifyCover(pts, ref.centers, d, true))
+                    throw runtime_error("INVALID cover in hopper overhead: " + dsName + " " + alg);
                 vector<double> times;
                 for (int r = 0; r < 5; ++r) { auto t0 = Clock::now(); runClean(); times.push_back(ms(t0)); }
                 fh << dsName << ',' << n << ',' << d << ',' << alg << ',' << ref.centers.size() << ','
@@ -396,7 +489,7 @@ static void runPhaseAndHopper() {
 // ----------------------------------------------------------------- Experiment C
 static void runCrossoverAndSelector() {
     cout << "[C] Strip-vs-grid rotation crossover, vertical adversary, & frozen selector..." << endl;
-    ofstream fc("results/paper/strip_grid_crossover.csv");
+    ofstream fc = openOut("results/paper/strip_grid_crossover.csv");
     fc << setprecision(8)
        << "angle_deg,n,d,centers,strip_ms,grid_ms,auto_ms,auto_chose_grid,"
           "strip_entries_per_pt,grid_entries_per_pt,strip_skipped_per_pt,grid_skipped_per_pt,"
@@ -408,6 +501,23 @@ static void runCrossoverAndSelector() {
     vector<Point> base(n);
     for (int i = 0; i < n; ++i) base[i] = {uniform01(rng), uniform01(rng) / 30.0};
 
+    // Counterbalanced 3-way timing: 1 shared warm-up + 9 repetitions cycling through
+    // all 3 cyclic orders (0,1,2), (1,2,0), (2,0,1) three times.
+    auto time3Balanced = [&](auto&& f0, auto&& f1, auto&& f2,
+                             vector<double>& t0v, vector<double>& t1v, vector<double>& t2v) {
+        f0(); f1(); f2();  // shared warm-up
+        const int orders[3][3] = {{0, 1, 2}, {1, 2, 0}, {2, 0, 1}};
+        for (int rep = 0; rep < 9; ++rep) {
+            for (int k = 0; k < 3; ++k) {
+                int w = orders[rep % 3][k];
+                auto ts = Clock::now();
+                if (w == 0) { f0(); t0v.push_back(ms(ts)); }
+                else if (w == 1) { f1(); t1v.push_back(ms(ts)); }
+                else { f2(); t2v.push_back(ms(ts)); }
+            }
+        }
+    };
+
     for (double deg : {0.0, 5.0, 10.0, 15.0, 20.0, 30.0, 45.0, 60.0, 75.0, 80.0, 85.0, 90.0}) {
         auto pts = rotatePts(base, deg);
         DiagStats dsStrip, dsGrid;
@@ -415,14 +525,13 @@ static void runCrossoverAndSelector() {
         auto rGrid = sweepCentroidGridR(pts, d, 1.5, {}, WGrid::Hash, &dsGrid);
         bool choseGrid = false;
         auto rAuto = sweepCentroidAutoR(pts, d, 1.5, &choseGrid);
-        if (rStrip.centers != rGrid.centers || rAuto.centers != rGrid.centers)
+        if (!verifyCover(pts, rGrid.centers, d, true) ||
+            rStrip.centers != rGrid.centers || rAuto.centers != rGrid.centers)
             throw runtime_error("Strip/Grid/Auto mismatch at angle " + to_string(deg));
         vector<double> ts, tg, ta;
-        for (int r = 0; r < 7; ++r) {
-            auto t0 = Clock::now(); sweepCentroidR(pts, d, 1.5); ts.push_back(ms(t0));
-            auto t1 = Clock::now(); sweepCentroidGridR(pts, d, 1.5); tg.push_back(ms(t1));
-            auto t2 = Clock::now(); sweepCentroidAutoR(pts, d, 1.5); ta.push_back(ms(t2));
-        }
+        time3Balanced([&] { sweepCentroidR(pts, d, 1.5); },
+                      [&] { sweepCentroidGridR(pts, d, 1.5); },
+                      [&] { sweepCentroidAutoR(pts, d, 1.5); }, ts, tg, ta);
         fc << deg << ',' << n << ',' << d << ',' << rGrid.centers.size() << ','
            << medianOf(ts) << ',' << medianOf(tg) << ',' << medianOf(ta) << ',' << (choseGrid ? 1 : 0) << ','
            << (double)dsStrip.entriesScanned / n << ',' << (double)dsGrid.entriesScanned / n << ','
@@ -431,7 +540,7 @@ static void runCrossoverAndSelector() {
     }
 
     // Vertical-line Theta(nk) runtime adversary for CLUSTERFUCKS-L & centroid
-    ofstream fv("results/paper/vertical_adversary.csv");
+    ofstream fv = openOut("results/paper/vertical_adversary.csv");
     fv << setprecision(8)
        << "n,d,centers_L,L_strip_ms,L_grid_ms,centers_C,C_strip_ms,C_grid_ms\n";
     for (int nv : {2000, 5000, 10000, 20000, 40000}) {
@@ -443,23 +552,30 @@ static void runCrossoverAndSelector() {
         auto rLg = shiftSweepGridLR(vpts, dv, 0.5 * dv, 1.0, WGrid::Hash);
         auto rCs = sweepCentroidR(vpts, dv, 1.5);
         auto rCg = sweepCentroidGridR(vpts, dv, 1.5);
-        if (rLs.centers != rLg.centers) throw runtime_error("L strip != grid on vertical adversary!");
-        if (rCs.centers != rCg.centers) throw runtime_error("C strip != grid on vertical adversary!");
+        if (!verifyCover(vpts, rLg.centers, dv, true) || rLs.centers != rLg.centers)
+            throw runtime_error("L strip != grid on vertical adversary!");
+        if (!verifyCover(vpts, rCg.centers, dv, true) || rCs.centers != rCg.centers)
+            throw runtime_error("C strip != grid on vertical adversary!");
         vector<double> tls, tlg, tcs, tcg;
-        for (int r = 0; r < 5; ++r) {
-            auto t0 = Clock::now(); shiftSweepR(vpts, dv, 0.5 * dv, false, false, 1.0); tls.push_back(ms(t0));
-            auto t1 = Clock::now(); shiftSweepGridLR(vpts, dv, 0.5 * dv, 1.0, WGrid::Hash); tlg.push_back(ms(t1));
-            auto t2 = Clock::now(); sweepCentroidR(vpts, dv, 1.5); tcs.push_back(ms(t2));
-            auto t3 = Clock::now(); sweepCentroidGridR(vpts, dv, 1.5); tcg.push_back(ms(t3));
+        for (int rep = 0; rep < 8; ++rep) {
+            for (int k = 0; k < 4; ++k) {
+                int w = (rep + k) % 4;
+                auto ts = Clock::now();
+                if (w == 0) { shiftSweepR(vpts, dv, 0.5 * dv, false, false, 1.0); tls.push_back(ms(ts)); }
+                else if (w == 1) { shiftSweepGridLR(vpts, dv, 0.5 * dv, 1.0, WGrid::Hash); tlg.push_back(ms(ts)); }
+                else if (w == 2) { sweepCentroidR(vpts, dv, 1.5); tcs.push_back(ms(ts)); }
+                else { sweepCentroidGridR(vpts, dv, 1.5); tcg.push_back(ms(ts)); }
+            }
         }
         fv << nv << ',' << dv << ',' << rLg.centers.size() << ',' << medianOf(tls) << ',' << medianOf(tlg)
            << ',' << rCg.centers.size() << ',' << medianOf(tcs) << ',' << medianOf(tcg) << '\n';
     }
 
     // Frozen selector held-out evaluation across diverse synthetic + untouched real geometries
-    ofstream fs("results/paper/selector_eval.csv");
+    ofstream fs = openOut("results/paper/selector_eval.csv");
     fs << setprecision(8)
-       << "instance,n,d,strip_ms,grid_ms,auto_ms,oracle_ms,chose_grid,oracle_is_grid,excess_pct\n";
+       << "instance,n,d,strip_centers,grid_centers,strip_ms,grid_ms,auto_ms,oracle_ms,"
+          "strip_iqr_ms,grid_iqr_ms,auto_iqr_ms,chose_grid,oracle_is_grid,excess_pct,same_count,all3_exact_match\n";
     auto makeElong = [&](int m, double aspect, double deg, int seed) {
         mt19937 r(seedFor("sel:" + to_string(m) + ":" + to_string((int)aspect) + ":" + to_string((int)deg) + ":" + to_string(seed)));
         vector<Point> p(m);
@@ -483,22 +599,32 @@ static void runCrossoverAndSelector() {
         {"d18512", loadCsv("data/d18512.csv"), 0.04},
         {"rl11849", loadCsv("data/rl11849.csv"), 0.04},
     };
-    for (auto& [name, pts, rad] : evalSets) {
+    for (const auto& entry : evalSets) {
+        const string& name = get<0>(entry);
+        const vector<Point>& pts = get<1>(entry);
+        double rad = get<2>(entry);
         bool cg = false;
-        auto ra = sweepCentroidAutoR(pts, rad, 1.5, &cg);
+        auto rs = sweepCentroidR(pts, rad, 1.5);
         auto rg = sweepCentroidGridR(pts, rad, 1.5);
-        if (ra.centers != rg.centers) throw runtime_error("selector mismatch on " + name);
+        auto ra = sweepCentroidAutoR(pts, rad, 1.5, &cg);
+        if (!verifyCover(pts, rs.centers, rad, true) || !verifyCover(pts, rg.centers, rad, true) ||
+            !verifyCover(pts, ra.centers, rad, true))
+            throw runtime_error("INVALID cover in selector_eval on " + name);
+        if (ra.centers != (cg ? rg.centers : rs.centers))
+            throw runtime_error("selector did not match chosen backend on " + name);
+        bool sameCount = (rs.centers.size() == rg.centers.size());
+        bool all3 = (rs.centers == rg.centers && ra.centers == rg.centers);
         vector<double> ts, tg, ta;
-        for (int r = 0; r < 7; ++r) {
-            auto t0 = Clock::now(); sweepCentroidR(pts, rad, 1.5); ts.push_back(ms(t0));
-            auto t1 = Clock::now(); sweepCentroidGridR(pts, rad, 1.5); tg.push_back(ms(t1));
-            auto t2 = Clock::now(); sweepCentroidAutoR(pts, rad, 1.5); ta.push_back(ms(t2));
-        }
+        time3Balanced([&] { sweepCentroidR(pts, rad, 1.5); },
+                      [&] { sweepCentroidGridR(pts, rad, 1.5); },
+                      [&] { sweepCentroidAutoR(pts, rad, 1.5); }, ts, tg, ta);
         double msS = medianOf(ts), msG = medianOf(tg), msA = medianOf(ta);
         double orc = min(msS, msG);
-        fs << name << ',' << pts.size() << ',' << rad << ',' << msS << ',' << msG << ',' << msA << ','
-           << orc << ',' << (cg ? 1 : 0) << ',' << (msG < msS ? 1 : 0) << ','
-           << 100.0 * (msA - orc) / orc << '\n';
+        fs << name << ',' << pts.size() << ',' << rad << ',' << rs.centers.size() << ',' << rg.centers.size() << ','
+           << msS << ',' << msG << ',' << msA << ',' << orc << ','
+           << iqrOf(ts) << ',' << iqrOf(tg) << ',' << iqrOf(ta) << ','
+           << (cg ? 1 : 0) << ',' << (msG < msS ? 1 : 0) << ','
+           << 100.0 * (msA - orc) / orc << ',' << (sameCount ? 1 : 0) << ',' << (all3 ? 1 : 0) << '\n';
     }
 }
 
@@ -552,12 +678,13 @@ static Result clusterfucksWOracle(const vector<Point>& pts, double d, double lam
 
 static void runAdversaries() {
     cout << "[D] Continuous decoy4 sweep, CLUSTERFUCKS-W adversary, & MIS packing check..." << endl;
-    // D1: Continuous decoy4 sweep (vary decoy lobe mass ratio rho at fixed n=9000, d=0.10)
-    // Each of 9 disjoint gadgets has 2-disk OPT: hub h=(0.50d, 0) covers anchor p=(0,0) and
-    // both wings w_pm=(0.50d, ±0.95d); a second disk covers decoy lobe D=(1.42d, 0).
-    // Trap candidate c_bad=(0.95d, 0) covers p and D, but misses both w_+ and w_- (dist=1.05d > d),
-    // forcing 3 disks instead of 2 once decoy mass rho pulls centroid's mu past 0.725d.
-    ofstream fd("results/paper/adversary_decoy.csv");
+    // D1: Continuous decoy4 sweep (vary decoy lobe mass ratio rho at fixed n=9000, d=0.08).
+    // Each of 9 disjoint gadgets has 1-disk OPT = 9 total: hub h=(0.50d, 0) covers anchor
+    // p=(0,0), both wings w_pm=(0.50d, ±0.94d), bad candidate c_bad=(0.95d, 0), and decoy
+    // lobe D=(1.42d, 0) (dist 0.92d <= d). Once decoy mass rho pulls centroid's mu past 0.725d,
+    // centroid picks c_bad=(0.95d, 0), which misses both wings (dist=1.042d > d, 1.88d apart)
+    // and forces 3 disks per gadget (27 total = 3.0x OPT).
+    ofstream fd = openOut("results/paper/adversary_decoy.csv");
     fd << setprecision(6)
        << "rho,n,d,maxcov,centroid,CLUSTERFUCKS-W,CLUSTERFUCKS-L,hopper,centroid_vs_maxcov,W_vs_maxcov\n";
     int nDec = 9000;
@@ -582,31 +709,38 @@ static void runAdversaries() {
             double a = 6.28318530717958647692 * uniform01(rng), r = 0.015 * dDec * sqrt(uniform01(rng));
             pts.push_back({gx + dx + r * cos(a), gy + dy + r * sin(a)});
         }
-        int mc = (int)gridMaxCoverageR(pts, dDec, false).centers.size();
-        int ct = (int)sweepCentroidGridR(pts, dDec).centers.size();
-        int cw = (int)clusterfucksWR(pts, dDec, 63, 8.0, WGrid::Hash).centers.size();
-        int cl = (int)shiftSweepR(pts, dDec, 0.5 * dDec, false, false, 1.0).centers.size();
-        int ch = (int)farthestFirstHopperR(pts, dDec).centers.size();
+        auto rMc = gridMaxCoverageR(pts, dDec, false);
+        auto rCt = sweepCentroidGridR(pts, dDec);
+        auto rCw = clusterfucksWR(pts, dDec, 63, 8.0, WGrid::Hash);
+        auto rCl = shiftSweepR(pts, dDec, 0.5 * dDec, false, false, 1.0);
+        auto rCh = farthestFirstHopperR(pts, dDec);
+        if (!verifyCover(pts, rMc.centers, dDec, true) || !verifyCover(pts, rCt.centers, dDec, true) ||
+            !verifyCover(pts, rCw.centers, dDec, true) || !verifyCover(pts, rCl.centers, dDec, true) ||
+            !verifyCover(pts, rCh.centers, dDec, true))
+            throw runtime_error("INVALID cover in decoy sweep");
+        int mc = (int)rMc.centers.size(), ct = (int)rCt.centers.size(), cw = (int)rCw.centers.size(),
+            cl = (int)rCl.centers.size(), ch = (int)rCh.centers.size();
         fd << rho << ',' << nDec << ',' << dDec << ',' << mc << ',' << ct << ',' << cw << ','
            << cl << ',' << ch << ',' << (double)ct / mc << ',' << (double)cw / mc << '\n';
     }
 
     // D2: Targeted adversary breaking CLUSTERFUCKS-W via lambda=8 left-weighting.
-    // Each of 16 disjoint gadgets has 2-disk OPT:
+    // Each of 16 disjoint gadgets has 2-disk OPT (32 total):
     //   - c_right=(0.95d, 0) covers anchor p=(0,0), right lobe R=(1.92d, 0), and wings
     //     U_pm=(1.20d, ±0.92d) (dist=0.953d <= d; pairwise dists among R, U_+, U_- are all > 1.15d).
     //   - Left bait B=(0.05d, 0.95d) needs a second disk (OPT = 2 disks/gadget = 32 total).
     // Because R and U_pm have dx > 1.0 (weight 1.0 each) while B has dx = 0.05 (weight 1 + 8*0.95 = 8.6),
-    // once bait_ratio = |B| / |R+U+U| exceeds ~0.12, lambda=8 picks B first and leaves R, U_+, U_-
-    // all uncovered and > d apart -> 4 disks/gadget (64 total = 2.0x OPT & 2.0x maxcov)!
-    ofstream fw("results/paper/adversary_w.csv");
+    // once m_bait / 30 exceeds ~0.12 (first hit at m_bait = 5, actual_ratio = 5/30 = 0.167), lambda=8
+    // picks B first and leaves R, U_+, U_- all uncovered and > d apart -> 4 disks/gadget (64 = 2.0x OPT).
+    ofstream fw = openOut("results/paper/adversary_w.csv");
     fw << setprecision(6)
-       << "bait_ratio,n,d,maxcov,W_K63_L8,W_K63_L0,W_oracle_L8,W_oracle_L0,centroid,W_plus_LS\n";
+       << "bait_ratio,m_bait,actual_ratio,n,d,maxcov,W_K63_L8,W_K63_L0,W_oracle_L8,W_oracle_L0,centroid,W_plus_LS\n";
     double dW = 0.05;
     for (double ratio : {0.03, 0.06, 0.10, 0.15, 0.25, 0.40, 0.65}) {
         mt19937 rng(seedFor("adv_w:" + to_string((int)(ratio * 100))));
         vector<Point> pts;
         int G = 16;
+        int mBait = max(1, (int)round(30.0 * ratio));
         for (int g = 0; g < G; ++g) {
             double gx = 0.05 + 0.23 * (g % 4), gy = 0.08 + 0.23 * (g / 4);
             pts.push_back({gx, gy});                        // anchor p
@@ -616,40 +750,49 @@ static void runAdversaries() {
                 pts.push_back({gx + 1.20 * dW + 0.01 * dW * uniform01(rng), gy + 0.92 * dW + 0.01 * dW * (uniform01(rng) - 0.5)});
                 pts.push_back({gx + 1.20 * dW + 0.01 * dW * uniform01(rng), gy - 0.92 * dW + 0.01 * dW * (uniform01(rng) - 0.5)});
             }
-            int mBait = max(1, (int)round(30.0 * ratio));
             for (int k = 0; k < mBait; ++k)
                 pts.push_back({gx + 0.05 * dW + 0.01 * dW * uniform01(rng), gy + 0.95 * dW + 0.01 * dW * (uniform01(rng) - 0.5)});
         }
-        int mc = (int)gridMaxCoverageR(pts, dW, false).centers.size();
+        auto rMc = gridMaxCoverageR(pts, dW, false);
         auto rW8 = clusterfucksWR(pts, dW, 63, 8.0, WGrid::Hash);
-        int w8 = (int)rW8.centers.size();
-        int w0 = (int)clusterfucksWR(pts, dW, 63, 0.0, WGrid::Hash).centers.size();
-        int ow8 = (int)clusterfucksWOracle(pts, dW, 8.0).centers.size();
-        int ow0 = (int)clusterfucksWOracle(pts, dW, 0.0).centers.size();
-        int ct = (int)sweepCentroidGridR(pts, dW).centers.size();
-        int wls = (int)localSearch2to1(pts, rW8.centers, dW).size();
-        fw << ratio << ',' << pts.size() << ',' << dW << ',' << mc << ',' << w8 << ',' << w0 << ','
-           << ow8 << ',' << ow0 << ',' << ct << ',' << wls << '\n';
+        auto rW0 = clusterfucksWR(pts, dW, 63, 0.0, WGrid::Hash);
+        auto rO8 = clusterfucksWOracle(pts, dW, 8.0);
+        auto rO0 = clusterfucksWOracle(pts, dW, 0.0);
+        auto rCt = sweepCentroidGridR(pts, dW);
+        auto cWls = localSearch2to1(pts, rW8.centers, dW);
+        if (!verifyCover(pts, rMc.centers, dW, true) || !verifyCover(pts, rW8.centers, dW, true) ||
+            !verifyCover(pts, rW0.centers, dW, true) || !verifyCover(pts, rO8.centers, dW, true) ||
+            !verifyCover(pts, rO0.centers, dW, true) || !verifyCover(pts, rCt.centers, dW, true) ||
+            !verifyCover(pts, cWls, dW, false))
+            throw runtime_error("INVALID cover in W adversary");
+        fw << ratio << ',' << mBait << ',' << ((double)mBait / 30.0) << ',' << pts.size() << ',' << dW << ','
+           << rMc.centers.size() << ',' << rW8.centers.size() << ',' << rW0.centers.size() << ','
+           << rO8.centers.size() << ',' << rO0.centers.size() << ',' << rCt.centers.size() << ',' << cWls.size() << '\n';
     }
 
-    // D3: Unit-disk-graph MIS 5x packing check: single optimal disk B((0,0), d) with 5 pentagon
-    // vertices at radius 0.92d (pairwise dist = 2*0.92*sin(36 deg) = 1.0815d > d) plus hub at (0,0).
-    // OPT(d) = 1 (the hub at (0,0)). Can a sweep be forced to take 4 or 5 centers?
-    ofstream fm("results/paper/mis_packing_check.csv");
+    // D3: Unit-disk-graph MIS 5x packing check (OPT(d) = 1).
+    ofstream fm = openOut("results/paper/mis_packing_check.csv");
     fm << "gadget,opt_d,random_max,hopper,CLUSTERFUCKS-L,centroid,CLUSTERFUCKS-W,centroid_LS\n";
     double dM = 1.0;
     auto runMisGadget = [&](const string& name, const vector<Point>& gpts) {
         int rMax = 0;
         for (int s = 0; s < 50; ++s) {
             mt19937 r(seedFor("mis:" + name + ":" + to_string(s)));
-            rMax = max(rMax, (int)randomGreedyR(gpts, dM, r).centers.size());
+            auto rr = randomGreedyR(gpts, dM, r);
+            if (!verifyCover(gpts, rr.centers, dM, true)) throw runtime_error("INVALID MIS random");
+            rMax = max(rMax, (int)rr.centers.size());
         }
-        int hop = (int)farthestFirstHopperR(gpts, dM).centers.size();
-        int cl = (int)shiftSweepR(gpts, dM, 0.5 * dM, false, false, 1.0).centers.size();
+        auto rH = farthestFirstHopperR(gpts, dM);
+        auto rL = shiftSweepR(gpts, dM, 0.5 * dM, false, false, 1.0);
         auto rC = sweepCentroidGridR(gpts, dM);
-        int cw = (int)clusterfucksWR(gpts, dM, 63, 8.0, WGrid::Hash).centers.size();
-        int cls = (int)localSearch2to1(gpts, rC.centers, dM).size();
-        fm << name << ",1," << rMax << ',' << hop << ',' << cl << ',' << rC.centers.size() << ',' << cw << ',' << cls << '\n';
+        auto rW = clusterfucksWR(gpts, dM, 63, 8.0, WGrid::Hash);
+        auto cCls = localSearch2to1(gpts, rC.centers, dM);
+        if (!verifyCover(gpts, rH.centers, dM, true) || !verifyCover(gpts, rL.centers, dM, true) ||
+            !verifyCover(gpts, rC.centers, dM, true) || !verifyCover(gpts, rW.centers, dM, true) ||
+            !verifyCover(gpts, cCls, dM, false))
+            throw runtime_error("INVALID cover in MIS gadget: " + name);
+        fm << name << ",1," << rMax << ',' << rH.centers.size() << ',' << rL.centers.size() << ','
+           << rC.centers.size() << ',' << rW.centers.size() << ',' << cCls.size() << '\n';
     };
     {
         // Bare 5-pentagon + hub (OPT = 1): all 5 vertices are > d apart.
@@ -680,7 +823,7 @@ static void runAdversaries() {
 // ----------------------------------------------------------------- Experiment E
 static void runValidationLocalSearchAndAttribution() {
     cout << "[E1] Untouched TSPLIB validation (brd14051, d15112, d18512, rl11849)..." << endl;
-    ofstream fv("results/paper/untouched_validation.csv");
+    ofstream fv = openOut("results/paper/untouched_validation.csv");
     fv << setprecision(8)
        << "dataset,n,d,algorithm,centers,dists_per_pt,median_ms\n";
     for (const string& ds : {"brd14051", "d15112", "d18512", "rl11849"}) {
@@ -707,14 +850,18 @@ static void runValidationLocalSearchAndAttribution() {
             run("centroid-best4", true, [&] { return best4R(pts, d, [](const auto& p, double rad) { return sweepCentroidGridR(p, rad); }); });
             run("centroid+LS", false, [&] {
                 Result r = sweepCentroidGridR(pts, d);
-                r.centers = localSearch2to1(pts, std::move(r.centers), d);
+                long long lsd = 0;
+                r.centers = localSearch2to1(pts, std::move(r.centers), d, nullptr, &lsd);
+                r.dists += lsd;
                 return r;
             });
             run("CLUSTERFUCKS-W", true, [&] { return clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash); });
             run("CLUSTERFUCKS-W-best4", true, [&] { return best4R(pts, d, [](const auto& p, double rad) { return clusterfucksWR(p, rad, 63, 8.0, WGrid::Hash); }); });
             run("CLUSTERFUCKS-W+LS", false, [&] {
                 Result r = clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash);
-                r.centers = localSearch2to1(pts, std::move(r.centers), d);
+                long long lsd = 0;
+                r.centers = localSearch2to1(pts, std::move(r.centers), d, nullptr, &lsd);
+                r.dists += lsd;
                 return r;
             });
         }
@@ -722,11 +869,13 @@ static void runValidationLocalSearchAndAttribution() {
 
     cout << "[E2] 2-for-1 local search & fair hopper-best4 on all 237 LP / 202 ILP instances..." << endl;
     ifstream flp("results/lp.csv");
-    ofstream fls("results/paper/local_search_lp.csv");
+    if (!flp) throw runtime_error("cannot open results/lp.csv");
+    ofstream fls = openOut("results/paper/local_search_lp.csv");
     fls << setprecision(8)
         << "dataset,n,seed,d,lp,opt,algorithm,centers,lp_ratio,opt_ratio,swaps,ms\n";
     string line;
-    getline(flp, line);  // header: dataset,n,seed,d,lp,opt,ms
+    getline(flp, line);  // header: dataset,n,seed,d,lp,opt
+    set<tuple<string, int, int, string>> seenKeys;
     while (getline(flp, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
@@ -739,45 +888,69 @@ static void runValidationLocalSearchAndAttribution() {
         double d = stod(dsStr), lp = stod(lpStr);
         bool hasOpt = !optStr.empty();
         double opt = hasOpt ? stod(optStr) : 0.0;
+        if (!seenKeys.insert({ds, n, seed, dsStr}).second)
+            throw runtime_error("duplicate key in results/lp.csv: " + ds);
         auto pts = makeSuiteShape(ds, n, seed);
 
-        auto logLP = [&](const string& alg, bool checkSep, auto&& fn) {
-            int swaps = 0;
-            auto t0 = Clock::now();
-            auto ctrs = fn(&swaps);
-            double el = ms(t0);
-            if (!verifyCover(pts, ctrs, d, checkSep))
-                throw runtime_error("INVALID LP cover: " + ds + " " + alg);
-            if ((double)ctrs.size() < lp - 1e-3 || (hasOpt && (double)ctrs.size() < opt - 1e-6))
-                throw runtime_error("IMPOSSIBLE LP/OPT ratio < 1: " + ds + " " + alg);
-            fls << ds << ',' << n << ',' << seed << ',' << d << ',' << lp << ',' << (hasOpt ? optStr : "") << ','
-                << alg << ',' << ctrs.size() << ',' << (double)ctrs.size() / lp << ','
-                << (hasOpt ? to_string((double)ctrs.size() / opt) : "") << ',' << swaps << ',' << el << '\n';
+        struct LpSpec {
+            string name;
+            bool checkSep;
+            function<vector<int>(int*)> fn;
         };
-        logLP("hopper", true, [&](int*) { return farthestFirstHopperR(pts, d).centers; });
-        logLP("hopper-best4", true, [&](int*) { return hopperBest4R(pts, d).centers; });
-        auto cBase = sweepCentroidGridR(pts, d).centers;
-        logLP("centroid", true, [&](int*) { return sweepCentroidGridR(pts, d).centers; });
-        logLP("centroid+LS", false, [&](int* sw) { return localSearch2to1(pts, sweepCentroidGridR(pts, d).centers, d, sw); });
-        logLP("centroid-best4", true, [&](int*) { return best4R(pts, d, [](const auto& p, double rad) { return sweepCentroidGridR(p, rad); }).centers; });
-        logLP("centroid-best4+LS", false, [&](int* sw) {
-            auto c = best4R(pts, d, [](const auto& p, double rad) { return sweepCentroidGridR(p, rad); }).centers;
-            return localSearch2to1(pts, std::move(c), d, sw);
-        });
-        logLP("CLUSTERFUCKS-W", true, [&](int*) { return clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash).centers; });
-        logLP("CLUSTERFUCKS-W+LS", false, [&](int* sw) { return localSearch2to1(pts, clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash).centers, d, sw); });
-        logLP("CLUSTERFUCKS-W-best4", true, [&](int*) { return best4R(pts, d, [](const auto& p, double rad) { return clusterfucksWR(p, rad, 63, 8.0, WGrid::Hash); }).centers; });
-        logLP("CLUSTERFUCKS-W-best4+LS", false, [&](int* sw) {
-            auto c = best4R(pts, d, [](const auto& p, double rad) { return clusterfucksWR(p, rad, 63, 8.0, WGrid::Hash); }).centers;
-            return localSearch2to1(pts, std::move(c), d, sw);
-        });
+        vector<LpSpec> specs = {
+            {"hopper", true, [&](int*) { return farthestFirstHopperR(pts, d).centers; }},
+            {"hopper-best4", true, [&](int*) { return hopperBest4R(pts, d).centers; }},
+            {"centroid", true, [&](int*) { return sweepCentroidGridR(pts, d).centers; }},
+            {"centroid+LS", false, [&](int* sw) { return localSearch2to1(pts, sweepCentroidGridR(pts, d).centers, d, sw); }},
+            {"centroid-best4", true, [&](int*) { return best4R(pts, d, [](const auto& p, double rad) { return sweepCentroidGridR(p, rad); }).centers; }},
+            {"centroid-best4+LS", false, [&](int* sw) {
+                auto c = best4R(pts, d, [](const auto& p, double rad) { return sweepCentroidGridR(p, rad); }).centers;
+                return localSearch2to1(pts, std::move(c), d, sw);
+            }},
+            {"CLUSTERFUCKS-W", true, [&](int*) { return clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash).centers; }},
+            {"CLUSTERFUCKS-W+LS", false, [&](int* sw) { return localSearch2to1(pts, clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash).centers, d, sw); }},
+            {"CLUSTERFUCKS-W-best4", true, [&](int*) { return best4R(pts, d, [](const auto& p, double rad) { return clusterfucksWR(p, rad, 63, 8.0, WGrid::Hash); }).centers; }},
+            {"CLUSTERFUCKS-W-best4+LS", false, [&](int* sw) {
+                auto c = best4R(pts, d, [](const auto& p, double rad) { return clusterfucksWR(p, rad, 63, 8.0, WGrid::Hash); }).centers;
+                return localSearch2to1(pts, std::move(c), d, sw);
+            }},
+        };
+        // Shared warm-up + 3 cyclic counterbalanced repetitions across all 10 methods.
+        size_t M = specs.size();
+        vector<vector<int>> refCtrs(M);
+        vector<int> refSwaps(M, 0);
+        vector<vector<double>> times(M);
+        for (size_t i = 0; i < M; ++i) {
+            refCtrs[i] = specs[i].fn(&refSwaps[i]);
+            if (!verifyCover(pts, refCtrs[i], d, specs[i].checkSep))
+                throw runtime_error("INVALID LP cover: " + ds + " " + specs[i].name);
+            if ((double)refCtrs[i].size() < lp - 1e-3 || (hasOpt && (double)refCtrs[i].size() < opt - 1e-6))
+                throw runtime_error("IMPOSSIBLE LP/OPT ratio < 1: " + ds + " " + specs[i].name);
+        }
+        for (int rep = 0; rep < 3; ++rep) {
+            for (size_t k = 0; k < M; ++k) {
+                size_t idx = (k + (size_t)(rep * 3)) % M;
+                int tmpSw = 0;
+                auto t0 = Clock::now();
+                specs[idx].fn(&tmpSw);
+                times[idx].push_back(ms(t0));
+            }
+        }
+        for (size_t i = 0; i < M; ++i) {
+            fls << ds << ',' << n << ',' << seed << ',' << d << ',' << lp << ',' << (hasOpt ? optStr : "") << ','
+                << specs[i].name << ',' << refCtrs[i].size() << ',' << (double)refCtrs[i].size() / lp << ','
+                << (hasOpt ? to_string((double)refCtrs[i].size() / opt) : "") << ',' << refSwaps[i] << ','
+                << medianOf(times[i]) << '\n';
+        }
     }
+    if (seenKeys.size() != 237)
+        throw runtime_error("Expected 237 unique LP instances, got " + to_string(seenKeys.size()));
 
     cout << "[E3] Fixed-k Gonzalez top-up attribution & Theorem 3 rare-type margin threshold..." << endl;
-    ofstream ft("results/paper/topup_attribution.csv");
+    ofstream ft = openOut("results/paper/topup_attribution.csv");
     ft << setprecision(8)
        << "dataset,split,budget,protocol,algorithm,native_k,added_k,radius_before_topup,radius_after_topup,macro_recall,median_ms\n";
-    ofstream fr("results/paper/rare_threshold.csv");
+    ofstream fr = openOut("results/paper/rare_threshold.csv");
     fr << setprecision(8)
        << "dataset,celltype,count,margin_rT,d,d_over_rT,algorithm,k_mean,preservation_rate,hypergeom_pred\n";
 
@@ -874,7 +1047,7 @@ static void runValidationLocalSearchAndAttribution() {
             };
 
             for (int budget : {32, 64, 128}) {
-                auto logAttr = [&](const string& proto, const string& alg, vector<int> nativeCtrs, double medMs) {
+                auto logAttr = [&](const string& proto, const string& alg, vector<int> nativeCtrs, double medMs, bool hasMs) {
                     int nk = (int)nativeCtrs.size();
                     vector<int> origBefore;
                     for (int c : nativeCtrs) origBefore.push_back(trIdx[c]);
@@ -886,34 +1059,40 @@ static void runValidationLocalSearchAndAttribution() {
                     double rAfter = coverRadius(data.pts, origAfter);
                     double rec = eval1NN(trP, trL, teP, teL, filled, nC);
                     ft << dsName << ',' << split << ',' << budget << ',' << proto << ',' << alg << ','
-                       << nk << ',' << (budget - nk) << ',' << rBefore << ',' << rAfter << ',' << rec << ',' << medMs << '\n';
+                       << nk << ',' << (budget - nk) << ',' << rBefore << ',' << rAfter << ',' << rec << ',';
+                    if (hasMs) ft << medMs;
+                    ft << '\n';
+                };
+                auto sampleRandPrefix = [&](const string& tag, int nk) {
+                    mt19937 rrng(seedFor(tag));
+                    vector<int> perm(trP.size()); iota(perm.begin(), perm.end(), 0);
+                    for (int i = 0; i < nk; ++i) swap(perm[i], perm[uniformInt(i, (int)trP.size() - 1, rrng)]);
+                    perm.resize(nk);
+                    return perm;
                 };
                 // Pure native Hopper
                 {
                     vector<double> ts;
                     for (int r = 0; r < 3; ++r) { auto t0 = Clock::now(); hopperK(trP, budget); ts.push_back(ms(t0)); }
-                    logAttr("native", "hopper", hopperK(trP, budget).centers, medianOf(ts));
+                    logAttr("native", "hopper", hopperK(trP, budget).centers, medianOf(ts), true);
                 }
                 auto runMethod = [&](const string& alg, auto&& fn) {
-                    // Coarse
+                    // Coarse + matched-native_k random control
                     auto cC = runCoarse(fn, budget);
                     vector<double> tc;
                     for (int r = 0; r < 3; ++r) { auto t0 = Clock::now(); auto x = runCoarse(fn, budget); topUpIncremental(trP, x, budget); tc.push_back(ms(t0)); }
-                    logAttr("coarse", alg, cC, medianOf(tc));
-                    // Matched-native_k random + Gonzalez top-up control!
-                    {
-                        mt19937 rrng(seedFor("randctrl:" + dsName + ":" + to_string(split) + ":" + alg + ":" + to_string(budget)));
-                        vector<int> perm(trP.size()); iota(perm.begin(), perm.end(), 0);
-                        int nk = (int)cC.size();
-                        for (int i = 0; i < nk; ++i) swap(perm[i], perm[uniformInt(i, (int)trP.size() - 1, rrng)]);
-                        perm.resize(nk);
-                        logAttr("coarse-rand-ctrl", alg + "-rand-seed", perm, 0.0);
-                    }
-                    // Adaptive
+                    logAttr("coarse", alg, cC, medianOf(tc), true);
+                    logAttr("coarse-rand-ctrl", alg + "-rand-seed",
+                            sampleRandPrefix("randctrl:c:" + dsName + ":" + to_string(split) + ":" + alg + ":" + to_string(budget), (int)cC.size()),
+                            0.0, false);
+                    // Adaptive + matched-native_k random control
                     auto cA = runAdaptive(fn, budget);
                     vector<double> ta;
                     for (int r = 0; r < 3; ++r) { auto t0 = Clock::now(); auto x = runAdaptive(fn, budget); topUpIncremental(trP, x, budget); ta.push_back(ms(t0)); }
-                    logAttr("adaptive", alg, cA, medianOf(ta));
+                    logAttr("adaptive", alg, cA, medianOf(ta), true);
+                    logAttr("adaptive-rand-ctrl", alg + "-rand-seed",
+                            sampleRandPrefix("randctrl:a:" + dsName + ":" + to_string(split) + ":" + alg + ":" + to_string(budget), (int)cA.size()),
+                            0.0, false);
                 };
                 runMethod("CLUSTERFUCKS-L", [](const auto& p, double rad, SweepTrial tr) {
                     return shiftSweepR(p, rad, 0.5 * rad, false, false, 1.0, tr);
@@ -930,25 +1109,45 @@ static void runValidationLocalSearchAndAttribution() {
             }
         }
 
-        // Theorem 3 rare-type margin threshold test (deepest interior margin r_T per cell type)
+        // Theorem 3 rare-type margin threshold test (exact deepest interior margin r_T per cell type)
         vector<int> counts(nC, 0);
         vector<double> rT(nC, 0.0);
         for (int i = 0; i < nAll; ++i) ++counts[data.labels[i]];
-        // Use a grid to compute exact nearest-other-type distance for every point in rare/all types.
-        Grid gAll(data.pts, 0.05);
+        // Exact nearest-other-type distance: every point outside the (2*ring+1)x(2*ring+1)
+        // grid block around p's cell lies strictly farther than ring * cellSize from p, so
+        // bestOther <= (ring * h)^2 certifies exact optimality (exhaustive fallback otherwise).
+        const double hCell = 0.05;
+        Grid gAll(data.pts, hCell);
         for (int i = 0; i < nAll; ++i) {
             int yi = data.labels[i];
             double bestOther = 1e300;
-            for (int ring = 1; ring <= 12 && bestOther == 1e300; ++ring) {
+            bool certified = false;
+            for (int ring = 1; ring <= 24; ++ring) {
                 gAll.near(data.pts[i], ring, [&](int j) {
                     if (data.labels[j] != yi) bestOther = min(bestOther, dist2(data.pts[i], data.pts[j]));
                 });
+                double safeBound = ring * hCell;
+                if (bestOther <= safeBound * safeBound) { certified = true; break; }
             }
-            if (bestOther == 1e300) {
+            if (!certified) {
                 for (int j = 0; j < nAll; ++j)
                     if (data.labels[j] != yi) bestOther = min(bestOther, dist2(data.pts[i], data.pts[j]));
             }
             rT[yi] = max(rT[yi], sqrt(bestOther));
+        }
+        // Self-check exact r_T against O(n^2) brute force on pbmc3k_umap.
+        if (nAll <= 5000) {
+            vector<double> exactRT(nC, 0.0);
+            for (int i = 0; i < nAll; ++i) {
+                double best = 1e300;
+                for (int j = 0; j < nAll; ++j)
+                    if (data.labels[j] != data.labels[i]) best = min(best, dist2(data.pts[i], data.pts[j]));
+                exactRT[data.labels[i]] = max(exactRT[data.labels[i]], sqrt(best));
+            }
+            for (int c = 0; c < nC; ++c) {
+                if (fabs(rT[c] - exactRT[c]) > 1e-12)
+                    throw runtime_error("Exact r_T mismatch on " + dsName + " " + data.names[c]);
+            }
         }
 
         vector<double> dGrid = (dsName == "pbmc3k_umap")
@@ -958,6 +1157,9 @@ static void runValidationLocalSearchAndAttribution() {
             auto cCent = sweepCentroidGridR(data.pts, d).centers;
             auto cW = clusterfucksWR(data.pts, d, 63, 8.0, WGrid::Hash).centers;
             auto cHop = farthestFirstHopperR(data.pts, d).centers;
+            if (!verifyCover(data.pts, cCent, d, true) || !verifyCover(data.pts, cW, d, true) ||
+                !verifyCover(data.pts, cHop, d, true))
+                throw runtime_error("INVALID cover in rare_threshold: " + dsName);
             int kRef = (int)cCent.size();
             auto logType = [&](const string& alg, const vector<int>& ctrs, int trials) {
                 for (int c = 0; c < nC; ++c) {
@@ -997,6 +1199,7 @@ static void runValidationLocalSearchAndAttribution() {
 int main() {
     filesystem::create_directories("results/paper");
     prepareCLUSTERFUCKS_W(63);
+    runSanityChecks();
     runKershnerAndPacking();
     runPhaseAndHopper();
     runCrossoverAndSelector();
