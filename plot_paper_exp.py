@@ -1,4 +1,4 @@
-"""Plot publication-grade figures for the Karger-rubric experiments from results/paper/*.csv.
+"""Plot publication-grade figures for the paper experiments from results/paper/*.csv.
 
 Visual hierarchy across all figures:
   - Baselines (Random, Hopper, Hopper-best4, Max Coverage, Uniform): muted slate/gray, dashed/lighter
