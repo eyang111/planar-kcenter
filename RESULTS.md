@@ -208,17 +208,17 @@ The individual and family-wise **clusterfuck rates** are
 
 $$
 \begin{aligned}
-\operatorname{CF}_{O}(C,A;E)&=\frac{1}{|E|}\sum_{e\in E}\mathbf{1}[C\succ_{e,O}A],\\
-\operatorname{CF}_{O}(\mathcal C,A;E)&=\frac{1}{|E|}\sum_{e\in E}\mathbf{1}[\exists\,C\in\mathcal C:\ C\succ_{e,O}A].
+\mathrm{CF}_{O}(C,A;E)&=\frac{1}{|E|}\sum_{e\in E}\mathbf{1}[C\succ_{e,O}A],\\
+\mathrm{CF}_{O}(\mathcal C,A;E)&=\frac{1}{|E|}\sum_{e\in E}\mathbf{1}[\exists\,C\in\mathcal C:\ C\succ_{e,O}A].
 \end{aligned}
 $$
 
-For a single metric $m$, use $\operatorname{CF}_m=\operatorname{CF}_{\{m\}}$ for either rate. We call $A$ **unclusterfucked**, **partially clusterfucked**, or **completely clusterfucked** at rates of $0$, strictly between $0$ and $1$, or $1$, respectively.
+For a single metric $m$, use $\mathrm{CF}_m=\mathrm{CF}_{\{m\}}$ for either rate. We call $A$ **unclusterfucked**, **partially clusterfucked**, or **completely clusterfucked** at rates of $0$, strictly between $0$ and $1$, or $1$, respectively.
 
 For $a=m(A,e)$ and $c=m(C,e)$, **clusterfuck severity** is
 
 $$
-\operatorname{CS}_m(C,A;e)=
+\mathrm{CS}_m(C,A;e)=
 \begin{cases}
 (a-c)/a, & \text{minimize }m,\ a>0,\\
 c-a, & \text{maximize }m.
@@ -227,17 +227,17 @@ $$
 
 We report Hausdorff, runtime, and Gini severity in percent and macro recall, rare-type preservation, and accuracy severity in percentage points. Positive severity means $A$ gets clusterfucked, zero is a tie, and negative severity means $C$ gets **reverse-clusterfucked**.
 
-The unconditional mean includes all instances. With $E^+=\{e\in E:\operatorname{CS}_m(C,A;e)>0\}$, the conditional mean includes only wins:
+The unconditional mean includes all instances. With $E^+=\{e\in E:\mathrm{CS}_m(C,A;e)>0\}$, the conditional mean includes only wins:
 
 $$
-\overline{\operatorname{CS}}_m=\frac{1}{|E|}\sum_{e\in E}\operatorname{CS}_m(C,A;e),
+\overline{\mathrm{CS}}_m=\frac{1}{|E|}\sum_{e\in E}\mathrm{CS}_m(C,A;e),
 \qquad
-\overline{\operatorname{CS}}_m^{+}=\frac{1}{|E^+|}\sum_{e\in E^+}\operatorname{CS}_m(C,A;e).
+\overline{\mathrm{CS}}_m^{+}=\frac{1}{|E^+|}\sum_{e\in E^+}\mathrm{CS}_m(C,A;e).
 $$
 
 The conditional mean is undefined when $E^+$ is empty. A zero baseline for a minimizing metric leaves relative severity and any summary requiring it undefined. The instance stays in the win/tie/loss counts, with its signed absolute difference reported separately. The saved panel has no zero denominators.
 
-Family-wise severity is $\operatorname{CS}_m(\mathcal C,A;e)=\max_{C\in\mathcal C}\operatorname{CS}_m(C,A;e)$, with the same means applied to these maxima. Both family-wise statistics are retrospective best-of-family measurements. The winning variant can differ by instance and, for severity, by metric.
+Family-wise severity is $\mathrm{CS}_m(\mathcal C,A;e)=\max_{C\in\mathcal C}\mathrm{CS}_m(C,A;e)$, with the same means applied to these maxima. Both family-wise statistics are retrospective best-of-family measurements. The winning variant can differ by instance and, for severity, by metric.
 
 **Optimized planar benchmark.** We compare unrounded five-split means in 24 embedding–budget settings. The rates and severities are empirical and carry no claim of statistical significance or mathematical novelty.
 
