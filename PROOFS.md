@@ -1,4 +1,5 @@
 # Theoretical Analysis
+This would be section 2 of our paper, where we analyze the algorithms we introduce in section 1!
 
 ## Approximation guarantee
 **Theorem 1 (Approximation guarantee).**
@@ -334,8 +335,72 @@ we reduce the number of candidate centers we need to
 evaluate while still finding an optimal solution w.h.p.
 on uniformly sampled disks.
 
-### TODO for AM:
-Extend the optimality result to multiple separated disks, and prove how much worse Gonzalez does on these disks.
+
+## CLUSTERFUCKS-AM: Optimality on Multiple Separated Disks
+
+**Theorem 4 (Asymptotic optimality on separated random disks).**
+Suppose we have $m$ disks $D_1,\ldots,D_m$ with fixed radii $R_1,\ldots,R_m$, where $\frac{d}{2}<R_i<d$ for every $i$, and the distance between any two disks is strictly greater than $d$.
+
+Each disk $D_i$ contains $n_i$ points sampled independently and uniformly, where $n=\sum_{i=1}^m n_i$ and $n_i=\Theta(n)$ for every $i$.
+
+For fixed $m$ and $d$, CLUSTERFUCKS-AM with offset $d$ and
+
+$$
+\delta=2d\sqrt{\frac{\log n}{n}}
+$$
+
+covers all points using exactly $m$ centers w.h.p. as $n\to\infty$, attaining the optimal solution.
+
+**Proof:**
+Since the gaps between disks are fixed and strictly
+greater than $d$ and $\delta\to 0$, shifting the leftmost
+point by $d$ and searching within radius $\delta$ cannot
+reach another disk for sufficiently large $n$.
+
+Furthermore, selecting a center in one disk cannot
+cover any points in another disk since the gaps are
+greater than $d$. Thus, as long as AM removes an entire
+disk per iteration, each remaining disk can be treated
+independently.
+
+The only difference from Theorem 2 is that $\delta$
+depends on the total number of points $n$, rather than
+the number of points $n_i$ in each disk. However, since
+$n_i=\Theta(n)$, we still have
+
+$$
+n_i\delta^{3/2}\to\infty
+\qquad\text{and}\qquad
+n_i\delta^2\to\infty.
+$$
+
+Therefore, both probability arguments from Theorem 2
+still hold for each individual disk.
+
+Let $E_i$ be the event that AM covers disk $D_i$ in
+one iteration when processed in isolation using the
+global $\delta$. By the above argument,
+
+$$
+\Pr(E_i^c)=o(1).
+$$
+
+Since $m$ is fixed, by a union bound,
+
+$$
+\Pr\left(\bigcup_{i=1}^m E_i^c\right)
+\leq\sum_{i=1}^m\Pr(E_i^c)
+=o(1).
+$$
+
+Thus, w.h.p., all $E_i$ hold, so AM removes exactly
+one disk per iteration and terminates after $m$ iterations.
+
+Since no input center can cover points from two
+different disks, any valid cover requires at least
+$m$ centers. Therefore, AM attains the optimal
+solution w.h.p. $\square$
+
 
 ## TODO: Proofs for CLUSTERFUCKS-L, W, and Centroid
 L might be doable but I might skip W if it's too hard to prove. I also have to change the offset for CLUSTERFUCKS-AM from $2d/3$ to $d$ to match the proof, and rerun the experiments. I think $2d/3$ gave slightly better empirical results on disks but it makes the proof kinda messy. Hopefully I won't have to change L or W, but who knows. We'll also need to prove Alexander's Centroid algorithm at some point.
