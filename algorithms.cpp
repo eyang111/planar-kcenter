@@ -640,7 +640,7 @@ Result sweepCentroidAutoR(const vector<Point>& pts, double d, double gather, boo
 // ----------------------------------------------------------------- CLUSTERFUCKS-W
 
 // Generate and cache the K fixed target offsets in the unit right half-disk.
-static const vector<Point>& clusterfucksWTargets(int K) {
+const vector<Point>& clusterfucksWTargets(int K) {
     static map<int, vector<Point>> cache;
     auto it = cache.find(K);
     if (it != cache.end()) return it->second;

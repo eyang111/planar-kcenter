@@ -15,6 +15,7 @@
 #include <iostream>
 #include <map>
 #include <numeric>
+#include <nlohmann/json.hpp>
 #include <queue>
 #include <random>
 #include <sstream>
@@ -23,16 +24,18 @@
 #include <tuple>
 #include <vector>
 
+#include "algorithms.h"
+
 using namespace std;
 using Clock = chrono::steady_clock;
 static double ms(Clock::time_point t) { return chrono::duration<double, milli>(Clock::now() - t).count(); }
 
-static double uniform01(mt19937& rng) { return rng() / 4294967296.0; }
-static int uniformInt(int lo, int hi, mt19937& rng) {
+static double hdUniform01(mt19937& rng) { return rng() / 4294967296.0; }
+static int hdUniformInt(int lo, int hi, mt19937& rng) {
     return lo + (int)(rng() % (uint32_t)(hi - lo + 1));
 }
-static double normal01(mt19937& rng) {
-    double u = max(uniform01(rng), 1e-12), v = uniform01(rng);
+static double hdNormal01(mt19937& rng) {
+    double u = max(hdUniform01(rng), 1e-12), v = hdUniform01(rng);
     return sqrt(-2.0 * log(u)) * cos(6.28318530717958647692 * v);
 }
 static uint32_t seedFor(const string& key) {
@@ -290,7 +293,7 @@ static HDResult treehopperHD(const Cloud& c, double d, int parts, mt19937& rng, 
         if (far >= 0) heap.push({mind[far], L, far});
     };
     for (int L = 0; L < (int)leaf.size(); ++L)
-        hop(L, idx[uniformInt(leaf[L].first, leaf[L].second - 1, rng)]);
+        hop(L, idx[hdUniformInt(leaf[L].first, leaf[L].second - 1, rng)]);
     while (!heap.empty() && (budget ? (int)res.centers.size() < budget : get<0>(heap.top()) > d * d)) {
         auto [r, L, far] = heap.top();
         heap.pop();
@@ -303,7 +306,7 @@ static HDResult randomHD(const Cloud& c, double d, mt19937& rng) {
     HDResult res;
     vector<int> perm(c.n);
     iota(perm.begin(), perm.end(), 0);
-    for (int i = c.n - 1; i > 0; --i) swap(perm[i], perm[uniformInt(0, i, rng)]);
+    for (int i = c.n - 1; i > 0; --i) swap(perm[i], perm[hdUniformInt(0, i, rng)]);
     vector<char> covered(c.n, 0);
     double d2 = d * d;
     for (int p : perm) {
@@ -325,10 +328,23 @@ struct StripContext {
     vector<vector<int>> orders;  // sorted index order for (+pc0, -pc0, +pc1, -pc1)
     vector<vector<double>> keys; // sorted primary coordinate values
     bool ready = false;
+    double projectionBound = 1.0;
+    array<double, 4> axisNorms{};
 
     void init(const Cloud& c) {
         if (ready) return;
         basis = computePCBasis(c, 4);
+        for (int axis = 0; axis < basis.K; ++axis) {
+            double gramRow = 0.0;
+            for (int other = 0; other < basis.K; ++other) {
+                double dot = inner_product(basis.vecs[axis].begin(), basis.vecs[axis].end(),
+                                           basis.vecs[other].begin(), 0.0);
+                if (axis == other) axisNorms[axis] = sqrt(dot);
+                gramRow += abs(dot);
+            }
+            // Protect the lower bound even when the PCA iteration falls back on rank-deficient data.
+            projectionBound = max(projectionBound, gramRow);
+        }
         int dirs = basis.K >= 2 ? 4 : 2;
         orders.resize(dirs);
         keys.resize(dirs);
@@ -535,6 +551,185 @@ static HDResult centroidPCBest4HD(const Cloud& c, double d, double gather, int b
     return best;
 }
 
+// Visit the exact D-dimensional ball using the shared PC ordering and projection bound.
+template <class Visit>
+static void visitPCBall(const Cloud& c, const StripContext& sc, int dir,
+                        const double* x, const double* z, double radius,
+                        const vector<char>& covered, HDResult& res, Visit visit) {
+    int axis = dir / 2;
+    double keyCenter = dir % 2 == 0 ? z[axis] : -z[axis];
+    double width = radius * sc.axisNorms[axis] + 1e-12;
+    double radius2 = radius * radius;
+    const auto& keys = sc.keys[dir];
+    const auto& order = sc.orders[dir];
+    auto start = lower_bound(keys.begin(), keys.end(), keyCenter - width);
+    for (auto it = start; it != keys.end() && *it <= keyCenter + width; ++it) {
+        int i = order[it - keys.begin()];
+        if (covered[i]) continue;
+        if (dist2(sc.basis.z(i), z, sc.basis.K) > radius2 * sc.projectionBound + 1e-12) continue;
+        ++res.dists;
+        double distance2 = dist2(c.row(i), x, c.D);
+        if (distance2 <= radius2) visit(i, distance2);
+    }
+}
+
+static HDResult adaptiveMaxPCHD(const Cloud& c, double d, int budget, StripContext* shared) {
+    HDResult res;
+    if (c.n == 0) return res;
+    StripContext local;
+    auto& sc = shared ? *shared : local;
+    sc.init(c);
+    const auto& order = sc.orders[0];
+    vector<char> covered(c.n, false);
+    vector<double> target(c.D);
+    array<double, 4> targetProjection{};
+    const auto& axis = sc.basis.vecs[0];
+    double delta = 2 * d * sqrt(log(c.n) / c.n);
+
+    int first = 0, remaining = c.n;
+    while (remaining > 0) {
+        while (covered[order[first]]) ++first;
+        int p = order[first];
+        for (int j = 0; j < c.D; ++j) target[j] = c.row(p)[j] + d * axis[j];
+        for (int j = 0; j < sc.basis.K; ++j) {
+            const auto& component = sc.basis.vecs[j];
+            targetProjection[j] = sc.basis.z(p)[j] +
+                d * inner_product(axis.begin(), axis.end(), component.begin(), 0.0);
+        }
+
+        int center = p, bestCoverage = -1;
+        visitPCBall(c, sc, 0, target.data(), targetProjection.data(), delta, covered, res, [&](int i, double) {
+            int coverage = 0;
+            visitPCBall(c, sc, 0, c.row(i), sc.basis.z(i), d, covered, res,
+                        [&](int, double) { ++coverage; });
+            if (coverage > bestCoverage) {
+                bestCoverage = coverage;
+                center = i;
+            }
+        });
+        res.centers.push_back(center);
+        if (budget && (int)res.centers.size() > budget) break;
+        visitPCBall(c, sc, 0, c.row(center), sc.basis.z(center), d, covered, res,
+                    [&](int i, double) { covered[i] = true; --remaining; });
+    }
+    return res;
+}
+
+static HDResult weightedPCHD(const Cloud& c, double d, const vector<Point>& offsets,
+                             int dir, int budget, const StripContext& sc) {
+    HDResult res;
+    const auto& order = sc.orders[dir];
+    int axis = dir / 2, cross = 1 - axis;
+    double sign = dir % 2 == 0 ? 1.0 : -1.0;
+    double crossSign = axis == 0 ? sign : -sign;  // Rotate the two-axis frame by quarter turns.
+    const auto& forward = sc.basis.vecs[axis];
+    const auto& sideways = sc.basis.vecs[cross];
+    double d2 = d * d;
+    vector<char> covered(c.n, false), seen(c.n, false);
+    vector<int> nearby, candidates, representatives(offsets.size());
+    vector<double> weights, nearest(offsets.size()), targets(offsets.size() * c.D);
+    auto less = [&](int i, int j) {
+        const double* a = sc.basis.z(i);
+        const double* b = sc.basis.z(j);
+        return make_tuple(sign * a[axis], crossSign * a[cross], i) <
+               make_tuple(sign * b[axis], crossSign * b[cross], j);
+    };
+
+    int first = 0, remaining = c.n;
+    while (remaining > 0) {
+        while (covered[order[first]]) ++first;
+        int p = order[first];
+        nearby.clear();
+        candidates.clear();
+        weights.clear();
+        fill(representatives.begin(), representatives.end(), p);
+        fill(nearest.begin(), nearest.end(), 1e300);
+        for (size_t k = 0; k < offsets.size(); ++k)
+            for (int j = 0; j < c.D; ++j)
+                targets[k * c.D + j] = c.row(p)[j] + d *
+                    (sign * offsets[k].x * forward[j] + crossSign * offsets[k].y * sideways[j]);
+
+        visitPCBall(c, sc, dir, c.row(p), sc.basis.z(p), 2 * d, covered, res, [&](int i, double distance2) {
+            nearby.push_back(i);
+            double dx = sign * (sc.basis.z(i)[axis] - sc.basis.z(p)[axis]) / d;
+            weights.push_back(1 + 8 * max(0.0, 1 - dx));
+            if (distance2 > d2) return;
+            for (size_t k = 0; k < offsets.size(); ++k) {
+                double e = dist2(c.row(i), targets.data() + k * c.D, c.D);
+                if (e < nearest[k] || (e == nearest[k] && less(i, representatives[k]))) {
+                    nearest[k] = e;
+                    representatives[k] = i;
+                }
+            }
+        });
+        for (int i : representatives) {
+            if (seen[i]) continue;
+            seen[i] = true;
+            candidates.push_back(i);
+        }
+
+        int center = p;
+        double bestScore = -1;
+        for (int i : candidates) {
+            seen[i] = false;
+            double score = 0;
+            for (size_t j = 0; j < nearby.size(); ++j) {
+                if (dist2(sc.basis.z(i), sc.basis.z(nearby[j]), sc.basis.K) >
+                    d2 * sc.projectionBound + 1e-12) continue;
+                ++res.dists;
+                if (dist2(c.row(i), c.row(nearby[j]), c.D) <= d2) score += weights[j];
+            }
+            if (score > bestScore + 1e-12 || (abs(score - bestScore) <= 1e-12 && less(i, center))) {
+                bestScore = score;
+                center = i;
+            }
+        }
+        res.centers.push_back(center);
+        if (budget && (int)res.centers.size() > budget) break;
+        for (int i : nearby) {
+            ++res.dists;
+            if (dist2(c.row(center), c.row(i), c.D) <= d2) {
+                covered[i] = true;
+                --remaining;
+            }
+        }
+    }
+    return res;
+}
+
+static HDResult weightedPCHD(const Cloud& c, double d, int K, bool best4, int budget, StripContext* shared) {
+    if (c.n == 0) return {};
+    if (c.D < 2) throw invalid_argument("W-pc requires two principal components");
+    StripContext local;
+    auto& sc = shared ? *shared : local;
+    sc.init(c);
+    const auto& offsets = clusterfucksWTargets(K);
+    HDResult best;
+    long long totalDists = 0;
+    int directions = best4 ? (int)sc.orders.size() : 1;
+    for (int dir = 0; dir < directions; ++dir) {
+        auto result = weightedPCHD(c, d, offsets, dir, budget, sc);
+        totalDists += result.dists;
+        if (dir == 0 || result.centers.size() < best.centers.size()) best = std::move(result);
+    }
+    best.dists = totalDists;
+    return best;
+}
+
+using PCSweep = HDResult (*)(const Cloud&, double, int, StripContext*);
+static const pair<const char*, PCSweep> pcVariants[] = {
+    {"CLUSTERFUCKS-AM-pc", adaptiveMaxPCHD},
+    {"CLUSTERFUCKS-W-pc", [](const Cloud& c, double d, int k, StripContext* sc) {
+        return weightedPCHD(c, d, 63, false, k, sc);
+    }},
+    {"CLUSTERFUCKS-W11-pc", [](const Cloud& c, double d, int k, StripContext* sc) {
+        return weightedPCHD(c, d, 11, false, k, sc);
+    }},
+    {"CLUSTERFUCKS-W-pc-best4", [](const Cloud& c, double d, int k, StripContext* sc) {
+        return weightedPCHD(c, d, 63, true, k, sc);
+    }},
+};
+
 // ----------------------------------------------------------------- Verification & fixed-k
 
 static double coverRadiusHD(const Cloud& c, const vector<int>& centers) {
@@ -695,35 +890,35 @@ static Cloud makeSyntheticHD(const string& shape, int n, int D, int seed) {
     c.D = D;
     c.x.resize((size_t)n * D);
     if (shape == "uniform") {
-        for (double& v : c.x) v = uniform01(rng);
+        for (double& v : c.x) v = hdUniform01(rng);
     } else if (shape == "clustered") {
         int K = 20;
         vector<double> mu((size_t)K * D);
-        for (double& v : mu) v = uniform01(rng);
+        for (double& v : mu) v = hdUniform01(rng);
         double sigma = 0.08;
         for (int i = 0; i < n; ++i) {
             int k = i % K;
             double* r = c.row(i);
-            for (int j = 0; j < D; ++j) r[j] = mu[(size_t)k * D + j] + sigma * normal01(rng);
+            for (int j = 0; j < D; ++j) r[j] = mu[(size_t)k * D + j] + sigma * hdNormal01(rng);
         }
     } else if (shape == "manifold") {
         // 3D intrinsic clustered manifold nonlinearly mapped into R^D + noise.
         int m = 3;
         vector<double> W((size_t)m * D), B(D);
-        for (double& v : W) v = normal01(rng) / sqrt((double)m);
-        for (double& v : B) v = 6.28318530717958647692 * uniform01(rng);
+        for (double& v : W) v = hdNormal01(rng) / sqrt((double)m);
+        for (double& v : B) v = 6.28318530717958647692 * hdUniform01(rng);
         int K = 12;
         vector<array<double, 3>> ctrs(K);
         for (int k = 0; k < K; ++k)
-            for (int a = 0; a < 3; ++a) ctrs[k][a] = 2.0 * uniform01(rng) - 1.0;
+            for (int a = 0; a < 3; ++a) ctrs[k][a] = 2.0 * hdUniform01(rng) - 1.0;
         for (int i = 0; i < n; ++i) {
             int k = i % K;
             double z[3];
-            for (int a = 0; a < 3; ++a) z[a] = ctrs[k][a] + 0.18 * normal01(rng);
+            for (int a = 0; a < 3; ++a) z[a] = ctrs[k][a] + 0.18 * hdNormal01(rng);
             double* r = c.row(i);
             for (int j = 0; j < D; ++j) {
                 double lin = z[0] * W[j] + z[1] * W[D + j] + z[2] * W[2 * D + j];
-                r[j] = sin(lin + B[j]) + 0.35 * lin + 0.05 * normal01(rng);
+                r[j] = sin(lin + B[j]) + 0.35 * lin + 0.05 * hdNormal01(rng);
             }
         }
     }
@@ -756,7 +951,180 @@ static pair<double, double> eval1NNHD(const Cloud& train, const vector<int>& tra
     return {active ? macro / active : 0.0, (double)correct / test.n};
 }
 
-int main() {
+static pair<vector<int>, vector<int>> bioSplit(const vector<int>& labels, int classes, int split) {
+    // Stratified 80/20 split
+    vector<vector<int>> byC((size_t)classes);
+    for (int i = 0; i < (int)labels.size(); ++i) byC[labels[i]].push_back(i);
+    mt19937 srng(20260 + split);
+    vector<int> trIdx, teIdx;
+    for (auto& v : byC) {
+        for (int i = (int)v.size() - 1; i > 0; --i) swap(v[i], v[hdUniformInt(0, i, srng)]);
+        int tr = max(1, (int)floor(0.8 * v.size()));
+        trIdx.insert(trIdx.end(), v.begin(), v.begin() + tr);
+        teIdx.insert(teIdx.end(), v.begin() + tr, v.end());
+    }
+    // Shuffle train order
+    mt19937 orng(78439 + split);
+    for (int i = (int)trIdx.size() - 1; i > 0; --i) swap(trIdx[i], trIdx[hdUniformInt(0, i, orng)]);
+
+    return {std::move(trIdx), std::move(teIdx)};
+}
+
+template <class Record>
+static void biologicalMethods(const Cloud& trCloud, int D, int split, int budget, Record evalAndLog) {
+    double startD = 0.15 * sqrt((double)D / 2.0);
+    evalAndLog("hopper", [&] { return make_pair(hopperHD(trCloud, 0.0, budget).centers, budget); });
+    evalAndLog("treehopper", [&] {
+        mt19937 rng(seedFor("bioth:" + to_string(D) + ":" + to_string(split) + ":" + to_string(budget)));
+        return make_pair(treehopperHD(trCloud, 0.0, 8, rng, budget).centers, budget);
+    });
+    evalAndLog("uniform-sample", [&] {
+        mt19937 rng(seedFor("biouni:" + to_string(D) + ":" + to_string(split) + ":" + to_string(budget)));
+        vector<int> perm(trCloud.n);
+        iota(perm.begin(), perm.end(), 0);
+        for (int i = 0; i < budget; ++i) swap(perm[i], perm[hdUniformInt(i, trCloud.n - 1, rng)]);
+        perm.resize(budget);
+        return make_pair(perm, budget);
+    });
+    evalAndLog("CLUSTERFUCKS-L-pc", [&] {
+        return adaptiveBudgetHD(trCloud, [](const Cloud& cl, double rad, int b, StripContext* sc) {
+            return shiftLPCHD(cl, rad, 0.5, 0, b, sc);
+        }, budget, startD, 3);
+    });
+    evalAndLog("centroid-pc", [&] {
+        return adaptiveBudgetHD(trCloud, [](const Cloud& cl, double rad, int b, StripContext* sc) {
+            return centroidPCHD(cl, rad, 1.5, 0, b, sc);
+        }, budget, startD, 3);
+    });
+    evalAndLog("centroid-pc-best4", [&] {
+        return adaptiveBudgetHD(trCloud, [](const Cloud& cl, double rad, int b, StripContext* sc) {
+            return centroidPCBest4HD(cl, rad, 1.5, b, sc);
+        }, budget, startD, 3);
+    });
+}
+
+static Cloud indexedCloud(const Cloud& full, const vector<int>& indices) {
+    Cloud result;
+    result.n = (int)indices.size();
+    result.D = full.D;
+    result.x.reserve((size_t)result.n * result.D);
+    for (int index : indices)
+        result.x.insert(result.x.end(), full.row(index), full.row(index) + full.D);
+    return result;
+}
+
+static vector<int> indexedLabels(const vector<int>& labels, const vector<int>& indices) {
+    vector<int> result;
+    result.reserve(indices.size());
+    for (int index : indices) result.push_back(labels.at(index));
+    return result;
+}
+
+static void verifySketch(const vector<int>& centers, int budget, int trainingSize) {
+    auto sorted = centers;
+    sort(sorted.begin(), sorted.end());
+    if (budget < 1 || (int)sorted.size() != budget || sorted.front() < 0 ||
+        sorted.back() >= trainingSize || adjacent_find(sorted.begin(), sorted.end()) != sorted.end())
+        throw runtime_error("Expected exactly k distinct training representatives");
+}
+
+static void benchmarkPreparedBio(const string& path) {
+    ifstream in(path);
+    const auto job = nlohmann::json::parse(in);
+    const auto labels = job.at("labels").get<vector<int>>();
+    const int classes = job.at("classes");
+    const int dimension = job.at("dimension");
+    Cloud full{(int)labels.size(), dimension, job.at("coordinates").get<vector<double>>()};
+    const auto trainIndices = job.at("train").get<vector<int>>();
+    const auto testIndices = job.at("test").get<vector<int>>();
+    const Cloud train = indexedCloud(full, trainIndices);
+    const Cloud test = indexedCloud(full, testIndices);
+    const auto trainingLabels = indexedLabels(labels, trainIndices);
+    const auto testLabels = indexedLabels(labels, testIndices);
+    const auto rare = job.at("rare").get<vector<int>>();
+    const int split = job.at("split");
+    const int repeats = job.at("repeats");
+    cout << setprecision(17)
+         << "budget,algorithm,native_k,hausdorff,macro_recall,accuracy,rare_kept,median_ms\n";
+
+    for (const auto& budgetJob : job.at("budgets")) {
+        const int budget = budgetJob.at("k");
+        auto evaluate = [&](const string& name, const vector<int>& centers, int nativeCount, double elapsed) {
+            verifySketch(centers, budget, train.n);
+            const auto original = indexedLabels(trainIndices, centers);
+            auto [recall, accuracy] = eval1NNHD(train, trainingLabels, test, testLabels, centers, classes);
+            int kept = 0;
+            for (int label : rare)
+                kept += any_of(centers.begin(), centers.end(),
+                               [&](int i) { return trainingLabels[i] == label; });
+            cout << budget << ',' << name << ',' << nativeCount << ',' << coverRadiusHD(full, original)
+                 << ',' << recall << ',' << accuracy << ',' << (double)kept / rare.size()
+                 << ',' << elapsed << '\n';
+        };
+
+        auto record = [&](const string& name, auto build) {
+            auto [centers, nativeCount] = build();
+            vector<double> times;
+            for (int repeat = 0; repeat < repeats; ++repeat) {
+                const auto start = Clock::now();
+                const auto repeated = build();
+                times.push_back(ms(start));
+                if (repeated.first != centers || repeated.second != nativeCount)
+                    throw runtime_error(name + " changed its sketch on a timing repeat");
+            }
+            sort(times.begin(), times.end());
+            evaluate(name, centers, nativeCount,
+                     (times[(times.size() - 1) / 2] + times[times.size() / 2]) / 2);
+        };
+        const auto geometricMethods = budgetJob.value("geometric_methods", vector<string>{});
+        if (budgetJob.value("run_geometric", false) || !geometricMethods.empty())
+            biologicalMethods(train, dimension, split, budget, [&](const string& name, auto build) {
+                if (geometricMethods.empty() || find(geometricMethods.begin(), geometricMethods.end(), name)
+                                                != geometricMethods.end())
+                    record(name, build);
+            });
+        for (const string& name : budgetJob.value("pc_variants", vector<string>{})) {
+            auto method = find_if(begin(pcVariants), end(pcVariants), [&](const auto& variant) {
+                return variant.first == name;
+            });
+            if (method == end(pcVariants)) throw invalid_argument("Unknown PC variant: " + name);
+            record(name, [&] {
+                return adaptiveBudgetHD(train, method->second, budget, 0.15 * sqrt(dimension / 2.0), 3);
+            });
+        }
+        if (budgetJob.contains("scvalue_centers"))
+            evaluate("scValue", budgetJob.at("scvalue_centers").get<vector<int>>(), budget,
+                     budgetJob.at("scvalue_ms"));
+    }
+}
+
+int main(int argc, char** argv) {
+    if (argc == 2 && string(argv[1]) == "bio-pc-variants") {
+        for (const auto& variant : pcVariants) cout << variant.first << '\n';
+        return 0;
+    }
+    if (argc == 3 && string(argv[1]) == "bio-prepared") {
+        benchmarkPreparedBio(argv[2]);
+        return 0;
+    }
+    if (argc == 3 && string(argv[1]) == "bio-splits") {
+        ifstream in(argv[2]);
+        const auto request = nlohmann::json::parse(in);
+        const auto labels = request.at("labels").get<vector<int>>();
+        const int classes = request.at("classes");
+        nlohmann::json splits = nlohmann::json::array();
+        for (int split = 0; split < (int)request.at("splits"); ++split) {
+            const auto [train, test] = bioSplit(labels, classes, split);
+            splits.push_back({{"train", train}, {"test", test}});
+        }
+        cout << splits.dump() << '\n';
+        return 0;
+    }
+    if (argc != 1) {
+        cerr << "Usage: highd [bio-prepared job.json | bio-splits request.json | bio-pc-variants]\n";
+        return 1;
+    }
+
     filesystem::create_directories("results");
 
     // ----------------------------------------------------------------- 1. Fixed-d sweep across D = 2..50
@@ -851,20 +1219,9 @@ int main() {
         Cloud full = sliceDims(pbmc3k.cloud, D);
         cout << "bio-pca D=" << D << endl;
         for (int split = 0; split < 10; ++split) {
-            // Stratified 80/20 split
-            vector<vector<int>> byC(pbmc3k.typeNames.size());
-            for (int i = 0; i < full.n; ++i) byC[pbmc3k.labels[i]].push_back(i);
-            mt19937 srng(20260 + split);
-            vector<int> trIdx, teIdx;
-            for (auto& v : byC) {
-                for (int i = (int)v.size() - 1; i > 0; --i) swap(v[i], v[uniformInt(0, i, srng)]);
-                int tr = max(1, (int)floor(0.8 * v.size()));
-                trIdx.insert(trIdx.end(), v.begin(), v.begin() + tr);
-                teIdx.insert(teIdx.end(), v.begin() + tr, v.end());
-            }
-            // Shuffle train order
-            mt19937 orng(78439 + split);
-            for (int i = (int)trIdx.size() - 1; i > 0; --i) swap(trIdx[i], trIdx[uniformInt(0, i, orng)]);
+            const auto indices = bioSplit(pbmc3k.labels, (int)pbmc3k.typeNames.size(), split);
+            const auto& trIdx = indices.first;
+            const auto& teIdx = indices.second;
 
             auto gather = [&](const vector<int>& idx) {
                 Cloud sub; sub.n = (int)idx.size(); sub.D = D;
@@ -890,8 +1247,6 @@ int main() {
             fb << D << ',' << split << ",0,all-train-1nn," << trCloud.n << ",0," << ceilRec << ',' << ceilAcc << ",1,0\n";
 
             for (int budget : {32, 64, 128}) {
-                // Estimate scale for adaptive startD from Hopper's radius at k=64? No, use fixed 0.25*sqrt(D/2).
-                double startD = 0.15 * sqrt((double)D / 2.0);
                 auto evalAndLog = [&](const string& alg, auto&& build) {
                     auto [ctrs, nativeK] = build();
                     vector<double> times;
@@ -917,34 +1272,7 @@ int main() {
                        << haus << ',' << rec << ',' << acc << ',' << rareFrac << ',' << times[1] << '\n';
                 };
 
-                evalAndLog("hopper", [&] { return make_pair(hopperHD(trCloud, 0.0, budget).centers, budget); });
-                evalAndLog("treehopper", [&] {
-                    mt19937 rng(seedFor("bioth:" + to_string(D) + ":" + to_string(split) + ":" + to_string(budget)));
-                    return make_pair(treehopperHD(trCloud, 0.0, 8, rng, budget).centers, budget);
-                });
-                evalAndLog("uniform-sample", [&] {
-                    mt19937 rng(seedFor("biouni:" + to_string(D) + ":" + to_string(split) + ":" + to_string(budget)));
-                    vector<int> perm(trCloud.n);
-                    iota(perm.begin(), perm.end(), 0);
-                    for (int i = 0; i < budget; ++i) swap(perm[i], perm[uniformInt(i, trCloud.n - 1, rng)]);
-                    perm.resize(budget);
-                    return make_pair(perm, budget);
-                });
-                evalAndLog("CLUSTERFUCKS-L-pc", [&] {
-                    return adaptiveBudgetHD(trCloud, [](const Cloud& cl, double rad, int b, StripContext* sc) {
-                        return shiftLPCHD(cl, rad, 0.5, 0, b, sc);
-                    }, budget, startD, 3);
-                });
-                evalAndLog("centroid-pc", [&] {
-                    return adaptiveBudgetHD(trCloud, [](const Cloud& cl, double rad, int b, StripContext* sc) {
-                        return centroidPCHD(cl, rad, 1.5, 0, b, sc);
-                    }, budget, startD, 3);
-                });
-                evalAndLog("centroid-pc-best4", [&] {
-                    return adaptiveBudgetHD(trCloud, [](const Cloud& cl, double rad, int b, StripContext* sc) {
-                        return centroidPCBest4HD(cl, rad, 1.5, b, sc);
-                    }, budget, startD, 3);
-                });
+                biologicalMethods(trCloud, D, split, budget, evalAndLog);
             }
         }
     }

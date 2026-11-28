@@ -169,10 +169,10 @@ def metric_comparisons(panel):
                         }
 
 
-def severity_summary(details, settings):
+def severity_summary(details, settings, setting_columns=SETTING):
     keys = ["protocol", "algorithm", "baseline", "metric", "unit"]
     for names, rows in details.groupby(keys):
-        if len(rows) != settings or rows.duplicated(SETTING).any():
+        if len(rows) != settings or rows.duplicated(setting_columns).any():
             raise ValueError(f"Incomplete or duplicate severity settings for {names}")
         wins = rows.outcome.eq("win")
         scores = rows.severity
