@@ -197,19 +197,13 @@ $\delta/4$ inside their intersection.
 To see this, move from $q$ toward the origin by
 $3\delta/4$ and call the resulting point $s$.
 Since $\|q\|\geq d-R>0$ and $\delta\to 0$, this is
-well-defined for sufficiently large $n$.
-Since $q$ is at most $\delta/2$ away from $G$, we can
-fit a disk of radius $\delta/4$ inside $G\cap Q$.
-
-To see this, move from $q$ toward the origin by
-$3\delta/4$ to obtain a point $s$. Then, for sufficiently
-large $n$,
+well-defined for sufficiently large $n$. By the triangle inequality,
 
 $$
 B(s,\delta/4)\subseteq G\cap Q
 $$
 
-by the triangle inequality. Therefore,
+Therefore,
 
 $$
 |G\cap Q|\geq\frac{\pi\delta^2}{16}
