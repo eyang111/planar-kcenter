@@ -490,3 +490,18 @@ All rates and severities are empirical summaries, and the runtime comparisons us
 [50D clusterfuck rates](results/highd_bio/pbmc3k_50d_clusterfuck_rates.csv) · [50D metric summary](results/highd_bio/pbmc3k_50d_clusterfuck_metric_summary.csv) · [50D setting-level severity](results/highd_bio/pbmc3k_50d_clusterfuck_severity_by_setting.csv)
 
 In conclusion, increasing dimensionality does not necessarily improve biological prediction, and neither does improving geometric coverage. Although W and centroid achieve good geometric coverage, AM retains considerably better macro recall as dimensionality increases. Somehow, the CLUSTERFUCKS variant with the adaptive square root in its neighborhood radius remains our strongest biological prediction algorithm on this benchmark, even at 50D, without knowing anything about biology.
+
+
+#### Does label-aware sketching actually help?
+
+One of the most surprising results is how well the CLUSTERFUCKS perform on biological metrics without knowing anything about biology. Unlike our algorithms, scValue trains a random forest on the labeled training population to estimate the value of each cell before selecting representatives. This raises the question of whether the additional biological information and computational cost actually lead to better sketches.
+
+Across both the planar and PCA benchmarks, every CLUSTERFUCKS variant completely clusterfucks scValue on Hausdorff distance and recorded runtime. More surprisingly, scValue often fails to preserve rare cell types despite knowing exactly which cells belong to those types. At 50D and `k = 16`, AM achieves 95% rare-type preservation compared to 15% for scValue, while also achieving higher macro recall.
+
+scValue does perform better in some settings. In particular, it achieves the highest macro recall at `k = 64` and `128` in 50D and generally achieves better Gini coefficients in our planar experiments. However, AM achieves higher mean macro recall across both the full PBMC3k PCA benchmark and the four-budget 50D comparison.
+
+Another interesting question is how many representatives each algorithm needs to achieve comparable biological performance. At 50D, CLUSTERFUCKS-AM achieves 79.27% macro recall with only 32 representatives, while scValue achieves 79.04% with 64. In other words, scValue trains an entire random forest on labeled biological data and still gets clusterfucked by AM and its square root, which somehow achieves better recall with half as many representatives in approximately 1/24.5 of the recorded construction time. Given that the purpose of sketching is to reduce the amount of data needed for downstream tasks, this may be more meaningful than comparing algorithms at the same sketch budget.
+
+These results suggest that explicit knowledge of cell types is not necessary for constructing biologically useful sketches. The geometric structure of the data already contains biological information, which the CLUSTERFUCKS can exploit without knowing what that information means. In particular, efficient geometric coverage may help preserve rare populations without explicitly allocating representatives based on cell-type labels.
+
+Although scValue is the only label-aware algorithm we test, it is a strong baseline. Huang et al. (2025) showed that scValue outperforms several established sketching algorithms on downstream biological tasks. Despite differences in our experimental protocols, it is surprising that the CLUSTERFUCKS can achieve comparable or better biological performance without cell-type labels and at a fraction of the computational cost. These results suggest that label-aware sketching may not be worth the additional cost, particularly at small sketch budgets.
