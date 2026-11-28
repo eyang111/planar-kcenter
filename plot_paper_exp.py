@@ -1,11 +1,8 @@
 """Plot publication-grade figures for the paper experiments from results/paper/*.csv.
 
-Canonical paper naming across all five figures (mapped to CSV identifiers):
-  - FS-C (ours)             <- centroid
-  - FS-W (ours)             <- CLUSTERFUCKS-W
-  - FS-L (ours, BLMS-style) <- CLUSTERFUCKS-L (discrete snap analogue of BLMS-2017)
+Visual hierarchy across all five figures:
   - Baselines (muted slate/gray, dashed/lighter): Random, Hopper, Hopper-best4, Max Coverage, Uniform
-  - Our methods (bold teal/blue/orange/crimson, solid): FS-C, FS-W, FS-L, + 2-for-1 LS
+  - Our methods (bold teal/blue/orange/crimson, solid): centroid, CLUSTERFUCKS-W, CLUSTERFUCKS-L, + 2-for-1 LS
 """
 from pathlib import Path
 import matplotlib
@@ -69,20 +66,20 @@ DISPLAY_NAME = {
     "hopper": "Hopper (baseline)",
     "hopper-best4": "Hopper-best4 (baseline)",
     "maxcov": "Max Coverage (baseline)",
-    "CLUSTERFUCKS-L": "FS-L (ours, BLMS-style)",
-    "CLUSTERFUCKS-L-grid": "FS-L grid (ours, BLMS-style)",
-    "centroid": "FS-C (ours)",
-    "centroid-hash": "FS-C hash (ours)",
-    "centroid-tree": "FS-C TreeGrid (ours)",
-    "centroid-strip": "FS-C strip (ours)",
-    "centroid-best4": "FS-C-best4 (ours)",
-    "centroid+LS": "FS-C + 2-for-1 LS (ours)",
-    "CLUSTERFUCKS-W": "FS-W (ours)",
-    "CLUSTERFUCKS-W-hash": "FS-W hash (ours)",
-    "CLUSTERFUCKS-W-tree": "FS-W TreeGrid (ours)",
-    "CLUSTERFUCKS-W-best4": "FS-W-best4 (ours)",
-    "CLUSTERFUCKS-W+LS": "FS-W + 2-for-1 LS (ours)",
-    "CLUSTERFUCKS-W-best4+LS": "FS-W-best4 + 2-for-1 LS (ours)",
+    "CLUSTERFUCKS-L": "CLUSTERFUCKS-L (ours, BLMS-style)",
+    "CLUSTERFUCKS-L-grid": "CLUSTERFUCKS-L grid (ours, BLMS-style)",
+    "centroid": "centroid (ours)",
+    "centroid-hash": "centroid hash (ours)",
+    "centroid-tree": "centroid TreeGrid (ours)",
+    "centroid-strip": "centroid strip (ours)",
+    "centroid-best4": "centroid-best4 (ours)",
+    "centroid+LS": "centroid + 2-for-1 LS (ours)",
+    "CLUSTERFUCKS-W": "CLUSTERFUCKS-W (ours)",
+    "CLUSTERFUCKS-W-hash": "CLUSTERFUCKS-W hash (ours)",
+    "CLUSTERFUCKS-W-tree": "CLUSTERFUCKS-W TreeGrid (ours)",
+    "CLUSTERFUCKS-W-best4": "CLUSTERFUCKS-W-best4 (ours)",
+    "CLUSTERFUCKS-W+LS": "CLUSTERFUCKS-W + 2-for-1 LS (ours)",
+    "CLUSTERFUCKS-W-best4+LS": "CLUSTERFUCKS-W-best4 + 2-for-1 LS (ours)",
 }
 
 
@@ -196,13 +193,13 @@ def plot_untouched_and_ls():
         ("hopper-best4", "Hopper-best4 (baseline)", PAL["hopper4"], "s", 62, (6, 4), False),
         ("maxcov", "Max Coverage (baseline)", PAL["maxcov"], "^", 68, (-98, -14), False),
         # Ours (bold colors)
-        ("CLUSTERFUCKS-L", "FS-L (ours, BLMS-style)", PAL["l"], "D", 68, (8, -3), True),
-        ("centroid", f"FS-C (ours)\n{c_spd:.1f}× faster, −{c_red:.1f}%", PAL["centroid"], "o", 90, (-34, -32), True),
-        ("centroid+LS", f"FS-C + LS (ours)\n{cls_spd:.1f}× faster, −{cls_red:.1f}%", PAL["centroid_ls"], "v", 96, (-88, -26), True),
-        ("centroid-best4", "FS-C-best4 (ours)", PAL["centroid4"], "^", 62, (7, 4), True),
-        ("CLUSTERFUCKS-W", "FS-W (ours)", PAL["w"], "s", 72, (-30, 7), True),
-        ("CLUSTERFUCKS-W+LS", f"FS-W + LS (ours, −{wls_red:.1f}%)", PAL["w_ls"], "*", 140, (9, -4), True),
-        ("CLUSTERFUCKS-W-best4", "FS-W-best4 (ours)", PAL["w4"], "P", 68, (8, -3), True),
+        ("CLUSTERFUCKS-L", "CLUSTERFUCKS-L (ours, BLMS-style)", PAL["l"], "D", 68, (8, -3), True),
+        ("centroid", f"centroid (ours)\n{c_spd:.1f}× faster, −{c_red:.1f}%", PAL["centroid"], "o", 90, (-34, -32), True),
+        ("centroid+LS", f"centroid + LS (ours)\n{cls_spd:.1f}× faster, −{cls_red:.1f}%", PAL["centroid_ls"], "v", 96, (-88, -26), True),
+        ("centroid-best4", "centroid-best4 (ours)", PAL["centroid4"], "^", 62, (7, 4), True),
+        ("CLUSTERFUCKS-W", "CLUSTERFUCKS-W (ours)", PAL["w"], "s", 72, (-38, 8), True),
+        ("CLUSTERFUCKS-W+LS", f"CLUSTERFUCKS-W + LS (ours, −{wls_red:.1f}%)", PAL["w_ls"], "*", 140, (9, -4), True),
+        ("CLUSTERFUCKS-W-best4", "CLUSTERFUCKS-W-best4 (ours)", PAL["w4"], "P", 68, (8, -3), True),
     ]
 
     fx = [agg.loc[a, "ms"] for a in frontier_algs]
@@ -238,18 +235,18 @@ def plot_kershner_and_packing():
     df = pd.read_csv(PAPER / "kershner_packing.csv")
     fig, axes = plt.subplots(1, 3, figsize=(14.8, 4.6), constrained_layout=True)
 
-    # Panel A: Finite-sample covering density vs n (d = 0.03) + uniform FS-W / FS-C density crossover
+    # Panel A: Finite-sample covering density vs n (d = 0.03) + uniform CLUSTERFUCKS-W / centroid density crossover
     ax = axes[0]
     sub = df[np.isclose(df.d, 0.03)]
     order = [
         ("random", PAL["random"], "x", "--", 1.5, DISPLAY_NAME["random"]),
         ("hopper", PAL["hopper"], "s", "--", 1.8, DISPLAY_NAME["hopper"]),
         ("maxcov", PAL["maxcov"], "^", ":", 1.7, DISPLAY_NAME["maxcov"]),
-        ("CLUSTERFUCKS-L", PAL["l"], "D", "-", 2.0, DISPLAY_NAME["CLUSTERFUCKS-L"]),
+        ("CLUSTERFUCKS-L", PAL["l"], "D", "-", 2.0, "CLUSTERFUCKS-L (ours, BLMS)"),
         ("CLUSTERFUCKS-W", PAL["w"], "P", "-", 2.2, DISPLAY_NAME["CLUSTERFUCKS-W"]),
         ("centroid", PAL["centroid"], "o", "-", 2.3, DISPLAY_NAME["centroid"]),
-        ("centroid+LS", PAL["centroid_ls"], "v", "-", 2.0, "FS-C + LS (ours)"),
-        ("CLUSTERFUCKS-W+LS", PAL["w_ls"], "*", "-", 2.0, "FS-W + LS (ours)"),
+        ("centroid+LS", PAL["centroid_ls"], "v", "-", 2.0, "centroid + LS (ours)"),
+        ("CLUSTERFUCKS-W+LS", PAL["w_ls"], "*", "-", 2.0, "CLUSTERFUCKS-W + LS (ours)"),
     ]
     for alg, col, mk, ls, lw, lbl in order:
         g = sub[sub.algorithm == alg].groupby("n")["kd2"].mean()
@@ -268,14 +265,14 @@ def plot_kershner_and_packing():
     pct_tighter = 100.0 * (1.0 - c300_k / h300_k)
     ax.annotate("", xy=(296000, c300_k + 0.002), xytext=(296000, h300_k - 0.002),
                 arrowprops=dict(arrowstyle="<->", color="#0f766e", lw=1.4))
-    ax.text(274000, 0.556, f"FS-C:\n−{pct_tighter:.0f}% vs Hopper",
+    ax.text(274000, 0.556, f"centroid:\n−{pct_tighter:.0f}% vs Hopper",
             ha="right", va="center", fontsize=7.2, color="#0f766e", fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.22", facecolor="#f0fdfa", edgecolor="#99f6e4"))
 
-    ax.annotate("Uniform density flip:\nFS-W wins at 10k;\nFS-C wins at 300k",
+    ax.annotate("Uniform density flip:\nCLUSTERFUCKS-W wins at 10k;\ncentroid wins at 300k",
                 xy=(100000, 0.481), xytext=(45000, 0.405),
                 arrowprops=dict(arrowstyle="->", color=PAL["w"], lw=1.1),
-                fontsize=6.8, color="#7c2d12",
+                fontsize=6.6, color="#7c2d12",
                 bbox=dict(boxstyle="round,pad=0.22", facecolor="#fff7ed", edgecolor="#fed7aa"))
 
     ax.set_xscale("log")
@@ -286,16 +283,16 @@ def plot_kershner_and_packing():
     ax.set_title("(a) Covering density")
     ax.set_ylim(0.355, 0.88)
     ax.grid(True)
-    ax.legend(fontsize=6.5, ncol=2, loc="upper left")
+    ax.legend(fontsize=6.1, ncol=2, loc="upper left")
 
     # Panel B: Theorem 2 distinct triggering centers per occupied cell vs density n*d^2
     ax = axes[1]
     dfv = df[df["max_cell_visits"].notna()].copy()
     dfv["nd2"] = dfv.n * dfv.d * dfv.d
     for alg, col, mk, lbl in [
-        ("centroid", PAL["centroid"], "o", "FS-C (ours, max)"),
-        ("CLUSTERFUCKS-W", PAL["w"], "s", "FS-W (ours, max)"),
-        ("CLUSTERFUCKS-L", PAL["l"], "D", "FS-L (ours, BLMS-style, max)"),
+        ("centroid", PAL["centroid"], "o", "centroid (ours, max)"),
+        ("CLUSTERFUCKS-W", PAL["w"], "s", "CLUSTERFUCKS-W (ours, max)"),
+        ("CLUSTERFUCKS-L", PAL["l"], "D", "CLUSTERFUCKS-L (ours, BLMS, max)"),
     ]:
         g_max = dfv[dfv.algorithm == alg].groupby("nd2")["max_cell_visits"].max()
         g_mean = dfv[dfv.algorithm == alg].groupby("nd2")["mean_cell_visits"].mean()
@@ -305,34 +302,34 @@ def plot_kershner_and_packing():
             ax.plot(g_mean.index, g_mean.values, marker=mk, color=col, linestyle="--", linewidth=1.3,
                     markersize=4.2, alpha=0.75, label=lbl.replace("max", "mean"))
     ax.axhline(196, color="#0f172a", linestyle=":", linewidth=1.6,
-               label="Theorem 2: FS-C/FS-W ≤ 196")
+               label="Theorem 2: centroid/W ≤ 196")
     ax.axhline(100, color=PAL["l"], linestyle=":", linewidth=1.5,
-               label="Theorem 2: FS-L ≤ 100")
+               label="Theorem 2: CLUSTERFUCKS-L ≤ 100")
     obs_max = int(dfv[dfv.algorithm.isin(["centroid", "CLUSTERFUCKS-W"])]["max_cell_visits"].max())
     dens_ratio = dfv["nd2"].max() / dfv["nd2"].min()
-    ax.annotate(f"O(1) triggering centers per cell:\nFS-C/FS-W max ≤ {obs_max} ({196.0 / obs_max:.1f}× below 196)\nFS-L max ≤ 11 (9.1× below 100, {dens_ratio:.0f}× density)",
-                xy=(90, obs_max + 2), xytext=(2.4, 134),
+    ax.annotate(f"O(1) triggering centers per cell:\ncentroid/W max ≤ {obs_max} ({196.0 / obs_max:.1f}× below 196)\nL max ≤ 11 (9.1× below 100, {dens_ratio:.0f}× density)",
+                xy=(90, obs_max + 2), xytext=(2.2, 60),
                 arrowprops=dict(arrowstyle="->", color="#0f766e", lw=1.2),
-                fontsize=7.0, color="#0f172a",
-                bbox=dict(boxstyle="round,pad=0.3", facecolor="#f0fdfa", edgecolor="#99f6e4"))
+                fontsize=6.8, color="#0f172a",
+                bbox=dict(boxstyle="round,pad=0.28", facecolor="#f0fdfa", edgecolor="#99f6e4"))
     ax.set_xscale("log")
     ax.set_xlabel("Expected points per cell (n · d²)")
     ax.set_ylabel("Distinct triggering centers per occupied cell")
     ax.set_title("(b) Cell visits vs density")
     ax.set_ylim(0, 215)
     ax.grid(True)
-    ax.legend(fontsize=6.4, loc="upper right", bbox_to_anchor=(0.99, 0.90))
+    ax.legend(fontsize=6.0, loc="upper right", bbox_to_anchor=(0.99, 0.90))
 
     # Panel C: Runtime vs k at fixed n = 300k (direct test of Theorem 2 k-independence + Hash vs TreeGrid)
     ax = axes[2]
     s300 = df[df.n == 300000].copy()
     for alg, col, mk, ls, lbl in [
         ("hopper", PAL["hopper"], "P", "--", "Hopper (baseline)"),
-        ("CLUSTERFUCKS-W-tree", PAL["w4"], "D", "-", "FS-W TreeGrid (ours)"),
-        ("CLUSTERFUCKS-W", PAL["w"], "s", "-", "FS-W Hash (ours)"),
-        ("centroid-tree", PAL["centroid_ls"], "^", "-", "FS-C TreeGrid (ours)"),
-        ("centroid", PAL["centroid"], "o", "-", "FS-C Hash (ours)"),
-        ("CLUSTERFUCKS-L", PAL["l"], "v", "-.", "FS-L Hash (ours, BLMS-style)"),
+        ("CLUSTERFUCKS-W-tree", PAL["w4"], "D", "-", "CLUSTERFUCKS-W TreeGrid"),
+        ("CLUSTERFUCKS-W", PAL["w"], "s", "-", "CLUSTERFUCKS-W Hash"),
+        ("centroid-tree", PAL["centroid_ls"], "^", "-", "centroid TreeGrid (ours)"),
+        ("centroid", PAL["centroid"], "o", "-", "centroid Hash (ours)"),
+        ("CLUSTERFUCKS-L", PAL["l"], "v", "-.", "CLUSTERFUCKS-L Hash (BLMS)"),
     ]:
         g = s300[s300.algorithm == alg].sort_values("centers")
         if g.empty:
@@ -396,7 +393,7 @@ def plot_phase_and_hopper():
                 va="center", fontsize=7.2, color="#1e293b",
                 fontweight="bold" if alg == "centroid-hash" else "normal")
     c_sort_pct = 100.0 * sub.loc["centroid-hash", "sort_ms"] / sub.loc["centroid-hash", "phase_sum_ms"]
-    ax.text(left.max() * 1.40, 2.55, f"FS-C sort = {c_sort_pct:.0f}% at d=0.06\n(44–54% at d=0.015)",
+    ax.text(left.max() * 1.40, 2.55, f"centroid sort = {c_sort_pct:.0f}% at d=0.06\n(44–54% at d=0.015)",
             ha="right", va="center", fontsize=7.2, color="#0f766e", fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.26", facecolor="#f0fdfa", edgecolor="#99f6e4"))
     ax.set_yticks(y_pos, labels, fontsize=7.9)
@@ -430,7 +427,7 @@ def plot_phase_and_hopper():
                     ha="center", va="bottom", fontsize=6.4, color="#1e293b")
     subc = fp[(fp.algorithm == "centroid-hash") & np.isclose(fp.d, 0.06)].set_index("dataset").loc[datasets]
     ax.plot(x, subc["clean_ms"].to_numpy(), marker="o", color=PAL["centroid"], linewidth=2.2, markersize=6.6,
-            markeredgecolor="white", markeredgewidth=0.8, zorder=6, label="FS-C hash (ours)")
+            markeredgecolor="white", markeredgewidth=0.8, zorder=6, label="centroid hash (ours)")
     for xi, val in zip(x, subc["clean_ms"].to_numpy()):
         ax.text(xi, val - 1.5 if val > 5 else val + 1.1, f"{val:.1f}", ha="center",
                 va="top" if val > 5 else "bottom", fontsize=7.0, color="#0f766e", fontweight="bold",
@@ -460,12 +457,12 @@ def plot_phase_and_hopper():
                     ha="center", va="bottom", fontsize=6.4, color="#1e293b")
     subc2 = fp[(fp.algorithm == "centroid-hash") & np.isclose(fp.d, 0.015)].set_index("dataset").loc[datasets]
     ax.plot(x, subc2["clean_ms"].to_numpy(), marker="o", color=PAL["centroid"], linewidth=2.2, markersize=6.6,
-            markeredgecolor="white", markeredgewidth=0.8, zorder=6, label="FS-C hash (ours)")
+            markeredgecolor="white", markeredgewidth=0.8, zorder=6, label="centroid hash (ours)")
     for xi, val in zip(x, subc2["clean_ms"].to_numpy()):
         ax.text(xi, val * 0.72, f"{val:.1f}", ha="center", va="top",
                 fontsize=7.0, color="#0f766e", fontweight="bold",
                 bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="#99f6e4", alpha=0.92))
-    ax.text(3.38, 620, "FS-C: 4.6–9.2× faster\nthan Hopper across all\n8 (dataset, d) settings",
+    ax.text(3.38, 620, "centroid: 4.6–9.2× faster\nthan Hopper across all\n8 (dataset, d) settings",
             ha="right", va="top", fontsize=7.0, color="#0f766e", fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.25", facecolor="#f0fdfa", edgecolor="#99f6e4"))
     ax.set_yscale("log")
@@ -473,7 +470,7 @@ def plot_phase_and_hopper():
     ax.yaxis.set_minor_formatter(plt.NullFormatter())
     ax.set_ylim(1.5, 800)
     ax.set_xticks(x, short_ds, fontsize=8.3)
-    ax.set_xlabel("Hopper beats scan at large k, trails grid & FS-C")
+    ax.set_xlabel("Hopper beats scan at large k, trails grid & centroid")
     ax.set_ylabel("Median runtime (ms, log scale, d = 0.015)")
     ax.set_title("(c) Large k (d = 0.015)")
     ax.grid(axis="y", which="major")
@@ -506,11 +503,11 @@ def plot_crossover_and_selector():
         ax.text(cross_deg * 0.30, y_bot * 1.07, "Strip faster", fontsize=7.6, color="#92400e", fontweight="bold")
         ax.text(min(cross_deg + 4, 68), y_bot * 1.07, "Grid faster", fontsize=7.6, color="#0f766e", fontweight="bold")
     ax.plot(fc.angle_deg, fc.strip_ms, marker="o", color=PAL["l"], linewidth=2.1, markersize=5.8,
-            markeredgecolor="white", markeredgewidth=0.5, label="FS-C strip (ours)")
+            markeredgecolor="white", markeredgewidth=0.5, label="centroid strip (ours)")
     ax.plot(fc.angle_deg, fc.grid_ms, marker="s", color=PAL["centroid"], linewidth=2.1, markersize=5.8,
-            markeredgecolor="white", markeredgewidth=0.5, label="FS-C grid (ours)")
+            markeredgecolor="white", markeredgewidth=0.5, label="centroid grid (ours)")
     ax.plot(fc.angle_deg, fc.auto_ms, marker="^", linestyle="--", color="#0f172a", linewidth=1.8,
-            markersize=5.6, label="FS-C auto (ours)")
+            markersize=5.6, label="centroid auto (ours)")
     ax.set_yscale("log")
     ax.set_yticks([1.5, 2, 3, 5, 7], ["1.5", "2", "3", "5", "7"])
     ax.yaxis.set_minor_formatter(plt.NullFormatter())
@@ -522,16 +519,16 @@ def plot_crossover_and_selector():
     ax.legend(fontsize=7.3, loc="upper left")
 
     # Panel B: Vertical-line Theta(nk) adversary vs Grid O(n log n) fix — varying k at fixed n = 20k
-    # Consistent color = algorithm (teal = FS-C, amber = FS-L); linestyle = backend (solid = strip, dashed = grid)
+    # Consistent color = algorithm (teal = centroid, amber = CLUSTERFUCKS-L); linestyle = backend (solid = strip, dashed = grid)
     ax = axes[1]
     ax.plot(fv.centers_C, fv.C_strip_ms, marker="o", color=PAL["centroid"], linewidth=2.2, markersize=5.8,
-            markeredgecolor="white", markeredgewidth=0.5, label="FS-C strip (ours, Θ(nk))")
+            markeredgecolor="white", markeredgewidth=0.5, label="centroid strip (ours, Θ(nk))")
     ax.plot(fv.centers_L, fv.L_strip_ms, marker="D", color=PAL["l"], linewidth=2.1, markersize=5.5,
-            markeredgecolor="white", markeredgewidth=0.5, label="FS-L strip (ours, BLMS-style, Θ(nk))")
+            markeredgecolor="white", markeredgewidth=0.5, label="CLUSTERFUCKS-L strip (ours, Θ(nk))")
     ax.plot(fv.centers_C, fv.C_grid_ms, marker="s", linestyle="--", color=PAL["centroid"], linewidth=2.2, markersize=5.8,
-            markeredgecolor="white", markeredgewidth=0.5, label="FS-C grid (ours, O(n log n))")
+            markeredgecolor="white", markeredgewidth=0.5, label="centroid grid (ours, O(n log n))")
     ax.plot(fv.centers_L, fv.L_grid_ms, marker="D", linestyle="--", color=PAL["l"], linewidth=2.0, markersize=5.2,
-            markeredgecolor="white", markeredgewidth=0.5, label="FS-L grid (ours, BLMS-style, O(n log n))")
+            markeredgecolor="white", markeredgewidth=0.5, label="CLUSTERFUCKS-L grid (ours, O(n log n))")
     vhi = fv.iloc[-1]
     # Placed cleanly in the open wedge below FS-L strip (5.5-20 ms) and above FS-C grid (1.1-1.4 ms)
     ax.annotate(f"Grid fix: {vhi.C_strip_ms / vhi.C_grid_ms:.0f}× faster\nat k = {int(vhi.centers_C):,} (identical centers)",
@@ -604,35 +601,35 @@ def plot_adversaries_and_attribution():
     ax.axhline(1.0, color="#475569", linestyle=":", linewidth=1.2)
     r_at_1 = float((fd[np.isclose(fd.rho, 1.0)]["centroid"] / fd[np.isclose(fd.rho, 1.0)]["maxcov"]).iloc[0])
     r_max = float((fd["centroid"] / fd["maxcov"]).max())
-    ax.annotate(f"Sampled reversal at ρ ≥ 1.0:\nFS-C jumps to {r_at_1:.2f}×–{r_max:.1f}× OPT\nwhile FS-W & FS-L stay at 1.0×",
+    ax.annotate(f"Sampled reversal at ρ ≥ 1.0:\ncentroid jumps to {r_at_1:.2f}×–{r_max:.1f}× OPT\nwhile CLUSTERFUCKS-W & L stay at 1.0×",
                 xy=(1.0, r_at_1), xytext=(1.65, 1.55),
                 arrowprops=dict(arrowstyle="->", color=PAL["centroid"], lw=1.2),
-                fontsize=7.6, color="#0f172a",
+                fontsize=7.5, color="#0f172a",
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="#f0fdfa", edgecolor="#99f6e4"))
     ax.set_xlabel("Decoy lobe mass ratio ρ (fixed n = 9,000, d = 0.08)")
     ax.set_ylabel("Centers / OPT (MaxCov attains OPT)")
     ax.set_title("(a) Decoy sweep")
     ax.grid(True)
-    ax.legend(fontsize=7.5, loc="center right")
+    ax.legend(fontsize=7.3, loc="center right")
 
-    # Panel B: Targeted adversary breaking FS-W (all 5 curves visually legible)
+    # Panel B: Targeted adversary breaking CLUSTERFUCKS-W (all 5 curves visually legible)
     ax = axes[0, 1]
     xcol = fw["actual_ratio"] if "actual_ratio" in fw.columns else fw["bait_ratio"]
     ax.plot(xcol, fw.W_K63_L8 / fw.maxcov, marker="s", color=PAL["w"], linewidth=2.3, markersize=6.6,
-            markeredgecolor="white", markeredgewidth=0.5, label="FS-W (ours, K=63, λ=8)", zorder=4)
+            markeredgecolor="white", markeredgewidth=0.5, label="CLUSTERFUCKS-W (ours, K=63, λ=8)", zorder=4)
     ax.plot(xcol, fw.W_oracle_L8 / fw.maxcov + 0.015, marker="x", linestyle="--", color=PAL["hopper"], linewidth=1.7,
             markersize=6.6, label="All-cands oracle (λ=8, +0.015 offset)", zorder=5)
     ax.plot(xcol, fw.W_K63_L0 / fw.maxcov, marker="D", color=PAL["centroid_ls"], linewidth=2.2, markersize=6.4,
-            markerfacecolor="none", markeredgewidth=1.4, label="FS-W (ours, K=63, λ=0)", zorder=4)
+            markerfacecolor="none", markeredgewidth=1.4, label="CLUSTERFUCKS-W (ours, K=63, λ=0)", zorder=4)
     ax.plot(xcol, fw.W_oracle_L0 / fw.maxcov - 0.015, marker="+", linestyle=":", color=PAL["centroid"], linewidth=1.8,
             markersize=7.0, label="All-cands oracle (λ=0, −0.015 offset)", zorder=3)
     ax.plot(xcol, fw.W_plus_LS / fw.maxcov + 0.015, marker="*", linestyle="--", color=PAL["w_ls"], linewidth=1.7,
-            markersize=8.2, label="FS-W + 2-for-1 LS (ours, +0.015 offset)", zorder=5)
+            markersize=8.2, label="CLUSTERFUCKS-W + 2-for-1 LS (+0.015)", zorder=5)
     ax.axhline(1.0, color="#475569", linestyle=":", linewidth=1.0)
     first_fail = fw[fw.W_K63_L8 > fw.maxcov].iloc[0]
     fx0 = first_fail["actual_ratio"] if "actual_ratio" in fw.columns else first_fail["bait_ratio"]
     mb0 = int(first_fail["m_bait"]) if "m_bait" in fw.columns else 5
-    ax.annotate(f"λ=8 left-weight triggers 2.0× failure\nat m_bait={mb0}/30 ({fx0:.3f}); λ=0 or LS restores 1.0×\n(FS-C hits 2.0× at 1/30 only, 1.0× above)",
+    ax.annotate(f"λ=8 left-weight triggers 2.0× failure\nat m_bait={mb0}/30 ({fx0:.3f}); λ=0 or LS restores 1.0×\n(centroid hits 2.0× at 1/30 only, 1.0× above)",
                 xy=(fx0, first_fail.W_K63_L8 / first_fail.maxcov), xytext=(fx0 * 0.85, 1.28),
                 arrowprops=dict(arrowstyle="->", color=PAL["w"], lw=1.2),
                 fontsize=7.2, color="#0f172a",
@@ -643,9 +640,9 @@ def plot_adversaries_and_attribution():
     ax.set_ylim(0.92, 2.15)
     ax.set_xlabel("Actual left-bait / right-lobe mass ratio m_bait / 30 (d = 0.05)")
     ax.set_ylabel("Centers / OPT (MaxCov attains OPT)")
-    ax.set_title("(b) Left-weight trap (FS-W)")
+    ax.set_title("(b) Left-weight trap (CLUSTERFUCKS-W)")
     ax.grid(True)
-    ax.legend(fontsize=6.9, loc="upper left")
+    ax.legend(fontsize=6.6, loc="upper left")
 
     # Panel C: Paired fixed-k top-up attribution across BOTH zheng68k_tsne AND pbmc3k_umap
     ax = axes[1, 0]
@@ -665,7 +662,7 @@ def plot_adversaries_and_attribution():
             ctrl_nks.append(float(g_c.loc[k, "native_k"]))
     w = 0.34
     b1 = ax.bar(positions - w / 2, ours_vals, width=w, color=PAL["centroid"],
-                edgecolor="white", linewidth=0.5, label="Adaptive FS-C + top-up (ours)")
+                edgecolor="white", linewidth=0.5, label="Adaptive centroid + top-up (ours)")
     b2 = ax.bar(positions + w / 2, ctrl_vals, width=w, color="#64748b",
                 edgecolor="white", linewidth=0.5, label="Matched random-prefix control")
     for bars, nks in [(b1, ours_nks), (b2, ctrl_nks)]:
