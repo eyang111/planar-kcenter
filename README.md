@@ -70,6 +70,20 @@ make plot        # regenerate legacy plots
 
 See [RESULTS.md](RESULTS.md) for plots and summary numbers, and [results/summary.md](results/summary.md) for the full tables.
 
+### Matched PBMC3k PCA variants
+
+The PC-variant runner appends missing AM, W, W11, and W-best4 measurements to the
+combined transductive CSV. It uses the saved split seeds and the archived PCA
+scores in `pbmc3k.h5ad`. Use `--count-only` to check the number of remaining
+configurations. The report regenerates the existing figure and tables from the CSV.
+
+```sh
+make build/highd
+.venv/bin/python benchmark_highd_bio.py --dataset pbmc3k_pca --pc-variants \
+    --pbmc3k data/pbmc3k.h5ad --out results/highd_bio/pbmc3k_transductive.csv
+.venv/bin/python report_highd_bio.py
+```
+
 ## Eight-embedding biological panel
 
 The committed CSVs under `results/bio_panel` already allow regenerating all panel and wrapper

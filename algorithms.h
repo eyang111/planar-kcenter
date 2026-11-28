@@ -94,6 +94,7 @@ Result sweepCentroidGridR(const std::vector<Point>& pts, double d, double gather
 // pick up to K representatives in B(p, d) closest to fixed half-disk targets,
 // and choose the one maximizing left-weighted coverage over the 2d ball.
 void prepareCLUSTERFUCKS_W(int K);
+const std::vector<Point>& clusterfucksWTargets(int K);
 enum class WGrid { Tree, Hash };
 Result clusterfucksWR(const std::vector<Point>& pts, double d, int K = 63,
                       double lambda = 8.0, WGrid backend = WGrid::Tree, SweepTrial trial = {});

@@ -43,8 +43,8 @@ $(HARD_TARGET): hard_experiments.cpp algorithms.cpp algorithms.h algorithm_regis
 $(SUITE_TARGET): suite.cpp algorithms.cpp algorithms.h grid.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) suite.cpp algorithms.cpp -o $@
 
-$(HIGHD_TARGET): highd.cpp | $(BUILD_DIR)
-	$(CXX) $(CXXFLAGS) highd.cpp -o $@
+$(HIGHD_TARGET): highd.cpp algorithms.cpp algorithms.h grid.h | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) highd.cpp algorithms.cpp -o $@
 
 highd: $(HIGHD_TARGET)
 	./$(HIGHD_TARGET)
