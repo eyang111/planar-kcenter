@@ -7,7 +7,7 @@
 //   timing     repeated timing up to n = 300k               -> results/timing.csv
 //   placements chosen centers for the pictures              -> results/placements/*.csv
 // Settings live in config.json under "suite".
-#include "algorithms.h"
+#include "algorithm_registry.h"
 #include "grid.h"
 #include <algorithm>
 #include <array>
@@ -22,12 +22,14 @@
 #include <nlohmann/json.hpp>
 #include <numeric>
 #include <sstream>
+#include <sys/resource.h>
 using namespace std;
 
 using Algo = function<Result(const vector<Point>&, double)>;
 nlohmann::json cfg;
 mt19937 algRng(1);
 vector<string> onlyAlgos;
+bool amDiagnostics = false;
 
 unsigned seedFor(const string& key) {
     unsigned h = 2166136261u;
@@ -192,9 +194,10 @@ struct RadiusContext {
     SweepProfile* profile = nullptr;
     int orientation = 0, budget = 0;
     bool reuseBuffers = false;
+    SweepDiagnostics* diagnostics = nullptr;
 
     SweepTrial trial() const {
-        return {workspaces ? &(*workspaces)[orientation] : nullptr, profile, budget, reuseBuffers};
+        return {workspaces ? &(*workspaces)[orientation] : nullptr, profile, budget, reuseBuffers, diagnostics};
     }
 };
 
@@ -241,7 +244,8 @@ map<string, Algo> algorithms(RadiusContext* context = nullptr) {
         {"CLUSTERFUCKS-L", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, false, false, 1.0, trial()); }},
         {"CLUSTERFUCKS-M", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, false, 1.0, trial()); }},
         {"CLUSTERFUCKS-M-p", [=](auto& p, double d) { return shiftSweepR(p, d, ratio * d, true, true, 1.0, trial()); }},
-        {"CLUSTERFUCKS-AM", [=](auto& p, double d) { return clusterfucksAMR(p, d, 2.0, 2.0 / 3.0, trial()); }},
+        {AM, [=](auto& p, double d) { return clusterfucksAMR(p, d, AMVariant::Geometric, 2.0, trial()); }},
+        {AM_BIO, [=](auto& p, double d) { return clusterfucksAMR(p, d, AMVariant::Biological, 2.0, trial()); }},
         {"CLUSTERFUCKS-W11", [=](auto& p, double d) { return clusterfucksWR(p, d, 11, wLambda, WGrid::Hash, trial()); }},
         {"CLUSTERFUCKS-W", [=](auto& p, double d) { return clusterfucksWR(p, d, 63, wLambda, WGrid::Hash, trial()); }},
         {"centroid", [=](auto& p, double d) { return sweepCentroidGridR(p, d, 1.5, trial()); }},
@@ -259,7 +263,8 @@ map<string, Algo> algorithms(RadiusContext* context = nullptr) {
 bool runs(const string& name, const string& mode) {
     if (name == "farthest-scan" || name == "centroid-strip" || name == "hopper" ||
         name == "treehopper" || name == "treehopper32") return mode == "timing";
-    if (name == "maxcov-any" || name == "centroid-g1" || name == "centroid-g2" || name == "CLUSTERFUCKS-AM") return mode == "main";
+    if (name == "maxcov-any" || name == "centroid-g1" || name == "centroid-g2") return mode == "main";
+    if (name == AM || name == AM_BIO) return mode == "main" || mode == "timing";
     if (name == "CLUSTERFUCKS-W11") return mode == "main" || mode == "timing";
     return true;
 }
@@ -327,9 +332,26 @@ double radiusAtK(const vector<Point>& pts, const Algo& run, int k, double R,
 
 // ----------------------------------------------------------------- modes
 
+static ofstream openAmDiagnostics(const filesystem::path& output) {
+    ofstream file(output / "am_diagnostics.csv");
+    file.exceptions(ios::failbit | ios::badbit);
+    file << setprecision(17)
+         << "dataset,n,rep,regime,d,budget,algorithm,chosen_d,iterations,candidates,pivot_misses,"
+            "points_covered,fallbacks,ms\n";
+    return file;
+}
+
+static void writeAmDiagnostics(ostream& out, const SweepDiagnostics& stats, double elapsed) {
+    out << ',' << stats.iterations << ',' << stats.candidates << ',' << stats.pivotMisses
+        << ',' << stats.pointsCovered << ',' << stats.fallbacks << ',' << elapsed << '\n';
+}
+
 void modeMain() {
-    auto algos = algorithms();
+    RadiusContext context;
+    auto algos = algorithms(amDiagnostics ? &context : nullptr);
     ofstream out = openCsv("results/suite.csv", "dataset,n,seed,d,algorithm,centers,dist_evals,ms");
+    ofstream diagnostics;
+    if (amDiagnostics) diagnostics = openAmDiagnostics("results");
     filesystem::create_directories("results/datasets");
     for (auto& D : datasets(cfg["shapes"], cfg["sizes"], cfg["seeds"], cfg["files"])) {
         cout << "main " << D.name << " n=" << D.n << " seed=" << D.seed << endl;
@@ -348,6 +370,17 @@ void modeMain() {
                 double t = ms(t0);
                 if (!verifyCover(D.pts, r.centers, d, name != "maxcov-any"))
                     throw runtime_error(name + " failed cover/separation check on " + D.name);
+                if (amDiagnostics) {
+                    SweepDiagnostics stats;
+                    context.diagnostics = &stats;
+                    auto checked = run(D.pts, d);
+                    context.diagnostics = nullptr;
+                    if (checked.centers != r.centers || stats.pointsCovered != D.n)
+                        throw runtime_error(name + " failed the diagnostic replay");
+                    diagnostics << D.name << ',' << D.n << ',' << D.seed << ",radius," << d
+                                << ",0," << name << ',' << d;
+                    writeAmDiagnostics(diagnostics, stats, t);
+                }
                 out << D.name << ',' << D.n << ',' << D.seed << ',' << d << ',' << name << ','
                     << r.centers.size() << ',' << r.dists << ',' << t << '\n';
             }
@@ -460,6 +493,8 @@ void modeTiming() {
                 }
                 sort(samples.begin(), samples.end(), [](const Sample& a, const Sample& b) { return a.t < b.t; });
                 const Sample& med = samples[reps / 2];
+                if ((name == AM || name == AM_BIO) && !verifyCover(D.pts, med.r.centers, d))
+                    throw runtime_error(name + " failed cover/separation check");
                 out << D.name << ',' << D.n << ',' << d << ',' << name << ',' << med.r.centers.size() << ','
                     << med.r.dists << ',' << med.r.targetDists << ',' << med.r.setupMs << ','
                     << med.t << ',' << samples[reps / 4].t << ',' << samples[(3 * reps) / 4].t << ','
@@ -611,12 +646,12 @@ void modeBio() {
         {"pbmc3k_umap", "data/pbmc3k_umap_labels.csv", 20,
          {0.015, 0.02, 0.025, 0.03, 0.038, 0.048, 0.06, 0.075, 0.095, 0.12, 0.15, 0.19, 0.24},
          {8, 12, 16, 24, 32, 40, 50, 64, 96, 128, 192, 256, 384},
-         {"random", "maxcov", "farthest", "treehopper", "CLUSTERFUCKS-AM", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
+         {"random", "maxcov", "farthest", "treehopper", AM, AM_BIO, "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
          0.06, 36},
         {"zheng68k_tsne", "data/zheng68k_tsne_labels.csv", 10,
          {0.02, 0.03, 0.045, 0.06, 0.085, 0.12, 0.17, 0.22},
          {16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768},
-         {"random", "farthest", "treehopper", "CLUSTERFUCKS-AM", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
+         {"random", "farthest", "treehopper", AM, AM_BIO, "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"},
          0.06, 85}
     };
 
@@ -631,8 +666,9 @@ void modeBio() {
         sort(orderByCount.begin(), orderByCount.end(), [&](int a, int b) { return ld.typeCounts[a] < ld.typeCounts[b]; });
         int r1 = orderByCount[0], r2 = orderByCount[1];
 
-        vector<double> margins = computeTypeMargins(ld);
-        for (int t = 0; t < C; ++t)
+        vector<double> margins;
+        if (onlyAlgos.empty()) margins = computeTypeMargins(ld);
+        for (int t = 0; t < (int)margins.size(); ++t)
             fTypes << job.name << ",\"" << ld.typeNames[t] << "\"," << ld.typeCounts[t] << ','
                    << (double)ld.typeCounts[t] / n << ',' << margins[t] << '\n';
 
@@ -659,7 +695,7 @@ void modeBio() {
             }
 
             // Full-training 1-NN ceiling using Grid.
-            {
+            if (onlyAlgos.empty()) {
                 Grid g(trPts, 0.02);
                 vector<int> tot(C, 0), hit(C, 0);
                 int allHit = 0;
@@ -691,8 +727,11 @@ void modeBio() {
             // Covering algorithms across log-spaced d grid (no top-up contamination).
             for (double d : job.ds) {
                 for (const string& aname : job.algNames) {
+                    if (!selected(aname)) continue;
                     algRng.seed(seedFor("bio:" + job.name + ":" + to_string(s) + ":" + to_string(d) + ":" + aname));
                     Result r = algos[aname](trPts, d);
+                    if ((aname == AM || aname == AM_BIO) && !verifyCover(trPts, r.centers, d))
+                        throw runtime_error(aname + " failed cover/separation check");
                     BioEval ev = evalCenters(trPts, trLab, tePts, teLab, r.centers, C, r1, r2);
                     fSketch << job.name << ',' << s << ',' << aname << ',' << d << ',' << r.centers.size() << ','
                             << ev.macroRecall << ',' << ev.accuracy << ',' << ev.heldoutRadius << ','
@@ -707,7 +746,7 @@ void modeBio() {
             }
 
             // Uniform random sampling baseline (10 draws per split per k).
-            for (int uk : job.unifKs) {
+            if (onlyAlgos.empty()) for (int uk : job.unifKs) {
                 if (uk > (int)trPts.size()) continue;
                 for (int rep = 0; rep < 10; ++rep) {
                     mt19937 urng(seedFor("bio-unif:" + job.name + ":" + to_string(s) + ":" + to_string(uk) + ":" + to_string(rep)));
@@ -737,7 +776,7 @@ void modeBio() {
         }
 
         // Secondary k = 8 ARI / macro-recall check + UMAP placement centers on full pbmc3k_umap.
-        if (job.name == "pbmc3k_umap") {
+        if (onlyAlgos.empty() && job.name == "pbmc3k_umap") {
             ofstream fk8("results/bio_k8.csv");
             fk8 << "algorithm,k,native_k,radius,ari,macro_recall,types_covered\n";
             double R8;
@@ -804,11 +843,17 @@ void modePlacements() {
         mt19937 rng(7);
         auto pts = makeShape(shape, job["n"], rng);
         string base = "results/placements/" + shape + "_d" + to_string(d).substr(0, 4);
-        ofstream fp(base + "_points.csv");
-        for (auto& p : pts) fp << p.x << ',' << p.y << '\n';
-        for (string name : job["algorithms"]) {
+        if (onlyAlgos.empty() || !filesystem::exists(base + "_points.csv")) {
+            ofstream fp(base + "_points.csv");
+            for (auto& p : pts) fp << p.x << ',' << p.y << '\n';
+        }
+        auto methods = onlyAlgos.empty() ? job["algorithms"].get<vector<string>>() : onlyAlgos;
+        for (const string& name : methods) {
             ofstream f(base + "_" + name + ".csv");
-            for (int c : algos[name](pts, d).centers) f << pts[c].x << ',' << pts[c].y << '\n';
+            const auto result = algos.at(name)(pts, d);
+            if ((name == AM || name == AM_BIO) && !verifyCover(pts, result.centers, d))
+                throw runtime_error(name + " failed placements cover/separation check");
+            for (int c : result.centers) f << pts[c].x << ',' << pts[c].y << '\n';
         }
     }
 }
@@ -1031,7 +1076,7 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                   bool replayRadiusSearch, bool compareWrappers, bool adaptiveRadii = false) {
     const auto& panel = cfg.at("bio_panel");
     const auto datasets = panel.at("datasets").get<vector<string>>();
-    const auto methods = replayRadiusSearch ? vector<string>{"CLUSTERFUCKS-AM", "hopper", "treehopper"}
+    const auto methods = replayRadiusSearch ? vector<string>{AM, AM_BIO, "hopper", "treehopper"}
                                            : panel.at("algorithms").get<vector<string>>();
     const auto radii = panel.at("radii").get<vector<double>>();
     const auto budgetRadii = panel.value("budget_radii", radii);
@@ -1051,6 +1096,8 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
     string filename = replayRadiusSearch ? "am_replay_k128.csv" : "am_comparison_runs.csv";
     if (compareWrappers) filename = "wrapper_runs.csv";
     ofstream out(output / filename);
+    ofstream diagnostics;
+    if (amDiagnostics) diagnostics = openAmDiagnostics(output);
     ofstream profiles;
     out.exceptions(ios::failbit | ios::badbit);
     out << setprecision(17)
@@ -1077,7 +1124,8 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
         for (int split = 0; split < (int)panel.at("splits"); ++split) {
             const auto sample = bioPanelSplit(data, split);
             const string seedSuffix = seedName + ":" + to_string(split) + ":";
-            for (const string& name : methods) {
+            for (size_t i = 0; i < methods.size(); ++i) {
+                const string& name = methods[(i + (amDiagnostics ? split : 0)) % methods.size()];
                 if (!selected(name)) continue;
                 const auto& run = registry.at(name);
                 auto atRadius = [&](double d) {
@@ -1124,6 +1172,22 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                     sort(times.begin(), times.end());
                     double median = (times[(times.size() - 1) / 2] + times[times.size() / 2]) / 2;
 
+                    if (amDiagnostics || name == AM || name == AM_BIO) {
+                        SweepDiagnostics stats;
+                        context.diagnostics = &stats;
+                        auto nativeCover = run(sample.train, sketch.chosenRadius).centers;
+                        context.diagnostics = nullptr;
+                        if (nativeCover.size() != (size_t)sketch.nativeCount ||
+                            !equal(nativeCover.begin(), nativeCover.end(), sketch.centers.begin()) ||
+                            stats.pointsCovered != (long long)sample.train.size() ||
+                            !verifyCover(sample.train, nativeCover, sketch.chosenRadius))
+                            throw runtime_error(name + " failed the native-cover diagnostic replay");
+                        if (amDiagnostics) diagnostics << dataset << ',' << sample.train.size() << ',' << split << ','
+                                    << (budget ? "matched-k" : "radius") << ',' << radius << ',' << budget
+                                    << ',' << name << ',' << sketch.chosenRadius;
+                        if (amDiagnostics) writeAmDiagnostics(diagnostics, stats, median);
+                    }
+
                     vector<int> original;
                     for (int center : sketch.centers) original.push_back(sample.trainIndices.at(center));
                     auto sorted = original;
@@ -1159,7 +1223,7 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                             const auto& row = profile.trials[i];
                             auto phases = row.sweep;
                             // Strip scoring is timed inside the candidate loop.
-                            if (name == "CLUSTERFUCKS-AM" || name == "CLUSTERFUCKS-L")
+                            if (name == AM || name == AM_BIO || name == "CLUSTERFUCKS-L")
                                 phases.enumerationMs -= phases.scoringMs;
                             profiles << dataset << ',' << split << ',' << name << ',' << budget << ','
                                      << wrapperStages[(int)stage] << ',' << i << ',' << row.radius << ','
@@ -1200,6 +1264,71 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
     }
 }
 
+// The archive times a matched sketch as the chosen fixed-radius construction
+// plus top-up. The newer panel times the entire radius search instead.
+void modeExtendedBioAm(const filesystem::path& input, const filesystem::path& output) {
+    const auto& panel = cfg.at("bio_panel");
+    filesystem::create_directories(output);
+    ofstream out(output / "bio_metrics.csv");
+    out.exceptions(ios::failbit | ios::badbit);
+    out << setprecision(17)
+        << "dataset,evaluation,split,algorithm,regime,d,budget,rep,k,native_k,training_radius,"
+           "heldout_radius,selection_ms,process_peak_rss_kib,macro_recall,accuracy\n";
+    for (const string& name : panel.at("datasets").get<vector<string>>()) {
+        const auto data = loadLabeledCsv(name, (input / (name + "_labels.csv")).string());
+        for (int split = 0; split < (int)panel.at("splits"); ++split) {
+            const auto sample = bioPanelSplit(data, split);
+            struct Cover {
+                vector<int> centers;
+                double elapsed;
+            };
+            auto build = [&](double d) {
+                const auto start = chrono::steady_clock::now();
+                auto centers = clusterfucksAMR(sample.train, d).centers;
+                const double elapsed = ms(start);
+                if (!verifyCover(sample.train, centers, d))
+                    throw runtime_error("Extended AM failed cover/separation check");
+                return Cover{std::move(centers), elapsed};
+            };
+            auto record = [&](double d, int k, const vector<int>& centers, int native, double elapsed) {
+                rusage usage{};
+                if (getrusage(RUSAGE_SELF, &usage) != 0) throw runtime_error("Cannot read peak RSS");
+                long long rss = usage.ru_maxrss;
+#ifdef __APPLE__
+                rss /= 1024;
+#endif
+                auto quality = evalCenters(sample.train, sample.trainLabels, sample.test,
+                                           sample.testLabels, centers, data.typeNames.size(), 0, 0);
+                out << name << ",transductive," << split << ',' << AM << ','
+                    << (k ? "matched-k" : "radius") << ',' << d << ',' << k << ",0,"
+                    << centers.size() << ',' << native << ',' << coverRadius(sample.train, centers)
+                    << ',' << quality.heldoutRadius << ',' << elapsed << ',' << rss << ','
+                    << quality.macroRecall << ',' << quality.accuracy << '\n';
+            };
+            vector<Cover> covers;
+            for (double d : panel.at("radii")) {
+                auto cover = build(d);
+                record(d, 0, cover.centers, cover.centers.size(), cover.elapsed);
+                covers.push_back(std::move(cover));
+            }
+            for (int budget : panel.at("budgets")) {
+                const Cover* best = nullptr;
+                for (const auto& cover : covers)
+                    if (cover.centers.size() <= (size_t)budget &&
+                        (!best || best->centers.size() < cover.centers.size())) best = &cover;
+                if (!best) {
+                    covers.push_back(build(sqrt(2.0) + 1e-12));
+                    best = &covers.back();
+                }
+                auto start = chrono::steady_clock::now();
+                auto filled = best->centers;
+                topUp(sample.train, filled, budget);
+                record(0, budget, filled, best->centers.size(), best->elapsed + ms(start));
+            }
+        }
+    }
+}
+
 int main(int argc, char** argv) {
     ifstream cf("config.json");
     cfg = nlohmann::json::parse(cf)["suite"];
@@ -1211,10 +1340,17 @@ int main(int argc, char** argv) {
             stringstream ss(argv[++i]);
             string tok;
             while (getline(ss, tok, ',')) if (!tok.empty()) onlyAlgos.push_back(tok);
+        } else if (string(argv[i]) == "--am-diagnostics") {
+            amDiagnostics = true;
         } else {
             posArgs.push_back(argv[i]);
         }
     }
+    if (amDiagnostics &&
+        (onlyAlgos.empty() || any_of(onlyAlgos.begin(), onlyAlgos.end(), [](const string& name) {
+            return name != AM && name != AM_BIO;
+        }) || (mode != "main" && mode != "bio-panel")))
+        throw invalid_argument("--am-diagnostics requires --only AM variants with main or bio-panel");
     if (mode == "main") modeMain();
     else if (mode == "radius") modeRadius();
     else if (mode == "certified") modeCertified();
@@ -1225,6 +1361,8 @@ int main(int argc, char** argv) {
     else if (mode == "bio") modeBio();
     else if (mode == "bio-panel-inputs" && posArgs.size() == 2)
         exportBioPanelInputs(posArgs[0], posArgs[1]);
+    else if (mode == "bio-extended-am" && posArgs.size() == 2)
+        modeExtendedBioAm(posArgs[0], posArgs[1]);
     else if (mode == "bio-panel" || mode == "bio-panel-replay" ||
              mode == "bio-wrapper" || mode == "bio-panel-adaptive") {
         string defaultOut = "results/bio_panel";

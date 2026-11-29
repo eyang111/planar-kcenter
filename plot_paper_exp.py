@@ -12,6 +12,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Circle
 import numpy as np
 import pandas as pd
+from plot_labels import AM, AM_BIO, AM_COLORS, AM_MARKERS
 
 PLOTS = Path("results/plots")
 PLOTS.mkdir(parents=True, exist_ok=True)
@@ -740,7 +741,7 @@ def plot_adversaries_and_attribution():
 
 
 EXPONENTIAL_COLORS = {"Gonzalez": "#334155", "Hopper": "#94a3b8",
-                      "CLUSTERFUCKS-AM (offset d)": "#aa3377", "CLUSTERFUCKS-AM (offset 2d/3)": "#805331",
+                      **AM_COLORS,
                       "centroid": PAL["centroid"], "CLUSTERFUCKS-W": PAL["w"]}
 
 
@@ -766,9 +767,10 @@ def plot_exponential_disk_example():
         ax.scatter(sample.x - disk_x, sample.y, s=7, color="#94a3b8", alpha=0.40, rasterized=True)
         ax.add_patch(Circle((0, 0), radius, fill=False, edgecolor="#64748b", linewidth=0.7))
         for order, method, marker in (("gonzalez_order", "Gonzalez", "o"),
-                                      ("am_order", "CLUSTERFUCKS-AM (offset d)", "^")):
+                                      ("am_order", AM, AM_MARKERS[AM]),
+                                      ("am_bio_order", AM_BIO, AM_MARKERS[AM_BIO])):
             centers = points[points[order].gt(0)]
-            ax.scatter(centers.x - disk_x, centers.y, s=38, marker=marker, facecolors="none",
+            ax.scatter(centers.x - disk_x, centers.y, s=60 if method == AM_BIO else 38, marker=marker, facecolors="none",
                        edgecolors=EXPONENTIAL_COLORS[method], linewidths=1.25, label=method)
         ax.set(xlim=(-1.15 * radius, 1.15 * radius), ylim=(-1.15 * radius, 1.15 * radius),
                aspect="equal", title=f"Disk {disk + 1} · x = {disk_x:g}")
@@ -777,11 +779,11 @@ def plot_exponential_disk_example():
         ax.set_yticks([])
         ax.spines[["left", "bottom"]].set_visible(False)
     handles, labels = ax.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="outside lower center", ncols=2, frameon=False)
+    fig.legend(handles, labels, loc="outside lower center", ncols=3, frameon=False)
     save_fig(fig, "exponential_disks_example")
 
 
-def plot_exponential_disks():
+def plot_exponential_disks(*, counts_only=False):
     runs = pd.read_csv(PAPER / "exponential_disks.csv")
     runs["centers_per_disk"] = runs.centers / runs.m
     runs["hit_opt"] = runs.centers.eq(runs.m).where(runs.opt_certified.eq(1))
@@ -796,7 +798,7 @@ def plot_exponential_disks():
     summary.to_csv(PAPER / "exponential_disks_summary.csv", index=False)
 
     colors = EXPONENTIAL_COLORS
-    markers = dict(zip(colors, ["o", "x", "^", "s", "P", "D"]))
+    markers = {"Gonzalez": "o", "Hopper": "x", **AM_MARKERS, "centroid": "P", "CLUSTERFUCKS-W": "D"}
     sample_size_ratio = 1.2
     sample_sizes = sorted(summary.points_per_disk.unique())
     radius_sweep_size = sample_sizes[-1]
@@ -815,7 +817,8 @@ def plot_exponential_disks():
                     continue
                 series = panel[panel.algorithm.eq(method)].sort_values(key)
                 ax.plot(series[key], series.mean_centers_per_disk, color=colors[method],
-                        marker=markers[method], markersize=4, label=method)
+                        marker=markers[method], markersize=4, label=method,
+                        linestyle="--" if method == AM_BIO else "-")
             ax.axhline(1, color="0.65", linewidth=0.7)
             ax.grid(axis="y")
             setting = f"d/R = {sample_size_ratio:.2f}" if row == 0 else f"{radius_sweep_size:,} points per disk"
@@ -837,6 +840,8 @@ def plot_exponential_disks():
     handles, labels = axes[1, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside upper center", ncols=3, fontsize=8, frameon=False)
     save_fig(fig, "exponential_disks_counts")
+    if counts_only:
+        return
 
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.2), layout="constrained", sharey=True)
     for ax, m in zip(axes, sorted(summary.m.unique()), strict=True):

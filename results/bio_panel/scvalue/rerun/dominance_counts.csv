@@ -1,5 +1,6 @@
 protocol,budget,algorithm,coverage_recall_runtime_scValue_dominates,coverage_recall_runtime_baseline_dominates,hausdorff_runtime_scValue_dominates,hausdorff_runtime_baseline_dominates,gini_runtime_scValue_dominates,gini_runtime_baseline_dominates
-adaptive,32,CLUSTERFUCKS-AM,0,2,0,8,0,2
+adaptive,32,CLUSTERFUCKS-AM,0,3,0,8,0,3
+adaptive,32,CLUSTERFUCKS-AM (bio),0,2,0,8,0,2
 adaptive,32,CLUSTERFUCKS-L,0,3,0,8,0,3
 adaptive,32,CLUSTERFUCKS-W,0,2,0,8,0,4
 adaptive,32,CLUSTERFUCKS-W-best4,0,2,0,8,0,3
@@ -8,7 +9,8 @@ adaptive,32,centroid,0,1,0,8,0,3
 adaptive,32,centroid-best4,0,4,0,8,0,3
 adaptive,32,hopper,0,2,0,8,0,3
 adaptive,32,treehopper,0,2,0,8,0,2
-adaptive,64,CLUSTERFUCKS-AM,0,2,0,8,0,3
+adaptive,64,CLUSTERFUCKS-AM,0,1,0,8,0,3
+adaptive,64,CLUSTERFUCKS-AM (bio),0,2,0,8,0,3
 adaptive,64,CLUSTERFUCKS-L,0,2,0,8,0,3
 adaptive,64,CLUSTERFUCKS-W,0,2,0,8,0,3
 adaptive,64,CLUSTERFUCKS-W-best4,0,1,0,8,0,3
@@ -17,7 +19,8 @@ adaptive,64,centroid,0,2,0,8,0,3
 adaptive,64,centroid-best4,0,2,0,8,0,3
 adaptive,64,hopper,0,3,0,8,0,3
 adaptive,64,treehopper,0,2,0,8,0,3
-adaptive,128,CLUSTERFUCKS-AM,0,2,0,8,0,2
+adaptive,128,CLUSTERFUCKS-AM,0,3,0,8,0,2
+adaptive,128,CLUSTERFUCKS-AM (bio),0,2,0,8,0,2
 adaptive,128,CLUSTERFUCKS-L,0,3,0,8,0,2
 adaptive,128,CLUSTERFUCKS-W,0,1,0,8,0,2
 adaptive,128,CLUSTERFUCKS-W-best4,0,2,0,8,0,2
@@ -27,6 +30,7 @@ adaptive,128,centroid-best4,0,2,0,8,0,2
 adaptive,128,hopper,0,3,0,8,0,3
 adaptive,128,treehopper,0,2,0,8,0,2
 coarse,32,CLUSTERFUCKS-AM,0,4,0,8,0,3
+coarse,32,CLUSTERFUCKS-AM (bio),0,4,0,8,0,3
 coarse,32,CLUSTERFUCKS-L,0,2,0,8,0,3
 coarse,32,CLUSTERFUCKS-W,0,3,0,8,0,3
 coarse,32,CLUSTERFUCKS-W-best4,0,4,0,8,0,4
@@ -35,7 +39,8 @@ coarse,32,centroid,0,4,0,8,0,3
 coarse,32,centroid-best4,0,5,0,8,0,2
 coarse,32,hopper,0,2,0,8,0,3
 coarse,32,treehopper,0,2,0,8,0,2
-coarse,64,CLUSTERFUCKS-AM,0,4,0,8,0,3
+coarse,64,CLUSTERFUCKS-AM,0,3,0,8,0,3
+coarse,64,CLUSTERFUCKS-AM (bio),0,4,0,8,0,3
 coarse,64,CLUSTERFUCKS-L,0,1,0,8,0,3
 coarse,64,CLUSTERFUCKS-W,0,2,0,8,0,3
 coarse,64,CLUSTERFUCKS-W-best4,0,1,0,8,0,3
@@ -44,7 +49,8 @@ coarse,64,centroid,0,2,0,8,0,3
 coarse,64,centroid-best4,0,3,0,8,0,3
 coarse,64,hopper,0,3,0,8,0,3
 coarse,64,treehopper,0,2,0,8,0,3
-coarse,128,CLUSTERFUCKS-AM,0,2,0,8,0,2
+coarse,128,CLUSTERFUCKS-AM,0,2,0,8,0,3
+coarse,128,CLUSTERFUCKS-AM (bio),0,2,0,8,0,2
 coarse,128,CLUSTERFUCKS-L,0,2,0,8,0,2
 coarse,128,CLUSTERFUCKS-W,0,2,0,8,0,2
 coarse,128,CLUSTERFUCKS-W-best4,0,2,0,8,0,2
@@ -54,6 +60,7 @@ coarse,128,centroid-best4,0,2,0,8,0,2
 coarse,128,hopper,0,3,0,8,0,3
 coarse,128,treehopper,0,2,0,8,0,2
 optimized,32,CLUSTERFUCKS-AM,0,4,0,8,0,3
+optimized,32,CLUSTERFUCKS-AM (bio),0,4,0,8,0,3
 optimized,32,CLUSTERFUCKS-L,0,2,0,8,0,3
 optimized,32,CLUSTERFUCKS-W,0,3,0,8,0,3
 optimized,32,CLUSTERFUCKS-W-best4,0,4,0,8,0,4
@@ -62,7 +69,8 @@ optimized,32,centroid,0,4,0,8,0,3
 optimized,32,centroid-best4,0,5,0,8,0,2
 optimized,32,hopper,0,2,0,8,0,3
 optimized,32,treehopper,0,2,0,8,0,2
-optimized,64,CLUSTERFUCKS-AM,0,4,0,8,0,3
+optimized,64,CLUSTERFUCKS-AM,0,3,0,8,0,3
+optimized,64,CLUSTERFUCKS-AM (bio),0,4,0,8,0,3
 optimized,64,CLUSTERFUCKS-L,0,1,0,8,0,3
 optimized,64,CLUSTERFUCKS-W,0,2,0,8,0,3
 optimized,64,CLUSTERFUCKS-W-best4,0,1,0,8,0,3
@@ -71,7 +79,8 @@ optimized,64,centroid,0,2,0,8,0,3
 optimized,64,centroid-best4,0,3,0,8,0,3
 optimized,64,hopper,0,3,0,8,0,3
 optimized,64,treehopper,0,2,0,8,0,3
-optimized,128,CLUSTERFUCKS-AM,0,2,0,8,0,2
+optimized,128,CLUSTERFUCKS-AM,0,2,0,8,0,3
+optimized,128,CLUSTERFUCKS-AM (bio),0,2,0,8,0,2
 optimized,128,CLUSTERFUCKS-L,0,2,0,8,0,2
 optimized,128,CLUSTERFUCKS-W,0,2,0,8,0,2
 optimized,128,CLUSTERFUCKS-W-best4,0,2,0,8,0,2
@@ -80,7 +89,8 @@ optimized,128,centroid,0,3,0,8,0,2
 optimized,128,centroid-best4,0,2,0,8,0,2
 optimized,128,hopper,0,3,0,8,0,3
 optimized,128,treehopper,0,2,0,8,0,2
-small-coarse,8,CLUSTERFUCKS-AM,0,4,0,8,0,5
+small-coarse,8,CLUSTERFUCKS-AM,0,5,0,8,0,4
+small-coarse,8,CLUSTERFUCKS-AM (bio),0,4,0,8,0,5
 small-coarse,8,CLUSTERFUCKS-L,0,5,0,8,0,5
 small-coarse,8,CLUSTERFUCKS-W,0,3,0,8,0,6
 small-coarse,8,CLUSTERFUCKS-W-best4,0,4,0,8,0,6
@@ -89,7 +99,8 @@ small-coarse,8,centroid,0,4,0,8,0,5
 small-coarse,8,centroid-best4,0,4,0,8,0,5
 small-coarse,8,hopper,0,4,0,8,0,5
 small-coarse,8,treehopper,0,0,0,3,0,1
-small-coarse,16,CLUSTERFUCKS-AM,0,4,0,8,0,5
+small-coarse,16,CLUSTERFUCKS-AM,0,3,0,8,0,4
+small-coarse,16,CLUSTERFUCKS-AM (bio),0,4,0,8,0,5
 small-coarse,16,CLUSTERFUCKS-L,0,5,0,8,0,5
 small-coarse,16,CLUSTERFUCKS-W,0,4,0,8,0,4
 small-coarse,16,CLUSTERFUCKS-W-best4,0,4,0,8,0,4

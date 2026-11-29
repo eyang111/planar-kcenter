@@ -9,7 +9,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-AM = "CLUSTERFUCKS-AM"
+from plot_labels import AM, AM_BIO, AM_COLORS, AM_MARKERS
+
 BASELINES = ("hopper", "treehopper")
 TITLES = {
     "cellbench5_umap": "CellBench five-line",
@@ -23,11 +24,11 @@ TITLES = {
 }
 COLORS = {
     "centroid": "#148184", "centroid-best4": "#4caba9", "CLUSTERFUCKS-L": "#957328",
-    AM: "#805331", "CLUSTERFUCKS-W": "#bf452b", "CLUSTERFUCKS-W11": "#df8b34",
+    **AM_COLORS, "CLUSTERFUCKS-W": "#bf452b", "CLUSTERFUCKS-W11": "#df8b34",
     "CLUSTERFUCKS-W-best4": "#984279", "hopper": "#365784", "treehopper": "#637935",
 }
 STYLES = {"centroid-best4": "--", "CLUSTERFUCKS-L": ":", "CLUSTERFUCKS-W11": ":",
-          "CLUSTERFUCKS-W-best4": "--"}
+          "CLUSTERFUCKS-W-best4": "--", AM_BIO: "-."}
 
 
 def validate(runs, panel):
@@ -83,7 +84,7 @@ def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
             legend.setdefault("Full-training 1-NN", line)
         for method in panel["algorithms"]:
             values = rows[rows.algorithm == method]
-            marker = markers[method] if markers else "o"
+            marker = markers[method] if markers else AM_MARKERS.get(method, "o")
             artist, = ax.plot(values[x], values[y], marker=marker, markersize=6 if markers else 4,
                               markeredgecolor="#202020" if markers else None, markeredgewidth=0.65,
                               linestyle="none" if frontier else STYLES.get(method, "-"),
@@ -136,16 +137,23 @@ def compare(data, keys, algorithm=AM, baselines=BASELINES):
 
 def summarize(runs, fixed, matched, output, repeats):
     keys = ["dataset", "budget"]
-    splits = compare(runs[runs.regime == "matched-k"], keys + ["split"])
+    methods = (AM, AM_BIO)
+    result_keys = keys + ["algorithm", "baseline"]
+    splits = pd.concat([
+        compare(runs[runs.regime.eq("matched-k")], keys + ["split"], method).assign(algorithm=method)
+        for method in methods
+    ], ignore_index=True)
     splits.to_csv(output / "am_paired_splits.csv", index=False)
-    variability = splits.groupby(keys + ["baseline"]).agg(
+    variability = splits.groupby(result_keys).agg(
         split_hausdorff_improvement_sd=("hausdorff_improvement_pct", "std"),
         split_speedup_sd=("speedup", "std"),
         split_recall_delta_sd=("recall_delta", "std"),
         split_accuracy_delta_sd=("accuracy_delta", "std"),
         split_dominance_count=("dominates", "sum"),
     ).reset_index()
-    pairs = compare(matched, keys).merge(variability, on=keys + ["baseline"], validate="one_to_one")
+    pairs = pd.concat([compare(matched, keys, method).assign(algorithm=method)
+                       for method in methods], ignore_index=True)
+    pairs = pairs.merge(variability, on=result_keys, validate="one_to_one")
     pairs.to_csv(output / "am_paired_summary.csv", index=False)
 
     lines = [
@@ -155,14 +163,15 @@ def summarize(runs, fixed, matched, output, repeats):
         "accuracy use the held-out labels.", "",
         f"Each time is the median of {repeats} identical-seed constructions after one warm-up. "
         "Radius-based matched sketches time all configured radii, any fallback, and farthest-first "
-        "top-up. Hopper and Treehopper stop at the requested budget. Evaluation is outside the timer.",
+        "top-up. Hopper and Treehopper stop at the requested budget. Evaluation is outside the timer. "
+        "The two AM variants were timed in separate batches.",
         "",
-        "| k | Baseline | Mean Hausdorff improvement | Mean speedup | Panels dominated | "
+        "| Method | k | Baseline | Mean Hausdorff improvement | Mean speedup | Panels dominated | "
         "Mean within-panel split SD (improvement, speedup) |",
-        "|---:|---|---:|---:|---:|---:|",
+        "|---|---:|---|---:|---:|---:|---:|",
     ]
-    for (budget, baseline), rows in pairs.groupby(["budget", "baseline"]):
-        lines.append(f"| {budget} | {baseline} | {rows.hausdorff_improvement_pct.mean():+.2f}% | "
+    for (method, budget, baseline), rows in pairs.groupby(["algorithm", "budget", "baseline"]):
+        lines.append(f"| {method} | {budget} | {baseline} | {rows.hausdorff_improvement_pct.mean():+.2f}% | "
                      f"{rows.speedup.mean():.2f}× | {rows.dominates.sum()}/{len(rows)} | "
                      f"{rows.split_hausdorff_improvement_sd.mean():.2f} pp, "
                      f"{rows.split_speedup_sd.mean():.2f}× |")
@@ -173,23 +182,25 @@ def summarize(runs, fixed, matched, output, repeats):
     settings = []
     for table, setting, quality in ((fixed, "d", "k"), (matched, "budget", "hausdorff_distance")):
         for (dataset, value), rows in table.groupby(["dataset", setting], sort=False):
-            am = rows[rows.algorithm == AM].iloc[0]
-            others = rows[rows.algorithm.str.startswith("CLUSTERFUCKS-") & (rows.algorithm != AM)]
-            beaten = others[dominates(am.median_ms, am[quality], others.median_ms, others[quality])]
-            settings.append({
-                "dataset": dataset, "setting": setting, "value": value,
-                "pareto_optimal": AM in set(pareto(rows, quality).algorithm),
-                "variants_dominated": "|".join(beaten.algorithm),
-                "variants_beaten_on_quality": "|".join(others[others[quality] > am[quality]].algorithm),
-            })
+            for method in methods:
+                am = rows[rows.algorithm.eq(method)].iloc[0]
+                others = rows[rows.algorithm.str.startswith("CLUSTERFUCKS-") & rows.algorithm.ne(method)]
+                beaten = others[dominates(am.median_ms, am[quality], others.median_ms, others[quality])]
+                settings.append({
+                    "dataset": dataset, "setting": setting, "value": value, "algorithm": method,
+                    "pareto_optimal": method in set(pareto(rows, quality).algorithm),
+                    "variants_dominated": "|".join(beaten.algorithm),
+                    "variants_beaten_on_quality": "|".join(others[others[quality] > am[quality]].algorithm),
+                })
     settings = pd.DataFrame(settings)
     settings.to_csv(output / "am_pareto_settings.csv", index=False)
     for setting, label in (("d", "Fixed radius, centers and time"),
                            ("budget", "Matched budget, Hausdorff and time")):
-        front = settings[(settings.setting == setting) & settings.pareto_optimal]
-        where = ", ".join(f"{TITLES[row.dataset]} ({setting}={row.value:g})"
-                          for row in front.itertuples()) or "none"
-        lines.append(f"- **{label}** — {where}.")
+        for method in methods:
+            front = settings[settings.setting.eq(setting) & settings.algorithm.eq(method) & settings.pareto_optimal]
+            where = ", ".join(f"{TITLES[row.dataset]} ({setting}={row.value:g})"
+                              for row in front.itertuples()) or "none"
+            lines.append(f"- **{method}, {label}** — {where}.")
     lines += ["", "The paired CSVs show per-split differences and per-panel standard deviations. "
               "am_pareto_settings.csv lists the CLUSTERFUCKS variants AM beats at each setting.", ""]
 
@@ -204,7 +215,7 @@ def summarize(runs, fixed, matched, output, repeats):
                             suffixes=("", "_old"), validate="one_to_one")
         same = check.representative_indices == check.representative_indices_old
         am_check = check.algorithm == AM
-        now = pairs[(pairs.budget == 128) & (pairs.baseline == "hopper")]
+        now = pairs[(pairs.budget == 128) & (pairs.baseline == "hopper") & pairs.algorithm.eq(AM)]
         lines += ["## Reproducibility at k = 128", "",
                   f"The saved radius-search comparison reported {old_count}/8 panels dominated "
                   f"versus Hopper. With native fixed-k Hopper the count is {now.dominates.sum()}/{len(now)}. "

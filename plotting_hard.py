@@ -8,6 +8,8 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import pandas as pd
 
+from plot_labels import AM_COLORS, AM_MARKERS
+
 
 CONDITION = ["distribution", "n", "d"]
 INSTANCE = CONDITION + ["trial"]
@@ -50,7 +52,7 @@ def algorithm_order(name):
 
 
 def short_label(name):
-    if name.startswith(("CLUSTERFUCKS-L (", "CLUSTERFUCKS-M (", "CLUSTERFUCKS-AM (")):
+    if name.startswith(("CLUSTERFUCKS-L (", "CLUSTERFUCKS-M (")):
         return name.split(" (")[0]
     return re.sub(r"(λ=\d+)\.0+\)", r"\1)", name)
 
@@ -63,7 +65,10 @@ def algorithm_colors(names):
     styles = {}
     for name in names:
         family = name.split(" (")[0]
-        styles[name] = colors[family] if family in colors else extra_colors.pop(0) if extra_colors else palette[len(styles) % len(palette)]
+        if name in AM_COLORS:
+            styles[name] = AM_COLORS[name]
+        else:
+            styles[name] = colors[family] if family in colors else extra_colors.pop(0) if extra_colors else palette[len(styles) % len(palette)]
     return styles
 
 
@@ -89,7 +94,7 @@ def save_plot(fig, path):
 
 
 def add_legend(fig, names, colors, pareto=False):
-    handles = [Line2D([], [], color=colors[name], marker="o", linestyle="none",
+    handles = [Line2D([], [], color=colors[name], marker=AM_MARKERS.get(name, "o"), linestyle="none",
                       label=short_label(name)) for name in names]
     if pareto:
         handles.append(Line2D([], [], color="black", marker="o", markerfacecolor="none",
@@ -104,7 +109,7 @@ def scaling_plot(data, metric, ylabel, path, names, colors):
         subset = data[data["distribution"] == shape]
         for name in names:
             line = subset[subset["algorithm"] == name].sort_values("n")
-            ax.plot(line["n"], line[metric], "o-", color=colors[name], markersize=4)
+            ax.plot(line["n"], line[metric], "-", marker=AM_MARKERS.get(name, "o"), color=colors[name], markersize=4)
         ax.set_xscale("log")
         sizes = sorted(subset["n"].unique())
         ax.set_xticks(sizes, [f"{n:,}" for n in sizes])
@@ -128,7 +133,8 @@ def pareto_plot(data, path, names, colors):
                          (subset["ratio"] <= row.ratio) & (faster | smaller))
             if not dominates.any():
                 ax.scatter(row.median_ms, row.ratio, s=105, facecolors="none", edgecolors="black")
-            ax.scatter(row.median_ms, row.ratio, color=colors[row.algorithm], s=35)
+            ax.scatter(row.median_ms, row.ratio, color=colors[row.algorithm],
+                       marker=AM_MARKERS.get(row.algorithm, "o"), s=35)
         ax.set_xscale("log")
         ax.set_xlabel("Median runtime (ms)")
         ax.set_ylabel("Mean centers / best observed")

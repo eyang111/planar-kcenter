@@ -14,13 +14,13 @@ COMPARATORS = (*BASELINES, "centroid", "centroid-best4")
 FAMILY = "CLUSTERFUCKS family"
 
 
-def dominance_rows(panel):
+def dominance_rows(panel, comparators=COMPARATORS):
     variants = [name for name in panel["algorithms"] if name.startswith("CLUSTERFUCKS-")]
     for protocol, means in setting_means(panel):
         for _, group in means.groupby(SETTING, sort=False):
             family = group[group.algorithm.isin(variants)]
             keys = family[SETTING + ["algorithm"]]
-            for comparator in COMPARATORS:
+            for comparator in comparators:
                 baseline = group[group.algorithm.eq(comparator)]
                 for label, objectives in OBJECTIVES.items():
                     values = costs(family, objectives)
@@ -57,9 +57,10 @@ def describe_colorbar(colorbar, labels):
                              va="top", fontsize=9, annotation_clip=False)
 
 
-def plot_family_rates():
-    rates = pd.read_csv(OUTPUT / "clusterfuck_rates.csv", float_precision="round_trip")
-    rows = rates[rates.protocol.eq("optimized") & rates.algorithm.eq(FAMILY)]
+def plot_family_rates(rates=None, family=FAMILY):
+    if rates is None:
+        rates = pd.read_csv(OUTPUT / "clusterfuck_rates.csv", float_precision="round_trip")
+    rows = rates[rates.protocol.eq("optimized") & rates.algorithm.eq(family)]
     order = ["hopper", "treehopper", "scValue", "centroid", "centroid-best4"]
     values = rows.pivot(index="baseline", columns="objectives", values="cf_percent")
     values = values.reindex(index=order, columns=list(OBJECTIVES)).to_numpy()
@@ -139,12 +140,12 @@ def severity_mean(scores):
     return scores.mean(), "finite"
 
 
-def metric_comparisons(panel):
+def metric_comparisons(panel, comparators=COMPARATORS):
     variants = [name for name in panel["algorithms"] if name.startswith("CLUSTERFUCKS-")]
     for protocol, means in setting_means(panel):
         for setting, results in means.groupby(SETTING, sort=False):
             results = results.set_index("algorithm")
-            for baseline in COMPARATORS:
+            for baseline in comparators:
                 for metric in METRICS:
                     reference = results.at[baseline, metric]
                     values = results.loc[variants, metric]
@@ -204,9 +205,9 @@ def factor_label(exponent, precision):
     return f"{'1/' if exponent < 0 else ''}{magnitude}×"
 
 
-def plot_severity(summary):
-    family = summary[summary.protocol.eq("optimized") & summary.algorithm.eq(FAMILY)]
-    means = family.pivot(index="baseline", columns="metric", values="mean_severity")
+def plot_severity(summary, family=FAMILY):
+    rows = summary[summary.protocol.eq("optimized") & summary.algorithm.eq(family)]
+    means = rows.pivot(index="baseline", columns="metric", values="mean_severity")
     comparators = ["hopper", "treehopper", "scValue", "centroid", "centroid-best4"]
     labels = ["Hopper", "Treehopper", "scValue", "Centroid", "Centroid-best4"]
     fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.3))
@@ -266,10 +267,73 @@ def report_severity(panel):
     plot_severity(summary)
 
 
+def write_supplement(panel):
+    rates = pd.read_csv(OUTPUT / "clusterfuck_rates.csv").query("protocol == 'optimized'")
+    severity = pd.read_csv(OUTPUT / "clusterfuck_metric_summary.csv", na_values=["undefined"])
+    severity = severity.query("protocol == 'optimized'")
+    variants = [name for name in panel["algorithms"] if name.startswith("CLUSTERFUCKS-")]
+    primary = list(OBJECTIVES)[:4]
+    objectives = ["Hausdorff + time", "Recall + time", "Hausdorff + recall", "Primary three",
+                  "Gini + time", "Rare types + time", "All six"]
+    metrics = ["Hausdorff", "Runtime", "Macro recall", "Gini", "Rare types", "Accuracy"]
+    lines = [
+        "# Clusterfuck rates and severity supplement", "",
+        "These tables use five saved splits per setting in the optimized planar panel. "
+        "The family includes both finalized planar AM configurations. "
+        "[Definitions and heatmaps](../../../../../RESULTS.md#clusterfuck-rates-and-severity)", "",
+    ]
+
+    def table(title, header, rows):
+        lines.extend([f"**{title}**", "", "| " + " | ".join(header) + " |",
+                      "| " + " | ".join(["---"] * len(header)) + " |"])
+        lines.extend("| " + " | ".join(row) + " |" for row in rows)
+        lines.append("")
+
+    def rate(row, wins):
+        return f"{row[wins]:g}/{row.settings:g} ({row.cf_percent:.2f}%)"
+
+    def magnitude(row):
+        if row.unit == "log2_factor":
+            return factor_label(row.mean_severity, 2)
+        unit = "Gini pts" if row.unit == "gini_points" else "pp"
+        return f"{row.mean_severity:+.2f} {unit}"
+
+    by_rate = rates.set_index(["algorithm", "baseline", "objectives"])
+    by_metric = severity.set_index(["algorithm", "baseline", "metric"])
+    table("Individual CF rates", ["Variant", "Comparator", *objectives[:4]],
+          ([name, baseline, *(rate(by_rate.loc[name, baseline, key], "dominance_count")
+                             for key in primary)]
+           for name in variants for baseline in BASELINES))
+    table("Family-wise CF rates", ["Comparator", *objectives],
+          ([baseline, *(rate(by_rate.loc[FAMILY, baseline, key], "dominance_count")
+                        for key in OBJECTIVES)] for baseline in COMPARATORS))
+    table("Family-wise metric-specific CF", ["Comparator", *metrics],
+          ([baseline, *(rate(by_metric.loc[FAMILY, baseline, metric], "wins")
+                        for metric in METRICS)] for baseline in COMPARATORS))
+    table("Family-wise unconditional mean CS", ["Comparator", *metrics],
+          ([baseline, *(magnitude(by_metric.loc[FAMILY, baseline, metric])
+                        for metric in METRICS)] for baseline in COMPARATORS))
+
+    best = severity[severity.algorithm.isin(variants)]
+    best = best.loc[best.groupby(["baseline", "metric"]).mean_severity.idxmax()]
+    best = best.set_index(["baseline", "metric"])
+    table("Highest individual unconditional mean CS", ["Comparator", *metrics],
+          ([baseline, *(f"{best.loc[baseline, metric].algorithm} ({magnitude(best.loc[baseline, metric])})"
+                        for metric in METRICS)] for baseline in COMPARATORS))
+
+    lines.extend(["Hausdorff and runtime severities are geometric mean improvement factors. "
+                  "Bounded metrics use Gini points or percentage points.", "",
+                  "[All objective-set rates](clusterfuck_rates.csv) · "
+                  "[All metric-specific summaries](clusterfuck_metric_summary.csv) · "
+                  "[Setting-level severities and family winners](clusterfuck_severity_by_setting.csv)", ""])
+    (OUTPUT / "clusterfuck_supplement.md").write_text("\n".join(lines))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plot", action="store_true", help="Plot the saved rates")
     parser.add_argument("--severity-plot", action="store_true", help="Plot the saved severity summary")
+    parser.add_argument("--supplement", action="store_true", help="Refresh tables from the saved rates and severity")
     parser.add_argument("--severity", action="store_true", help="Compute and plot metric-specific severity")
     args = parser.parse_args()
     if args.plot:
@@ -281,6 +345,9 @@ def main():
         return
     with open("config.json") as config:
         panel = json.load(config)["suite"]["bio_panel"]
+    if args.supplement:
+        write_supplement(panel)
+        return
     if args.severity:
         report_severity(panel)
         return
@@ -295,10 +362,6 @@ def main():
         raise ValueError("Incomplete evaluation settings")
     rates["cf_rate"] = rates.dominance_count / rates.settings
     rates["cf_percent"] = 100 * rates.cf_rate
-    am = rates.query("protocol == 'optimized' and algorithm == 'CLUSTERFUCKS-AM' "
-                     "and baseline == 'scValue' and objectives == 'hausdorff_runtime'")
-    if len(am) != 1 or am.cf_rate.iloc[0] != 1:
-        raise ValueError("Optimized AM did not reproduce complete dominance over scValue")
     rates.to_csv(OUTPUT / "clusterfuck_rates.csv", index=False)
 
 

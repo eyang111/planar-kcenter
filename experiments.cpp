@@ -32,7 +32,6 @@ struct Config {
     double deltaRatio = 1.0 / 3.0;
     double coefficient = 2.0;
     double mOffsetRatio = 1.0;
-    double amOffsetRatio = 2.0 / 3.0;
 
     double delta;
     vector<int> sizes;
@@ -57,7 +56,6 @@ Config loadConfig() {
     c.deltaRatio = j.value("delta_ratio", c.deltaRatio);
     c.coefficient = j.value("c", c.coefficient);
     c.mOffsetRatio = j.value("m_offset_ratio", c.mOffsetRatio);
-    c.amOffsetRatio = j.value("am_offset_ratio", c.amOffsetRatio);
 
     const json& scaling = j.at("scaling");
     c.mode = scaling.value("mode", c.mode);
@@ -82,7 +80,7 @@ Config loadConfig() {
     if (!isfinite(c.coefficient) || c.coefficient <= 0)
         throw invalid_argument("c must be finite and positive");
 
-    if (!isfinite(c.mOffsetRatio) || !isfinite(c.amOffsetRatio))
+    if (!isfinite(c.mOffsetRatio))
         throw invalid_argument("Offset ratios must be finite");
 
     c.delta = c.d * c.deltaRatio;
@@ -125,7 +123,7 @@ vector<Point> diskCenters(int k, double R, double d) {
     return centers;
 }
 
-int main() {
+int main(int argc, char** argv) {
     try {
         Config c = loadConfig();
 
@@ -133,9 +131,10 @@ int main() {
         vector<Algorithm> algorithms = getAlgorithms(
             c.deltaRatio,
             c.coefficient,
-            c.mOffsetRatio,
-            c.amOffsetRatio
+            c.mOffsetRatio
         );
+        if (argc == 2 && string(argv[1]) == "--am-only") algorithms = {amAlgorithm(AMVariant::Geometric, c.coefficient)};
+        else if (argc != 1) throw invalid_argument("Usage: experiments [--am-only]");
 
         filesystem::create_directories("results");
         string prefix = "results/" + c.mode + "_scaling";
@@ -164,7 +163,6 @@ int main() {
              << ", delta=" << c.delta
              << ", c=" << c.coefficient
              << ", M offset=" << c.mOffsetRatio
-             << ", AM offset=" << c.amOffsetRatio
              << ", trials=" << c.trials << '\n';
 
         for (int size : c.sizes) {

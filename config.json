@@ -6,7 +6,6 @@
   "delta_ratio": 0.5,
   "c": 2.0,
   "m_offset_ratio": 0.6666666666666666,
-  "am_offset_ratio": 0.6666666666666666,
   "scaling": {
     "mode": "n",
     "clusters": 10,
@@ -53,7 +52,7 @@
       "datasets": ["cellbench5_umap", "pbmc3k_umap_paired", "pbmc3k_tsne_paired",
                    "zheng68k_umap_paired", "zheng68k_tsne_paired", "muraro_umap",
                    "marrow_umap", "Enteroendocrine"],
-      "algorithms": ["centroid", "centroid-best4", "CLUSTERFUCKS-L", "CLUSTERFUCKS-AM",
+      "algorithms": ["centroid", "centroid-best4", "CLUSTERFUCKS-L", "CLUSTERFUCKS-AM", "CLUSTERFUCKS-AM (bio)",
                      "CLUSTERFUCKS-W", "CLUSTERFUCKS-W11", "CLUSTERFUCKS-W-best4",
                      "hopper", "treehopper"],
       "radii": [0.03, 0.06, 0.12],
@@ -222,7 +221,9 @@
           "maxcov",
           "CLUSTERFUCKS-L",
           "centroid",
-          "CLUSTERFUCKS-W"
+          "CLUSTERFUCKS-W",
+          "CLUSTERFUCKS-AM",
+          "CLUSTERFUCKS-AM (bio)"
         ]
       },
       {
@@ -233,7 +234,9 @@
           "maxcov",
           "CLUSTERFUCKS-L",
           "centroid",
-          "CLUSTERFUCKS-W"
+          "CLUSTERFUCKS-W",
+          "CLUSTERFUCKS-AM",
+          "CLUSTERFUCKS-AM (bio)"
         ]
       },
       {
@@ -244,7 +247,9 @@
           "maxcov",
           "CLUSTERFUCKS-L",
           "centroid",
-          "CLUSTERFUCKS-W"
+          "CLUSTERFUCKS-W",
+          "CLUSTERFUCKS-AM",
+          "CLUSTERFUCKS-AM (bio)"
         ]
       },
       {
@@ -255,7 +260,9 @@
           "maxcov",
           "centroid",
           "centroid-g2",
-          "CLUSTERFUCKS-W"
+          "CLUSTERFUCKS-W",
+          "CLUSTERFUCKS-AM",
+          "CLUSTERFUCKS-AM (bio)"
         ]
       },
       {
@@ -266,7 +273,9 @@
           "maxcov",
           "centroid",
           "centroid-best4",
-          "CLUSTERFUCKS-W"
+          "CLUSTERFUCKS-W",
+          "CLUSTERFUCKS-AM",
+          "CLUSTERFUCKS-AM (bio)"
         ]
       }
     ]

@@ -158,7 +158,7 @@ void runExperiments(const ExperimentConfig& config,
     cout << "Saved results/" << filename << '\n';
 }
 
-int main() {
+int main(int argc, char** argv) {
     try {
         // Read shared configuration.
         ifstream file("config.json");
@@ -172,7 +172,6 @@ int main() {
         double deltaRatio = j.value("delta_ratio", 1.0 / 3.0);
         double c = j.value("c", 2.0);
         double mOffsetRatio = j.value("m_offset_ratio", 1.0);
-        double amOffsetRatio = j.value("am_offset_ratio", 2.0 / 3.0);
 
         if (!isfinite(deltaRatio) || deltaRatio < 0)
             throw invalid_argument(
@@ -184,7 +183,7 @@ int main() {
                 "c must be finite and positive"
             );
 
-        if (!isfinite(mOffsetRatio) || !isfinite(amOffsetRatio))
+        if (!isfinite(mOffsetRatio))
             throw invalid_argument(
                 "Offset ratios must be finite"
             );
@@ -201,17 +200,17 @@ int main() {
             );
 
         // Pass all parameters to the registry.
-        const vector<Algorithm> algorithms = getAlgorithms(
+        vector<Algorithm> algorithms = getAlgorithms(
             deltaRatio,
             c,
-            mOffsetRatio,
-            amOffsetRatio
+            mOffsetRatio
         );
+        if (argc == 2 && string(argv[1]) == "--am-only") algorithms = {amAlgorithm(AMVariant::Geometric, c)};
+        else if (argc != 1) throw invalid_argument("Usage: kcenter [--am-only]");
 
         cout << "delta_ratio=" << deltaRatio
              << ", c=" << c
              << ", M alpha=" << mOffsetRatio
-             << ", AM alpha=" << amOffsetRatio
              << '\n';
 
         // Choose which distributions to test.

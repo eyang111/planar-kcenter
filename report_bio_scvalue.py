@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from scipy.spatial.distance import cdist
 
-from plot_bio_panel import AM, COLORS, compare, figure, nondominated, pareto
+from plot_bio_panel import AM, AM_BIO, COLORS, compare, figure, nondominated, pareto
 
 PANEL = Path("results/bio_panel")
 KEYS = ["dataset", "split", "budget"]
@@ -145,7 +145,7 @@ def historical_claims(panel_results):
     frontier = pd.concat([pareto(rows, "hausdorff_distance")
                           for _, rows in mean.groupby(["dataset", "budget"])])
     claims = {}
-    for method in ["CLUSTERFUCKS-L", AM]:
+    for method in ["CLUSTERFUCKS-L", AM_BIO]:
         pairs = compare(mean, ["dataset", "budget"], algorithm=method, baselines=["hopper"])
         claims[f"{method} mean Hausdorff improvement vs Hopper (%)"] = pairs.hausdorff_improvement_pct.mean()
         claims[f"{method} mean speedup vs Hopper"] = pairs.speedup.mean()
@@ -157,7 +157,7 @@ def historical_claims(panel_results):
         matched_budget = rows.droplevel("budget")
         claims[f"Coarse best macro recall k={budget}"] = matched_budget.macro_recall.idxmax()
         claims[f"Coarse best Hausdorff distance k={budget}"] = matched_budget.hausdorff_distance.idxmin()
-    for method in [AM, "treehopper"]:
+    for method in [AM_BIO, "treehopper"]:
         claims[f"{method} mean coarse macro recall (%)"] = 100*matched.xs(method,level="algorithm").macro_recall.mean()
     fixed = coarse.query("regime == 'radius' and d == 0.06").groupby(["dataset","algorithm"])[
         ["k","median_ms","macro_recall"]].mean().unstack("algorithm")
@@ -165,6 +165,78 @@ def historical_claims(panel_results):
         claims[f"{method} fixed d=0.06 mean center reduction vs Hopper (%)"] = 100*(1-fixed.k[method]/fixed.k.hopper).mean()
         claims[f"{method} fixed d=0.06 mean speedup vs Hopper"] = (fixed.median_ms.hopper/fixed.median_ms[method]).mean()
     return pd.Series(claims)
+
+
+def render_panel(all_runs, panel, output, *, png=False, existing_only=False):
+    comparison=[]
+    sc_eval=all_runs.query("protocol=='scValue'")
+    for protocol, geometric in all_runs.query("protocol!='scValue'").groupby("protocol"):
+        budgets=geometric.query("regime=='matched-k'").budget.unique()
+        comparison.extend([geometric,sc_eval[sc_eval.budget.isin(budgets)].assign(protocol=protocol)])
+    avg=summarize(pd.concat(comparison,ignore_index=True),output)
+    plot_config = {**panel, "algorithms": [*panel["algorithms"], "scValue"]}
+    reference_path = PANEL/"bio_metrics.csv"
+    reference = None
+    if reference_path.exists():
+        saved_metrics = pd.read_csv(reference_path)
+        reference = saved_metrics.query("algorithm == 'all-train-1nn'").groupby("dataset").macro_recall.mean()
+    def render(frame, config, stem, label, metric, budget=None, *, formats=("pdf",), **kwargs):
+        if existing_only:
+            formats = tuple(ext for ext in ("pdf", "png") if (output / f"{stem}.{ext}").exists())
+        if formats:
+            plot_panel(frame, config, output, stem, label, metric, budget, formats=formats, **kwargs)
+
+    main_formats = ("pdf", "png") if png else ("pdf",)
+    for protocol in ["coarse","adaptive","optimized"]:
+        view=avg[avg.protocol==protocol]
+        if view.empty:
+            continue
+        for metric,label in [("macro_recall","Mean held-out macro recall"),
+                             ("hausdorff_distance","Mean full-input Hausdorff distance"),
+                             ("gini","Mean sketch Gini"),("rare_preservation","Mean fraction of two rarest types represented")]:
+            render(view,plot_config,f"{protocol}_{metric}_vs_k",label,metric,
+                       reference=reference if metric=="macro_recall" else None,
+                       formats=main_formats if protocol=="coarse" else ("pdf",))
+        for k in [32,64,128]:
+            for metric,label in [("hausdorff_distance","Mean full-input Hausdorff distance"),
+                                 ("gini","Mean sketch Gini")]:
+                render(view[view.budget==k],plot_config,f"{protocol}_{metric}_runtime_k{k}",label,metric,k,
+                           formats=main_formats if protocol=="optimized" else ("pdf",))
+    small = avg[avg.protocol=="small-coarse"]
+    if not small.empty:
+        for metric,label in [("macro_recall","Mean held-out macro recall"),
+                             ("rare_preservation","Mean fraction of two rarest types represented")]:
+            render(small,{**plot_config, "budgets": sorted(small.budget.unique())},f"small-coarse_{metric}_vs_k",label,metric)
+    fixed=all_runs.query("regime=='radius' and protocol=='coarse'")
+    # Match actual fixed-radius counts per split; never assign an input radius to scValue.
+    observed=fixed.merge(sc_eval,left_on=["dataset","split","k"],right_on=["dataset","split","budget"],
+                         suffixes=("_radius_method","_scvalue"))
+    observed.to_csv(output/"fixed_radius_exact_size_matches.csv",index=False)
+    # Plot fixed-radius methods at achieved center counts; scValue uses only k.
+    curves = fixed.groupby(["dataset","algorithm","d"],as_index=False).agg(
+        k=("k","mean"), **{m:(m,"mean") for m in SCORES})
+    sc_curve = sc_eval.groupby(["dataset","algorithm","budget"],as_index=False)[SCORES].mean()
+    sc_curve = sc_curve.rename(columns={"budget": "k"})
+    for metric,label in [("macro_recall","Mean held-out macro recall"),
+                         ("hausdorff_distance","Mean full-input Hausdorff distance")]:
+        render(pd.concat([curves,sc_curve]),plot_config,
+                   f"fixed_radius_and_scvalue_{metric}",label,metric, fixed_counts=True,
+                   reference=reference if metric=="macro_recall" else None, formats=main_formats)
+
+    if existing_only:
+        fixed_means = fixed.groupby(["dataset", "algorithm", "d"], as_index=False)[["k", *SCORES]].mean()
+        relative = fixed_means[fixed_means.d.eq(0.06)].copy()
+        relative["relative_centers"] = relative.k / relative.groupby("dataset").k.transform("min")
+        for frame, stem, x, y, xlabel, ylabel, title, frontier in (
+            (fixed_means, "centers_vs_input_radius", "d", "k", "Input radius d", "Mean center count",
+             "Center count across input radii", False),
+            (relative, "quality_runtime_pareto", "median_ms", "relative_centers", "Mean construction time (ms)",
+             "Mean centers / best observed", "Fixed-radius center count and runtime · d = 0.06", True),
+        ):
+            formats = tuple(ext for ext in ("pdf", "png") if (output / f"{stem}.{ext}").exists())
+            if formats:
+                figure(frame.sort_values(x), panel, output, stem, x, y, xlabel, ylabel, title,
+                       frontier=frontier, formats=formats)
 
 
 def main():
@@ -178,10 +250,16 @@ def main():
     parser.add_argument("--png",action="store_true",help="also render PNGs of the main figures")
     parser.add_argument("--rare-preservation-only", action="store_true",
                         help="plot coarse rare-type preservation from the saved evaluated CSV")
+    parser.add_argument("--saved-plots", action="store_true",
+                        help="Refresh summaries and existing plots from evaluated_runs.csv")
     args=parser.parse_args()
     panel=json.loads(Path("config.json").read_text())["suite"]["bio_panel"]
     if args.rare_preservation_only:
         plot_saved_rare_preservation(panel, args.out)
+        return
+    if args.saved_plots:
+        render_panel(pd.read_csv(args.out / "evaluated_runs.csv", float_precision="round_trip"),
+                     panel, args.out, existing_only=True)
         return
     if args.inputs is None:
         parser.error("inputs are required unless --rare-preservation-only is used")
@@ -251,54 +329,7 @@ def main():
     all_runs=pd.DataFrame(records)
     all_runs.to_csv(args.out/"evaluated_runs.csv",index=False)
     pd.DataFrame(per_type).to_csv(args.out/"per_type.csv",index=False)
-    comparison=[]
-    sc_eval=all_runs.query("protocol=='scValue'")
-    for protocol, geometric in all_runs.query("protocol!='scValue'").groupby("protocol"):
-        budgets=geometric.query("regime=='matched-k'").budget.unique()
-        comparison.extend([geometric,sc_eval[sc_eval.budget.isin(budgets)].assign(protocol=protocol)])
-    avg=summarize(pd.concat(comparison,ignore_index=True),args.out)
-    plot_config = {**panel, "algorithms": [*panel["algorithms"], "scValue"]}
-    reference_path = PANEL/"bio_metrics.csv"
-    reference = None
-    if reference_path.exists():
-        saved_metrics = pd.read_csv(reference_path)
-        reference = saved_metrics.query("algorithm == 'all-train-1nn'").groupby("dataset").macro_recall.mean()
-    main_formats = ("pdf", "png") if args.png else ("pdf",)
-    for protocol in ["coarse","adaptive","optimized"]:
-        view=avg[avg.protocol==protocol]
-        if view.empty:
-            continue
-        for metric,label in [("macro_recall","Mean held-out macro recall"),
-                             ("hausdorff_distance","Mean full-input Hausdorff distance"),
-                             ("gini","Mean sketch Gini"),("rare_preservation","Mean fraction of two rarest types represented")]:
-            plot_panel(view,plot_config,args.out,f"{protocol}_{metric}_vs_k",label,metric,
-                       reference=reference if metric=="macro_recall" else None,
-                       formats=main_formats if protocol=="coarse" else ("pdf",))
-        for k in [32,64,128]:
-            for metric,label in [("hausdorff_distance","Mean full-input Hausdorff distance"),
-                                 ("gini","Mean sketch Gini")]:
-                plot_panel(view[view.budget==k],plot_config,args.out,f"{protocol}_{metric}_runtime_k{k}",label,metric,k,
-                           formats=main_formats if protocol=="optimized" else ("pdf",))
-    small = avg[avg.protocol=="small-coarse"]
-    if not small.empty:
-        for metric,label in [("macro_recall","Mean held-out macro recall"),
-                             ("rare_preservation","Mean fraction of two rarest types represented")]:
-            plot_panel(small,{**plot_config, "budgets": sorted(small.budget.unique())},args.out,f"small-coarse_{metric}_vs_k",label,metric)
-    fixed=all_runs.query("regime=='radius' and protocol=='coarse'")
-    # Match actual fixed-radius counts per split; never assign an input radius to scValue.
-    observed=fixed.merge(sc_eval,left_on=["dataset","split","k"],right_on=["dataset","split","budget"],
-                         suffixes=("_radius_method","_scvalue"))
-    observed.to_csv(args.out/"fixed_radius_exact_size_matches.csv",index=False)
-    # Plot fixed-radius methods at achieved center counts; scValue uses only k.
-    curves = fixed.groupby(["dataset","algorithm","d"],as_index=False).agg(
-        k=("k","mean"), **{m:(m,"mean") for m in SCORES})
-    sc_curve = sc_eval.groupby(["dataset","algorithm","budget"],as_index=False)[SCORES].mean()
-    sc_curve = sc_curve.rename(columns={"budget": "k"})
-    for metric,label in [("macro_recall","Mean held-out macro recall"),
-                         ("hausdorff_distance","Mean full-input Hausdorff distance")]:
-        plot_panel(pd.concat([curves,sc_curve]),plot_config,args.out,
-                   f"fixed_radius_and_scvalue_{metric}",label,metric, fixed_counts=True,
-                   reference=reference if metric=="macro_recall" else None, formats=main_formats)
+    render_panel(all_runs, panel, args.out, png=args.png)
 
 
 if __name__=="__main__":

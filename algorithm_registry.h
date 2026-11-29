@@ -13,11 +13,20 @@ struct Algorithm {
     std::function<int(const std::vector<Point>&, double, std::mt19937&)> run;
 };
 
+inline constexpr const char* AM = "CLUSTERFUCKS-AM";
+inline constexpr const char* AM_BIO = "CLUSTERFUCKS-AM (bio)";
+
+inline Algorithm amAlgorithm(AMVariant variant, double c = 2.0) {
+    return {variant == AMVariant::Geometric ? AM : AM_BIO,
+            [c, variant](const std::vector<Point>& points, double d, std::mt19937&) {
+                return clusterfucksAMR(points, d, variant, c).centers.size();
+            }};
+}
+
 inline std::vector<Algorithm> getAlgorithms(
     double deltaRatio,
     double c = 2.0,
-    double mOffsetRatio = 1.0,
-    double amOffsetRatio = 2.0 / 3.0
+    double mOffsetRatio = 1.0
 ) {
     auto format = [](double x) {
         std::ostringstream out;
@@ -41,9 +50,7 @@ inline std::vector<Algorithm> getAlgorithms(
          [deltaRatio, mOffsetRatio](const std::vector<Point>& pts, double d, std::mt19937&) {
             return CLUSTERFUCKS_M(pts, d, d * deltaRatio, mOffsetRatio);
          }},
-        {"CLUSTERFUCKS-AM (α=" + format(amOffsetRatio) + " c=" + format(c) + ")",
-         [c, amOffsetRatio](const std::vector<Point>& pts, double d, std::mt19937&) {
-            return CLUSTERFUCKS_AM(pts, d, c, amOffsetRatio);
-         }},
+        amAlgorithm(AMVariant::Geometric, c),
+        amAlgorithm(AMVariant::Biological, c),
     };
 }

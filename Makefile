@@ -41,13 +41,13 @@ $(DELTA_TARGET): try_clusterfucks_deltas.cpp algorithms.cpp algorithms.h grid.h 
 $(HARD_TARGET): hard_experiments.cpp algorithms.cpp algorithms.h algorithm_registry.h grid.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) hard_experiments.cpp algorithms.cpp -o $@
 
-$(SUITE_TARGET): suite.cpp algorithms.cpp algorithms.h grid.h | $(BUILD_DIR)
+$(SUITE_TARGET): suite.cpp algorithms.cpp algorithms.h algorithm_registry.h grid.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) suite.cpp algorithms.cpp -o $@
 
 $(HIGHD_TARGET): highd.cpp algorithms.cpp algorithms.h grid.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) highd.cpp algorithms.cpp -o $@
 
-$(PAPER_TARGET): paper_experiments.cpp algorithms.cpp algorithms.h grid.h | $(BUILD_DIR)
+$(PAPER_TARGET): paper_experiments.cpp algorithms.cpp algorithms.h algorithm_registry.h grid.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) paper_experiments.cpp algorithms.cpp -o $@
 
 highd: $(HIGHD_TARGET)

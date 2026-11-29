@@ -1,4 +1,5 @@
 import csv
+from plot_labels import AM_COLORS, AM_MARKERS
 import re
 from pathlib import Path
 import matplotlib.pyplot as plt
@@ -101,7 +102,9 @@ def plot_results(filename):
             ax.plot(
                 d,
                 values,
-                "o-",
+                "-",
+                marker=AM_MARKERS.get(name, "o"),
+                color=AM_COLORS.get(name),
                 markersize=5,
                 linewidth=1.8,
                 alpha=0.7,

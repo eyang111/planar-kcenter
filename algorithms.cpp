@@ -277,7 +277,7 @@ Result farthestFirstR(const vector<Point>& pts, double d) {
 }
 
 Result shiftSweepR(const vector<Point>& pts, double d, double delta, bool maxCov, bool mustCoverP,
-                   double offsetRatio, SweepTrial trial) {
+                   double offsetRatio, SweepTrial trial, bool backwardFallback) {
     if (delta < 0) throw invalid_argument("delta must be nonnegative");
     Result res;
     int n = pts.size(), left = n;
@@ -295,17 +295,20 @@ Result shiftSweepR(const vector<Point>& pts, double d, double delta, bool maxCov
     while (left > 0) {
         while (covered[order[first]]) ++first;
         int p = order[first], center = p, best = -1;
+        int candidates = 0;
         {
             SweepTimer enumeration(trial.profile ? &trial.profile->enumerationMs : nullptr);
             Point q = {pts[p].x + offsetRatio * d, pts[p].y};
             auto it = lower_bound(order.begin() + first, order.end(), q.x - delta,
                                   [&](int i, double x) { return pts[i].x < x; });
-            for (; it != order.end() && pts[*it].x <= q.x + delta; ++it) {
+            const double right = q.x + delta;
+            for (; it != order.end() && pts[*it].x <= right; ++it) {
                 int i = *it;
                 if (covered[i]) continue;
                 ++res.dists;
                 if (dist2(pts[i], q) > delta * delta) continue;
                 if (mustCoverP && dist2(pts[i], pts[p]) > d * d) continue;
+                if (trial.diagnostics) ++candidates;
                 if (!maxCov) { center = i; break; }
                 int count = 0;
                 {
@@ -314,11 +317,33 @@ Result shiftSweepR(const vector<Point>& pts, double d, double delta, bool maxCov
                 }
                 if (count > best) { best = count; center = i; }
             }
+            if (backwardFallback && best < 0) {
+                const auto afterPivot = order.begin() + first + 1;
+                auto backward = upper_bound(afterPivot, order.end(), q.x,
+                                            [&](double x, int i) { return x < pts[i].x; });
+                while (backward != afterPivot) {
+                    int i = *--backward;
+                    if (covered[i]) continue;
+                    ++res.dists;
+                    if (dist2(pts[i], pts[p]) <= d * d) {
+                        center = i;
+                        break;
+                    }
+                }
+            }
         }
         res.centers.push_back(center);
         if (trial.budget && (int)res.centers.size() > trial.budget) break;
         SweepTimer marking(trial.profile ? &trial.profile->markingMs : nullptr);
+        int before = left;
         inStrip(pts, order, covered, center, d, res.dists, [&](int j) { covered[j] = 1; --left; });
+        if (auto* stats = trial.diagnostics) {
+            ++stats->iterations;
+            stats->candidates += candidates;
+            stats->pivotMisses += dist2(pts[center], pts[p]) > d * d;
+            stats->pointsCovered += before - left;
+            stats->fallbacks += candidates == 0;
+        }
     }
     return res;
 }
@@ -1252,16 +1277,13 @@ int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta, double o
     return shiftSweepR(points, d, delta, true, false, offsetRatio).centers.size();
 }
 
-Result clusterfucksAMR(const vector<Point>& points, double d, double c, double offsetRatio, SweepTrial trial) {
+Result clusterfucksAMR(const vector<Point>& points, double d, AMVariant variant, double c, SweepTrial trial) {
     if (d <= 0 || c <= 0) throw invalid_argument("d and c must be positive");
     int n = (int)points.size();
     if (n == 0) return {};
     double delta = c * d * sqrt(log(n) / n);
-    return shiftSweepR(points, d, delta, true, false, offsetRatio, trial);
-}
-
-int CLUSTERFUCKS_AM(const vector<Point>& points, double d, double c, double offsetRatio) {
-    return clusterfucksAMR(points, d, c, offsetRatio).centers.size();
+    const bool geometric = variant == AMVariant::Geometric;
+    return shiftSweepR(points, d, delta, true, false, geometric ? 1.0 : 2.0 / 3.0, trial, geometric);
 }
 
 int CLUSTERFUCKS_W(const vector<Point>& points, double d, int K, double lambda, int directions, WGrid backend) {

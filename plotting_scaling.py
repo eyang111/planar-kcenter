@@ -1,5 +1,6 @@
 import argparse
 import csv
+from plot_labels import AM_COLORS, AM_MARKERS
 from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
@@ -48,7 +49,7 @@ axes = axes.flatten()
 # Consistent colors across all four plots.
 colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
 algorithm_colors = {
-    name: colors[i % len(colors)]
+    name: AM_COLORS.get(name, colors[i % len(colors)])
     for i, name in enumerate(names)
 }
 
@@ -66,7 +67,7 @@ for ax, (suffix, ylabel, title) in zip(axes[:3], plots):
         ax.plot(
             x,
             values,
-            marker="o",
+            marker=AM_MARKERS.get(name, "o"),
             markersize=5,
             linewidth=1.8,
             alpha=0.65,
@@ -146,6 +147,7 @@ for name, runtime, clusters in points:
         clusters,
         s=55,
         color=algorithm_colors[name],
+        marker=AM_MARKERS.get(name, "o"),
         alpha=0.9,
         zorder=4,
     )

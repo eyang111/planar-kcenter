@@ -35,11 +35,16 @@ struct DiagStats {
     long long heapPushes = 0, heapPops = 0, cellMoves = 0, centerChecks = 0, pointDists = 0;
 };
 
+struct SweepDiagnostics {
+    long long iterations = 0, candidates = 0, pivotMisses = 0, pointsCovered = 0, fallbacks = 0;
+};
+
 struct SweepTrial {
     SweepWorkspace* workspace = nullptr;
     SweepProfile* profile = nullptr;
     int budget = 0;  // Zero means finish the cover.
     bool reuseBuffers = false;
+    SweepDiagnostics* diagnostics = nullptr;
 };
 
 // Random numbers built only from raw mt19937 output, so a seed gives the same
@@ -85,13 +90,14 @@ Result treehopperK(const std::vector<Point>& pts, int k, int parts, std::mt19937
 // L takes the leftmost candidate, M the one covering the most points.
 // mustCoverP only allows candidates within d of p.
 Result shiftSweepR(const std::vector<Point>& pts, double d, double delta, bool maxCov, bool mustCoverP,
-                   double offsetRatio = 1.0, SweepTrial trial = {});
+                   double offsetRatio = 1.0, SweepTrial trial = {}, bool backwardFallback = false);
 enum class WGrid { Tree, Hash };
 Result shiftSweepGridLR(const std::vector<Point>& pts, double d, double delta, double offsetRatio = 1.0,
                         WGrid backend = WGrid::Hash, DiagStats* diag = nullptr);
 
-Result clusterfucksAMR(const std::vector<Point>& pts, double d, double c = 2.0,
-                      double offsetRatio = 2.0 / 3.0, SweepTrial trial = {});
+enum class AMVariant { Geometric, Biological };
+Result clusterfucksAMR(const std::vector<Point>& pts, double d, AMVariant variant = AMVariant::Geometric,
+                      double c = 2.0, SweepTrial trial = {});
 
 // Sweep-centroid: p = leftmost uncovered point, mu = centroid of uncovered
 // points within gather*d of p; center = uncovered point within d of p closest
@@ -142,7 +148,6 @@ int sampledMaxCoverage(const std::vector<Point>& points, double d, int sampleSiz
 int farthestFirst(const std::vector<Point>& points, double d, std::mt19937& rng);
 int CLUSTERFUCKS_L(const std::vector<Point>& points, double d, double delta);
 int CLUSTERFUCKS_M(const std::vector<Point>& points, double d, double delta, double offsetRatio = 1.0);
-int CLUSTERFUCKS_AM(const std::vector<Point>& points, double d, double c = 2.0, double offsetRatio = 2.0 / 3.0);
 int CLUSTERFUCKS_W(const std::vector<Point>& points, double d, int K = 63,
                    double lambda = 8.0, int directions = 1, WGrid backend = WGrid::Tree);
 

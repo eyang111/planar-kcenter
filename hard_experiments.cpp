@@ -80,7 +80,7 @@ vector<Algorithm> hardAlgorithms(const Config& c) {
     const json j = loadJson("config.json");
     auto algorithms = getAlgorithms(
         j.at("delta_ratio").get<double>(), j.at("c").get<double>(),
-        j.at("m_offset_ratio").get<double>(), j.at("am_offset_ratio").get<double>()
+        j.at("m_offset_ratio").get<double>()
     );
 
     for (int K : c.targetCounts) {
@@ -177,10 +177,12 @@ void runTrial(ostream& out, const Config& c, const vector<Algorithm>& algorithms
 
 int main(int argc, char** argv) {
     try {
-        if (argc > 3)
-            throw invalid_argument("Usage: hard_experiments [config.json] [results_dir]");
+        bool amOnly = argc == 4 && string(argv[3]) == "--am-only";
+        if (argc > 3 && !amOnly)
+            throw invalid_argument("Usage: hard_experiments [config.json] [results_dir] [--am-only]");
         const Config c = loadConfig(argc > 1 ? argv[1] : "hard_config.json");
-        const auto algorithms = hardAlgorithms(c);
+        const auto algorithms = amOnly ? vector<Algorithm>{amAlgorithm(AMVariant::Geometric, loadJson("config.json").at("c"))}
+                                           : hardAlgorithms(c);
         const filesystem::path directory = argc > 2 ? argv[2] : "results";
         filesystem::create_directories(directory);
         const auto path = directory / "hard_trials.csv";

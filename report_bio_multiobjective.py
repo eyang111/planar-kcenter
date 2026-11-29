@@ -10,6 +10,7 @@ import pandas as pd
 
 from plot_bio_wrapper import PARETO_STYLE
 from plot_bio_panel import nondominated
+from plot_labels import AM, AM_BIO
 
 
 PANEL = Path("results/bio_panel/scvalue/rerun")
@@ -38,8 +39,9 @@ AXIS_LABELS = {"hausdorff_distance": "Hausdorff distance (lower is better)",
 def setting_means(panel):
     raw = pd.read_csv(PANEL / "evaluated_runs.csv", float_precision="round_trip")
     source_keys = SETTING + ["split", "algorithm"]
-    matched = raw.loc[raw.regime.eq("matched-k") & raw.budget.isin(panel["budgets"])]
     methods = panel["algorithms"] + ["scValue"]
+    matched = raw.loc[raw.regime.eq("matched-k") & raw.budget.isin(panel["budgets"])
+                      & raw.algorithm.isin(methods)]
     scvalue = matched[matched.protocol.eq("scValue")]
     expected = pd.MultiIndex.from_product(
         [panel["datasets"], panel["budgets"], range(panel["splits"]), methods], names=source_keys)
@@ -96,7 +98,7 @@ def scvalue_tradeoffs(protocol, means):
             "runtime_ratio": wide.median_ms.scValue / wide.median_ms[method],
             "hausdorff_ratio": wide.hausdorff_distance.scValue / wide.hausdorff_distance[method],
         }).reset_index()
-        for method in ("CLUSTERFUCKS-L", "CLUSTERFUCKS-AM", "hopper", "treehopper")
+        for method in ("CLUSTERFUCKS-L", AM, AM_BIO, "hopper", "treehopper")
     ], ignore_index=True)
 
 

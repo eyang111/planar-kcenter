@@ -9,6 +9,7 @@
 //      LP/ILP gap closure, fair hopper-best4, fixed-k Gonzalez top-up attribution, and
 //      Theorem 3 exact margin threshold test with hypergeometric uniform-sampling baseline.
 #include "algorithms.h"
+#include "algorithm_registry.h"
 #include "grid.h"
 #include <algorithm>
 #include <array>
@@ -872,7 +873,7 @@ static void runAdversaries() {
 }
 
 // ----------------------------------------------------------------- Experiment E
-static void runValidationLocalSearchAndAttribution() {
+static void runValidationAndLocalSearch() {
     cout << "[E1] Untouched TSPLIB validation (brd14051, d15112, d18512, rl11849)..." << endl;
     ofstream fv = openOut("results/paper/untouched_validation.csv");
     fv << setprecision(8)
@@ -999,14 +1000,19 @@ static void runValidationLocalSearchAndAttribution() {
     }
     if (seenKeys.size() != 237)
         throw runtime_error("Expected 237 unique LP instances, got " + to_string(seenKeys.size()));
+}
 
+static void runAttribution(bool amOnly = false) {
     cout << "[E3] Fixed-k Gonzalez top-up attribution & Theorem 3 rare-type margin threshold..." << endl;
     ofstream ft = openOut("results/paper/topup_attribution.csv");
     ft << setprecision(8)
        << "dataset,split,budget,protocol,algorithm,native_k,added_k,radius_before_topup,radius_after_topup,macro_recall,median_ms\n";
-    ofstream fr = openOut("results/paper/rare_threshold.csv");
-    fr << setprecision(8)
-       << "dataset,celltype,count,margin_rT,d,d_over_rT,algorithm,k_mean,preservation_rate,hypergeom_pred\n";
+    ofstream fr;
+    if (!amOnly) {
+        fr = openOut("results/paper/rare_threshold.csv");
+        fr << setprecision(8)
+           << "dataset,celltype,count,margin_rT,d,d_over_rT,algorithm,k_mean,preservation_rate,hypergeom_pred\n";
+    }
 
     auto eval1NN = [](const vector<Point>& tr, const vector<int>& trL,
                       const vector<Point>& te, const vector<int>& teL,
@@ -1125,19 +1131,20 @@ static void runValidationLocalSearchAndAttribution() {
                     return perm;
                 };
                 // Pure native Hopper
-                {
+                if (!amOnly) {
                     vector<double> ts;
                     for (int r = 0; r < 3; ++r) { auto t0 = Clock::now(); hopperK(trP, budget); ts.push_back(ms(t0)); }
                     logAttr("native", "hopper", hopperK(trP, budget).centers, medianOf(ts), true);
                 }
                 auto runMethod = [&](const string& alg, auto&& fn) {
+                    const string seedName = alg == AM_BIO ? AM : alg;
                     // Coarse + matched-native_k random control
                     auto cC = runCoarse(fn, budget);
                     vector<double> tc;
                     for (int r = 0; r < 3; ++r) { auto t0 = Clock::now(); auto x = runCoarse(fn, budget); topUpIncremental(trP, x, budget); tc.push_back(ms(t0)); }
                     logAttr("coarse", alg, cC, medianOf(tc), true);
                     logAttr("coarse-rand-ctrl", alg + "-rand-seed",
-                            sampleRandPrefix("randctrl:c:" + dsName + ":" + to_string(split) + ":" + alg + ":" + to_string(budget), (int)cC.size()),
+                            sampleRandPrefix("randctrl:c:" + dsName + ":" + to_string(split) + ":" + seedName + ":" + to_string(budget), (int)cC.size()),
                             0.0, false);
                     // Adaptive + matched-native_k random control
                     auto cA = runAdaptive(fn, budget);
@@ -1145,14 +1152,18 @@ static void runValidationLocalSearchAndAttribution() {
                     for (int r = 0; r < 3; ++r) { auto t0 = Clock::now(); auto x = runAdaptive(fn, budget); topUpIncremental(trP, x, budget); ta.push_back(ms(t0)); }
                     logAttr("adaptive", alg, cA, medianOf(ta), true);
                     logAttr("adaptive-rand-ctrl", alg + "-rand-seed",
-                            sampleRandPrefix("randctrl:a:" + dsName + ":" + to_string(split) + ":" + alg + ":" + to_string(budget), (int)cA.size()),
+                            sampleRandPrefix("randctrl:a:" + dsName + ":" + to_string(split) + ":" + seedName + ":" + to_string(budget), (int)cA.size()),
                             0.0, false);
                 };
+                runMethod(AM, [](const auto& p, double rad, SweepTrial tr) {
+                    return clusterfucksAMR(p, rad, AMVariant::Geometric, 2.0, tr);
+                });
+                if (amOnly) continue;
                 runMethod("CLUSTERFUCKS-L", [](const auto& p, double rad, SweepTrial tr) {
                     return shiftSweepR(p, rad, 0.5 * rad, false, false, 1.0, tr);
                 });
-                runMethod("CLUSTERFUCKS-AM", [](const auto& p, double rad, SweepTrial tr) {
-                    return clusterfucksAMR(p, rad, 2.0, 2.0 / 3.0, tr);
+                runMethod(AM_BIO, [](const auto& p, double rad, SweepTrial tr) {
+                    return clusterfucksAMR(p, rad, AMVariant::Biological, 2.0, tr);
                 });
                 runMethod("centroid", [](const auto& p, double rad, SweepTrial tr) {
                     return sweepCentroidGridR(p, rad, 1.5, tr, WGrid::Hash);
@@ -1164,6 +1175,7 @@ static void runValidationLocalSearchAndAttribution() {
         }
 
         // Theorem 3 rare-type margin threshold test (exact deepest interior margin r_T per cell type)
+        if (amOnly) continue;
         vector<int> counts(nC, 0);
         vector<double> rT(nC, 0.0);
         for (int i = 0; i < nAll; ++i) ++counts[data.labels[i]];
@@ -1262,16 +1274,18 @@ static uint32_t exponentialDiskSeed(int m, int perDisk, int trial) {
 
 static void writeExponentialDiskExample(const string& output, const vector<Point>& disks,
                                         const vector<Point>& points, double R, double d, uint32_t seed,
-                                        const vector<int>& gonzalez, const vector<int>& am) {
+                                        const vector<int>& gonzalez, const vector<int>& am,
+                                        const vector<int>& amBio) {
     auto example = openOut(output + "/exponential_disks_example.csv");
-    example << setprecision(17) << "disk,x,y,disk_x,R,d,gonzalez_order,am_order,seed\n";
-    vector<int> gOrder(points.size()), amOrder(points.size());
+    example << setprecision(17) << "disk,x,y,disk_x,R,d,gonzalez_order,am_order,am_bio_order,seed\n";
+    vector<int> gOrder(points.size()), amOrder(points.size()), amBioOrder(points.size());
     for (size_t k = 0; k < gonzalez.size(); ++k) gOrder[gonzalez[k]] = (int)k + 1;
     for (size_t k = 0; k < am.size(); ++k) amOrder[am[k]] = (int)k + 1;
+    for (size_t k = 0; k < amBio.size(); ++k) amBioOrder[amBio[k]] = (int)k + 1;
     for (size_t i = 0; i < points.size(); ++i) {
         size_t disk = i % disks.size();
         example << disk << ',' << points[i].x << ',' << points[i].y << ',' << disks[disk].x
-                << ',' << R << ',' << d << ',' << gOrder[i] << ',' << amOrder[i] << ',' << seed << '\n';
+                << ',' << R << ',' << d << ',' << gOrder[i] << ',' << amOrder[i] << ',' << amBioOrder[i] << ',' << seed << '\n';
     }
 }
 
@@ -1281,8 +1295,8 @@ static void runExponentialDisks(const string& output, int trials, bool exampleOn
     const vector<pair<string, function<Result(const vector<Point>&, double)>>> methods = {
         {"Gonzalez", farthestFirstR},
         {"Hopper", [](const auto& points, double d) { return farthestFirstHopperR(points, d); }},
-        {"CLUSTERFUCKS-AM (offset d)", [](const auto& points, double d) { return clusterfucksAMR(points, d, 2, 1); }},
-        {"CLUSTERFUCKS-AM (offset 2d/3)", [](const auto& points, double d) { return clusterfucksAMR(points, d); }},
+        {AM, [](const auto& points, double d) { return clusterfucksAMR(points, d); }},
+        {AM_BIO, [](const auto& points, double d) { return clusterfucksAMR(points, d, AMVariant::Biological); }},
         {"centroid", [](const auto& points, double d) { return sweepCentroidGridR(points, d); }},
         {"CLUSTERFUCKS-W", [](const auto& points, double d) { return clusterfucksWR(points, d); }},
     };
@@ -1295,14 +1309,16 @@ static void runExponentialDisks(const string& output, int trials, bool exampleOn
         const auto points = generateUniformDisks(exampleDisks * examplePerDisk, disks, R, rng);
         const auto gonzalez = methods[0].second(points, d);
         const auto am = methods[2].second(points, d);
-        if (!verifyCover(points, gonzalez.centers, d) || !verifyCover(points, am.centers, d))
+        const auto amBio = methods[3].second(points, d);
+        if (!verifyCover(points, gonzalez.centers, d) || !verifyCover(points, am.centers, d) ||
+            !verifyCover(points, amBio.centers, d))
             throw runtime_error("Invalid exponential-disks example cover");
         vector<int> gCounts(exampleDisks), amCounts(exampleDisks);
         for (int index : gonzalez.centers) ++gCounts[index % exampleDisks];
         for (int index : am.centers) ++amCounts[index % exampleDisks];
         if (gCounts != vector<int>(exampleDisks, 4) || amCounts != vector<int>(exampleDisks, 1))
             throw runtime_error("Exponential-disks example did not reproduce the selected per-disk counts");
-        writeExponentialDiskExample(output, disks, points, R, d, seed, gonzalez.centers, am.centers);
+        writeExponentialDiskExample(output, disks, points, R, d, seed, gonzalez.centers, am.centers, amBio.centers);
         cout << "exponential-disks example: seed=" << seed << ", AM=" << am.centers.size()
              << ", Gonzalez=" << gonzalez.centers.size() << '\n';
         return;
@@ -1422,6 +1438,11 @@ static void runExponentialDisks(const string& output, int trials, bool exampleOn
 }
 
 int main(int argc, char** argv) {
+    if (argc == 2 && string(argv[1]) == "am-attribution") {
+        filesystem::create_directories("results/paper");
+        runAttribution(true);
+        return 0;
+    }
     if (argc > 1) {
         bool exampleOnly = string(argv[1]) == "exponential-disks-example";
         if (exampleOnly ? argc > 3 : string(argv[1]) != "exponential-disks" || argc > 4)
@@ -1440,7 +1461,8 @@ int main(int argc, char** argv) {
     runPhaseAndHopper();
     runCrossoverAndSelector();
     runAdversaries();
-    runValidationLocalSearchAndAttribution();
+    runValidationAndLocalSearch();
+    runAttribution();
     cout << "All paper experiments completed successfully!\n";
     return 0;
 }

@@ -1,16 +1,16 @@
 # Exact fixed-budget wrapper optimizations
 
-All five optimization stages exactly reproduced the ordered representatives, chosen radius, native count, Hausdorff distance, macro recall, and accuracy for 840 reference constructions. All 1080 matched sketches, including the native baselines, exactly matched the saved benchmark. Every sketch has exactly k distinct representatives.
+All five optimization stages exactly reproduced the ordered representatives, chosen radius, native count, Hausdorff distance, macro recall, and accuracy for 960 reference constructions. All 1200 matched sketches, including the native baselines, exactly matched the saved benchmark. Every sketch has exactly k distinct representatives.
 
-Each construction had one warm-up and five timed repeats. Time is the median per split, then averaged over the five splits per panel. Dataset loading, validation, evaluation, and instrumented profiling runs are outside the timed samples.
+Each construction had one warm-up and five timed repeats. Time is the median per split, then averaged over the five splits per panel. Dataset loading, validation, evaluation, and instrumented profiling runs are outside the timed samples. The finalized AM optimized times reuse the saved timing batch.
 
 ## AM construction time (ms)
 
 | k | Original | Sort once | Cutoff | Reuse buffers | Unique radii | Top-up | Speedup |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| 32 | 9.116 | 6.739 | 5.747 | 5.254 | 5.474 | 4.826 | 1.89× |
-| 64 | 9.864 | 7.621 | 6.846 | 6.850 | 6.641 | 5.782 | 1.71× |
-| 128 | 11.330 | 9.207 | 8.412 | 7.921 | 7.918 | 7.472 | 1.52× |
+| 32 | 8.152 | 5.679 | 4.373 | 4.365 | 4.363 | 4.012 | 2.03× |
+| 64 | 8.496 | 6.378 | 5.572 | 5.559 | 5.564 | 4.798 | 1.77× |
+| 128 | 9.904 | 7.760 | 7.364 | 7.338 | 7.339 | 5.676 | 1.74× |
 
 Timings above weight the eight embeddings equally. Sorting is shared per orientation, and grid neighborhoods are still built for each distinct radius. A cover that reaches k+1 centers cannot qualify, so the wrapper stops it then. The fallback always runs to completion with its original seed. Duplicate trials are skipped in the seeded sweep schedule. There are no duplicate scheduled radii in this panel.
 
@@ -18,12 +18,12 @@ Timings above weight the eight embeddings equally. Sorting is shared per orienta
 
 | k | Baseline | Mean Hausdorff improvement | Mean speedup | Panels dominated |
 |---:|---|---:|---:|---:|
-| 32 | hopper | +7.61% | 1.53× | 7/8 |
-| 32 | treehopper | +24.76% | 0.24× | 0/8 |
-| 64 | hopper | +5.41% | 1.43× | 6/8 |
-| 64 | treehopper | +17.30% | 0.18× | 0/8 |
-| 128 | hopper | +0.42% | 1.29× | 6/8 |
-| 128 | treehopper | +11.00% | 0.19× | 0/8 |
+| 32 | hopper | -0.13% | 1.71× | 3/8 |
+| 32 | treehopper | +18.30% | 0.27× | 0/8 |
+| 64 | hopper | +3.63% | 1.61× | 8/8 |
+| 64 | treehopper | +15.69% | 0.20× | 0/8 |
+| 128 | hopper | -1.81% | 1.46× | 2/8 |
+| 128 | treehopper | +9.11% | 0.22× | 0/8 |
 
 Baseline comparisons average per-panel improvement and speedup ratios. The frontiers use mean construction time and mean full-input Hausdorff distance.
 
@@ -31,17 +31,17 @@ Baseline comparisons average per-panel improvement and speedup ratios. The front
 
 | Stage | Budget | Trials | Infeasible | Fallback | Added centers | Setup | Enumeration | Scoring | Marking | Winner | Top-up |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| optimized | 32 | 3.00 | 1.50 | 0.00 | 8.5 | 1.093 | 0.043 | 2.564 | 0.825 | 0.0001 | 0.191 |
-| original | 32 | 3.00 | 1.50 | 0.00 | 8.5 | 3.371 | 0.117 | 3.075 | 1.904 | 0.0000 | 0.563 |
-| optimized | 64 | 3.00 | 1.12 | 0.00 | 26.6 | 1.134 | 0.070 | 2.834 | 1.156 | 0.0001 | 0.639 |
-| original | 64 | 3.00 | 1.12 | 0.00 | 26.6 | 5.026 | 0.162 | 3.841 | 3.415 | 0.0000 | 1.521 |
-| optimized | 128 | 3.00 | 0.50 | 0.00 | 49.4 | 1.109 | 0.084 | 2.949 | 1.549 | 0.0001 | 1.679 |
-| original | 128 | 3.00 | 0.50 | 0.00 | 49.4 | 3.529 | 0.132 | 3.424 | 2.208 | 0.0001 | 2.303 |
+| optimized | 32 | 3.10 | 1.68 | 0.10 | 11.8 | 1.067 | 0.114 | 1.656 | 0.809 | 0.0001 | 0.283 |
+| original | 32 | 3.10 | 1.68 | 0.10 | 11.8 | 3.553 | 0.265 | 1.927 | 1.702 | 0.0000 | 0.724 |
+| optimized | 64 | 3.00 | 1.05 | 0.00 | 23.9 | 1.078 | 0.162 | 1.790 | 1.108 | 0.0000 | 0.578 |
+| original | 64 | 3.00 | 1.05 | 0.00 | 23.9 | 3.197 | 0.264 | 1.922 | 1.696 | 0.0001 | 1.428 |
+| optimized | 128 | 3.00 | 0.50 | 0.00 | 57.8 | 1.063 | 0.209 | 1.864 | 1.380 | 0.0000 | 1.032 |
+| original | 128 | 3.00 | 0.50 | 0.00 | 57.8 | 3.187 | 0.264 | 1.910 | 1.694 | 0.0000 | 2.808 |
 
 Profile phases omit uninstrumented work and add clock-call overhead. Individual radius trials and fallback rows are recorded in wrapper_profiles.csv. Times by method and optimization stage are in wrapper_stage_times.csv.
 
-The 280 radius-based sketches in the earlier k=128 replay also matched exactly. That replay's Hopper and Treehopper used radius search.
+The 320 radius-based sketches in the earlier k=128 replay also matched exactly. That replay's Hopper and Treehopper used radius search.
 
 ## Grid investigation
 
-A prototype used a fresh radius-sized hash grid for AM scoring and marking while preserving strip candidate order. It matched every ordered sketch in 12 cases (split 0 on four embeddings, all three budgets), and was faster in 9 cases with a median strip/grid speedup of 1.14×. The production wrapper retains the strip traversal.
+A prototype used a fresh radius-sized hash grid for AM scoring and marking for the configuration now labeled CLUSTERFUCKS-AM (bio), preserving strip candidate order. It matched every ordered sketch in 12 cases (split 0 on four embeddings, all three budgets), and was faster in 9 cases with a median strip/grid speedup of 1.14×. The production wrapper retains the strip traversal.

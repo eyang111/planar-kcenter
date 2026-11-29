@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from plot_labels import AM_COLORS, AM_MARKERS, AM_BIO
 from plot_bio_panel import AM, BASELINES, compare, figure, pareto
 
 STAGES = ["original", "sort_once", "cutoff", "reuse_buffers", "unique_radii", "optimized"]
@@ -19,13 +20,12 @@ PARETO_STYLE = {
     "centroid": ("#0072B2", "s"),
     "centroid-best4": ("#56B4E9", "D"),
     "CLUSTERFUCKS-L": ("#E69F00", "o"),
-    AM: ("#AA3377", "^"),
+    **{name: (color, AM_MARKERS[name]) for name, color in AM_COLORS.items()},
     "CLUSTERFUCKS-W": ("#009E73", "P"),
     "CLUSTERFUCKS-W11": ("#D55E00", "v"),
     "CLUSTERFUCKS-W-best4": ("#6A51A3", "X"),
     "hopper": ("#222222", "h"),
     "treehopper": ("#F0E442", "*"),
-    f"{AM} (original)": ("#999999", "p"),
 }
 
 
@@ -110,7 +110,7 @@ def report(runs, profiles, output, verified, historical, replay_count):
         "matched the saved benchmark. Every sketch has exactly k distinct representatives.", "",
         "Each construction had one warm-up and five timed repeats. Time is the median per split, "
         "then averaged over the five splits per panel. Dataset loading, validation, evaluation, "
-        "and instrumented profiling runs are outside the timed samples.", "",
+        "and instrumented profiling runs are outside the timed samples. The finalized AM optimized times reuse the saved timing batch.", "",
         "## AM construction time (ms)", "",
         "| k | Original | Sort once | Cutoff | Reuse buffers | Unique radii | Top-up | Speedup |",
         "|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -157,7 +157,7 @@ def report(runs, profiles, output, verified, historical, replay_count):
         ratio = (grid.strip_ms / grid.grid_ms).median()
         lines += ["## Grid investigation", "",
                   f"A prototype used a fresh radius-sized hash grid for AM scoring and marking "
-                  f"while preserving strip candidate order. It matched every ordered sketch in "
+                  f"for the configuration now labeled CLUSTERFUCKS-AM (bio), preserving strip candidate order. It matched every ordered sketch in "
                   f"{len(grid)} cases (split 0 on four embeddings, all three budgets), and was "
                   f"faster in {grid_wins} cases with a median strip/grid speedup of {ratio:.2f}×. "
                   "The production wrapper retains the strip traversal.", ""]
@@ -221,7 +221,7 @@ def analyze(runs, means, panel, output):
     am_means.assign(speedup=am_means.original / am_means.optimized).to_csv(output / "wrapper_am_equivalence.csv")
 
     write_analysis(statistics, candidates, panel, slower, split_slower, output)
-    return candidates, slower.empty
+    return candidates
 
 
 def write_analysis(statistics, candidates, panel, slower, split_slower, output):
@@ -237,7 +237,7 @@ def write_analysis(statistics, candidates, panel, slower, split_slower, output):
         "unrounded mean Hausdorff distance and runtime. Exact ties for smallest Hausdorff distance "
         "count for every tied method.",
         "",
-        "## Original versus optimized AM", "",
+        "## Original versus optimized wrapper for CLUSTERFUCKS-AM", "",
         f"All {len(panel['datasets']) * len(panel['budgets']) * panel['splits']} paired splits "
         "have identical ordered representatives, Hausdorff distance, macro recall, and accuracy.",
         f"Optimized AM was strictly faster on the split-mean runtime in "
@@ -280,7 +280,7 @@ def write_analysis(statistics, candidates, panel, slower, split_slower, output):
               "| Opponent | L Hausdorff improvement | L speedup | L recall Δ (pp) | L accuracy Δ (pp) | "
               "L dominates | Opponent dominates |",
               "|---|---:|---:|---:|---:|---:|---:|"]
-    opponents = [AM, "centroid"]
+    opponents = [AM, AM_BIO, "centroid"]
     direct = compare(candidates, FRONTIER_KEYS, L, opponents)
     for method, rows in direct.groupby("baseline", sort=False):
         reverse = compare(candidates, FRONTIER_KEYS, method, [L])
@@ -295,6 +295,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, nargs="?", default=Path("results/bio_panel/wrapper"))
     parser.add_argument("--historical", type=Path, default=Path("results/bio_panel/am_comparison_runs.csv"))
+    parser.add_argument("--summaries-only", action="store_true")
     args = parser.parse_args()
     panel = json.loads(Path("config.json").read_text())["suite"]["bio_panel"]
     runs = pd.read_csv(args.output / "wrapper_runs.csv")
@@ -302,18 +303,14 @@ def main():
     verification = verify(runs, args.historical, panel)
     means = report(runs, profiles, args.output, *verification)
 
-    comparison, am_always_faster = analyze(runs, means, panel, args.output)
-    figure_panel = panel
+    comparison = analyze(runs, means, panel, args.output)
+    if args.summaries_only:
+        return
     colors = {name: color for name, (color, _) in PARETO_STYLE.items()}
     markers = {name: marker for name, (_, marker) in PARETO_STYLE.items()}
-    if not am_always_faster:
-        original_label = f"{AM} (original)"
-        original = means[(means.algorithm == AM) & (means.stage == "original")].assign(algorithm=original_label)
-        comparison = pd.concat([comparison, original])
-        figure_panel = dict(panel, algorithms=[*panel["algorithms"], original_label])
     for budget in panel["budgets"]:
         filename = "hausdorff_runtime_pareto" if budget == 128 else f"hausdorff_runtime_pareto_k{budget}"
-        figure(comparison[comparison.budget == budget], figure_panel, args.output, filename,
+        figure(comparison[comparison.budget == budget], panel, args.output, filename,
                "median_ms", "hausdorff_distance", "Mean construction time (ms)",
                "Mean Hausdorff distance", f"Fixed-budget sketch construction · k = {budget}",
                frontier=True, colors=colors, shared_labels=True, markers=markers)
