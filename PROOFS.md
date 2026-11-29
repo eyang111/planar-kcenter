@@ -401,6 +401,120 @@ different disks, any valid cover requires at least
 $m$ centers. Therefore, AM attains the optimal
 solution w.h.p. $\square$
 
+## CLUSTERFUCKS-AM: Asymptotic Separation from Gonzalez
 
-## TODO: Proofs for CLUSTERFUCKS-L, W, and Centroid
-L might be doable but I might skip W if it's too hard to prove. I also have to change the offset for CLUSTERFUCKS-AM from $2d/3$ to $d$ to match the proof, and rerun the experiments. I think $2d/3$ gave slightly better empirical results on disks but it makes the proof kinda messy. Hopefully I won't have to change L or W, but who knows. We'll also need to prove Alexander's Centroid algorithm at some point.
+**Theorem 5 (Gonzalez gets clusterfucked fourfold on exponentially spaced disks).**
+Suppose we have $m$ disks of radius $R$ arranged horizontally,
+with consecutive center-to-center distances $5R,10R,20R,\ldots$,
+under the assumptions of Theorem 4.
+
+Then w.h.p. as $n\to\infty$, CLUSTERFUCKS-AM with offset $d$
+uses exactly $m$ centers (OPT), while Gonzalez uses at least
+$4m-3$ centers if $R<d<\sqrt{2}R$, and at least $2m-1$ centers
+if $\sqrt{2}R<d<2R$.
+
+**Proof:**
+By Theorem 4, AM uses exactly $m$ centers w.h.p.
+It remains to analyze Gonzalez.
+
+Since the minimum distance between points in different disks
+is $3R>2R$, Gonzalez selects one center from each disk before
+selecting a second center from any disk.
+
+Consider any disk $D_i$ other than the disk containing the
+initial center. By our exponential spacing, the distances
+from the origin of $D_i$ to the origins of any two other
+disks differ by at least $5R$. Since moving the endpoints
+within their respective disks changes each distance by at
+most $2R$, all points in $D_i$ have the same nearest existing
+center when Gonzalez first visits $D_i$. Thus, the first
+center $c_1$ selected in $D_i$ maximizes its distance from
+a single external center.
+
+For any fixed $\epsilon>0$, we can partition each disk into
+finitely many regions of positive area and diameter at most
+$\epsilon$. By a union bound, every region contains a sampled
+point w.h.p. as $n\to\infty$. Thus, the sample becomes
+arbitrarily dense w.h.p.
+
+As the sample becomes dense, $c_1$ approaches the boundary
+of $D_i$. Once $c_1$ is selected, centers in other disks
+are irrelevant, since every point in $D_i$ is within $2R$
+of $c_1$ and at least $3R$ from any external center.
+Therefore, the second center $c_2$ maximizes its distance
+from $c_1$ and approaches the opposite boundary point.
+Since $d<2R$, Gonzalez needs at least two centers in $D_i$.
+
+Now suppose $d<\sqrt{2}R$. Consider the limiting configuration,
+where w.l.o.g.,
+
+$$
+c_1=(-R,0),\qquad c_2=(R,0).
+$$
+
+Both $p=(0,R)$ and $q=(0,-R)$ are uncovered since their
+distances from both centers are $\sqrt{2}R>d$.
+
+Let $c_3=(x,y)$ be the third center selected in $D_i$.
+W.l.o.g., assume $y\geq 0$. Since $c_3$ must be uncovered
+before its selection, in the limit we have
+
+$$
+(R-|x|)^2+y^2
+=\min\{\|c_3-c_1\|^2,\|c_3-c_2\|^2\}
+\geq d^2.
+$$
+
+Since $|x|\leq R$ and $d>R$,
+
+$$
+y\geq\sqrt{d^2-R^2}>0.
+$$
+
+Therefore,
+
+$$
+\begin{aligned}
+\|c_3-q\|^2
+&=x^2+y^2+R^2+2Ry\\
+&\geq d^2+2R\sqrt{d^2-R^2}\\
+&>d^2.
+\end{aligned}
+$$
+
+Thus, $q$ remains uncovered. Similarly, if $y<0$, then
+$p$ remains uncovered. Hence, regardless of which uncovered
+point Gonzalez selects as its third center, it needs at
+least four centers.
+
+These lower bounds also hold for sufficiently dense samples.
+Otherwise, there would exist a sequence of increasingly dense
+samples covered by fewer centers than the respective lower
+bound. By compactness, we can pass to a subsequence on which
+the selected centers and the nearest external center converge.
+By continuity and density, the limiting farthest-point
+selections are farthest points of the continuous disk, and
+the limiting centers must cover the entire disk. However,
+our argument above shows that a point remains uncovered by
+a strictly positive margin, a contradiction.
+
+Therefore, w.h.p., Gonzalez needs at least four centers in
+every noninitial disk if $R<d<\sqrt{2}R$, and at least two
+if $\sqrt{2}R<d<2R$.
+
+Since $m$ is fixed and the initial disk needs at least one
+center, by a union bound, Gonzalez uses at least
+$4(m-1)+1=4m-3$ centers in the first case and at least
+$2(m-1)+1=2m-1$ centers in the second case w.h.p.
+$\square$
+
+**Corollary.**
+For $R<d<\sqrt{2}R$, Gonzalez uses at least
+
+$$
+\frac{4m-3}{m}=4-\frac{3}{m}
+$$
+
+times as many centers as CLUSTERFUCKS-AM w.h.p.
+By choosing $m$ sufficiently large and then taking $n\to\infty$,
+we can make this lower bound arbitrarily close to four.
