@@ -62,6 +62,19 @@ paper-exp: $(PAPER_TARGET)
 plot-paper-exp:
 	$(PYTHON) plot_paper_exp.py
 
+.PHONY: exponential-disks exponential-disks-example plot-exponential-disks plot-exponential-disks-example
+exponential-disks: $(PAPER_TARGET)
+	./$(PAPER_TARGET) exponential-disks
+
+exponential-disks-example: $(PAPER_TARGET)
+	./$(PAPER_TARGET) exponential-disks-example
+
+plot-exponential-disks:
+	$(PYTHON) plot_paper_exp.py exponential-disks
+
+plot-exponential-disks-example:
+	$(PYTHON) plot_paper_exp.py exponential-disks-example
+
 # Anna's hard benchmark (hard_config.json / hard_large_config.json)
 hard: $(HARD_TARGET)
 	"$(abspath $(HARD_TARGET))" "$(HARD_CONFIG)" "$(HARD_RESULTS)"

@@ -5,9 +5,11 @@ Visual hierarchy across all five figures:
   - Our methods (bold teal/blue/orange/crimson, solid): centroid, CLUSTERFUCKS-W, CLUSTERFUCKS-L, + 2-for-1 LS
 """
 from pathlib import Path
+import argparse
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.patches import Circle
 import numpy as np
 import pandas as pd
 
@@ -737,7 +739,137 @@ def plot_adversaries_and_attribution():
     save_fig(fig, "adversaries_and_attribution")
 
 
+EXPONENTIAL_COLORS = {"Gonzalez": "#334155", "Hopper": "#94a3b8",
+                      "CLUSTERFUCKS-AM (offset d)": "#aa3377", "CLUSTERFUCKS-AM (offset 2d/3)": "#805331",
+                      "centroid": PAL["centroid"], "CLUSTERFUCKS-W": PAL["w"]}
+
+
+def plot_exponential_disk_example():
+    example = pd.read_csv(PAPER / "exponential_disks_example.csv")
+    example_ratio = example.d.iloc[0] / example.R.iloc[0]
+    example_per_disk = example.groupby("disk").size().iloc[0]
+    background = example.groupby("disk", sort=False).sample(n=500, random_state=2026)
+    fig = plt.figure(figsize=(11, 4.6), layout="constrained")
+    grid = fig.add_gridspec(2, 5, height_ratios=[1, 2])
+    overview = fig.add_subplot(grid[0, :])
+    overview.scatter(background.x, background.y, s=2, color="#64748b", alpha=0.3, rasterized=True)
+    overview.set_aspect("equal", adjustable="datalim")
+    overview.set_title(f"Exponential-disk input · {example_per_disk:,} points per disk · d/R = {example_ratio:.2f}",
+                       fontweight="normal")
+    overview.set_xlabel("x (input coordinates)")
+    overview.set_yticks([])
+    overview.spines["left"].set_visible(False)
+    for i, (disk, points) in enumerate(example.groupby("disk")):
+        ax = fig.add_subplot(grid[1, i])
+        disk_x, radius = points[["disk_x", "R"]].iloc[0]
+        sample = background[background.disk.eq(disk)]
+        ax.scatter(sample.x - disk_x, sample.y, s=7, color="#94a3b8", alpha=0.40, rasterized=True)
+        ax.add_patch(Circle((0, 0), radius, fill=False, edgecolor="#64748b", linewidth=0.7))
+        for order, method, marker in (("gonzalez_order", "Gonzalez", "o"),
+                                      ("am_order", "CLUSTERFUCKS-AM (offset d)", "^")):
+            centers = points[points[order].gt(0)]
+            ax.scatter(centers.x - disk_x, centers.y, s=38, marker=marker, facecolors="none",
+                       edgecolors=EXPONENTIAL_COLORS[method], linewidths=1.25, label=method)
+        ax.set(xlim=(-1.15 * radius, 1.15 * radius), ylim=(-1.15 * radius, 1.15 * radius),
+               aspect="equal", title=f"Disk {disk + 1} · x = {disk_x:g}")
+        ax.title.set_fontweight("normal")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.spines[["left", "bottom"]].set_visible(False)
+    handles, labels = ax.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncols=2, frameon=False)
+    save_fig(fig, "exponential_disks_example")
+
+
+def plot_exponential_disks():
+    runs = pd.read_csv(PAPER / "exponential_disks.csv")
+    runs["centers_per_disk"] = runs.centers / runs.m
+    runs["hit_opt"] = runs.centers.eq(runs.m).where(runs.opt_certified.eq(1))
+    summary = (runs.groupby(["m", "R", "d_ratio", "points_per_disk", "algorithm"], as_index=False)
+               .agg(trials=("trial", "size"), certified_trials=("opt_certified", "sum"),
+                    mean_centers=("centers", "mean"), mean_centers_per_disk=("centers_per_disk", "mean"),
+                    mean_ratio_to_opt=("ratio_to_opt", "mean"), median_ms=("ms", "median"),
+                    optimum_fraction_certified=("hit_opt", "mean"),
+                    proposed_bound=("proposed_bound", "first"), bound_fraction=("meets_bound", "mean")))
+    summary["optimum_fraction_all_trials"] = (
+        summary.optimum_fraction_certified.fillna(0) * summary.certified_trials / summary.trials)
+    summary.to_csv(PAPER / "exponential_disks_summary.csv", index=False)
+
+    colors = EXPONENTIAL_COLORS
+    markers = dict(zip(colors, ["o", "x", "^", "s", "P", "D"]))
+    sample_size_ratio = 1.2
+    sample_sizes = sorted(summary.points_per_disk.unique())
+    radius_sweep_size = sample_sizes[-1]
+    fig, axes = plt.subplots(2, 3, figsize=(11, 6.3), layout="constrained", sharey="row")
+    for column, m in enumerate(sorted(summary.m.unique())):
+        by_disk_count = summary[summary.m.eq(m)]
+        for row, (key, mask) in enumerate((
+            ("points_per_disk", np.isclose(by_disk_count.d_ratio, sample_size_ratio)),
+            ("d_ratio", by_disk_count.points_per_disk.eq(radius_sweep_size)),
+        )):
+            ax = axes[row, column]
+            panel = by_disk_count[mask]
+            # Hopper selects the exact same ordered centers as Gonzalez.
+            for method in colors:
+                if method == "Hopper":
+                    continue
+                series = panel[panel.algorithm.eq(method)].sort_values(key)
+                ax.plot(series[key], series.mean_centers_per_disk, color=colors[method],
+                        marker=markers[method], markersize=4, label=method)
+            ax.axhline(1, color="0.65", linewidth=0.7)
+            ax.grid(axis="y")
+            setting = f"d/R = {sample_size_ratio:.2f}" if row == 0 else f"{radius_sweep_size:,} points per disk"
+            ax.set_title(f"m = {m} · {setting}",
+                         fontweight="normal")
+            if row == 0:
+                ax.set_xscale("log")
+                ax.set_xticks(sample_sizes, [f"{size:,}" for size in sample_sizes])
+                ax.set_xlabel("Points per disk")
+            else:
+                threshold = np.sqrt(2)
+                ax.axvline(threshold, color="0.65", linewidth=0.8, linestyle=":")
+                left, right = panel.d_ratio.min(), panel.d_ratio.max()
+                ax.hlines([(4 * m - 3) / m, (2 * m - 1) / m], [left, threshold], [threshold, right],
+                          color=colors["Gonzalez"], linestyle="--", linewidth=0.9, label="Proposed bound")
+                ax.set_xlabel("d/R")
+    axes[0, 0].set_ylabel("Mean center count / m")
+    axes[1, 0].set_ylabel("Mean center count / m")
+    handles, labels = axes[1, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside upper center", ncols=3, fontsize=8, frameon=False)
+    save_fig(fig, "exponential_disks_counts")
+
+    fig, axes = plt.subplots(1, 3, figsize=(11, 3.2), layout="constrained", sharey=True)
+    for ax, m in zip(axes, sorted(summary.m.unique()), strict=True):
+        frame = summary[summary.m.eq(m) & summary.algorithm.eq("Gonzalez")].copy()
+        frame["below"] = np.rint(frame.trials * (1 - frame.bound_fraction)).astype(int)
+        counts = frame.pivot(index="points_per_disk", columns="d_ratio", values="below")
+        trials = frame.pivot(index="points_per_disk", columns="d_ratio", values="trials")
+        fractions = counts / trials
+        ax.imshow(fractions, aspect="auto", cmap="Oranges", vmin=0, vmax=1)
+        for (i, j), count in np.ndenumerate(counts.to_numpy()):
+            ax.text(j, i, str(count), ha="center", va="center", fontsize=8,
+                    color="white" if fractions.iat[i, j] > 0.6 else "#334155")
+        boundary = np.searchsorted(counts.columns, np.sqrt(2)) - 0.5
+        ax.axvline(boundary, color="#334155", linewidth=0.8, linestyle=":")
+        ax.set_xticks(range(len(counts.columns)), [f"{d:g}" for d in counts.columns], rotation=40)
+        ax.set_yticks(range(len(counts.index)), [f"{n:,}" for n in counts.index])
+        ax.set_title(f"m = {m}", fontweight="normal")
+        ax.set_xlabel("d/R")
+    axes[0].set_ylabel("Points per disk")
+    fig.suptitle("Trials below the proposed Gonzalez bound · split at √2", fontsize=11)
+    save_fig(fig, "exponential_disks_bound_violations")
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("experiment", nargs="?", choices=["exponential-disks", "exponential-disks-example"])
+    experiment = parser.parse_args().experiment
+    if experiment == "exponential-disks-example":
+        plot_exponential_disk_example()
+        return
+    if experiment == "exponential-disks":
+        plot_exponential_disks()
+        return
     plot_untouched_and_ls()
     plot_kershner_and_packing()
     plot_phase_and_hopper()

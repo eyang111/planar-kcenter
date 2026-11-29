@@ -1250,7 +1250,189 @@ static void runValidationLocalSearchAndAttribution() {
     }
 }
 
-int main() {
+static vector<Point> exponentialDiskCenters(int m, double R) {
+    vector<Point> disks = {{0, 0}};
+    for (int i = 1; i < m; ++i) disks.push_back({disks.back().x + ldexp(5 * R, i - 1), 0});
+    return disks;
+}
+
+static uint32_t exponentialDiskSeed(int m, int perDisk, int trial) {
+    return seedFor("exponential-disks:" + to_string(m) + ":" + to_string(perDisk) + ":" + to_string(trial));
+}
+
+static void writeExponentialDiskExample(const string& output, const vector<Point>& disks,
+                                        const vector<Point>& points, double R, double d, uint32_t seed,
+                                        const vector<int>& gonzalez, const vector<int>& am) {
+    auto example = openOut(output + "/exponential_disks_example.csv");
+    example << setprecision(17) << "disk,x,y,disk_x,R,d,gonzalez_order,am_order,seed\n";
+    vector<int> gOrder(points.size()), amOrder(points.size());
+    for (size_t k = 0; k < gonzalez.size(); ++k) gOrder[gonzalez[k]] = (int)k + 1;
+    for (size_t k = 0; k < am.size(); ++k) amOrder[am[k]] = (int)k + 1;
+    for (size_t i = 0; i < points.size(); ++i) {
+        size_t disk = i % disks.size();
+        example << disk << ',' << points[i].x << ',' << points[i].y << ',' << disks[disk].x
+                << ',' << R << ',' << d << ',' << gOrder[i] << ',' << amOrder[i] << ',' << seed << '\n';
+    }
+}
+
+static void runExponentialDisks(const string& output, int trials, bool exampleOnly) {
+    filesystem::create_directories(output);
+    const double R = 0.08;
+    const vector<pair<string, function<Result(const vector<Point>&, double)>>> methods = {
+        {"Gonzalez", farthestFirstR},
+        {"Hopper", [](const auto& points, double d) { return farthestFirstHopperR(points, d); }},
+        {"CLUSTERFUCKS-AM (offset d)", [](const auto& points, double d) { return clusterfucksAMR(points, d, 2, 1); }},
+        {"CLUSTERFUCKS-AM (offset 2d/3)", [](const auto& points, double d) { return clusterfucksAMR(points, d); }},
+        {"centroid", [](const auto& points, double d) { return sweepCentroidGridR(points, d); }},
+        {"CLUSTERFUCKS-W", [](const auto& points, double d) { return clusterfucksWR(points, d); }},
+    };
+    if (exampleOnly) {
+        const int exampleDisks = 5, examplePerDisk = 20000;
+        const double d = 1.2 * R;
+        const auto disks = exponentialDiskCenters(exampleDisks, R);
+        const auto seed = exponentialDiskSeed(exampleDisks, examplePerDisk, 0);
+        mt19937 rng(seed);
+        const auto points = generateUniformDisks(exampleDisks * examplePerDisk, disks, R, rng);
+        const auto gonzalez = methods[0].second(points, d);
+        const auto am = methods[2].second(points, d);
+        if (!verifyCover(points, gonzalez.centers, d) || !verifyCover(points, am.centers, d))
+            throw runtime_error("Invalid exponential-disks example cover");
+        vector<int> gCounts(exampleDisks), amCounts(exampleDisks);
+        for (int index : gonzalez.centers) ++gCounts[index % exampleDisks];
+        for (int index : am.centers) ++amCounts[index % exampleDisks];
+        if (gCounts != vector<int>(exampleDisks, 4) || amCounts != vector<int>(exampleDisks, 1))
+            throw runtime_error("Exponential-disks example did not reproduce the selected per-disk counts");
+        writeExponentialDiskExample(output, disks, points, R, d, seed, gonzalez.centers, am.centers);
+        cout << "exponential-disks example: seed=" << seed << ", AM=" << am.centers.size()
+             << ", Gonzalez=" << gonzalez.centers.size() << '\n';
+        return;
+    }
+    const string path = output + "/exponential_disks.csv";
+    const string header = "m,R,d_ratio,d,points_per_disk,trial,seed,algorithm,centers,ms,opt_certified,"
+                          "ratio_to_opt,proposed_bound,meets_bound,centers_by_disk,grid_cells,grid_x_span";
+    set<tuple<int, double, int, int, string>> completed;
+    const bool append = filesystem::exists(path) && filesystem::file_size(path) > 0;
+    if (append) {
+        ifstream previous(path);
+        string line;
+        if (!getline(previous, line) || line != header)
+            throw runtime_error("Unexpected header in " + path);
+        while (getline(previous, line)) {
+            istringstream row(line);
+            array<string, 17> fields;
+            for (auto& field : fields)
+                if (!getline(row, field, ',')) throw runtime_error("Incomplete row in " + path);
+            if (!completed.emplace(stoi(fields[0]), stod(fields[2]), stoi(fields[4]),
+                                   stoi(fields[5]), fields[7]).second)
+                throw runtime_error("Duplicate result in " + path);
+        }
+        if (!previous.eof()) throw runtime_error("Cannot read " + path);
+    }
+    ofstream results(path, ios::app);
+    results.exceptions(ofstream::failbit | ofstream::badbit);
+    results << setprecision(17);
+    if (!append) results << header << '\n';
+
+    const vector<double> ratios = {1.05, 1.1, 1.2, 1.3, 1.4, 1.45, 1.5, 1.75, 1.9};
+    int added = 0;
+    for (int m : {2, 5, 10}) {
+        const auto disks = exponentialDiskCenters(m, R);
+        for (int perDisk : {100, 500, 1000, 5000, 20000}) {
+            int before = added;
+            for (int trial = 0; trial < trials; ++trial) {
+                map<double, vector<char>> pending;
+                for (double ratio : ratios) {
+                    vector<char> missing;
+                    for (const auto& method : methods)
+                        missing.push_back(!completed.count({m, ratio, perDisk, trial, method.first}));
+                    if (any_of(missing.begin(), missing.end(), [](char value) { return value; }))
+                        pending.emplace(ratio, std::move(missing));
+                }
+                if (pending.empty()) continue;
+                uint32_t seed = exponentialDiskSeed(m, perDisk, trial);
+                mt19937 rng(seed);
+                const auto points = generateUniformDisks(m * perDisk, disks, R, rng);
+                // The existing generator assigns point i to disk i % m.
+                vector<int> nearest(m);
+                iota(nearest.begin(), nearest.end(), 0);
+                for (int i = m; i < (int)points.size(); ++i) {
+                    int disk = i % m;
+                    if (dist2(points[i], disks[disk]) < dist2(points[nearest[disk]], disks[disk]))
+                        nearest[disk] = i;
+                }
+                for (const auto& [ratio, missing] : pending) {
+                    double d = ratio * R, d2 = d * d;
+                    int bound = ratio < sqrt(2.0) ? 4 * m - 3 : 2 * m - 1;
+                    bool certified = true;
+                    // Cross-disk points are at least 3R apart, so an input center covers only its own disk.
+                    // Find a witness for each disk, using the closest-to-midpoint sample first.
+                    for (int disk = 0; disk < m && certified; ++disk) {
+                        auto coversDisk = [&](int center) {
+                            for (int i = disk; i < (int)points.size(); i += m)
+                                if (dist2(points[center], points[i]) > d2) return false;
+                            return true;
+                        };
+                        if (dist2(points[nearest[disk]], disks[disk]) <= (d - R) * (d - R) ||
+                            coversDisk(nearest[disk])) continue;
+                        certified = false;
+                        for (int i = disk; i < (int)points.size() && !certified; i += m)
+                            if (i != nearest[disk]) certified = coversDisk(i);
+                    }
+                    Grid grid(points, d);
+                    long long gridSpan = grid.cx(disks.back().x + R) - grid.cx(-R) + 1;
+                    vector<Result> sketches(methods.size());
+                    vector<double> times(methods.size());
+                    for (size_t step = 0; step < methods.size(); ++step) {
+                        size_t method = (step + trial) % methods.size();
+                        if (!missing[method]) continue;
+                        const auto start = Clock::now();
+                        sketches[method] = methods[method].second(points, d);
+                        times[method] = ms(start);
+                    }
+                    if (missing[0] && missing[1] && sketches[0].centers != sketches[1].centers)
+                        throw runtime_error("Hopper and Gonzalez disagree on exponential-disks");
+                    for (size_t method = 0; method < methods.size(); ++method) {
+                        if (!missing[method]) continue;
+                        const auto& centers = sketches[method].centers;
+                        if (!verifyCover(points, centers, d))
+                            throw runtime_error("Invalid exponential-disks cover for " + methods[method].first);
+                        vector<int> counts(m);
+                        for (int i : centers) ++counts[i % m];
+                        results << m << ',' << R << ',' << ratio << ',' << d << ',' << perDisk << ','
+                                << trial << ',' << seed << ',' << methods[method].first << ','
+                                << centers.size() << ',' << times[method] << ',' << certified << ',';
+                        if (certified) results << (double)centers.size() / m;
+                        results << ',' << bound << ',';
+                        if (method < 2) results << (centers.size() >= (size_t)bound);
+                        results << ',';
+                        for (int i = 0; i < m; ++i) {
+                            if (i > 0) results << '|';
+                            results << counts[i];
+                        }
+                        results << ',' << grid.cells.size() << ',' << gridSpan << '\n';
+                        ++added;
+                    }
+                }
+            }
+            results.flush();
+            cout << "exponential-disks: m=" << m << ", points per disk=" << perDisk
+                 << ", added " << added - before << " rows" << endl;
+        }
+    }
+}
+
+int main(int argc, char** argv) {
+    if (argc > 1) {
+        bool exampleOnly = string(argv[1]) == "exponential-disks-example";
+        if (exampleOnly ? argc > 3 : string(argv[1]) != "exponential-disks" || argc > 4)
+            throw invalid_argument("Usage: paper_experiments [exponential-disks [output_dir [trials]] | "
+                                   "exponential-disks-example [output_dir]]");
+        int trials = argc == 4 ? stoi(argv[3]) : 30;
+        if (trials < 1) throw invalid_argument("trials must be positive");
+        if (!exampleOnly) prepareCLUSTERFUCKS_W(63);
+        runExponentialDisks(argc >= 3 ? argv[2] : "results/paper", trials, exampleOnly);
+        return 0;
+    }
     filesystem::create_directories("results/paper");
     prepareCLUSTERFUCKS_W(63);
     runSanityChecks();

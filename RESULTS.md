@@ -581,3 +581,134 @@ Sources: `results/paper/adversary_decoy.csv`, `results/paper/adversary_w.csv`, `
 ![Adversaries, top-up attribution, and margin bound](results/plots/adversaries_and_attribution.png)
 
 [Vector PDF](results/plots/adversaries_and_attribution.pdf)
+
+### Exponential disks: An adversary for Gonzalez
+
+Based on our analysis of random disks, we wanted to construct an
+input distribution on which Gonzalez provably does much worse than AM.
+We arrange $m$ disks of radius $R$ horizontally, with exponentially
+increasing center-to-center distances $5R,10R,20R,\ldots$.
+
+Our conjecture is that Gonzalez needs at least $4m-3$ centers for
+$R<d<\sqrt{2}R$ and at least $2m-1$ centers for
+$\sqrt{2}R<d<2R$ w.h.p. as $n\to\infty$, whereas AM needs exactly
+$m$ centers w.h.p.
+
+![Exponential-disk geometry and selected Gonzalez and AM centers](results/plots/exponential_disks_example.png)
+
+**A fourfold separation between Gonzalez and CLUSTERFUCKS-AM.**
+The figure shows a selected instance with five disks, 20,000 points
+per disk, $R=0.08$, and $d/R=1.20$. Notice that Gonzalez selects
+four nearly equally spaced boundary points in every disk except
+the disk it initializes in, while AM finds a single good center
+in each disk.
+
+Both covers were verified on all 100,000 points. For readability,
+we only plot 500 randomly sampled background points per disk and
+all selected centers. This is trial 0 with seed `2648407400`
+(display seed `2026`).
+[Example coordinates and center orders](results/paper/exponential_disks_example.csv)
+
+**Experimental setup.**
+We tested $m=2,5,10$, with 100, 500, 1,000, 5,000, and 20,000
+points per disk and nine values of $d/R$ between 1.05 and 1.90.
+We ran 30 trials per configuration with identical inputs across
+algorithms. Gonzalez and Hopper both initialize at a uniformly
+sampled point in the leftmost disk and select identical ordered
+centers in every trial.
+
+Since the minimum gap between disks is $3R>d$, any valid cover
+using input points as centers needs at least $m$ centers.
+We certified $\mathrm{OPT}=m$ in 3,839/4,050 trials, including
+all trials with at least 5,000 points per disk. The plots report
+the number of centers divided by $m$.
+
+![Center count divided by disk count versus sample size and radius](results/plots/exponential_disks_counts.png)
+
+**The transition at $\sqrt{2}$.**
+At $d/R=1.20$, as the number of points increases, Gonzalez
+approaches four centers per disk while AM approaches one.
+The radius sweep also shows a clear transition near $\sqrt{2}$,
+as we predicted. Once $d>\sqrt{2}R$, two centers on opposite
+ends of a disk are enough to cover it.
+
+For $m=10$ and 20,000 points per disk, Gonzalez uses 29–34
+centers at $d/R=1.40$, but only 19–21 at $d/R=1.45$.
+
+| Points per disk | Gonzalez below $4m-3$, $d/R<\sqrt{2}$ | Gonzalez below $2m-1$, $d/R>\sqrt{2}$ | AM offset $d$ uses $m$ | AM offset $2d/3$ uses $m$ |
+|---:|---:|---:|---:|---:|
+| 100 | 196/450 | 66/360 | 437/810 (54.0%) | 588/810 (72.6%) |
+| 500 | 106/450 | 0/360 | 519/810 (64.1%) | 597/810 (73.7%) |
+| 1,000 | 86/450 | 0/360 | 543/810 (67.0%) | 605/810 (74.7%) |
+| 5,000 | 68/450 | 0/360 | 615/810 (75.9%) | 613/810 (75.7%) |
+| 20,000 | 61/450 | 0/360 | 669/810 (82.6%) | 619/810 (76.4%) |
+
+![Trial counts below the proposed Gonzalez bounds](results/plots/exponential_disks_bound_violations.png)
+
+At 20,000 points per disk, the only violations of our proposed
+lower bounds occur at $d/R=1.40$. The number of violations at
+this radius decreases from 68/90 to 61/90 as we increase the
+number of points per disk from 5,000 to 20,000. However, for
+$m=10$, all 30 trials still fall below the proposed bound of 37.
+
+This makes sense since $1.40$ is very close to $\sqrt{2}$, so
+small deviations from the limiting boundary positions can allow
+Gonzalez to cover a sampled disk with fewer than four centers.
+Above $\sqrt{2}$, there are no violations with at least 500
+points per disk.
+
+Overall, the results are consistent with our conjectured
+asymptotic bounds, although convergence near the thresholds
+appears to be much slower.
+
+**AM with offset $d$ vs. $2d/3$.**
+Our optimality proof for AM uses an offset of $d$ instead of
+our original offset of $2d/3$. Interestingly, this change also
+improves AM's performance significantly when $d$ is close to $R$.
+
+At 20,000 points per disk:
+
+| $d/R$ | Offset $d$ achieves OPT | Offset $2d/3$ achieves OPT |
+|---:|---:|---:|
+| 1.05 | 35/90 | 0/90 |
+| 1.10 | 50/90 | 0/90 |
+| 1.20 | 72/90 | 79/90 |
+| 1.30 | 76/90 | 90/90 |
+
+Recall that the good circle in our proof has radius $d-R$.
+With offset $2d/3$, the limiting target is strictly inside
+the good circle only when $d>6R/5$. With offset $d$, the
+limiting target lies on its boundary for any $R<d<2R$.
+
+This explains why the new offset performs much better for
+small values of $d/R$, while the original offset can still
+perform better at finite sample sizes for larger values of
+$d/R$.
+
+Across all configurations, the optimality rate of AM with
+offset $d$ increases from 54.0% to 82.6% as we increase the
+number of points per disk from 100 to 20,000.
+
+Note that W and centroid also perform very well on this
+distribution. This experiment mainly demonstrates the weakness
+of farthest-first center placement on compact clusters.
+
+**Runtime.**
+Despite the exponential spacing, our sparse grid handles
+these inputs well. For $m=10$, the grid spans up to 2,436
+columns but stores at most 56 occupied cells.
+
+We use the distance-array implementation of Gonzalez and
+exact Hopper since grid-based farthest-first can end up
+searching large regions of empty cells. At $m=10$ and 5,000
+points per disk, the median runtimes across radii and trials
+are 2.89 ms for Gonzalez, 7.86 ms for Hopper, and 3.64 ms
+for AM with offset $d$. Each algorithm was timed once per
+trial with rotated execution order.
+
+[Trial CSV with per-disk counts](results/paper/exponential_disks.csv) · [Configuration summaries](results/paper/exponential_disks_summary.csv) · [Example PDF](results/plots/exponential_disks_example.pdf) · [Counts PDF](results/plots/exponential_disks_counts.pdf) · [Bound violations PDF](results/plots/exponential_disks_bound_violations.pdf)
+
+Run `make exponential-disks plot-exponential-disks` to fill in
+missing benchmark rows and regenerate the aggregate figures.
+Run `make exponential-disks-example plot-exponential-disks-example`
+to reproduce the illustrative instance and its figure.
