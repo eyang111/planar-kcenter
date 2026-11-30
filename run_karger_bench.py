@@ -506,25 +506,29 @@ def eval_job(job: dict) -> list:
         pts = gen_f4_filament(job["kind"], job["width"], job["deg"], rng)
     elif fam == "F5_trap":
         pts, exact_opt, exact_i = gen_f5_gadget(job["kind"], job["ratio_hl"], job["bg"], rng)
-        if exact_opt is not None:
-            skip_ilp = True
-        else:
-            compute_i = (job["kind"] == "5A_doublestar")
+        # Always solver-certify F5A (including exact i_opt=150 at bg=0) and F5B (OPT=60, LP=45) via HiGHS ILP
+        skip_ilp = False
+        compute_i = (job["kind"] == "5A_doublestar")
     elif fam == "F6_monotone":
         pts, exact_opt = gen_f6_monotone(job["adv"], rng)
         skip_ilp = True
     elif fam == "F7_lattice":
         base_rng = np.random.default_rng(seed_for(f"F7_base:d={d}:t{trial}"))
         pts, exact_opt = gen_f7_lattice(d, job["deg"], job["jitter"], base_rng, rng)
-        skip_ilp = True
+        # Solver-certify F7 closed-form OPT (92 grid / 49 king) directly via HiGHS ILP (~0.02s on n=400)
+        skip_ilp = False
     else:
         raise ValueError(fam)
 
     lp_val, ilp_opt, ilp_i, status, ilp_secs = solve_lp_ilp(
         pts, d, time_limit=tl, compute_i_opt=compute_i, skip_ilp=skip_ilp
     )
-    opt = exact_opt if exact_opt is not None else ilp_opt
-    i_opt = exact_i if exact_i is not None else ilp_i
+    if exact_opt is not None and ilp_opt is not None and ilp_opt != exact_opt:
+        raise RuntimeError(f"Solver OPT {ilp_opt} != analytical {exact_opt} on {fam}:{setting}:t{trial}")
+    if exact_i is not None and ilp_i is not None and ilp_i != exact_i:
+        raise RuntimeError(f"Solver i(G) {ilp_i} != analytical {exact_i} on {fam}:{setting}:t{trial}")
+    opt = ilp_opt if ilp_opt is not None else exact_opt
+    i_opt = ilp_i if ilp_i is not None else exact_i
     alg_res = run_driver(pts, d, trial)
 
     rows = []

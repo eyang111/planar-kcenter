@@ -31,7 +31,9 @@ plt.rcParams.update({
 PAL = {
     "hopper": "#475569",
     "maxcov": "#78716c",
+    "maxcov+LS": "#57534e",
     "greedySC": "#94a3b8",
+    "greedySC+LS": "#334155",
     "CLUSTERFUCKS-L": "#d97706",
     AM: AM_COLORS[AM],
     AM_BIO: AM_COLORS[AM_BIO],
@@ -42,14 +44,15 @@ PAL = {
 }
 
 SERIES = [
-    ("hopper", "Hopper (Gonzalez)", "--", "o", 1.5),
-    ("maxcov", "Max Coverage (MIS)", "--", "s", 1.6),
-    ("greedySC", "Greedy Set Cover", ":", "v", 1.4),
-    ("CLUSTERFUCKS-L", "CLUSTERFUCKS-L", ":", "D", 1.4),
-    (AM, AM, "-.", AM_MARKERS[AM], 1.6),
-    ("centroid", "centroid", "-", "o", 1.8),
-    ("centroid+LS", "centroid + 2-for-1 LS", "-", "^", 1.8),
-    ("CLUSTERFUCKS-W", "CLUSTERFUCKS-W", "-", "s", 1.9),
+    ("hopper", "Hopper (Gonzalez)", "--", "o", 1.4),
+    ("maxcov", "Max Coverage (MIS)", "--", "s", 1.5),
+    ("greedySC", "Greedy Set Cover", ":", "v", 1.3),
+    ("greedySC+LS", "Greedy Set Cover + LS", "-", "v", 1.7),
+    ("CLUSTERFUCKS-L", "CLUSTERFUCKS-L", ":", "D", 1.3),
+    (AM, AM, "-.", AM_MARKERS[AM], 1.5),
+    ("centroid", "centroid", "-", "o", 1.7),
+    ("centroid+LS", "centroid + 2-for-1 LS", "-", "^", 1.7),
+    ("CLUSTERFUCKS-W", "CLUSTERFUCKS-W", "-", "s", 1.8),
     ("CLUSTERFUCKS-W+LS", "CLUSTERFUCKS-W + 2-for-1 LS", "-", "D", 2.1),
 ]
 
@@ -85,32 +88,32 @@ def main():
         ax.plot(xs, means, color=PAL[alg], ls=ls, marker=mk, ms=4.5, lw=lw, label=label)
         ax.fill_between(xs, means - cis, means + cis, color=PAL[alg], alpha=0.09)
     ax.set_xticks(xs, [lbl for _, lbl in f1_order], fontsize=8.3)
-    ax.set_ylabel("Centers / Exact ILP OPT")
+    ax.set_ylabel("Centers / Certified OPT")
     ax.set_ylim(0.92, 2.75)
     ax.set_title("A. Overlapping planted cover + ambient clutter (F1)", loc="left")
     ax.grid(True)
 
-    # Panel B: F5A Double-Star Separation Barrier (i(G) = 2.5 * OPT)
+    # Panel B: F5A Double-Star Separation Barrier (i(G) = 2.5 * OPT, solver-certified)
     ax = axes[0, 1]
     sub = df[(df.family == "F5_trap") & (df.setting == "5A_hl=0.5_bg=0.0")]
     bar_algs = ["hopper", "centroid", "CLUSTERFUCKS-L", AM, "maxcov", "CLUSTERFUCKS-W",
-                "greedySC", "centroid+LS", "CLUSTERFUCKS-W+LS"]
+                "greedySC", "maxcov+LS", "greedySC+LS", "centroid+LS", "CLUSTERFUCKS-W+LS"]
     bar_labels = ["Hopper", "centroid", "CLUSTERFUCKS-L", "CLUSTERFUCKS-AM", "MaxCov", "CLUSTERFUCKS-W",
-                  "GreedySC", "centroid+LS", "CLUSTERFUCKS-W+LS"]
+                  "GreedySC", "MaxCov+LS", "GreedySC+LS", "centroid+LS", "CLUSTERFUCKS-W+LS"]
     vals = [sub[sub.algorithm == a]["ratio_to_opt"].mean() for a in bar_algs]
     colors = [PAL[a] for a in bar_algs]
     bx = np.arange(len(bar_algs))
     ax.axhline(2.5, color="#be123c", ls="--", lw=1.1, alpha=0.8)
-    ax.text(8.35, 2.55, "MIS barrier i(G)/OPT = 2.5", ha="right", va="bottom",
+    ax.text(10.35, 2.55, "MIS barrier i(G)/OPT = 2.5", ha="right", va="bottom",
             fontsize=8.2, color="#be123c", fontweight="bold")
     ax.axhline(1.0, color="#0f172a", ls=":", lw=0.9, alpha=0.6)
     bars = ax.bar(bx, vals, color=colors, width=0.66, alpha=0.9)
     for b, v in zip(bars, vals):
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.05, f"{v:.2f}", ha="center", va="bottom", fontsize=7.8)
-    ax.set_xticks(bx, bar_labels, rotation=28, ha="right", fontsize=8.2)
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.05, f"{v:.2f}", ha="center", va="bottom", fontsize=7.4)
+    ax.set_xticks(bx, bar_labels, rotation=30, ha="right", fontsize=7.8)
     ax.set_ylim(0, 3.35)
     ax.set_ylabel("Centers / Exact OPT (OPT = 60)")
-    ax.set_title("B. Double-star MIS separation trap (F5A, exact i(G) = 150)", loc="left")
+    ax.set_title("B. Double-star MIS separation trap (F5A, solver i(G) = 150)", loc="left")
     ax.grid(axis="y")
 
     # Panel C: F4 Curved Filaments, Roads, & 1D Renyi Parking Line

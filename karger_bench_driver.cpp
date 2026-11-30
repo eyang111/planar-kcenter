@@ -55,6 +55,11 @@ int main(int argc, char** argv) {
             return res;
         }},
         {"greedySC", false, [](const auto& p, double r) { return gridMaxCoverageR(p, r, true); }},
+        {"greedySC+LS", false, [](const auto& p, double r) {
+            Result res = gridMaxCoverageR(p, r, true);
+            res.centers = localSearch2to1(p, std::move(res.centers), r);
+            return res;
+        }},
         {"CLUSTERFUCKS-L", true, [](const auto& p, double r) { return shiftSweepGridLR(p, r, 0.5 * r, 1.0, WGrid::Hash); }},
         {AM, true, [](const auto& p, double r) { return clusterfucksAMR(p, r); }},
         {AM_BIO, true, [](const auto& p, double r) { return clusterfucksAMR(p, r, AMVariant::Biological); }},
