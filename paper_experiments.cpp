@@ -1775,7 +1775,8 @@ static void runLSControls() {
 
     // 3. 3-for-2 local-optimum adversaries (G = 20 disjoint gadgets, exact OPT = 40, strict 2-for-1 local opt = 60 = 1.5x)
     //    (a) 1D chain: traps Hopper+LS and trapped_MIS+LS; W sweeps right through it (1.0x).
-    //    (b) 2D peanut-tripod: traps EVERY algorithm INCLUDING CLUSTERFUCKS-W+LS, centroid+LS, maxcov+LS, greedySC+LS at 1.50x (0 swaps)!
+    //    (b) 2D peanut-tripod: traps independent-set sweeps (CLUSTERFUCKS-W+LS, centroid+LS, maxcov+LS) at 1.50x (0 swaps),
+    //        while greedySC+LS (20 swaps), hopper+LS (58 swaps), CLUSTERFUCKS-L, and CLUSTERFUCKS-AM reach 1.00x.
     ofstream fa = openOut("results/paper/ls_3for2_adversary.csv");
     fa << setprecision(8) << "gadget,gadgets,opt,algorithm,centers,ratio_to_opt,swaps\n";
     const int G = 20;
@@ -2124,16 +2125,42 @@ static void runRhoPlanted(bool scaleOnly = false) {
                            << ",1," << t << ',' << inst.meanFeasibleCount << ',' << (inst.minWitnessDist / d) << ','
                            << m.name << ',' << c.size() << ',' << ((double)c.size() / kS) << ',' << elapsed << '\n';
                     }
-                    // Also benchmark maxcov at n=100k (shows why O(n log n) sweep beats quadratic/dense maxcov at scale)
+                    // Also benchmark maxcov/maxcov+LS (3 trials) and greedySC/greedySC+LS (2 trials) at n=100k
                     if (kS == 100 && t < 3) {
                         auto t0 = Clock::now();
                         auto c = gridMaxCoverageR(inst.points, d, false).centers;
-                        double elapsed = ms(t0);
+                        double msMc = ms(t0);
                         if (!verifyCover(inst.points, c, d, true))
                             throw runtime_error("INVALID scale maxcov cover");
                         fs << regime << ',' << inst.points.size() << ',' << kS << ',' << rho << ',' << alpha
                            << ",1," << t << ',' << inst.meanFeasibleCount << ',' << (inst.minWitnessDist / d) << ','
-                           << "maxcov," << c.size() << ',' << ((double)c.size() / kS) << ',' << elapsed << '\n';
+                           << "maxcov," << c.size() << ',' << ((double)c.size() / kS) << ',' << msMc << '\n';
+                        auto t1 = Clock::now();
+                        auto cLS = localSearch2to1(inst.points, c, d);
+                        double msMcLS = msMc + ms(t1);
+                        if (!verifyCover(inst.points, cLS, d, false))
+                            throw runtime_error("INVALID scale maxcov+LS cover");
+                        fs << regime << ',' << inst.points.size() << ',' << kS << ',' << rho << ',' << alpha
+                           << ",1," << t << ',' << inst.meanFeasibleCount << ',' << (inst.minWitnessDist / d) << ','
+                           << "maxcov+LS," << cLS.size() << ',' << ((double)cLS.size() / kS) << ',' << msMcLS << '\n';
+                    }
+                    if (kS == 100 && t < 2) {
+                        auto t0 = Clock::now();
+                        auto c = gridMaxCoverageR(inst.points, d, true).centers;
+                        double msGsc = ms(t0);
+                        if (!verifyCover(inst.points, c, d, false))
+                            throw runtime_error("INVALID scale greedySC cover");
+                        fs << regime << ',' << inst.points.size() << ',' << kS << ',' << rho << ',' << alpha
+                           << ",1," << t << ',' << inst.meanFeasibleCount << ',' << (inst.minWitnessDist / d) << ','
+                           << "greedySC," << c.size() << ',' << ((double)c.size() / kS) << ',' << msGsc << '\n';
+                        auto t1 = Clock::now();
+                        auto cLS = localSearch2to1(inst.points, c, d);
+                        double msGscLS = msGsc + ms(t1);
+                        if (!verifyCover(inst.points, cLS, d, false))
+                            throw runtime_error("INVALID scale greedySC+LS cover");
+                        fs << regime << ',' << inst.points.size() << ',' << kS << ',' << rho << ',' << alpha
+                           << ",1," << t << ',' << inst.meanFeasibleCount << ',' << (inst.minWitnessDist / d) << ','
+                           << "greedySC+LS," << cLS.size() << ',' << ((double)cLS.size() / kS) << ',' << msGscLS << '\n';
                     }
                 }
             }
