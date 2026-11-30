@@ -316,6 +316,70 @@ Apply the same unconditional and conditional means to these maxima. Both family-
 
 [Supplementary tables](results/bio_panel/scvalue/rerun/multiobjective/clusterfuck_supplement.md) · [CF rates CSV](results/bio_panel/scvalue/rerun/multiobjective/clusterfuck_rates.csv) · [Metric-specific CF and CS CSV](results/bio_panel/scvalue/rerun/multiobjective/clusterfuck_metric_summary.csv) · [Setting-level severity CSV](results/bio_panel/scvalue/rerun/multiobjective/clusterfuck_severity_by_setting.csv) · [Rate vector PDF](results/bio_panel/scvalue/rerun/multiobjective/familywise_clusterfuck_rates.pdf) · [Severity vector PDF](results/bio_panel/scvalue/rerun/multiobjective/clusterfuck_severity.pdf)
 
+### SCAtlasHCL — compact human cell-line populations
+
+We added the authors' published 2D RNA UMAP from the SCAtlasHCL viewer for 23,089 cells from 42 human cell lines. These are the portal coordinates for the cohort shown in Figure 1c. We merge the two runs each for Caco-2, SCC-4, and MDA-MB-231, which the portal lists separately. This cohort uses the same fixed radii and five stratified 80/20 splits as the planar benchmark, with extra budgets of 8, 16, and 42. The UMAP is transductive. The geometric methods use coordinates alone, while scValue gets the training cell-line labels. We report this cohort separately from the eight-embedding aggregates. [Zhu et al. (2023), Figure 1](https://www.nature.com/articles/s41467-023-43991-9#Fig1) · [Original RNA viewer](https://db.cngb.org/cdcp/scatlashcl/sc_rna)
+
+**Does it look like separated disks?** Locally, yes. On average, 99.54% of a cell's ten nearest neighbors belong to its own line. The full populations are messier. The median minimum gap to another line is 0.00075 after the usual unit-span normalization, and six lines share at least one published coordinate with another line. At `d = 0.06`, only eight lines both fit in one input-centered ball of radius $d$ and have no point of another line within $d$ of any of their cells. The visual clusters make this an interesting empirical comparison, while Theorem 4 requires stronger separation. [Per-line geometry](results/scatlashcl/cell_line_geometry.csv)
+
+**Fixed-radius covering.** CLUSTERFUCKS-AM uses 100, 52, and 35 centers at `d = 0.03, 0.06, 0.12`, versus 133, 62, and 34 for Gonzalez. AM has a clear advantage at the two tighter radii, while W uses fewer centers at every radius (80, 42, and 27). The rankings depend on the radius even on this visually clustered input. [Geometric runs](results/scatlashcl/geometry.csv)
+
+**Matched-budget macro recall.** The table uses the optimized coarse radius schedule and native fixed-budget baselines. Entries are means across the five splits.
+
+| Method | `k = 8` | `k = 16` | `k = 32` | `k = 42` | `k = 64` | `k = 128` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CLUSTERFUCKS-AM | 19.03% | 37.57% | 74.28% | 95.55% | 97.84% | 98.00% |
+| CLUSTERFUCKS-AM (bio) | 18.96% | 37.23% | 71.49% | 95.41% | 97.90% | 98.21% |
+| CLUSTERFUCKS-L | 19.04% | 37.81% | 73.51% | 94.09% | 98.74% | 98.66% |
+| centroid | 19.04% | 37.31% | 72.81% | 94.08% | 99.02% | 98.74% |
+| Hopper | 19.00% | 37.20% | 72.06% | 92.35% | 97.21% | 98.15% |
+| Treehopper | 18.92% | 33.04% | 61.34% | 78.15% | 97.87% | 98.22% |
+| scValue | 19.04% | 33.80% | 54.74% | 61.24% | 76.40% | 92.49% |
+| uniform-sample | 17.35% | 29.36% | 46.91% | 55.88% | 70.61% | 86.49% |
+
+With one label per representative, macro recall cannot exceed $k/42$ for $k<42$. At `k = 8`, both AM variants, Hopper, and scValue are already near the 19.05% ceiling. AM's advantage is clearer at `k = 32`. The geometric variant leads the optimized comparison at **74.28%**, ahead of L (73.51%) and Hopper (72.06%), with four wins over Hopper in five splits. However, its cover contributes only seven native centers on average. At `k = 8,16` it contributes one native center on every split, with Gonzalez top-up supplying the rest. That makes the smallest-budget result hard to attribute to AM's center placement.
+
+At `k = 32`, both the recall leader and how much of its sketch comes from the native cover depend on the wrapper. [Matched and fixed-radius runs](results/scatlashcl/bio_runs.csv) · [All summary metrics](results/scatlashcl/bio_summary.csv)
+
+#### Adaptive integer-budget sweep
+
+We use adaptive radius search for the five radius-based methods and native fixed-budget Hopper at every integer budget from `k = 8` to `42`, on the same five stratified splits. All 1,050 sketches contain exactly $k$ distinct training representatives. Each point averages the five splits. Normalized recall divides by $\min(1,k/42)$, and native fraction is the share of representatives selected before Gonzalez top-up. Runtime is the mean of five per-split medians, each over five timed constructions after a warm-up. The original cohort (`k = 8, 16, 32, 42`), adaptive pilot (`k = 24, 36, 40`), and remaining 28 budgets were timed in separate batches. The runtime panel marks the batches separately.
+
+![SCAtlasHCL adaptive budget sweep for recall, normalized recall, cell lines represented, native fraction, Hausdorff distance, and runtime](results/scatlashcl/adaptive_sweep_metrics.png)
+
+[Vector PDF](results/scatlashcl/adaptive_sweep_metrics.pdf) · [Per-budget means and split SDs](results/scatlashcl/adaptive_sweep_summary.csv) · [Per-split runs and timing batches](results/scatlashcl/adaptive_sweep_runs.csv)
+
+| Method | Mean macro recall | Recall wins / 35 | Lowest Hausdorff / 35 |
+| --- | ---: | ---: | ---: |
+| CLUSTERFUCKS-AM (bio) | 58.16% | 15 | 0 |
+| CLUSTERFUCKS-L | 57.63% | 8 | 0 |
+| centroid | 56.77% | 10 | 11 |
+| Hopper | 56.69% | 1 | 0 |
+| CLUSTERFUCKS-AM | 55.35% | 0 | 0 |
+| CLUSTERFUCKS-W | 53.95% | 1 | 24 |
+
+Each budget gets equal weight. Wins use the unrounded five-split means, with no ties for first. AM (bio) leads at every budget from **32 through 41**, and beats Hopper on mean recall at every budget from **22 through 42**. At `k = 32` it reaches 75.13% recall (98.61% of the ceiling), with 32 lines represented and 32 native centers on all five splits. W takes the recall lead at `k = 42` (95.88% versus 95.09% for AM (bio)), represents 41 lines on average, and uses all 42 native centers on every split.
+
+The recall and Hausdorff winners differ at **28 of 35** budgets. At `k = 32`, W has the lowest Hausdorff distance (0.10919 versus 0.13589 for AM (bio)) and the lowest recall (67.88% versus 75.13%). L also has a smaller Hausdorff distance (0.12358) and nearly matches AM (bio)'s recall (74.75%). Even on this locally well-separated embedding, putting every cell near a representative and putting it near a representative of its own line can favor different sketches.
+
+In the new timing batch, at `k = 41` AM (bio) takes 4.18 ms versus 5.99 ms for Hopper and 3.00 ms for L. That comparison uses a single budget within a single batch.
+
+![Paired SCAtlasHCL macro recall differences between AM (bio) and Hopper, default AM, and W](results/scatlashcl/adaptive_sweep_recall_advantage.png)
+
+[Vector PDF](results/scatlashcl/adaptive_sweep_recall_advantage.pdf) · [Paired per-split differences](results/scatlashcl/adaptive_sweep_paired.csv)
+
+| AM (bio) vs. | Mean difference (pp) | Mean within-budget split SD (pp) | All paired wins / ties / losses | Fully native paired wins / ties / losses | Fully native mean difference (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hopper | +1.47 | 1.89 | 114 / 1 / 60 | 42 / 1 / 24 | +1.52 |
+| CLUSTERFUCKS-AM | +2.81 | 1.47 | 151 / 0 / 24 | 23 / 0 / 10 | +2.25 |
+| CLUSTERFUCKS-W | +4.21 | 1.49 | 160 / 0 / 15 | 30 / 0 / 3 | +3.86 |
+| CLUSTERFUCKS-L | +0.53 | 0.73 | 94 / 0 / 81 | 15 / 0 / 15 | +0.22 |
+| centroid | +1.39 | 1.00 | 112 / 0 / 63 | 31 / 0 / 6 | +1.74 |
+
+The paired gaps are in percentage points. The shaded bands show one sample SD across splits at each budget. Hopper is the most variable comparison. At `k = 32`, the five gaps range from −0.56 to +4.18 points, and Hopper wins one split. At `k = 41`, AM (bio) wins all five, with gaps from +0.14 to +6.68 points. Averaged over the full sweep separately for each saved split, the Hopper gap ranges from −0.85 to +2.55 points.
+
+For the native-only comparison, we keep a budget–split pair only when both methods use all $k$ native representatives. The means weight each eligible pair equally. AM (bio)'s mean advantage stays positive against each comparator, though the smallest gap is against L, with 15 wins and 15 losses. Only one pair has all six methods fully native (`k = 14`, split 2 using zero-based split IDs), and L leads that pair (33.22% versus 32.98% for AM (bio)). The native-only evidence supports a pairwise advantage on those subsets, with too little common coverage to establish a six-way ranking.
+
 ### Center counts across 17 datasets (`results/plots/suite_heatmap.png`, `results/plots/suite_centers.png`)
 13 synthetic datasets (`n = 30,000`, 10 seeds) and 4 real datasets (`pbmc3k_umap`, `usa13509`, `pbmc68k_tsne`, `pla85900`) at `d = 0.03, 0.06, 0.12`. Source: `results/suite.csv`. Paired per-seed `centroid / CLUSTERFUCKS-W` ratios with 95% CIs are in `results/summary.md`.
 

@@ -130,6 +130,27 @@ PDF, plus the AM paired summaries. To repeat the historical 128-center radius-se
 for AM, Hopper, and Treehopper, run `./build/suite bio-panel-replay data` before plotting. The
 saved historical measurements and doublet-QC figures are kept.
 
+### SCAtlasHCL cohort
+
+The authors' [RNA viewer](https://db.cngb.org/cdcp/scatlashcl/sc_rna) serves the
+published UMAP and cell-line annotations from [Zhu et al. (2023)](https://doi.org/10.1038/s41467-023-43991-9).
+The importer preserves the portal's coordinates and row order, assigns row IDs,
+and merges the three duplicate-run labels. It writes the two input CSVs to
+`data/`. The [processed RNA-seq accession](https://ngdc.cncb.ac.cn/omix/release/OMIX005191)
+is separate from the raw accessions CNP0004330 and PRJCA021248.
+
+```sh
+python fetch_data.py --scatlashcl
+make build/suite
+python benchmark_scatlashcl.py --work-dir /tmp/scatlashcl-benchmark --scvalue-source /tmp/scvalue
+```
+
+Use the pinned scValue checkout described below. The cohort driver runs the
+existing fixed-radius suite and optimized-coarse and adaptive biological wrappers,
+with native Hopper, Treehopper, and uniform sampling controls. The results are
+saved in `results/scatlashcl/` and reported separately from the eight-embedding panel.
+Pass a saved viewer response to `fetch_data.py --scatlashcl PORTAL_JSON` for offline import.
+
 ### Exact fixed-budget wrapper benchmark
 
 Run `make bio-wrapper BIO_DATA=data` for the matched-budget comparison, then
