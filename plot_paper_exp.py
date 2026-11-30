@@ -865,15 +865,96 @@ def plot_exponential_disks(*, counts_only=False):
     save_fig(fig, "exponential_disks_bound_violations")
 
 
+def plot_planted_clutter():
+    df = pd.read_csv(PAPER / "planted_clutter.csv")
+    ex_pts = pd.read_csv(PAPER / "planted_clutter_example_pts.csv")
+    ex_c = pd.read_csv(PAPER / "planted_clutter_example_centers.csv")
+
+    fig, axes = plt.subplots(2, 2, figsize=(11.2, 7.6), layout="constrained")
+
+    # Top row: clean planted disks (alpha=0) vs hidden planted cover under clutter (alpha=0.8)
+    d_val = float(df["d"].iloc[0])
+    panels_top = [
+        (axes[0, 0], "rim_bridge", 0.0, "A. Clean planted disks ($\\alpha = 0$, certified OPT = 25)"),
+        (axes[0, 1], "rim_bridge", 0.8, "B. Hidden by rim + bridge clutter ($\\alpha = 0.8$, same OPT = 25)"),
+    ]
+    for ax, regime, alpha, title in panels_top:
+        pts_sub = ex_pts[(ex_pts.regime == regime) & (ex_pts.alpha == alpha)]
+        sig = pts_sub[pts_sub.kind == 1]
+        clut = pts_sub[pts_sub.kind == 2]
+        opt_c = ex_c[(ex_c.regime == regime) & (ex_c.alpha == alpha) & (ex_c.algorithm == "OPT")]
+        wls_c = ex_c[(ex_c.regime == regime) & (ex_c.alpha == alpha) & (ex_c.algorithm == "CLUSTERFUCKS-W+LS")]
+        if len(clut) > 0:
+            ax.scatter(clut.x, clut.y, s=2.2, color="#94a3b8", alpha=0.45, rasterized=True, label="Clutter points")
+        if len(sig) > 0:
+            ax.scatter(sig.x, sig.y, s=2.2, color="#3b82f6", alpha=0.35, rasterized=True, label="Core signal points")
+        for _, row in opt_c.iterrows():
+            ax.add_patch(Circle((row.x, row.y), d_val, fill=False, edgecolor="#0f172a",
+                                linewidth=0.75, linestyle="--", alpha=0.45))
+        ax.scatter(opt_c.x, opt_c.y, s=18, marker="x", color="#0f172a", linewidths=1.1, zorder=5,
+                   label="Planted OPT centers (25)")
+        ax.scatter(wls_c.x, wls_c.y, s=22, marker="o", facecolors="none", edgecolors=PAL["w_ls"],
+                   linewidths=1.15, zorder=6, label=f"CLUSTERFUCKS-W+LS ({len(wls_c)})")
+        ax.set_aspect("equal")
+        x_lo, x_hi = pts_sub.x.min() - d_val * 1.15, pts_sub.x.max() + d_val * 1.15
+        y_lo, y_hi = pts_sub.y.min() - d_val * 1.15, pts_sub.y.max() + d_val * 1.15
+        ax.set_xlim(x_lo, x_hi)
+        ax.set_ylim(y_lo - 0.14 * (y_hi - y_lo), y_hi)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_title(title, loc="left")
+        ax.legend(loc="lower center", ncols=2, fontsize=7.6, markerscale=1.05, handlelength=1.3, columnspacing=1.0)
+
+    # Bottom row: approximation ratio (centers / certified OPT) vs clutter fraction alpha
+    series = [
+        ("hopper", "Hopper (Gonzalez)", PAL["hopper"], "--", "o", 1.5),
+        ("maxcov", "Max Coverage", PAL["maxcov"], "--", "s", 1.5),
+        ("CLUSTERFUCKS-L", "CLUSTERFUCKS-L", PAL["l"], ":", "D", 1.4),
+        (AM, AM, AM_COLORS[AM], "-.", AM_MARKERS[AM], 1.7),
+        (AM_BIO, AM_BIO, AM_COLORS[AM_BIO], ":", AM_MARKERS[AM_BIO], 1.5),
+        ("centroid", "centroid", PAL["centroid"], "-", "o", 1.9),
+        ("centroid+LS", "centroid + 2-for-1 LS", PAL["centroid_ls"], "-", "^", 1.9),
+        ("CLUSTERFUCKS-W", "CLUSTERFUCKS-W", PAL["w"], "-", "s", 2.0),
+        ("CLUSTERFUCKS-W+LS", "CLUSTERFUCKS-W + 2-for-1 LS", PAL["w_ls"], "-", "D", 2.2),
+    ]
+    panels_bot = [
+        (axes[1, 0], "rim_bridge", "C. Rim + inter-disk bridge clutter (mean ± 95% CI, 20 trials)"),
+        (axes[1, 1], "skew_decoy", "D. Off-center clutter blobs + rim dust (mean ± 95% CI, 20 trials)"),
+    ]
+    for ax, regime, title in panels_bot:
+        sub = df[df.regime == regime]
+        ax.axhline(1.0, color="#0f172a", linestyle=":", linewidth=0.9, alpha=0.65)
+        for alg, label, color, ls, mk, lw in series:
+            g = sub[sub.algorithm == alg].groupby("alpha")["ratio_to_opt"].agg(["mean", "std", "count"]).reset_index()
+            ci = 1.96 * g["std"] / np.sqrt(g["count"])
+            ax.plot(g["alpha"], g["mean"], color=color, linestyle=ls, marker=mk,
+                    markersize=4.5, linewidth=lw, label=label)
+            ax.fill_between(g["alpha"], g["mean"] - ci, g["mean"] + ci, color=color, alpha=0.10)
+        ax.set_title(title, loc="left")
+        ax.set_xlabel("Clutter fraction $\\alpha$")
+        ax.set_xlim(-0.02, 0.98)
+        ax.set_ylim(0.92, 3.18)
+        ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 0.95])
+        ax.grid(True)
+    axes[1, 0].set_ylabel("Centers / Certified OPT ($k^* = 25$)")
+    handles, labels = axes[1, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncols=3, fontsize=8.3, frameon=True)
+    save_fig(fig, "planted_clutter")
+    print("Wrote results/plots/planted_clutter.{png,pdf}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("experiment", nargs="?", choices=["exponential-disks", "exponential-disks-example"])
+    parser.add_argument("experiment", nargs="?", choices=["exponential-disks", "exponential-disks-example", "planted-clutter"])
     experiment = parser.parse_args().experiment
     if experiment == "exponential-disks-example":
         plot_exponential_disk_example()
         return
     if experiment == "exponential-disks":
         plot_exponential_disks()
+        return
+    if experiment == "planted-clutter":
+        plot_planted_clutter()
         return
     plot_untouched_and_ls()
     plot_kershner_and_packing()

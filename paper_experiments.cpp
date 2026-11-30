@@ -1437,10 +1437,253 @@ static void runExponentialDisks(const string& output, int trials, bool exampleOn
     }
 }
 
+static vector<Point> plantedHexCenters(int rows, int cols, double d, double spacingRatio,
+                                       double jitterRatio, mt19937& rng) {
+    constexpr double kPi = 3.14159265358979323846;
+    const double s = spacingRatio * d;
+    const double dy = s * sqrt(3.0) * 0.5;
+    uniform_real_distribution<double> angleDist(0.0, 2.0 * kPi);
+    uniform_real_distribution<double> jitDist(-jitterRatio * d, jitterRatio * d);
+    vector<Point> raw;
+    raw.reserve((size_t)(rows * cols));
+    for (int r = 0; r < rows; ++r) {
+        for (int c = 0; c < cols; ++c) {
+            double x = (c + (r % 2 ? 0.5 : 0.0)) * s + jitDist(rng);
+            double y = r * dy + jitDist(rng);
+            raw.push_back({x, y});
+        }
+    }
+    double cx = 0.0, cy = 0.0;
+    for (const auto& p : raw) { cx += p.x; cy += p.y; }
+    cx /= (double)raw.size();
+    cy /= (double)raw.size();
+    double theta = angleDist(rng);
+    double ct = cos(theta), st = sin(theta);
+    vector<Point> out;
+    out.reserve(raw.size());
+    for (const auto& p : raw) {
+        double dx = p.x - cx, dy0 = p.y - cy;
+        out.push_back({ct * dx - st * dy0, st * dx + ct * dy0});
+    }
+    return out;
+}
+
+struct PlantedClutterInstance {
+    vector<Point> points;
+    vector<Point> plantedCenters;
+    vector<int> plantedIndices;
+    vector<int> pointDisk;
+    vector<int> pointKind; // 0 = planted center, 1 = core signal, 2 = clutter
+    double minCenterDist = 0.0;
+};
+
+static PlantedClutterInstance generatePlantedClutter(const string& regime, int kStar, int perDisk,
+                                                     double d, double alpha, uint32_t seed) {
+    constexpr double kPi = 3.14159265358979323846;
+    mt19937 rng(seed);
+    int side = (int)llround(sqrt((double)kStar));
+    if (side * side != kStar) throw invalid_argument("kStar must be a perfect square");
+    double spacingRatio = (regime == "rim_bridge") ? 2.08 : 2.10;
+    double jitterRatio = 0.02;
+    auto centers = plantedHexCenters(side, side, d, spacingRatio, jitterRatio, rng);
+
+    // Precompute nearest lattice neighbors (within 2.35d) for inter-disk bridges
+    vector<vector<int>> neighbors(kStar);
+    double minDist = 1e300;
+    for (int i = 0; i < kStar; ++i) {
+        for (int j = i + 1; j < kStar; ++j) {
+            double dist = sqrt(dist2(centers[i], centers[j]));
+            minDist = min(minDist, dist);
+            if (dist <= 2.35 * d) {
+                neighbors[i].push_back(j);
+                neighbors[j].push_back(i);
+            }
+        }
+    }
+    if (minDist <= 2.0 * d + 1e-6)
+        throw runtime_error("Planted centers violate > 2d packing certificate");
+
+    uniform_real_distribution<double> u01(0.0, 1.0);
+    uniform_real_distribution<double> uAngle(0.0, 2.0 * kPi);
+    uniform_real_distribution<double> uBridgeSpread(-22.0 * kPi / 180.0, 22.0 * kPi / 180.0);
+
+    // Precompute two asymmetric off-center clutter blob anchors per disk for skew_decoy
+    vector<array<Point, 2>> blobAnchors(kStar);
+    for (int i = 0; i < kStar; ++i) {
+        double a1 = uAngle(rng);
+        double delta = (70.0 + 70.0 * u01(rng)) * kPi / 180.0;
+        double a2 = a1 + (u01(rng) < 0.5 ? delta : -delta);
+        blobAnchors[i][0] = {centers[i].x + 0.76 * d * cos(a1), centers[i].y + 0.76 * d * sin(a1)};
+        blobAnchors[i][1] = {centers[i].x + 0.76 * d * cos(a2), centers[i].y + 0.76 * d * sin(a2)};
+    }
+
+    struct RawPt { Point pt; int disk; int kind; };
+    vector<RawPt> raw;
+    raw.reserve((size_t)(kStar * perDisk));
+
+    const int nNonCenter = perDisk - 1;
+    const int nSignal = (int)llround((1.0 - alpha) * nNonCenter);
+    const int nClutter = nNonCenter - nSignal;
+    const double maxR = 0.99 * d;
+
+    for (int i = 0; i < kStar; ++i) {
+        raw.push_back({centers[i], i, 0});
+        for (int s = 0; s < nSignal; ++s) {
+            double r = 0.55 * d * sqrt(u01(rng));
+            double ang = uAngle(rng);
+            raw.push_back({{centers[i].x + r * cos(ang), centers[i].y + r * sin(ang)}, i, 1});
+        }
+        for (int c = 0; c < nClutter; ++c) {
+            Point pt{};
+            if (regime == "rim_bridge") {
+                if (!neighbors[i].empty() && (c % 2 == 0)) {
+                    int nb = neighbors[i][rng() % neighbors[i].size()];
+                    double baseAng = atan2(centers[nb].y - centers[i].y, centers[nb].x - centers[i].x);
+                    double ang = baseAng + uBridgeSpread(rng);
+                    double r = d * (0.85 + 0.14 * pow(u01(rng), 1.0 / 3.0));
+                    pt = {centers[i].x + r * cos(ang), centers[i].y + r * sin(ang)};
+                } else {
+                    double ang = uAngle(rng);
+                    double r = d * (0.82 + 0.17 * pow(u01(rng), 1.0 / 3.0));
+                    pt = {centers[i].x + r * cos(ang), centers[i].y + r * sin(ang)};
+                }
+            } else if (regime == "skew_decoy") {
+                if (u01(rng) < 0.75) {
+                    const Point& anchor = (u01(rng) < 0.65) ? blobAnchors[i][0] : blobAnchors[i][1];
+                    for (;;) {
+                        double r = 0.22 * d * sqrt(u01(rng));
+                        double ang = uAngle(rng);
+                        Point cand{anchor.x + r * cos(ang), anchor.y + r * sin(ang)};
+                        if (dist2(cand, centers[i]) <= maxR * maxR) {
+                            pt = cand;
+                            break;
+                        }
+                    }
+                } else {
+                    double ang = uAngle(rng);
+                    double r = d * (0.88 + 0.11 * u01(rng));
+                    pt = {centers[i].x + r * cos(ang), centers[i].y + r * sin(ang)};
+                }
+            } else {
+                throw invalid_argument("Unknown planted-clutter regime: " + regime);
+            }
+            raw.push_back({pt, i, 2});
+        }
+    }
+
+    // Shuffle so index 0 (Hopper/Gonzalez start) is a uniform random point
+    shuffle(raw.begin(), raw.end(), rng);
+
+    PlantedClutterInstance inst;
+    inst.plantedCenters = std::move(centers);
+    inst.minCenterDist = minDist;
+    inst.points.reserve(raw.size());
+    inst.pointDisk.reserve(raw.size());
+    inst.pointKind.reserve(raw.size());
+    for (int idx = 0; idx < (int)raw.size(); ++idx) {
+        inst.points.push_back(raw[idx].pt);
+        inst.pointDisk.push_back(raw[idx].disk);
+        inst.pointKind.push_back(raw[idx].kind);
+        if (raw[idx].kind == 0) inst.plantedIndices.push_back(idx);
+    }
+    if ((int)inst.plantedIndices.size() != kStar || !verifyCover(inst.points, inst.plantedIndices, d))
+        throw runtime_error("Planted solution failed exact d-cover certification");
+    return inst;
+}
+
+static void runPlantedClutter(const string& output, int trials) {
+    filesystem::create_directories(output);
+    const int kStar = 25;
+    const int perDisk = 400; // n = 10,000
+    const double d = 0.08;
+    const vector<string> regimes = {"rim_bridge", "skew_decoy"};
+    const vector<double> alphas = {0.0, 0.2, 0.4, 0.6, 0.8, 0.95};
+
+    const vector<pair<string, function<Result(const vector<Point>&, double)>>> methods = {
+        {"hopper", [](const auto& pts, double r) { return farthestFirstHopperR(pts, r); }},
+        {"maxcov", [](const auto& pts, double r) { return gridMaxCoverageR(pts, r, false); }},
+        {"CLUSTERFUCKS-L", [](const auto& pts, double r) { return shiftSweepGridLR(pts, r, 0.5 * r, 1.0, WGrid::Hash); }},
+        {AM, [](const auto& pts, double r) { return clusterfucksAMR(pts, r); }},
+        {AM_BIO, [](const auto& pts, double r) { return clusterfucksAMR(pts, r, AMVariant::Biological); }},
+        {"centroid", [](const auto& pts, double r) { return sweepCentroidGridR(pts, r); }},
+        {"centroid+LS", [](const auto& pts, double r) {
+            Result res = sweepCentroidGridR(pts, r);
+            res.centers = localSearch2to1(pts, std::move(res.centers), r);
+            return res;
+        }},
+        {"CLUSTERFUCKS-W", [](const auto& pts, double r) { return clusterfucksWR(pts, r, 63, 8.0, WGrid::Hash); }},
+        {"CLUSTERFUCKS-W+LS", [](const auto& pts, double r) {
+            Result res = clusterfucksWR(pts, r, 63, 8.0, WGrid::Hash);
+            res.centers = localSearch2to1(pts, std::move(res.centers), r);
+            return res;
+        }},
+    };
+
+    ofstream out = openOut(output + "/planted_clutter.csv");
+    out << setprecision(12)
+        << "regime,alpha,k_opt,n,d,trial,seed,min_center_dist_over_d,algorithm,centers,ratio_to_opt,ms\n";
+
+    ofstream exPts = openOut(output + "/planted_clutter_example_pts.csv");
+    exPts << setprecision(12) << "regime,alpha,x,y,disk,kind\n";
+    ofstream exCenters = openOut(output + "/planted_clutter_example_centers.csv");
+    exCenters << setprecision(12) << "regime,alpha,algorithm,x,y\n";
+
+    for (const string& regime : regimes) {
+        for (double alpha : alphas) {
+            for (int trial = 0; trial < trials; ++trial) {
+                uint32_t seed = seedFor("planted:" + regime + ":a" + to_string((int)llround(alpha * 100)) + ":t" + to_string(trial));
+                auto inst = generatePlantedClutter(regime, kStar, perDisk, d, alpha, seed);
+                vector<Result> resList(methods.size());
+                vector<double> times(methods.size());
+                for (size_t step = 0; step < methods.size(); ++step) {
+                    size_t m = (step + (size_t)trial) % methods.size();
+                    auto t0 = Clock::now();
+                    resList[m] = methods[m].second(inst.points, d);
+                    times[m] = ms(t0);
+                }
+                for (size_t m = 0; m < methods.size(); ++m) {
+                    bool checkSep = methods[m].first.find("+LS") == string::npos;
+                    if (!verifyCover(inst.points, resList[m].centers, d, checkSep))
+                        throw runtime_error("Invalid planted-clutter cover for " + methods[m].first);
+                    if ((int)resList[m].centers.size() < kStar)
+                        throw runtime_error("Cover smaller than certified OPT for " + methods[m].first);
+                    out << regime << ',' << alpha << ',' << kStar << ',' << inst.points.size() << ',' << d << ','
+                        << trial << ',' << seed << ',' << (inst.minCenterDist / d) << ','
+                        << methods[m].first << ',' << resList[m].centers.size() << ','
+                        << ((double)resList[m].centers.size() / kStar) << ',' << times[m] << '\n';
+                }
+                if (trial == 0 && (alpha == 0.0 || alpha == 0.8)) {
+                    for (size_t i = 0; i < inst.points.size(); ++i) {
+                        exPts << regime << ',' << alpha << ',' << inst.points[i].x << ',' << inst.points[i].y
+                              << ',' << inst.pointDisk[i] << ',' << inst.pointKind[i] << '\n';
+                    }
+                    for (const auto& pc : inst.plantedCenters)
+                        exCenters << regime << ',' << alpha << ",OPT," << pc.x << ',' << pc.y << '\n';
+                    for (size_t m : {size_t(0), size_t(3), size_t(5), size_t(8)}) {
+                        for (int idx : resList[m].centers)
+                            exCenters << regime << ',' << alpha << ',' << methods[m].first << ','
+                                      << inst.points[idx].x << ',' << inst.points[idx].y << '\n';
+                    }
+                }
+            }
+            cout << "planted-clutter: regime=" << regime << ", alpha=" << alpha << " (" << trials << " trials)\n";
+        }
+    }
+}
+
 int main(int argc, char** argv) {
     if (argc == 2 && string(argv[1]) == "am-attribution") {
         filesystem::create_directories("results/paper");
         runAttribution(true);
+        return 0;
+    }
+    if (argc >= 2 && string(argv[1]) == "planted-clutter") {
+        if (argc > 4)
+            throw invalid_argument("Usage: paper_experiments planted-clutter [output_dir [trials]]");
+        int trials = argc == 4 ? stoi(argv[3]) : 20;
+        if (trials < 1) throw invalid_argument("trials must be positive");
+        prepareCLUSTERFUCKS_W(63);
+        runPlantedClutter(argc >= 3 ? argv[2] : "results/paper", trials);
         return 0;
     }
     if (argc > 1) {
