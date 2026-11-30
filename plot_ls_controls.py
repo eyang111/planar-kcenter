@@ -68,12 +68,12 @@ def main():
                    label="202 Exact-OPT (+2-for-1 LS, /OPT)" if idx == 0 else None)
         ax.text(l_sol - 0.012, idx - off, f"{l_sol:.3f}", va="center", ha="right", fontsize=7.2, color=COLORS_LS, fontweight="bold")
 
-        # 35 ILP-timeout dumbbell (upper)
+        # 35 ILP-unresolved dumbbell (upper)
         ax.plot([l_hard, r_hard], [idx + off, idx + off], color="#fca5a5", lw=2.0, zorder=2)
         ax.scatter([r_hard], [idx + off], color=COLORS_HARD_RAW, marker="s", s=26, zorder=3,
-                   label="35 Hard ILP-Timeout (raw, /LP)" if idx == 0 else None)
+                   label="35 ILP unresolved at 10 s (raw, /LP)" if idx == 0 else None)
         ax.scatter([l_hard], [idx + off], color=COLORS_HARD_LS, marker="s", s=30, zorder=4,
-                   label="35 Hard ILP-Timeout (+2-for-1 LS, /LP)" if idx == 0 else None)
+                   label="35 ILP unresolved at 10 s (+LS, /LP)" if idx == 0 else None)
         ax.text(l_hard - 0.012, idx + off, f"{l_hard:.3f}", va="center", ha="right", fontsize=7.0, color=COLORS_HARD_LS)
 
     ax.axvline(1.0, color="#374151", ls="--", lw=0.9, alpha=0.7)
@@ -84,7 +84,7 @@ def main():
     ax.set_ylim(-0.90, 7.65)
     ax.set_xlim(0.91, 1.94)
     ax.set_xlabel("Mean center-count ratio (lower is better)")
-    ax.set_title("A. Causal LS Controls: 202 Exact-OPT & 35 Hard Timeouts", fontweight="bold")
+    ax.set_title("A. Causal LS Controls: 202 Exact-OPT & 35 ILP-Unresolved", fontweight="bold")
     ax.grid(axis="x", alpha=0.22)
     ax.legend(loc="upper right", frameon=True, framealpha=0.95, fontsize=6.9)
 
@@ -109,20 +109,20 @@ def main():
 
     ax.axvline(1.0, color="#64748b", ls="--", lw=0.9, alpha=0.7)
     ax.set_yticks(y)
-    ax.set_yticklabels([""] * len(BASE_ORDER))
+    ax.set_yticklabels(BASE_ORDER, fontsize=7.4)
     ax.set_xlim(0.60, 1.12)
     ax.set_xlabel("Mean centers / Hopper (4 untouched TSPLIB maps)")
     ax.set_title("B. Untouched TSPLIB Transfer (12 Map-Radius Cells)", fontweight="bold")
     ax.grid(axis="x", alpha=0.22)
     ax.legend(loc="upper right", frameon=True, framealpha=0.94)
 
-    # ---------------- Panel C: 2D Peanut-Tripod 3-for-2 Champion Adversary ----------------
+    # ---------------- Panel C: 2D Peanut-Tripod 3-for-2 Local-Optimum Gadget ----------------
     ax = axes[2]
     pt = adv_df[adv_df["gadget"] == "peanut_tripod_2d"].set_index("algorithm")
     c_algs = [
         "hopper", "hopper+LS",
         "maxcov+LS", "greedySC", "greedySC+LS",
-        "CLUSTERFUCKS-L", "centroid+LS", "CLUSTERFUCKS-W+LS",
+        "CLUSTERFUCKS-AM", "CLUSTERFUCKS-L", "centroid+LS", "CLUSTERFUCKS-W+LS",
     ]
     vals = [pt.loc[a, "ratio_to_opt"] for a in c_algs]
     swaps = [int(pt.loc[a, "swaps"]) for a in c_algs]
@@ -139,17 +139,18 @@ def main():
     bars = ax.barh(yc, vals, color=bar_colors, height=0.64, edgecolor="#1f2937", linewidth=0.5)
     ax.axvline(1.0, color="#059669", ls="--", lw=1.0, alpha=0.8)
     ax.axvline(1.5, color="#dc2626", ls=":", lw=1.2, alpha=0.9)
-    for bar, v, sw in zip(bars, vals, swaps):
-        lbl = f"{v:.2f}x ({sw} sw)"
+    for bar, a, v, sw in zip(bars, c_algs, vals, swaps):
+        is_ls = "+LS" in a
+        lbl = f"{v:.2f}x ({sw} sw)" if is_ls else f"{v:.2f}x (raw)"
         ax.text(v + 0.04, bar.get_y() + bar.get_height() / 2.0, lbl,
-                va="center", ha="left", fontsize=7.4,
-                color="#991b1b" if v >= 1.49 and sw == 0 else "#1f2937",
-                fontweight="bold" if v >= 1.49 and sw == 0 else "normal")
+                va="center", ha="left", fontsize=7.2,
+                color="#991b1b" if (is_ls and v >= 1.49 and sw == 0) else "#1f2937",
+                fontweight="bold" if (is_ls and v >= 1.49 and sw == 0) else "normal")
     ax.set_yticks(yc)
     ax.set_yticklabels(c_algs)
-    ax.set_xlim(0.0, 3.05)
+    ax.set_xlim(0.0, 3.15)
     ax.set_xlabel("Center count / exact OPT (OPT = 40)")
-    ax.set_title("C. 2D Peanut-Tripod: Strict 2-for-1 Local Opt (1.50x)", fontweight="bold")
+    ax.set_title("C. 2D Peanut-Tripod (MIS+LS Stuck vs. AM & greedySC+LS)", fontweight="bold")
     ax.grid(axis="x", alpha=0.22)
 
     fig.tight_layout()
