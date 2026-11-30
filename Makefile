@@ -68,6 +68,9 @@ $(BUILD_DIR)/karger_bench_driver: karger_bench_driver.cpp algorithms.cpp algorit
 
 karger-bench: $(BUILD_DIR)/karger_bench_driver
 	$(PYTHON) run_karger_bench.py
+
+ls-controls: $(PAPER_TARGET)
+	./$(PAPER_TARGET) ls-controls
 exponential-disks: $(PAPER_TARGET)
 	./$(PAPER_TARGET) exponential-disks
 

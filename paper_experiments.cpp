@@ -1671,7 +1671,221 @@ static void runPlantedClutter(const string& output, int trials) {
     }
 }
 
+static void runLSControls() {
+    filesystem::create_directories("results/paper");
+    cout << "[LS-Controls] Running full 16-method causal LS matrix on 237 LP/202 ILP + 4 untouched TSPLIB + 3-for-2 LS adversary...\n";
+
+    // 1. 237 LP / 202 ILP instances
+    ifstream flp("results/lp.csv");
+    if (!flp) throw runtime_error("cannot open results/lp.csv");
+    ofstream fls = openOut("results/paper/ls_controls_lp.csv");
+    fls << setprecision(8)
+        << "dataset,n,seed,d,lp,opt,algorithm,centers,lp_ratio,opt_ratio,swaps,ms\n";
+    string line;
+    getline(flp, line);
+    while (getline(flp, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+        stringstream ss(line);
+        string ds, ns, seeds, dsStr, lpStr, optStr;
+        getline(ss, ds, ','); getline(ss, ns, ','); getline(ss, seeds, ',');
+        getline(ss, dsStr, ','); getline(ss, lpStr, ','); getline(ss, optStr);
+        while (!optStr.empty() && (optStr.back() == '\r' || optStr.back() == ' ')) optStr.pop_back();
+        int n = stoi(ns), seed = stoi(seeds);
+        double d = stod(dsStr), lp = stod(lpStr);
+        bool hasOpt = !optStr.empty();
+        double opt = hasOpt ? stod(optStr) : 0.0;
+        auto pts = makeSuiteShape(ds, n, seed);
+        uint32_t rseed = seedFor("lsc:" + ds + ":" + ns + ":" + seeds + ":" + dsStr);
+
+        struct Spec { string name; bool checkSep; function<vector<int>(int*)> fn; };
+        vector<Spec> specs = {
+            {"random", true, [&](int*) { mt19937 r(rseed); return randomGreedyR(pts, d, r).centers; }},
+            {"random+LS", false, [&](int* sw) { mt19937 r(rseed); return localSearch2to1(pts, randomGreedyR(pts, d, r).centers, d, sw); }},
+            {"hopper", true, [&](int*) { return farthestFirstHopperR(pts, d).centers; }},
+            {"hopper+LS", false, [&](int* sw) { return localSearch2to1(pts, farthestFirstHopperR(pts, d).centers, d, sw); }},
+            {"maxcov", true, [&](int*) { return gridMaxCoverageR(pts, d, false).centers; }},
+            {"maxcov+LS", false, [&](int* sw) { return localSearch2to1(pts, gridMaxCoverageR(pts, d, false).centers, d, sw); }},
+            {"greedySC", false, [&](int*) { return gridMaxCoverageR(pts, d, true).centers; }},
+            {"greedySC+LS", false, [&](int* sw) { return localSearch2to1(pts, gridMaxCoverageR(pts, d, true).centers, d, sw); }},
+            {"CLUSTERFUCKS-L", true, [&](int*) { return shiftSweepGridLR(pts, d, 0.5 * d, 1.0, WGrid::Hash).centers; }},
+            {"CLUSTERFUCKS-L+LS", false, [&](int* sw) { return localSearch2to1(pts, shiftSweepGridLR(pts, d, 0.5 * d, 1.0, WGrid::Hash).centers, d, sw); }},
+            {AM, true, [&](int*) { return clusterfucksAMR(pts, d).centers; }},
+            {string(AM) + "+LS", false, [&](int* sw) { return localSearch2to1(pts, clusterfucksAMR(pts, d).centers, d, sw); }},
+            {"centroid", true, [&](int*) { return sweepCentroidGridR(pts, d).centers; }},
+            {"centroid+LS", false, [&](int* sw) { return localSearch2to1(pts, sweepCentroidGridR(pts, d).centers, d, sw); }},
+            {"CLUSTERFUCKS-W", true, [&](int*) { return clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash).centers; }},
+            {"CLUSTERFUCKS-W+LS", false, [&](int* sw) { return localSearch2to1(pts, clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash).centers, d, sw); }},
+        };
+        for (size_t step = 0; step < specs.size(); ++step) {
+            size_t idx = (step + (size_t)seed) % specs.size();
+            int swaps = 0;
+            auto t0 = Clock::now();
+            auto c = specs[idx].fn(&swaps);
+            double elapsed = ms(t0);
+            if (!verifyCover(pts, c, d, specs[idx].checkSep))
+                throw runtime_error("INVALID LS-control cover: " + ds + " " + specs[idx].name);
+            fls << ds << ',' << n << ',' << seed << ',' << d << ',' << lp << ',';
+            if (hasOpt) fls << opt;
+            fls << ',' << specs[idx].name << ',' << c.size() << ',' << ((double)c.size() / lp) << ',';
+            if (hasOpt) fls << ((double)c.size() / opt);
+            fls << ',' << swaps << ',' << elapsed << '\n';
+        }
+    }
+
+    // 2. 4 untouched TSPLIB maps x 3 radii
+    ofstream ft = openOut("results/paper/ls_controls_tsplib.csv");
+    ft << setprecision(8) << "dataset,n,d,algorithm,centers,swaps,ms\n";
+    for (const string& ds : {"brd14051", "d15112", "d18512", "rl11849"}) {
+        auto pts = loadCsv("data/" + ds + ".csv");
+        int n = (int)pts.size();
+        for (double d : {0.03, 0.06, 0.12}) {
+            uint32_t rseed = seedFor("lsc-tsp:" + ds + ":" + to_string(d));
+            struct Spec { string name; bool checkSep; bool heavy; function<vector<int>(int*)> fn; };
+            vector<Spec> specs = {
+                {"random", true, false, [&](int*) { mt19937 r(rseed); return randomGreedyR(pts, d, r).centers; }},
+                {"random+LS", false, false, [&](int* sw) { mt19937 r(rseed); return localSearch2to1(pts, randomGreedyR(pts, d, r).centers, d, sw); }},
+                {"hopper", true, false, [&](int*) { return farthestFirstHopperR(pts, d).centers; }},
+                {"hopper+LS", false, false, [&](int* sw) { return localSearch2to1(pts, farthestFirstHopperR(pts, d).centers, d, sw); }},
+                {"maxcov", true, true, [&](int*) { return gridMaxCoverageR(pts, d, false).centers; }},
+                {"maxcov+LS", false, true, [&](int* sw) { return localSearch2to1(pts, gridMaxCoverageR(pts, d, false).centers, d, sw); }},
+                {"greedySC", false, true, [&](int*) { return gridMaxCoverageR(pts, d, true).centers; }},
+                {"greedySC+LS", false, true, [&](int* sw) { return localSearch2to1(pts, gridMaxCoverageR(pts, d, true).centers, d, sw); }},
+                {"CLUSTERFUCKS-L", true, false, [&](int*) { return shiftSweepGridLR(pts, d, 0.5 * d, 1.0, WGrid::Hash).centers; }},
+                {"CLUSTERFUCKS-L+LS", false, false, [&](int* sw) { return localSearch2to1(pts, shiftSweepGridLR(pts, d, 0.5 * d, 1.0, WGrid::Hash).centers, d, sw); }},
+                {AM, true, false, [&](int*) { return clusterfucksAMR(pts, d).centers; }},
+                {string(AM) + "+LS", false, false, [&](int* sw) { return localSearch2to1(pts, clusterfucksAMR(pts, d).centers, d, sw); }},
+                {"centroid", true, false, [&](int*) { return sweepCentroidGridR(pts, d).centers; }},
+                {"centroid+LS", false, false, [&](int* sw) { return localSearch2to1(pts, sweepCentroidGridR(pts, d).centers, d, sw); }},
+                {"CLUSTERFUCKS-W", true, false, [&](int*) { return clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash).centers; }},
+                {"CLUSTERFUCKS-W+LS", false, false, [&](int* sw) { return localSearch2to1(pts, clusterfucksWR(pts, d, 63, 8.0, WGrid::Hash).centers, d, sw); }},
+            };
+            for (const auto& sp : specs) {
+                if (sp.heavy && (double)n * n * d * d > 1.2e8) continue;
+                int swaps = 0;
+                auto t0 = Clock::now();
+                auto c = sp.fn(&swaps);
+                double elapsed = ms(t0);
+                if (!verifyCover(pts, c, d, sp.checkSep))
+                    throw runtime_error("INVALID TSPLIB LS-control cover: " + ds + " " + sp.name);
+                ft << ds << ',' << n << ',' << d << ',' << sp.name << ',' << c.size() << ',' << swaps << ',' << elapsed << '\n';
+            }
+        }
+    }
+
+    // 3. 3-for-2 local-optimum adversaries (G = 20 disjoint gadgets, exact OPT = 40, strict 2-for-1 local opt = 60 = 1.5x)
+    //    (a) 1D chain: traps Hopper+LS and trapped_MIS+LS; W sweeps right through it (1.0x).
+    //    (b) 2D peanut-tripod: traps EVERY algorithm INCLUDING CLUSTERFUCKS-W+LS, centroid+LS, maxcov+LS, greedySC+LS at 1.50x (0 swaps)!
+    ofstream fa = openOut("results/paper/ls_3for2_adversary.csv");
+    fa << setprecision(8) << "gadget,gadgets,opt,algorithm,centers,ratio_to_opt,swaps\n";
+    const int G = 20;
+    const double d = 1.0;
+    mt19937 rng(seedFor("ls-3for2-chain"));
+    uniform_real_distribution<double> u01(0.0, 1.0), uAng(0.0, 2.0 * 3.14159265358979323846);
+    auto eval3for2 = [&](const string& gname, const vector<Point>& aPts,
+                         const vector<int>& optCenters, const vector<int>& trappedCenters) {
+        if (!verifyCover(aPts, optCenters, d, false) || !verifyCover(aPts, trappedCenters, d, true))
+            throw runtime_error("3-for-2 certificate failed for " + gname);
+        int trappedSwaps = 0;
+        auto trappedAfterLS = localSearch2to1(aPts, trappedCenters, d, &trappedSwaps);
+        if ((int)trappedAfterLS.size() != 3 * G || trappedSwaps != 0)
+            throw runtime_error("3-for-2 trapped cover was NOT a strict 2-for-1 local optimum for " + gname);
+        fa << gname << ',' << G << ',' << (2 * G) << ",trapped_MIS+LS," << trappedAfterLS.size() << ','
+           << ((double)trappedAfterLS.size() / (2 * G)) << ',' << trappedSwaps << '\n';
+        struct ASpec { string name; bool checkSep; function<vector<int>(int*)> fn; };
+        vector<ASpec> aSpecs = {
+            {"hopper", true, [&](int*) { return farthestFirstHopperR(aPts, d).centers; }},
+            {"hopper+LS", false, [&](int* sw) { return localSearch2to1(aPts, farthestFirstHopperR(aPts, d).centers, d, sw); }},
+            {"maxcov", true, [&](int*) { return gridMaxCoverageR(aPts, d, false).centers; }},
+            {"maxcov+LS", false, [&](int* sw) { return localSearch2to1(aPts, gridMaxCoverageR(aPts, d, false).centers, d, sw); }},
+            {"greedySC", false, [&](int*) { return gridMaxCoverageR(aPts, d, true).centers; }},
+            {"greedySC+LS", false, [&](int* sw) { return localSearch2to1(aPts, gridMaxCoverageR(aPts, d, true).centers, d, sw); }},
+            {"CLUSTERFUCKS-L", true, [&](int*) { return shiftSweepGridLR(aPts, d, 0.5 * d, 1.0, WGrid::Hash).centers; }},
+            {"CLUSTERFUCKS-L+LS", false, [&](int* sw) { return localSearch2to1(aPts, shiftSweepGridLR(aPts, d, 0.5 * d, 1.0, WGrid::Hash).centers, d, sw); }},
+            {AM, true, [&](int*) { return clusterfucksAMR(aPts, d).centers; }},
+            {string(AM) + "+LS", false, [&](int* sw) { return localSearch2to1(aPts, clusterfucksAMR(aPts, d).centers, d, sw); }},
+            {"centroid", true, [&](int*) { return sweepCentroidGridR(aPts, d).centers; }},
+            {"centroid+LS", false, [&](int* sw) { return localSearch2to1(aPts, sweepCentroidGridR(aPts, d).centers, d, sw); }},
+            {"CLUSTERFUCKS-W", true, [&](int*) { return clusterfucksWR(aPts, d, 63, 8.0, WGrid::Hash).centers; }},
+            {"CLUSTERFUCKS-W+LS", false, [&](int* sw) { return localSearch2to1(aPts, clusterfucksWR(aPts, d, 63, 8.0, WGrid::Hash).centers, d, sw); }},
+        };
+        for (const auto& sp : aSpecs) {
+            int swaps = 0;
+            auto c = sp.fn(&swaps);
+            if (!verifyCover(aPts, c, d, sp.checkSep))
+                throw runtime_error("INVALID 3-for-2 cover: " + gname + " " + sp.name);
+            fa << gname << ',' << G << ',' << (2 * G) << ',' << sp.name << ',' << c.size() << ','
+               << ((double)c.size() / (2 * G)) << ',' << swaps << '\n';
+        }
+    };
+    {
+        vector<Point> aPts;
+        vector<int> optCenters, trappedCenters;
+        for (int g = 0; g < G; ++g) {
+            double ox = (g % 5) * 7.0, oy = (g / 5) * 4.0;
+            optCenters.push_back((int)aPts.size()); aPts.push_back({ox + 1.00, oy});
+            optCenters.push_back((int)aPts.size()); aPts.push_back({ox + 2.90, oy});
+            trappedCenters.push_back((int)aPts.size()); aPts.push_back({ox + 0.40, oy});
+            trappedCenters.push_back((int)aPts.size()); aPts.push_back({ox + 1.95, oy});
+            trappedCenters.push_back((int)aPts.size()); aPts.push_back({ox + 3.50, oy});
+            auto addBlob = [&](double x, double y, int cnt) {
+                for (int k = 0; k < cnt; ++k) {
+                    double r = 0.004 * sqrt(u01(rng)), a = uAng(rng);
+                    aPts.push_back({ox + x + r * cos(a), oy + y + r * sin(a)});
+                }
+            };
+            addBlob(0.02, 0.0, 6);
+            addBlob(0.40, 0.0, 10);
+            addBlob(1.45, 0.0, 10);
+            addBlob(1.95, 0.0, 40);
+            addBlob(2.45, 0.0, 10);
+            addBlob(3.50, 0.0, 10);
+            addBlob(3.88, 0.0, 6);
+        }
+        eval3for2("chain_1d", aPts, optCenters, trappedCenters);
+    }
+    {
+        // 2D Peanut-Tripod: OPT = {c1*=(0, +0.90), c2*=(0, -0.90)} covers every point.
+        // Trapped strict 2-for-1 local optimum = {s1=(-0.40, 0), s2=(+0.50, +1.20), s3=(+0.50, -1.20)}:
+        // s1 covers heavy left-frontier blobs at p=(-0.95, +0.70) and b=(-0.95, -0.70), beating c1* and c2*
+        // under W, maxcov, greedySC, and centroid; afterwards U(s1) contains {p,b}, U(s2) contains t1=(0.10,1.85),
+        // U(s3) contains d1=(0.10,-1.85), and pairwise max distances are 2.76, 2.76, 3.70 > 2d.
+        vector<Point> pPts;
+        vector<int> optCenters, trappedCenters;
+        for (int g = 0; g < G; ++g) {
+            double ox = (g % 5) * 6.0, oy = (g / 5) * 7.0;
+            optCenters.push_back((int)pPts.size()); pPts.push_back({ox + 0.00, oy + 0.90});
+            optCenters.push_back((int)pPts.size()); pPts.push_back({ox + 0.00, oy - 0.90});
+            trappedCenters.push_back((int)pPts.size()); pPts.push_back({ox - 0.40, oy + 0.00});
+            trappedCenters.push_back((int)pPts.size()); pPts.push_back({ox + 0.50, oy + 1.20});
+            trappedCenters.push_back((int)pPts.size()); pPts.push_back({ox + 0.50, oy - 1.20});
+            auto addBlob = [&](double x, double y, int cnt) {
+                for (int k = 0; k < cnt; ++k) {
+                    double r = 0.004 * sqrt(u01(rng)), a = uAng(rng);
+                    pPts.push_back({ox + x + r * cos(a), oy + y + r * sin(a)});
+                }
+            };
+            // Leftmost anchor slightly left at (-0.95, +0.70); twin left-bottom bait at (-0.95, -0.70)
+            // Plus small mass near s1=(-0.40, 0) so centroid of B(p, d) also lands inside s1's basin!
+            addBlob(-0.95, +0.70, 30);
+            addBlob(-0.95, -0.70, 30);
+            addBlob(-0.40,  0.00, 18);
+            addBlob(+0.10, +1.85, 5);
+            addBlob(+0.95, +0.70, 5);
+            addBlob(+0.10, -1.85, 5);
+            addBlob(+0.95, -0.70, 5);
+        }
+        eval3for2("peanut_tripod_2d", pPts, optCenters, trappedCenters);
+    }
+    cout << "[LS-Controls] Done!\n";
+}
+
 int main(int argc, char** argv) {
+    if (argc == 2 && string(argv[1]) == "ls-controls") {
+        prepareCLUSTERFUCKS_W(63);
+        runLSControls();
+        return 0;
+    }
     if (argc == 2 && string(argv[1]) == "am-attribution") {
         filesystem::create_directories("results/paper");
         runAttribution(true);
