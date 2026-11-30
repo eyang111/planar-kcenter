@@ -105,10 +105,11 @@ def hex_centers(rows: int, cols: int, s: float, jitter: float, rng: np.random.Ge
     return arr @ rot.T
 
 
-def gen_f1_overlap_clutter(s: float, beta: float, rim_frac: float, rng: np.random.Generator,
+def gen_f1_overlap_clutter(s: float, beta: float, rim_frac: float,
+                           base_rng: np.random.Generator, clut_rng: np.random.Generator,
                            n: int = 1600, k_star: int = 16):
     side = int(round(math.sqrt(k_star)))
-    centers = hex_centers(side, side, s, jitter=0.05, rng=rng)
+    centers = hex_centers(side, side, s, jitter=0.05, rng=base_rng)
     n_bg = int(round(beta * n))
     n_sig = n - n_bg
     per = n_sig // k_star
@@ -118,34 +119,38 @@ def gen_f1_overlap_clutter(s: float, beta: float, rim_frac: float, rng: np.rando
         pts.append(c)
         # 3 core points inside B(c, 0.15) so planted cover isn't a zero-measure needle
         for _ in range(3):
-            r = 0.15 * math.sqrt(rng.random())
-            a = rng.uniform(0, 2 * math.pi)
+            r = 0.15 * math.sqrt(base_rng.random())
+            a = base_rng.uniform(0, 2 * math.pi)
             pts.append(c + np.array([r * math.cos(a), r * math.sin(a)]))
         rem = per - 4
         n_rim = int(round(rim_frac * rem))
         n_body = rem - n_rim
         for _ in range(n_body):
-            r = 0.85 * math.sqrt(rng.random())
-            a = rng.uniform(0, 2 * math.pi)
+            r = 0.85 * math.sqrt(base_rng.random())
+            a = base_rng.uniform(0, 2 * math.pi)
             pts.append(c + np.array([r * math.cos(a), r * math.sin(a)]))
         for _ in range(n_rim):
-            r = 0.85 * (0.85 + 0.15 * rng.random())
-            a = rng.uniform(0, 2 * math.pi)
+            r = 0.85 * (0.85 + 0.15 * clut_rng.random())
+            a = clut_rng.uniform(0, 2 * math.pi)
             pts.append(c + np.array([r * math.cos(a), r * math.sin(a)]))
     if n_bg > 0:
         lo = centers.min(axis=0) - 1.0
         hi = centers.max(axis=0) + 1.0
-        bg = rng.uniform(lo, hi, size=(n_bg, 2))
+        bg = clut_rng.uniform(lo, hi, size=(n_bg, 2))
         pts.extend(bg)
     arr = np.array(pts, dtype=float)
-    rng.shuffle(arr)
+    clut_rng.shuffle(arr)
     exact_opt = k_star if (s > 2.15 and beta == 0.0) else None
     return arr, exact_opt
 
 
 def gen_f2_base(base: str, rng: np.random.Generator):
-    """Returns (pts, assigned_planted_centers_per_pt, opt0)."""
-    pts, owners = [], []
+    """Returns (pts, assigned_planted_centers_per_pt, pinned_mask, opt0).
+    Uses the exact paper_experiments.cpp D1/D2/D3 coordinates so sigma=0 reproduces
+    the claimed adversary ratios (3x on B2_decoy, 2x on B3_leftbait, 5x on B4_pentagon),
+    and pins exact planted centers so Arm C strictly preserves OPT across all sigma.
+    """
+    pts, owners, pinned = [], [], []
     if base == "B1_expdisks":
         m, per, R = 5, 300, 1.0 / 1.2
         xs = [0.0]
@@ -153,99 +158,98 @@ def gen_f2_base(base: str, rng: np.random.Generator):
             xs.append(xs[-1] + 5.0 * R * (2 ** i))
         for x0 in xs:
             c = np.array([x0, 0.0])
-            pts.append(c); owners.append(c)
+            pts.append(c); owners.append(c); pinned.append(True)
             for _ in range(per - 1):
                 r = R * math.sqrt(rng.random())
                 a = rng.uniform(0, 2 * math.pi)
                 pts.append(c + np.array([r * math.cos(a), r * math.sin(a)]))
-                owners.append(c)
-        return np.array(pts), np.array(owners), m
+                owners.append(c); pinned.append(False)
+        return np.array(pts), np.array(owners), np.array(pinned, dtype=bool), m
     if base == "B2_decoy":
-        # 9 disjoint centroid decoy gadgets (rho = 2.0, OPT = 9)
+        # Exact D1 centroid decoy4 gadget (paper_experiments.cpp:708-722), rho=3.0, G=9 -> OPT=9, centroid=27 (3.0x)
         G = 9
         for g in range(G):
-            o = np.array([g * 4.0, 0.0])
+            o = np.array([(g % 3) * 4.5, (g // 3) * 4.5])
+            hub = o + np.array([0.50, 0.00])
+            # Pin exact planted hub so Arm C strictly preserves OPT = 9
+            pts.append(hub); owners.append(hub); pinned.append(True)
             sites = [
-                (o + np.array([0.0, 0.0]), 2),          # planted true center
-                (o + np.array([-0.96, 0.0]), 8),        # leftmost anchor p
-                (o + np.array([0.96, 0.0]), 8),         # right rim
-                (o + np.array([0.0, 0.96]), 8),         # top rim
-                (o + np.array([0.0, -0.96]), 8),        # bottom rim
-                (o + np.array([0.35, 0.72]), 66),       # decoy mass (rho ~ 2)
-                (o + np.array([0.35, 0.0]), 20),        # decoy trap candidate
+                (o + np.array([0.00,  0.00]), 16),  # anchor p
+                (hub,                         15),  # hub cluster
+                (o + np.array([0.50,  0.94]), 16),  # top wing
+                (o + np.array([0.50, -0.94]), 16),  # bottom wing
+                (o + np.array([0.95,  0.00]),  7),  # c_bad trap candidate
+                (o + np.array([1.42,  0.00]), 96),  # heavy decoy lobe (rho = 3.0)
             ]
             for pos, cnt in sites:
                 for _ in range(cnt):
-                    r = 0.005 * math.sqrt(rng.random())
+                    r = 0.012 * math.sqrt(rng.random())
                     a = rng.uniform(0, 2 * math.pi)
-                    pts.append(pos + np.array([r * math.cos(a), r * math.sin(a)]))
-                    owners.append(o)
-        return np.array(pts), np.array(owners), G
+                    cand = pos + np.array([r * math.cos(a), r * math.sin(a)])
+                    if np.linalg.norm(cand - hub) <= 0.995:
+                        pts.append(cand); owners.append(hub); pinned.append(False)
+        return np.array(pts), np.array(owners), np.array(pinned, dtype=bool), G
     if base == "B3_leftbait":
-        # 16 disjoint CLUSTERFUCKS-W left-bait gadgets (OPT = 32)
+        # Exact D2 CLUSTERFUCKS-W lambda=8 left-bait gadget (paper_experiments.cpp:756-767),
+        # G=16, m_bait=12 (ratio=0.40) -> OPT=32, CLUSTERFUCKS-W=64 (2.0x)
         G = 16
         for g in range(G):
-            gx, gy = (g % 4) * 5.0, (g // 4) * 5.0
-            o = np.array([gx, gy])
-            c1 = o + np.array([0.0, 0.0])
-            c2 = o + np.array([1.72, 0.0])
-            # Left anchor & bait near (-0.95, 0) plus two lobes around c1 and c2
-            sites = [
-                (c1, c1, 2), (c2, c2, 2),
-                (o + np.array([-0.95, 0.0]), c1, 10),
-                (o + np.array([-0.60, 0.55]), c1, 12),
-                (o + np.array([-0.60, -0.55]), c1, 12),
-                (o + np.array([0.86, 0.40]), c1, 20),
-                (o + np.array([0.86, -0.40]), c1, 20),
-                (o + np.array([2.65, 0.0]), c2, 16),
-                (o + np.array([1.72, 0.92]), c2, 12),
-                (o + np.array([1.72, -0.92]), c2, 12),
-            ]
-            for pos, own, cnt in sites:
-                for _ in range(cnt):
-                    r = 0.005 * math.sqrt(rng.random())
-                    a = rng.uniform(0, 2 * math.pi)
-                    pts.append(pos + np.array([r * math.cos(a), r * math.sin(a)]))
-                    owners.append(own)
-        return np.array(pts), np.array(owners), 2 * G
+            o = np.array([(g % 4) * 5.5, (g // 4) * 5.5])
+            c_right = o + np.array([0.95, 0.00])
+            c_bait = o + np.array([0.05, 0.95])
+            # Pin exact planted centers (c_right, c_bait) so Arm C strictly preserves OPT = 32
+            pts.append(c_right); owners.append(c_right); pinned.append(True)
+            pts.append(c_bait);  owners.append(c_bait);  pinned.append(True)
+            # Anchor p=(0,0) owned by c_right (dist 0.95)
+            pts.append(o); owners.append(c_right); pinned.append(False)
+            for _ in range(10):
+                for base_p in (np.array([1.92, 0.00]), np.array([1.20, 0.92]), np.array([1.20, -0.92])):
+                    cand = o + base_p + np.array([0.01 * rng.random(), 0.01 * (rng.random() - 0.5)])
+                    pts.append(cand); owners.append(c_right); pinned.append(False)
+            for _ in range(12):
+                cand = c_bait + np.array([0.01 * rng.random(), 0.01 * (rng.random() - 0.5)])
+                pts.append(cand); owners.append(c_bait); pinned.append(False)
+        return np.array(pts), np.array(owners), np.array(pinned, dtype=bool), 2 * G
     if base == "B4_pentagon":
-        # 16 tiled Marathe 5x pentagon weighted-rim gadgets (OPT = 16)
+        # Exact D3 Marathe 5x pentagon weighted-rim gadget (paper_experiments.cpp:821-830),
+        # G=16 -> OPT=16, centroid=80 (5.0x)
         G = 16
         for g in range(G):
-            o = np.array([(g % 4) * 3.8, (g // 4) * 3.8])
-            pts.append(o); owners.append(o)
+            o = np.array([(g % 4) * 4.5, (g // 4) * 4.5])
+            pts.append(o); owners.append(o); pinned.append(True)
             for k in range(5):
                 ang = math.pi + 2.0 * math.pi * k / 5.0
-                v = o + 0.98 * np.array([math.cos(ang), math.sin(ang)])
-                cnt = 1 if k == 0 else 28
-                for _ in range(cnt):
-                    r = 0.005 * math.sqrt(rng.random())
-                    a = rng.uniform(0, 2 * math.pi)
-                    pts.append(v + np.array([r * math.cos(a), r * math.sin(a)]))
-                    owners.append(o)
-        return np.array(pts), np.array(owners), G
+                v = o + 0.95 * np.array([math.cos(ang), math.sin(ang)])
+                for _ in range(25):
+                    dx = 0.02 * (rng.random() - 0.5)
+                    dy = 0.02 * (rng.random() - 0.5)
+                    cand = v + np.array([dx, dy])
+                    if np.linalg.norm(cand - o) <= 0.995:
+                        pts.append(cand); owners.append(o); pinned.append(False)
+        return np.array(pts), np.array(owners), np.array(pinned, dtype=bool), G
     raise ValueError(base)
 
 
-def gen_f2_smoothed(base: str, arm: str, sigma: float, rng: np.random.Generator):
-    pts, owners, opt0 = gen_f2_base(base, rng)
+def gen_f2_smoothed(base: str, arm: str, sigma: float,
+                    base_rng: np.random.Generator, noise_rng: np.random.Generator):
+    pts, owners, pinned, opt0 = gen_f2_base(base, base_rng)
     if sigma > 0.0:
         if arm == "raw":
-            pts = pts + rng.normal(0.0, sigma, size=pts.shape)
+            pts = pts + noise_rng.normal(0.0, sigma, size=pts.shape)
         elif arm == "opt_preserving":
             out = pts.copy()
             for i in range(len(pts)):
-                if np.allclose(pts[i], owners[i]):
-                    continue  # keep planted center anchor fixed
+                if pinned[i]:
+                    continue  # strictly keep planted center(s) fixed -> OPT <= opt0
                 for _ in range(64):
-                    cand = pts[i] + rng.normal(0.0, sigma, size=2)
-                    if np.linalg.norm(cand - owners[i]) <= 0.999:
+                    cand = pts[i] + noise_rng.normal(0.0, sigma, size=2)
+                    if np.linalg.norm(cand - owners[i]) <= 0.995:
                         out[i] = cand
                         break
             pts = out
         else:
             raise ValueError(arm)
-    rng.shuffle(pts)
+    noise_rng.shuffle(pts)
     return pts, opt0
 
 
@@ -375,15 +379,18 @@ def gen_f5_gadget(kind: str, ratio_hl: float, bg_frac: float, rng: np.random.Gen
         exact_opt = 2 * G if bg_frac == 0.0 else None
         exact_i = 5 * G if bg_frac == 0.0 else None
     elif kind == "5B_triangle":
-        G = 30  # OPT = 60, LP = 45 (LP/OPT = 0.75)
+        G = 30  # OPT = 60, LP = 45 (LP/OPT = 0.750 identically)
         m_mid = 6
         m_cor = max(2, int(round(m_mid * ratio_hl)))
         side = 1.90
         h = side * math.sqrt(3.0) * 0.5
-        verts = [np.array([0.0, 0.0]), np.array([side, 0.0]), np.array([0.5 * side, h])]
+        raw_verts = [np.array([0.0, 0.0]), np.array([side, 0.0]), np.array([0.5 * side, h])]
+        centroid = sum(raw_verts) / 3.0
+        verts = [v - centroid for v in raw_verts]  # max radius ~1.097 around (0,0)
         mids = [0.5 * (verts[0] + verts[1]), 0.5 * (verts[1] + verts[2]), 0.5 * (verts[2] + verts[0])]
         for g in range(G):
-            o = np.array([(g % 6) * 4.5, (g // 6) * 4.5])
+            # Spacing 6.0 -> min inter-gadget gap >= 6.0 - 2*(1.10 + 0.01) = 3.78 > 2d (strictly isolated!)
+            o = np.array([(g % 6) * 6.0, (g // 6) * 6.0])
             th_rot = rng.uniform(0, 2 * math.pi)
             R = np.array([[math.cos(th_rot), -math.sin(th_rot)], [math.sin(th_rot), math.cos(th_rot)]])
             for v in verts:
@@ -398,7 +405,7 @@ def gen_f5_gadget(kind: str, ratio_hl: float, bg_frac: float, rng: np.random.Gen
                     r = 0.008 * math.sqrt(rng.random())
                     a = rng.uniform(0, 2 * math.pi)
                     pts.append(c + np.array([r * math.cos(a), r * math.sin(a)]))
-        exact_opt = None  # certify with HiGHS ILP (~0.02s) so small blob jitter never underestimates OPT
+        exact_opt = None  # certify with HiGHS ILP (~0.02s) so OPT=60 & LP/OPT=0.750 are solver-verified
         exact_i = None
     else:
         raise ValueError(kind)
@@ -454,16 +461,17 @@ def gen_f6_monotone(adv_kind: str, rng: np.random.Generator, k_star: int = 16):
     return arr, k_star
 
 
-def gen_f7_lattice(d_val: float, deg: float, jitter: float, rng: np.random.Generator, m: int = 20):
+def gen_f7_lattice(d_val: float, deg: float, jitter: float,
+                   base_rng: np.random.Generator, shuf_rng: np.random.Generator, m: int = 20):
     xs, ys = np.meshgrid(np.arange(m, dtype=float), np.arange(m, dtype=float))
     arr = np.column_stack([xs.ravel(), ys.ravel()])
     if jitter > 0.0:
-        arr = arr + rng.uniform(-jitter, jitter, size=arr.shape)
+        arr = arr + base_rng.uniform(-jitter, jitter, size=arr.shape)
     if deg != 0.0:
         th = math.radians(deg)
         rot = np.array([[math.cos(th), -math.sin(th)], [math.sin(th), math.cos(th)]])
         arr = arr @ rot.T
-    rng.shuffle(arr)
+    shuf_rng.shuffle(arr)
     # Closed-form OPT: grid graph (d=1.2) -> floor((m+2)^2/5)-4 = 92; king's (d=1.7) -> ceil(m/3)^2 = 49
     exact_opt = ((m + 2) ** 2 // 5 - 4) if d_val < 1.4 else (math.ceil(m / 3) ** 2)
     return arr, exact_opt
@@ -481,13 +489,17 @@ def eval_job(job: dict) -> list:
     exact_i = None
     compute_i = False
     skip_ilp = False
+    tl = 30.0
 
     if fam == "F1_overlap":
-        pts, exact_opt = gen_f1_overlap_clutter(job["s"], job["beta"], job["rim"], rng)
+        base_rng = np.random.default_rng(seed_for(f"F1_base:s={job['s']}:t{trial}"))
+        pts, exact_opt = gen_f1_overlap_clutter(job["s"], job["beta"], job["rim"], base_rng, rng)
+        tl = 90.0
         if exact_opt is not None:
             skip_ilp = True
     elif fam == "F2_smoothed":
-        pts, _ = gen_f2_smoothed(job["base"], job["arm"], job["sigma"], rng)
+        base_rng = np.random.default_rng(seed_for(f"F2_base:{job['base']}:t{trial}"))
+        pts, _ = gen_f2_smoothed(job["base"], job["arm"], job["sigma"], base_rng, rng)
     elif fam == "F3_zipf":
         pts = gen_f3_zipf_hier(job["a"], job["r_lo"], job["r_hi"], rng)
     elif fam == "F4_filament":
@@ -502,13 +514,14 @@ def eval_job(job: dict) -> list:
         pts, exact_opt = gen_f6_monotone(job["adv"], rng)
         skip_ilp = True
     elif fam == "F7_lattice":
-        pts, exact_opt = gen_f7_lattice(d, job["deg"], job["jitter"], rng)
+        base_rng = np.random.default_rng(seed_for(f"F7_base:d={d}:t{trial}"))
+        pts, exact_opt = gen_f7_lattice(d, job["deg"], job["jitter"], base_rng, rng)
         skip_ilp = True
     else:
         raise ValueError(fam)
 
     lp_val, ilp_opt, ilp_i, status, ilp_secs = solve_lp_ilp(
-        pts, d, time_limit=30.0, compute_i_opt=compute_i, skip_ilp=skip_ilp
+        pts, d, time_limit=tl, compute_i_opt=compute_i, skip_ilp=skip_ilp
     )
     opt = exact_opt if exact_opt is not None else ilp_opt
     i_opt = exact_i if exact_i is not None else ilp_i
@@ -591,26 +604,43 @@ def build_jobs(trials: int = 10) -> list:
 
 
 def main():
+    import sys
     OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
+    only_fams = None
+    if len(sys.argv) == 3 and sys.argv[1] == "--families":
+        only_fams = set(sys.argv[2].split(","))
+
     jobs = build_jobs(trials=10)
-    print(f"Running {len(jobs)} certified Karger hard-input instances across 7 families...", flush=True)
+    if only_fams is not None:
+        jobs = [j for j in jobs if j["family"] in only_fams]
+    print(f"Running {len(jobs)} certified Karger hard-input instances...", flush=True)
     t0 = time.perf_counter()
-    all_rows = []
+    new_rows = []
     workers = max(1, min(8, (os.cpu_count() or 4) - 2))
     done = 0
     with ProcessPoolExecutor(max_workers=workers) as ex:
         futs = [ex.submit(eval_job, j) for j in jobs]
         for fut in as_completed(futs):
-            all_rows.extend(fut.result())
+            new_rows.extend(fut.result())
             done += 1
             if done % 60 == 0 or done == len(jobs):
                 print(f"  completed {done}/{len(jobs)} ({time.perf_counter() - t0:.1f}s)", flush=True)
 
-    all_rows.sort(key=lambda r: (r[0], r[1], r[2], r[11]))
+    header = ["family", "setting", "trial", "seed", "n", "d", "lp", "opt", "i_opt",
+              "ilp_status", "ilp_secs", "algorithm", "centers", "ratio_to_opt", "ms"]
+    all_rows = []
+    if only_fams is not None and OUT_CSV.exists():
+        with open(OUT_CSV, "r", newline="") as f:
+            r = csv.reader(f)
+            next(r, None)
+            for row in r:
+                if row and row[0] not in only_fams:
+                    all_rows.append(row)
+    all_rows.extend(new_rows)
+    all_rows.sort(key=lambda r: (r[0], r[1], int(r[2]), r[11]))
     with open(OUT_CSV, "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["family", "setting", "trial", "seed", "n", "d", "lp", "opt", "i_opt",
-                    "ilp_status", "ilp_secs", "algorithm", "centers", "ratio_to_opt", "ms"])
+        w.writerow(header)
         w.writerows(all_rows)
     print(f"Wrote {len(all_rows)} rows to {OUT_CSV} in {time.perf_counter() - t0:.1f}s", flush=True)
 
