@@ -71,6 +71,9 @@ karger-bench: $(BUILD_DIR)/karger_bench_driver
 
 ls-controls: $(PAPER_TARGET)
 	./$(PAPER_TARGET) ls-controls
+
+rho-planted: $(PAPER_TARGET)
+	./$(PAPER_TARGET) rho-planted
 exponential-disks: $(PAPER_TARGET)
 	./$(PAPER_TARGET) exponential-disks
 

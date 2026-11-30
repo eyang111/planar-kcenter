@@ -1880,7 +1880,275 @@ static void runLSControls() {
     cout << "[LS-Controls] Done!\n";
 }
 
+// ----------------------------------------------------------------- Experiment G
+// Rho-slack x clutter planted cover benchmark (non-needle feasible ball B(c_i*, rho*d),
+// exact analytical centroid threshold alpha*(rho) = min(1, rho / (0.75*(1-rho))),
+// plus n=100k & n=250k robust-OPT scale test with NO special center points inserted).
+struct RhoPlantedInstance {
+    vector<Point> points;
+    vector<int> witnessIdx;
+    double minWitnessDist = 0.0;
+    double meanFeasibleCount = 0.0;
+    bool robustNoPlant = false;
+};
+
+static RhoPlantedInstance generateRhoPlanted(const string& regime, int kStar, int perDisk,
+                                             double d, double rho, double alpha,
+                                             uint32_t baseSeed, uint32_t clutterSeed,
+                                             bool omitPlantedPoint) {
+    constexpr double kPi = 3.14159265358979323846;
+    mt19937 rngBase(baseSeed), rngClut(clutterSeed);
+    uniform_real_distribution<double> u01(0.0, 1.0);
+    uniform_real_distribution<double> uAng(0.0, 2.0 * kPi);
+    uniform_real_distribution<double> uJit(-0.015 * d, 0.015 * d);
+
+    int side = (int)ceil(sqrt((double)kStar));
+    double s = (omitPlantedPoint ? 2.22 : 2.12) * d;
+    double dy = s * sqrt(3.0) * 0.5;
+    vector<Point> centers;
+    centers.reserve(kStar);
+    for (int r = 0; r < side && (int)centers.size() < kStar; ++r) {
+        for (int c = 0; c < side && (int)centers.size() < kStar; ++c) {
+            double x = (c + (r % 2 ? 0.5 : 0.0)) * s + uJit(rngBase);
+            double y = r * dy + uJit(rngBase);
+            centers.push_back({x, y});
+        }
+    }
+    // Global random rotation (paired per trial)
+    double rotAng = uAng(rngBase);
+    double cs = cos(rotAng), sn = sin(rotAng);
+    for (auto& c : centers) {
+        double nx = cs * c.x - sn * c.y;
+        double ny = sn * c.x + cs * c.y;
+        c = {nx, ny};
+    }
+
+    // Neighbor adjacency for bridge_rim
+    vector<vector<int>> neighbors(kStar);
+    for (int i = 0; i < kStar; ++i) {
+        for (int j = i + 1; j < kStar; ++j) {
+            double dist = sqrt(dist2(centers[i], centers[j]));
+            if (dist <= 2.35 * d) {
+                neighbors[i].push_back(j);
+                neighbors[j].push_back(i);
+            }
+        }
+    }
+    // Per-disk clutter direction u_i (paired across rho, alpha per trial)
+    vector<double> clutAngle(kStar);
+    for (int i = 0; i < kStar; ++i) {
+        if (regime == "bridge_rim" && !neighbors[i].empty()) {
+            int nb = neighbors[i][rngBase() % neighbors[i].size()];
+            clutAngle[i] = atan2(centers[nb].y - centers[i].y, centers[nb].x - centers[i].x);
+        } else {
+            clutAngle[i] = uAng(rngBase);
+        }
+    }
+
+    const double R = (1.0 - rho) * d;
+    const double gamma = (regime == "bridge_rim") ? 0.85 : 0.75;
+    const double blobR = 0.12 * R;
+    const double feasR = rho * d;
+    const double witnessCap = min(0.03 * d, 0.95 * feasR);
+
+    struct RawP { Point p; int disk; };
+    vector<RawP> raw;
+    raw.reserve((size_t)kStar * perDisk);
+
+    int nClutter = (int)llround(alpha * (perDisk - (omitPlantedPoint ? 0 : 1)));
+    int nSignal = perDisk - nClutter - (omitPlantedPoint ? 0 : 1);
+
+    for (int i = 0; i < kStar; ++i) {
+        const Point& c = centers[i];
+        if (!omitPlantedPoint) {
+            // Random feasible witness inside B(c, witnessCap) (not exact needle)
+            double wr = witnessCap * sqrt(u01(rngClut));
+            double wa = uAng(rngClut);
+            raw.push_back({{c.x + wr * cos(wa), c.y + wr * sin(wa)}, i});
+        }
+        for (int sIdx = 0; sIdx < nSignal; ++sIdx) {
+            double r = R * sqrt(u01(rngClut));
+            double a = uAng(rngClut);
+            raw.push_back({{c.x + r * cos(a), c.y + r * sin(a)}, i});
+        }
+        Point anchor{c.x + gamma * R * cos(clutAngle[i]), c.y + gamma * R * sin(clutAngle[i])};
+        for (int k = 0; k < nClutter; ++k) {
+            for (;;) {
+                double r = blobR * sqrt(u01(rngClut));
+                double a = uAng(rngClut);
+                Point cand{anchor.x + r * cos(a), anchor.y + r * sin(a)};
+                if (dist2(cand, c) <= R * R) {
+                    raw.push_back({cand, i});
+                    break;
+                }
+            }
+        }
+    }
+    shuffle(raw.begin(), raw.end(), rngClut);
+
+    RhoPlantedInstance inst;
+    inst.robustNoPlant = omitPlantedPoint;
+    inst.points.reserve(raw.size());
+    vector<int> bestIdx(kStar, -1);
+    vector<double> bestD2(kStar, 1e300);
+    long long feasTotal = 0;
+    for (int idx = 0; idx < (int)raw.size(); ++idx) {
+        inst.points.push_back(raw[idx].p);
+        int dk = raw[idx].disk;
+        double d2c = dist2(raw[idx].p, centers[dk]);
+        if (d2c <= feasR * feasR) ++feasTotal;
+        if (d2c < bestD2[dk]) {
+            bestD2[dk] = d2c;
+            bestIdx[dk] = idx;
+        }
+    }
+    inst.meanFeasibleCount = (double)feasTotal / (double)kStar;
+    inst.witnessIdx = bestIdx;
+    double minW = 1e300;
+    for (int i = 0; i < kStar; ++i) {
+        if (bestIdx[i] < 0) throw runtime_error("Empty disk in rho-planted");
+        for (int j = i + 1; j < kStar; ++j)
+            minW = min(minW, sqrt(dist2(inst.points[bestIdx[i]], inst.points[bestIdx[j]])));
+    }
+    inst.minWitnessDist = minW;
+    if (minW <= 2.0 * d + 1e-9)
+        throw runtime_error("Rho-planted witness packing violated > 2d: " + to_string(minW / d));
+    if (!verifyCover(inst.points, inst.witnessIdx, d, false))
+        throw runtime_error("Rho-planted witness cover failed exact certification!");
+    return inst;
+}
+
+static void runRhoPlanted(bool scaleOnly = false) {
+    filesystem::create_directories("results/paper");
+    struct MSpec { string name; bool checkSep; function<vector<int>(const vector<Point>&, double)> fn; };
+    const double d = 1.0;
+    if (!scaleOnly) {
+    cout << "[Rho-Planted] Part A: (rho x alpha) phase diagram (n=10k, k*=25, 8 paired trials)...\n";
+    ofstream fp = openOut("results/paper/rho_planted_phase.csv");
+    fp << setprecision(8)
+       << "regime,rho,alpha,alpha_star_centroid,k_opt,n,d,trial,mean_feasible_pts,min_witness_over_d,"
+          "algorithm,centers,ratio_to_opt,ms\n";
+
+    const int kStar = 25, perDisk = 400; // n = 10,000
+    const vector<string> regimes = {"skew_blob", "bridge_rim"};
+    const vector<double> rhos = {0.02, 0.05, 0.10, 0.20, 0.30, 0.40};
+    const vector<double> alphas = {0.00, 0.10, 0.20, 0.35, 0.50, 0.70, 0.90};
+    const int trials = 8;
+
+    for (const string& regime : regimes) {
+        double gamma = (regime == "bridge_rim") ? 0.85 : 0.75;
+        for (double rho : rhos) {
+            double alphaStar = min(1.0, rho / (gamma * (1.0 - rho)));
+            for (double alpha : alphas) {
+                for (int t = 0; t < trials; ++t) {
+                    uint32_t bSeed = seedFor("rho_base:" + regime + ":t" + to_string(t));
+                    uint32_t cSeed = seedFor("rho_clut:" + regime + ":r" + to_string((int)llround(rho * 100)) +
+                                             ":a" + to_string((int)llround(alpha * 100)) + ":t" + to_string(t));
+                    auto inst = generateRhoPlanted(regime, kStar, perDisk, d, rho, alpha, bSeed, cSeed, false);
+                    // Compute each base initialization once, then apply 2-for-1 LS to reuse work cleanly
+                    auto emit = [&](const string& name, bool checkSep, const vector<int>& c, double elapsed) {
+                        if (!verifyCover(inst.points, c, d, checkSep))
+                            throw runtime_error("INVALID rho-planted cover: " + name);
+                        if ((int)c.size() < kStar)
+                            throw runtime_error("Cover below certified OPT in rho-planted: " + name);
+                        fp << regime << ',' << rho << ',' << alpha << ',' << alphaStar << ','
+                           << kStar << ',' << inst.points.size() << ',' << d << ',' << t << ','
+                           << inst.meanFeasibleCount << ',' << (inst.minWitnessDist / d) << ','
+                           << name << ',' << c.size() << ',' << ((double)c.size() / kStar) << ',' << elapsed << '\n';
+                    };
+                    auto runWithLS = [&](const string& baseName, auto&& fn) {
+                        auto t0 = Clock::now();
+                        auto c = fn();
+                        double msBase = ms(t0);
+                        emit(baseName, baseName != "greedySC", c, msBase);
+                        auto t1 = Clock::now();
+                        auto cLS = localSearch2to1(inst.points, c, d);
+                        double msLS = msBase + ms(t1);
+                        emit(baseName + "+LS", false, cLS, msLS);
+                    };
+                    auto runOnly = [&](const string& name, auto&& fn) {
+                        auto t0 = Clock::now();
+                        auto c = fn();
+                        emit(name, true, c, ms(t0));
+                    };
+                    runOnly("hopper", [&] { return farthestFirstHopperR(inst.points, d).centers; });
+                    runWithLS("maxcov", [&] { return gridMaxCoverageR(inst.points, d, false).centers; });
+                    runWithLS("greedySC", [&] { return gridMaxCoverageR(inst.points, d, true).centers; });
+                    runOnly("CLUSTERFUCKS-L", [&] { return shiftSweepGridLR(inst.points, d, 0.5 * d, 1.0, WGrid::Hash).centers; });
+                    runOnly(AM, [&] { return clusterfucksAMR(inst.points, d).centers; });
+                    runWithLS("centroid", [&] { return sweepCentroidGridR(inst.points, d).centers; });
+                    runWithLS("CLUSTERFUCKS-W", [&] { return clusterfucksWR(inst.points, d, 63, 8.0, WGrid::Hash).centers; });
+                }
+            }
+            cout << "  regime=" << regime << " rho=" << rho << " (alpha*=" << alphaStar << ") done\n";
+        }
+    }
+    fp.close();
+    }
+
+    // Part B: Large-scale ROBUST-OPT certification (ZERO planted center inserted! n=100k k*=100 and n=250k k*=250)
+    cout << "[Rho-Planted] Part B: Large-scale robust-OPT certification (n=100k & n=250k, zero planted points)...\n";
+    ofstream fs = openOut("results/paper/rho_planted_scale.csv");
+    fs << setprecision(8)
+       << "regime,n,k_opt,rho,alpha,robust_no_plant,trial,mean_feasible_pts,min_witness_over_d,"
+          "algorithm,centers,ratio_to_opt,ms\n";
+    vector<MSpec> scaleMethods = {
+        {"hopper", true, [](const auto& p, double r) { return farthestFirstHopperR(p, r).centers; }},
+        {"CLUSTERFUCKS-L", true, [](const auto& p, double r) { return shiftSweepGridLR(p, r, 0.5 * r, 1.0, WGrid::Hash).centers; }},
+        {AM, true, [](const auto& p, double r) { return clusterfucksAMR(p, r).centers; }},
+        {"centroid", true, [](const auto& p, double r) { return sweepCentroidGridR(p, r).centers; }},
+        {"centroid+LS", false, [](const auto& p, double r) { return localSearch2to1(p, sweepCentroidGridR(p, r).centers, r); }},
+        {"CLUSTERFUCKS-W", true, [](const auto& p, double r) { return clusterfucksWR(p, r, 63, 8.0, WGrid::Hash).centers; }},
+        {"CLUSTERFUCKS-W+LS", false, [](const auto& p, double r) { return localSearch2to1(p, clusterfucksWR(p, r, 63, 8.0, WGrid::Hash).centers, r); }},
+    };
+    for (int kS : {100, 250}) {
+        int pd = 1000; // n = 100,000 and 250,000
+        for (const string& regime : {"skew_blob", "bridge_rim"}) {
+            for (double rho : {0.12, 0.20, 0.30}) {
+                double alpha = 0.50;
+                for (int t = 0; t < 5; ++t) {
+                    uint32_t bSeed = seedFor("rho_scale_base:" + regime + ":k" + to_string(kS) + ":t" + to_string(t));
+                    uint32_t cSeed = seedFor("rho_scale_clut:" + regime + ":k" + to_string(kS) +
+                                             ":r" + to_string((int)llround(rho * 100)) + ":t" + to_string(t));
+                    // omitPlantedPoint = true -> PURE RANDOM POINTS, ZERO SPECIAL PLANTED CENTER!
+                    auto inst = generateRhoPlanted(regime, kS, pd, d, rho, alpha, bSeed, cSeed, true);
+                    for (const auto& m : scaleMethods) {
+                        auto t0 = Clock::now();
+                        auto c = m.fn(inst.points, d);
+                        double elapsed = ms(t0);
+                        if (!verifyCover(inst.points, c, d, m.checkSep))
+                            throw runtime_error("INVALID scale rho-planted cover: " + m.name);
+                        if ((int)c.size() < kS)
+                            throw runtime_error("Scale cover below certified OPT: " + m.name);
+                        fs << regime << ',' << inst.points.size() << ',' << kS << ',' << rho << ',' << alpha
+                           << ",1," << t << ',' << inst.meanFeasibleCount << ',' << (inst.minWitnessDist / d) << ','
+                           << m.name << ',' << c.size() << ',' << ((double)c.size() / kS) << ',' << elapsed << '\n';
+                    }
+                    // Also benchmark maxcov at n=100k (shows why O(n log n) sweep beats quadratic/dense maxcov at scale)
+                    if (kS == 100 && t < 3) {
+                        auto t0 = Clock::now();
+                        auto c = gridMaxCoverageR(inst.points, d, false).centers;
+                        double elapsed = ms(t0);
+                        if (!verifyCover(inst.points, c, d, true))
+                            throw runtime_error("INVALID scale maxcov cover");
+                        fs << regime << ',' << inst.points.size() << ',' << kS << ',' << rho << ',' << alpha
+                           << ",1," << t << ',' << inst.meanFeasibleCount << ',' << (inst.minWitnessDist / d) << ','
+                           << "maxcov," << c.size() << ',' << ((double)c.size() / kS) << ',' << elapsed << '\n';
+                    }
+                }
+            }
+        }
+        cout << "  scale n=" << (kS * pd) << " (k*=" << kS << ") certified robust-OPT done!\n";
+    }
+    cout << "[Rho-Planted] Done!\n";
+}
+
 int main(int argc, char** argv) {
+    if (argc == 2 && (string(argv[1]) == "rho-planted" || string(argv[1]) == "rho-planted-scale")) {
+        prepareCLUSTERFUCKS_W(63);
+        runRhoPlanted(string(argv[1]) == "rho-planted-scale");
+        return 0;
+    }
     if (argc == 2 && string(argv[1]) == "ls-controls") {
         prepareCLUSTERFUCKS_W(63);
         runLSControls();
