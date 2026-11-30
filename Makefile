@@ -62,7 +62,12 @@ paper-exp: $(PAPER_TARGET)
 plot-paper-exp:
 	$(PYTHON) plot_paper_exp.py
 
-.PHONY: exponential-disks exponential-disks-example plot-exponential-disks plot-exponential-disks-example planted-clutter plot-planted-clutter
+.PHONY: exponential-disks exponential-disks-example plot-exponential-disks plot-exponential-disks-example planted-clutter plot-planted-clutter karger-bench
+$(BUILD_DIR)/karger_bench_driver: karger_bench_driver.cpp algorithms.cpp algorithms.h algorithm_registry.h grid.h | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) karger_bench_driver.cpp algorithms.cpp -o $@
+
+karger-bench: $(BUILD_DIR)/karger_bench_driver
+	$(PYTHON) run_karger_bench.py
 exponential-disks: $(PAPER_TARGET)
 	./$(PAPER_TARGET) exponential-disks
 
