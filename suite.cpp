@@ -255,6 +255,13 @@ map<string, Algo> algorithms(RadiusContext* context = nullptr) {
     };
     a["centroid-best4"] = best4(a["centroid"], context);
     a["CLUSTERFUCKS-W-best4"] = best4(a["CLUSTERFUCKS-W"], context);
+    for (const auto& entry : cfg.value("am_offset_ablation", nlohmann::json::array())) {
+        double offset = entry.at("offset");
+        bool backward = entry.at("backward");
+        a.emplace(entry.at("name").get<string>(), [=](auto& p, double d) {
+            return clusterfucksAMOffsetR(p, d, offset, backward, 2.0, trial());
+        });
+    }
     return a;
 }
 
@@ -1143,7 +1150,8 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                     algRng.seed(seedFor("bio:" + seedSuffix + to_string(d) + ":" + algorithmSeedName(name)));
                     return run(sample.train, d).centers;
                 };
-                const bool native = !replayRadiusSearch && (name == "hopper" || name == "treehopper");
+                const bool gonzalez = name == "farthest" && panel.value("native_gonzalez", false);
+                const bool native = !replayRadiusSearch && (name == "hopper" || name == "treehopper" || gonzalez);
                 auto construct = [&](double radius, int budget, WrapperStage stage,
                                      WrapperProfile* profile = nullptr) -> BioSketch {
                     if (!budget) {
@@ -1152,6 +1160,10 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                         return {std::move(centers), count, radius};
                     }
                     if (native) {
+                        if (gonzalez) {
+                            double achievedRadius;
+                            return {farthestFirstK(sample.train, budget, &achievedRadius), budget, 0};
+                        }
                         if (name == "hopper")
                             return {hopperK(sample.train, budget).centers, budget, 0};
                         algRng.seed(seedFor("bio-k:" + seedSuffix + algorithmSeedName(name)));
@@ -1340,6 +1352,35 @@ void modeExtendedBioAm(const filesystem::path& input, const filesystem::path& ou
     }
 }
 
+void modeAmTrace(const string& request, const string& output) {
+    ifstream stream(request);
+    auto jobs = nlohmann::json::parse(stream);
+    ofstream out(output);
+    for (const auto& job : jobs) {
+        ifstream input(job.at("input").get<string>());
+        auto data = nlohmann::json::parse(input);
+        auto train = data.at("train_indices").at(job.at("split").get<int>()).get<vector<int>>();
+        vector<Point> points;
+        for (int i : train) points.push_back({data["coordinates"][i][0], data["coordinates"][i][1]});
+        nlohmann::json steps = nlohmann::json::array();
+        SweepTrial::Trace trace = [&](int p, Point q, double delta, int center, bool fallback,
+                                      const vector<int>& candidates, const vector<int>& covered) {
+            auto originalIndices = [&](const vector<int>& indices) {
+                vector<int> ids;
+                for (int i : indices) ids.push_back(train[i]);
+                return ids;
+            };
+            steps.push_back({{"p", train[p]}, {"q", {q.x, q.y}}, {"delta", delta}, {"center", train[center]},
+                             {"fallback", fallback}, {"candidates", originalIndices(candidates)},
+                             {"covered", originalIndices(covered)}});
+        };
+        SweepTrial trial;
+        trial.trace = &trace;
+        clusterfucksAMOffsetR(points, job.at("radius"), job.at("offset"), job.at("backward"), 2.0, trial);
+        out << nlohmann::json{{"job", job.at("id")}, {"steps", steps}}.dump() << '\n';
+    }
+}
+
 int main(int argc, char** argv) {
     ifstream cf("config.json");
     cfg = nlohmann::json::parse(cf)["suite"];
@@ -1374,6 +1415,8 @@ int main(int argc, char** argv) {
         exportBioPanelInputs(posArgs[0], posArgs[1]);
     else if (mode == "bio-extended-am" && posArgs.size() == 2)
         modeExtendedBioAm(posArgs[0], posArgs[1]);
+    else if (mode == "bio-am-trace" && posArgs.size() == 2)
+        modeAmTrace(posArgs[0], posArgs[1]);
     else if (mode == "bio-panel" || mode == "bio-panel-replay" ||
              mode == "bio-wrapper" || mode == "bio-panel-adaptive") {
         string defaultOut = "results/bio_panel";

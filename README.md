@@ -332,3 +332,43 @@ python plot_bio_representatives.py "$EXPORTED_INPUTS"
 The replay checks each input export against the published benchmark hash.
 The plotting command saves split-zero plates and five-split summaries under
 `results/bio_geometry/recall_decomposition/`.
+
+### AM offset and fallback ablation
+
+Use the same planar input exports and labeled CSVs as the recall decomposition.
+The command runs the three-cohort ablation and replays complete native covers
+from the selected radius. Matching inputs and configurations reuse the cached
+suite runs in the work directory.
+
+```sh
+make build/suite
+python report_am_offsets.py "$EXPORTED_INPUTS" "$BIO_DATA" --work /tmp/am-offset-ablation
+```
+
+To complete the factorial from the saved pilot and its iteration traces, use
+a separate cache directory. The command benchmarks only the missing backward
+configurations and writes the combined analysis under `results/am_offset_factorial`.
+
+```sh
+python report_am_offset_factorial.py "$EXPORTED_INPUTS" "$BIO_DATA" --work /tmp/am-offset-factorial
+```
+
+### Zero-offset AM rare-type comparison
+
+This comparison uses the 16 saved normalized planar embeddings and the common
+budgets 32, 64, and 128. Prepare the external selectors in the Python environment
+with `pip install geosketch==1.3` and the official scValue checkout used by the
+planar panel. Run the timing stages sequentially.
+
+```sh
+make build/suite
+python report_zero_am.py "$EXPORTED_INPUTS" "$BIO_DATA" --work /tmp/zero-am-work --phase scvalue --scvalue-source /tmp/scvalue-official
+python report_zero_am.py "$EXPORTED_INPUTS" "$BIO_DATA" --work /tmp/zero-am-work --phase cpp
+python report_zero_am.py "$EXPORTED_INPUTS" "$BIO_DATA" --work /tmp/zero-am-work --phase score
+```
+
+The C++ phase reuses the saved adaptive sketches and the common-budget
+zero-offset pilot sketches. Pass `--offset-work` if the pilot's raw timing cache
+lives outside `/tmp/am-offset-ablation`. The score phase writes split-level
+metrics, population scores, availability, equal-embedding summaries, paired
+decompositions, and the PNG and PDF under `results/zero_am/`.
