@@ -1,0 +1,245 @@
+"""Render biological paper figures from saved measurements and sketches."""
+import json
+from pathlib import Path
+from string import ascii_lowercase
+
+import numpy as np
+import pandas as pd
+from matplotlib.lines import Line2D
+
+from plot_bio_panel import STYLES, nondominated, plt
+from plot_bio_wrapper import PARETO_STYLE
+from plot_labels import canonical_name
+from report_bio_multiobjective import OBJECTIVES, SHORT_LABELS
+
+ROOT = Path("results")
+BIO = ROOT / "bio_main"
+OPT = BIO / "optimized_panel_comparison"
+OUT = BIO / "publication"
+PANEL = {
+    "cellbench5_umap": "CellBench",
+    "scatlashcl_umap": "SCAtlasHCL",
+    "muraro_umap": "Muraro pancreas",
+    "macparland_umap": "MacParland liver",
+    "pbmc3k_umap_paired": "PBMC3k UMAP",
+    "pbmc3k_tsne_paired": "PBMC3k t-SNE",
+    "zheng68k_tsne_paired": "Zheng68k t-SNE",
+    "marrow_umap": "Tabula Sapiens bone marrow",
+}
+BUDGETS = (32, 64, 128)
+STYLE = {**PARETO_STYLE, "scValue": ("#c43c61", "p"),
+         "treehopper": ("#887300", "*"), "farthest": ("#777777", "<")}
+LABELS = {"k": ("Centers", 1), "macro_recall": ("Macro recall (%)", 100),
+          "hausdorff_distance": ("Hausdorff distance", 1), "median_ms": ("Construction time (ms)", 1),
+          "rare_preservation": ("Two-rarest-type preservation (%)", 100),
+          "accuracy": ("Accuracy (%)", 100), "gini": ("Gini coefficient", 1)}
+PRIMARY = ("macro_recall", "hausdorff_distance", "median_ms", "rare_preservation")
+
+
+def selected(name):
+    rows = pd.read_csv(OPT / f"{name}.csv")
+    return rows.loc[rows.panel.eq("selected8_optimized")].copy()
+
+
+def method_order(data):
+    return sorted(data.algorithm.unique(), key=lambda m: (not m.startswith("CLUSTERFUCKS"), m.lower()))
+
+
+def method_label(method):
+    return "Gonzalez" if method == "farthest" else canonical_name(method)
+
+
+def save(fig, name):
+    for suffix in ("png", "pdf"):
+        fig.savefig(OUT / f"{name}.{suffix}", dpi=350)
+    plt.close(fig)
+
+
+def legend(fig, ax):
+    handles, labels = ax.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncol=4, frameon=False, fontsize=8)
+
+
+def panel_title(ax, i, title):
+    ax.set_title(f"({ascii_lowercase[i]})  {title}", loc="left", fontsize=9)
+
+
+def curves(ax, data, metric, x, methods):
+    ylabel, scale = LABELS[metric]
+    for method in methods:
+        rows = data.loc[data.algorithm.eq(method)].sort_values(x)
+        color, marker = STYLE[method]
+        ax.plot(rows[x], rows[metric] * scale, color=color, marker=marker, ms=4,
+                markeredgecolor="#252525", markeredgewidth=.35, lw=1.2,
+                linestyle=STYLES.get(method, "-"), label=method_label(method))
+    ax.set_ylabel(ylabel)
+    if x == "budget":
+        ax.set_xticks(BUDGETS)
+    else:
+        ax.set_xticks([.03, .06, .12])
+    if metric == "median_ms":
+        ax.set_yscale("log")
+    ax.grid(axis="y", alpha=.22)
+
+
+def metric_grid(data, metrics, x, name):
+    methods = method_order(data)
+    fig, axes = plt.subplots(len(metrics) // 2, 2, figsize=(8.3, 2.35 * len(metrics) / 2 + 1),
+                             sharex=True, layout="constrained")
+    for i, (ax, metric) in enumerate(zip(axes.flat, metrics, strict=True)):
+        curves(ax, data, metric, x, methods)
+        panel_title(ax, i, "")
+    for ax in axes.flat:
+        if ax.get_subplotspec().is_last_row():
+            ax.set_xlabel("Sketch budget" if x == "budget" else "Input radius")
+    legend(fig, axes.flat[0])
+    save(fig, name)
+
+
+def embedding_grids(means, methods):
+    for metric in (*PRIMARY, "accuracy", "gini"):
+        fig, axes = plt.subplots(2, 4, figsize=(11, 5.3), sharex=True, sharey=True,
+                                 layout="constrained")
+        for i, (dataset, ax) in enumerate(zip(PANEL, axes.flat, strict=True)):
+            curves(ax, means.loc[means.dataset.eq(dataset)], metric, "budget", methods)
+            ax.set_ylabel("")
+            panel_title(ax, i, PANEL[dataset].replace("Tabula Sapiens bone marrow", "Bone marrow"))
+        fig.supylabel(LABELS[metric][0])
+        for ax in axes[-1]:
+            ax.set_xlabel("Sketch budget")
+        legend(fig, axes.flat[0])
+        save(fig, f"optimized_{metric}_by_embedding")
+
+
+def pareto(aggregate, methods):
+    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.45), sharex=True, sharey=True, layout="constrained")
+    for i, (budget, ax) in enumerate(zip(BUDGETS, axes, strict=True)):
+        rows = aggregate.loc[aggregate.budget.eq(budget)].set_index("algorithm")
+        front = rows.loc[nondominated(rows[["median_ms", "hausdorff_distance"]].to_numpy())]
+        front = front.sort_values("median_ms")
+        ax.plot(front.median_ms, front.hausdorff_distance, "--", color=".5", lw=.9)
+        for method in methods:
+            color, marker = STYLE[method]
+            row = rows.loc[method]
+            ax.scatter(row.median_ms, row.hausdorff_distance, color=color, marker=marker,
+                       s=31, edgecolors="#252525", linewidths=.35, label=method_label(method), zorder=3)
+        ax.set_xscale("log")
+        ax.set_xlabel("Construction time (ms)")
+        ax.grid(alpha=.18)
+        panel_title(ax, i, f"$k={budget}$")
+    fig.supylabel("Hausdorff distance")
+    legend(fig, axes[0])
+    save(fig, "optimized_pareto")
+
+
+def dominance(methods):
+    counts = selected("frontier_counts").set_index("algorithm")
+    rates = selected("cf_rates").query("algorithm == 'CLUSTERFUCKS family'")
+    rates = rates.pivot(index="baseline", columns="objective", values="wins")
+    objectives = list(OBJECTIVES)[:4]
+    panels = [
+        (counts.loc[methods, objectives], "Settings on the Pareto frontier"),
+        (rates.loc[["hopper", "treehopper", "scValue", "centroid", "centroid-best4"], objectives],
+         "Settings clusterfucked by the family"),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(9.9, 4.3), layout="constrained")
+    for i, (ax, (data, title)) in enumerate(zip(axes, panels, strict=True)):
+        heat = ax.pcolormesh(data, cmap="Blues", vmin=0, vmax=24, edgecolor="white", linewidth=.5)
+        ax.set_xticks(np.arange(4) + .5, SHORT_LABELS[:4])
+        ax.set_yticks(np.arange(len(data)) + .5, [method_label(m) for m in data.index])
+        ax.invert_yaxis()
+        ax.tick_params(length=0)
+        panel_title(ax, i, title)
+        for (row, col), value in np.ndenumerate(data.to_numpy()):
+            ax.text(col + .5, row + .5, f"{value}/24", ha="center", va="center",
+                    color="white" if value >= 16 else "#17243a", fontsize=8)
+    fig.colorbar(heat, ax=axes, ticks=[0, 6, 12, 18, 24], shrink=.8, label="Settings")
+    save(fig, "optimized_dominance")
+
+
+def placements():
+    views = [
+        ("scatlashcl_umap", 32, ("CLUSTERFUCKS-W", "CLUSTERFUCKS-AM-bio")),
+        ("macparland_umap", 16, ("CLUSTERFUCKS-AM", "CLUSTERFUCKS-AM-bio")),
+    ]
+    runs = pd.read_csv(BIO / "placement_runs.csv")
+    rng = np.random.default_rng(42)
+    fig, axes = plt.subplots(2, 2, figsize=(7.2, 6.8), layout="constrained")
+    for i, (dataset, k, methods) in enumerate(views):
+        data = pd.read_csv(Path("data") / f"{dataset}_labels.csv")
+        points = data[["x", "y"]].to_numpy()
+        np.testing.assert_allclose(points, np.loadtxt(Path("data") / f"{dataset}.csv", delimiter=","))
+        labels, types = pd.factorize(data.celltype, sort=True)
+        rare = np.argsort(np.bincount(labels), kind="stable")[:2]
+        subset = runs.loc[runs.dataset.eq(dataset) & runs.budget.eq(k) & runs.split.eq(0)]
+        order = rng.permutation(len(data))
+        for j, method in enumerate(methods):
+            ax = axes[i, j]
+            run, = list(subset.loc[subset.algorithm.eq(method)].itertuples())
+            chosen = np.fromstring(run.representative_indices, sep="|", dtype=int)
+            assert len(chosen) == k
+            counts = np.bincount(labels[chosen], minlength=len(types))
+            assert np.count_nonzero(counts) == run.lines_represented
+            colors = np.full(len(types), "#bfc8cd")
+            colors[counts == 0] = "#e9e9e9"
+            colors[rare] = ["#0072b2", "#d55e00"]
+            ax.scatter(*points[order].T, c=colors[labels[order]], s=2, lw=0, alpha=.7, rasterized=True)
+            for start, end, marker in ((0, int(run.native_k), "o"), (int(run.native_k), k, "^")):
+                idx = chosen[start:end]
+                ax.scatter(*points[idx].T, c=colors[labels[idx]], edgecolor="#222", marker=marker,
+                           s=29, linewidth=.65, zorder=3)
+            panel_title(ax, 2 * i + j, f"{PANEL[dataset]}, $k={k}$ · {method}")
+            ax.set(xlabel=f"{run.macro_recall:.1%} recall · {np.count_nonzero(counts)} types · "
+                          f"rarest counts {counts[rare[0]]}, {counts[rare[1]]}", aspect="equal",
+                   xticks=[], yticks=[])
+            ax.spines[:].set_visible(False)
+    handles = [Line2D([], [], marker=marker, linestyle="", markerfacecolor=color,
+                      markeredgecolor=edge, label=label)
+               for marker, color, edge, label in [
+                   ("o", "#fff", "#222", "Native representative"),
+                   ("^", "#fff", "#222", "Gonzalez top-up"),
+                   (".", "#0072b2", "#0072b2", "Rarest type"),
+                   (".", "#d55e00", "#d55e00", "Second-rarest type"),
+                   (".", "#bfc8cd", "#bfc8cd", "Other represented type"),
+                   (".", "#e9e9e9", "#e9e9e9", "Other omitted type"),
+               ]]
+    fig.legend(handles=handles, loc="outside lower center", ncol=3, frameon=False, fontsize=8)
+    save(fig, "population_placement")
+
+
+def main():
+    plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42, "axes.spines.top": False,
+                         "axes.spines.right": False})
+    OUT.mkdir(exist_ok=True)
+    means = selected("setting_means")
+    methods = method_order(means)
+    expected = pd.MultiIndex.from_product([PANEL, BUDGETS, methods], names=["dataset", "budget", "algorithm"])
+    observed = pd.MultiIndex.from_frame(means[["dataset", "budget", "algorithm"]])
+    config = json.loads((OPT / "panel_config.json").read_text())
+    assert set(methods) == {*config["algorithms"], "scValue"} and len(methods) == 11
+    assert len(observed) == len(expected) and set(observed) == set(expected)
+
+    aggregate = selected("metric_means").query("budget != 'overall'").copy()
+    aggregate["budget"] = aggregate.budget.astype(int)
+    metrics = [metric for metric in LABELS if metric != "k"]
+    keys = ["budget", "algorithm"]
+    expected_means = means.groupby(keys)[metrics].mean().sort_index()
+    pd.testing.assert_frame_equal(aggregate.set_index(keys)[metrics].sort_index(), expected_means)
+
+    fixed = pd.read_csv(BIO / "fixed_embedding_means.csv")
+    assert set(fixed.dataset) == set(PANEL) and set(fixed.d) == {.03, .06, .12}
+    assert set(fixed.algorithm) == {"centroid", "hopper", "farthest", "CLUSTERFUCKS-AM",
+                                    "CLUSTERFUCKS-AM-bio", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W"}
+    assert fixed.groupby(["d", "algorithm"]).dataset.nunique().eq(8).all()
+    metric_grid(fixed.groupby(["d", "algorithm"], as_index=False).mean(numeric_only=True),
+                ("k", "macro_recall", "median_ms", "hausdorff_distance"), "d", "fixed_radius")
+    metric_grid(aggregate, PRIMARY, "budget", "optimized_matched_budget")
+    metric_grid(aggregate, ("accuracy", "gini"), "budget", "optimized_secondary_metrics")
+    embedding_grids(means, methods)
+    pareto(aggregate, methods)
+    dominance(methods)
+    placements()
+
+
+if __name__ == "__main__":
+    main()
