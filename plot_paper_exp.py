@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Circle
 import numpy as np
 import pandas as pd
-from plot_labels import AM, AM_BIO, AM_COLORS, AM_MARKERS
+from plot_labels import canonical_name, read_csv, AM, AM_BIO, AM_COLORS, AM_MARKERS
 
 PLOTS = Path("results/plots")
 PLOTS.mkdir(parents=True, exist_ok=True)
@@ -94,8 +94,8 @@ def save_fig(fig, stem):
 
 def plot_untouched_and_ls():
     """Hero figure: Exact OPT/LP gap closure + Untouched TSPLIB Pareto frontier."""
-    fls = pd.read_csv(PAPER / "local_search_lp.csv")
-    fuv = pd.read_csv(PAPER / "untouched_validation.csv")
+    fls = read_csv(PAPER / "local_search_lp.csv")
+    fuv = read_csv(PAPER / "untouched_validation.csv")
 
     fig, axes = plt.subplots(1, 2, figsize=(14.0, 5.1), constrained_layout=True)
 
@@ -235,7 +235,7 @@ def plot_untouched_and_ls():
 
 
 def plot_kershner_and_packing():
-    df = pd.read_csv(PAPER / "kershner_packing.csv")
+    df = read_csv(PAPER / "kershner_packing.csv")
     fig, axes = plt.subplots(1, 3, figsize=(14.8, 4.6), constrained_layout=True)
 
     # Panel A: Finite-sample covering density vs n (d = 0.03) + uniform CLUSTERFUCKS-W / centroid density crossover
@@ -363,8 +363,8 @@ def plot_kershner_and_packing():
 
 
 def plot_phase_and_hopper():
-    fp = pd.read_csv(PAPER / "phase_breakdown.csv")
-    fh = pd.read_csv(PAPER / "hopper_overhead.csv")
+    fp = read_csv(PAPER / "phase_breakdown.csv")
+    fh = read_csv(PAPER / "hopper_overhead.csv")
 
     fig, axes = plt.subplots(1, 3, figsize=(15.4, 4.7), constrained_layout=True)
 
@@ -482,9 +482,9 @@ def plot_phase_and_hopper():
 
 
 def plot_crossover_and_selector():
-    fc = pd.read_csv(PAPER / "strip_grid_crossover.csv")
-    fv = pd.read_csv(PAPER / "vertical_adversary.csv")
-    fs = pd.read_csv(PAPER / "selector_eval.csv")
+    fc = read_csv(PAPER / "strip_grid_crossover.csv")
+    fv = read_csv(PAPER / "vertical_adversary.csv")
+    fs = read_csv(PAPER / "selector_eval.csv")
 
     fig, axes = plt.subplots(1, 3, figsize=(14.8, 4.5), constrained_layout=True)
 
@@ -583,10 +583,10 @@ def plot_crossover_and_selector():
 
 
 def plot_adversaries_and_attribution():
-    fd = pd.read_csv(PAPER / "adversary_decoy.csv")
-    fw = pd.read_csv(PAPER / "adversary_w.csv")
-    ft = pd.read_csv(PAPER / "topup_attribution.csv")
-    fr = pd.read_csv(PAPER / "rare_threshold.csv")
+    fd = read_csv(PAPER / "adversary_decoy.csv")
+    fw = read_csv(PAPER / "adversary_w.csv")
+    ft = read_csv(PAPER / "topup_attribution.csv")
+    fr = read_csv(PAPER / "rare_threshold.csv")
 
     fig, axes = plt.subplots(2, 2, figsize=(13.0, 8.7), constrained_layout=True)
 
@@ -746,7 +746,7 @@ EXPONENTIAL_COLORS = {"Gonzalez": "#334155", "Hopper": "#94a3b8",
 
 
 def plot_exponential_disk_example():
-    example = pd.read_csv(PAPER / "exponential_disks_example.csv")
+    example = read_csv(PAPER / "exponential_disks_example.csv")
     example_ratio = example.d.iloc[0] / example.R.iloc[0]
     example_per_disk = example.groupby("disk").size().iloc[0]
     background = example.groupby("disk", sort=False).sample(n=500, random_state=2026)
@@ -771,7 +771,7 @@ def plot_exponential_disk_example():
                                       ("am_bio_order", AM_BIO, AM_MARKERS[AM_BIO])):
             centers = points[points[order].gt(0)]
             ax.scatter(centers.x - disk_x, centers.y, s=60 if method == AM_BIO else 38, marker=marker, facecolors="none",
-                       edgecolors=EXPONENTIAL_COLORS[method], linewidths=1.25, label=method)
+                       edgecolors=EXPONENTIAL_COLORS[method], linewidths=1.25, label=canonical_name(method))
         ax.set(xlim=(-1.15 * radius, 1.15 * radius), ylim=(-1.15 * radius, 1.15 * radius),
                aspect="equal", title=f"Disk {disk + 1} · x = {disk_x:g}")
         ax.title.set_fontweight("normal")
@@ -784,7 +784,7 @@ def plot_exponential_disk_example():
 
 
 def plot_exponential_disks(*, counts_only=False):
-    runs = pd.read_csv(PAPER / "exponential_disks.csv")
+    runs = read_csv(PAPER / "exponential_disks.csv")
     runs["centers_per_disk"] = runs.centers / runs.m
     runs["hit_opt"] = runs.centers.eq(runs.m).where(runs.opt_certified.eq(1))
     summary = (runs.groupby(["m", "R", "d_ratio", "points_per_disk", "algorithm"], as_index=False)
@@ -817,7 +817,7 @@ def plot_exponential_disks(*, counts_only=False):
                     continue
                 series = panel[panel.algorithm.eq(method)].sort_values(key)
                 ax.plot(series[key], series.mean_centers_per_disk, color=colors[method],
-                        marker=markers[method], markersize=4, label=method,
+                        marker=markers[method], markersize=4, label=canonical_name(method),
                         linestyle="--" if method == AM_BIO else "-")
             ax.axhline(1, color="0.65", linewidth=0.7)
             ax.grid(axis="y")

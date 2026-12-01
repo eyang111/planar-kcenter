@@ -17,7 +17,7 @@ Full tables are in [results/summary.md](results/summary.md). The figures below u
 | `CLUSTERFUCKS-L`, `CLUSTERFUCKS-M` | Leftmost uncovered `p`, candidate within `delta = 0.5d` of `p + (d, 0)` (leftmost / max coverage) |
 | `CLUSTERFUCKS-M-p` | `CLUSTERFUCKS-M` restricted to candidates within `d` of `p` |
 | `CLUSTERFUCKS-AM` | Max coverage among uncovered candidates within $\delta=2d\sqrt{\log(n)/n}$ of $p+(d,0)$. If the circle has no uncovered candidates, scan backward from the target in $x$ order and take the first uncovered point within $d$ of $p$, falling back to $p$. |
-| `CLUSTERFUCKS-AM (bio)` | Same adaptive $\delta$ and candidate scoring, offset $2d/3$, and original fallback to $p$. |
+| `CLUSTERFUCKS-AM-bio` | Same adaptive $\delta$ and candidate scoring, offset $2d/3$, and original fallback to $p$. |
 | `CLUSTERFUCKS-W`, `CLUSTERFUCKS-W11` | `K = 63` or `11` half-disk targets in `B(p, d)`, left-weighted (`lambda = 8`) coverage over `B(p, 2d)` on shared `Grid` |
 | `CLUSTERFUCKS-W-best4` | `CLUSTERFUCKS-W` over 0/90/180/270-degree rotations, keeping the fewest centers |
 | `centroid` | Leftmost uncovered `p`; center in `B(p, d)` closest to centroid of uncovered points in `B(p, 1.5d)` |
@@ -38,7 +38,7 @@ Full tables are in [results/summary.md](results/summary.md). The figures below u
 | `CLUSTERFUCKS-L` | 1.464 | 1.409 | 10.8 / 0 | - | `n^1.06 d^-0.42` | 103 (2.92 ms) | 114 (5.31 ms) | 173 (3.68 ms) |
 | `CLUSTERFUCKS-M-p` | 1.299 | 1.227 | 232.2 / 0 | - | `n^1.66 d^0.55` | 100 (31.63 ms) | 105 (78.79 ms) | 162 (92.20 ms) |
 | `CLUSTERFUCKS-AM` | 1.371 | 1.296 | 14.9 / 0 | - | `n^1.09 d^-0.26` | 112 (5.59 ms) | 114 (9.48 ms) | 183 (7.21 ms) |
-| `CLUSTERFUCKS-AM (bio)` | 1.503 | 1.412 | 16.6 / 0 | - | `n^1.10 d^-0.28` | 125 (6.11 ms) | 134 (10.28 ms) | 184 (7.75 ms) |
+| `CLUSTERFUCKS-AM-bio` | 1.503 | 1.412 | 16.6 / 0 | - | `n^1.10 d^-0.28` | 125 (6.11 ms) | 134 (10.28 ms) | 184 (7.75 ms) |
 | `CLUSTERFUCKS-W11` | 1.210 | 1.149 | 20.1 / 4 | 48% | `n^1.00 d^-0.16` | 92 (3.79 ms) | 95 (6.81 ms) | 143 (4.98 ms) |
 | `CLUSTERFUCKS-W` | 1.168 | 1.109 | 63.6 / 21 | 28% | `n^1.04 d^0.01` | 91 (6.76 ms) | 99 (12.01 ms) | 137 (8.52 ms) |
 | `CLUSTERFUCKS-W-best4` | 1.132 | 1.074 | 253.3 / 86 | 28% | `n^1.03 d^0.01` | 89 (27.23 ms) | 96 (46.61 ms) | 137 (36.50 ms) |
@@ -68,11 +68,11 @@ Median runtime vs `centers / fewest found` on `pbmc68k_tsne`, `zheng68k_tsne` (a
 
 So far, we have primarily evaluated the CLUSTERFUCKS based on geometric coverage and runtime. However, does better geometric coverage actually translate into better biological prediction?
 
-We proved the asymptotic optimality of CLUSTERFUCKS-AM on separated uniform disks using an offset of $d$ (Theorems 2 and 4). However, after benchmarking offsets of $d$ and $2d/3$, I found that biology does not give a shit about my proof. The $2d/3$ offset achieved higher mean macro recall under both fallback rules. We therefore use CLUSTERFUCKS-AM (bio), which uses an offset of $2d/3$ and falls back to the leftmost uncovered point, for our biological comparisons.
+We proved the asymptotic optimality of CLUSTERFUCKS-AM on separated uniform disks using an offset of $d$ (Theorems 2 and 4). However, after benchmarking offsets of $d$ and $2d/3$, I found that biology does not give a shit about my proof. The $2d/3$ offset achieved higher mean macro recall under both fallback rules. We therefore use CLUSTERFUCKS-AM-bio, which uses an offset of $2d/3$ and falls back to the leftmost uncovered point, for our biological comparisons.
 
 We select centers from 80% of the cells without using cell-type labels and predict the labels of the remaining 20% using 1-NN classification.
 
-**PBMC3k UMAP.** At $d=0.06$, CLUSTERFUCKS-W and centroid use approximately 38 centers, compared to 55 for Hopper, while achieving comparable macro recall. AM (bio) uses 47.3 centers and achieves 93.2% macro recall, preserving both rarest cell types on all 20 splits.
+**PBMC3k UMAP.** At $d=0.06$, CLUSTERFUCKS-W and centroid use approximately 38 centers, compared to 55 for Hopper, while achieving comparable macro recall. CLUSTERFUCKS-AM-bio uses 47.3 centers and achieves 93.2% macro recall, preserving both rarest cell types on all 20 splits.
 
 Interestingly, uniformly sampling 40 cells from the same dataset achieves only 74.6% macro recall and fails to preserve megakaryocytes and dendritic cells in 78% and 56% of splits, respectively. Thus, even at comparable sketch sizes, geometric selection preserves considerably more cell-type information than uniform sampling.
 
@@ -94,13 +94,13 @@ Hopper is a particularly interesting baseline because it was designed specifical
 
 We compare the algorithms at fixed sketch budgets of $k=32,64,128$ across eight planar single-cell embeddings. Since the CLUSTERFUCKS were originally designed to minimize the number of centers at a fixed radius $d$, we search for a suitable radius and use farthest-first selection to fill any remaining sketch capacity.
 
-Interestingly, CLUSTERFUCKS-L, one of our simplest algorithms, performs particularly well against Hopper. On average, L reduces Hausdorff distance by 5.73% while running 2.28× as fast. AM (bio) achieves a 4.48% reduction in Hausdorff distance and a 1.42× speedup. L and AM (bio) Pareto-dominate Hopper on Hausdorff distance and runtime in 20/24 and 19/24 settings, respectively.
+Interestingly, CLUSTERFUCKS-L, one of our simplest algorithms, performs particularly well against Hopper. On average, L reduces Hausdorff distance by 5.73% while running 2.28× as fast. CLUSTERFUCKS-AM-bio achieves a 4.48% reduction in Hausdorff distance and a 1.42× speedup. L and CLUSTERFUCKS-AM-bio Pareto-dominate Hopper on Hausdorff distance and runtime in 20/24 and 19/24 settings, respectively.
 
-Treehopper is considerably harder to beat on runtime. Although AM (bio) reduces Hausdorff distance by 17.69% on average compared to Treehopper, Treehopper is faster in every setting.
+Treehopper is considerably harder to beat on runtime. Although CLUSTERFUCKS-AM-bio reduces Hausdorff distance by 17.69% on average compared to Treehopper, Treehopper is faster in every setting.
 
 In conclusion, not only did the baselines get clusterfucked, but so did the state of the art.
 
-The runtime improvements over Hopper were also observed in a separate timing batch, with speedups of 2.43× for L and 1.46× for AM (bio). All relative improvements are averaged equally across the 24 embedding–budget settings.
+The runtime improvements over Hopper were also observed in a separate timing batch, with speedups of 2.43× for L and 1.46× for CLUSTERFUCKS-AM-bio. All relative improvements are averaged equally across the 24 embedding–budget settings.
 
 [Full fixed-budget analysis](results/bio_panel/wrapper/wrapper_algorithm_analysis.md) · [Saved versus rerun comparisons](results/bio_panel/scvalue/rerun/rerun_historical_claims.csv)
 
@@ -126,7 +126,7 @@ Across eight planar single-cell embeddings, we select sketch representatives fro
 
 #### Fixed-radius label transfer, center count, and runtime
 
-As the input radius increases from `d = 0.03` to `0.12`, CLUSTERFUCKS-AM (bio) goes from 187.90 to 16.60 centers on average, and held-out macro recall falls from 70.22% to 63.55%. At `d = 0.06`, it uses fewer centers than Hopper on seven of eight embeddings, with a 10.05% mean reduction, a 3.17× speedup, and 1.16 percentage points higher recall. L uses 17.03% fewer centers than Hopper and is 4.55× faster. Centroid uses 28.80% fewer centers and is 2.96× faster. Treehopper is 6.53× faster than Hopper and uses 33.99% more centers. Relative improvements weight embeddings equally. [Fixed-radius measurements](results/bio_panel/scvalue/rerun/evaluated_runs.csv)
+As the input radius increases from `d = 0.03` to `0.12`, CLUSTERFUCKS-AM-bio goes from 187.90 to 16.60 centers on average, and held-out macro recall falls from 70.22% to 63.55%. At `d = 0.06`, it uses fewer centers than Hopper on seven of eight embeddings, with a 10.05% mean reduction, a 3.17× speedup, and 1.16 percentage points higher recall. L uses 17.03% fewer centers than Hopper and is 4.55× faster. Centroid uses 28.80% fewer centers and is 2.96× faster. Treehopper is 6.53× faster than Hopper and uses 33.99% more centers. Relative improvements weight embeddings equally. [Fixed-radius measurements](results/bio_panel/scvalue/rerun/evaluated_runs.csv)
 
 The label-transfer figure shows the radius-based methods at their observed sketch sizes and scValue at its tested budgets. The input-radius figures compare methods that accept a radius.
 
@@ -142,11 +142,11 @@ The label-transfer figure shows the radius-based methods at their observed sketc
 
 The coarse and optimized wrappers produce identical ordered representatives across all 1,200 matched-budget runs, so their biological and geometric results are identical, although their runtimes differ.
 
-Among the label-free algorithms, CLUSTERFUCKS-AM (bio) achieves the highest mean macro recall at all three budgets under these wrappers. At $k=32$, it reaches 66.07% compared with Hopper's 62.11%. By $k=128$, both round to 70.4%.
+Among the label-free algorithms, CLUSTERFUCKS-AM-bio achieves the highest mean macro recall at all three budgets under these wrappers. At $k=32$, it reaches 66.07% compared with Hopper's 62.11%. By $k=128$, both round to 70.4%.
 
-In conclusion, averaging held-out macro recall equally across all three budgets and eight embeddings, CLUSTERFUCKS-AM (bio) fucks up the least (68.53%), while Treehopper fucks up the most (66.45%).
+In conclusion, averaging held-out macro recall equally across all three budgets and eight embeddings, CLUSTERFUCKS-AM-bio fucks up the least (68.53%), while Treehopper fucks up the most (66.45%).
 
-Under the adaptive wrapper, centroid-best4 achieves the highest label-free mean macro recall (68.26%), followed by W11 (68.06%) and AM (bio) (67.89%).
+Under the adaptive wrapper, centroid-best4 achieves the highest label-free mean macro recall (68.26%), followed by W11 (68.06%) and CLUSTERFUCKS-AM-bio (67.89%).
 
 ![Macro recall versus matched sketch size, including scValue](results/bio_panel/scvalue/rerun/coarse_macro_recall_vs_k.png)
 
@@ -160,7 +160,7 @@ The earlier `k = 128` timing protocol is recorded in the original [run CSV](resu
 
 We evaluate Huang et al.'s scValue selector and the geometric methods on the same eight as-supplied embeddings and five saved stratified 80/20 splits. This adaptation gives scValue the normalized 2D training coordinates and cell-type labels. The geometric methods select from coordinates alone. Held-out cells and labels enter only at evaluation, although the embeddings themselves were made using the whole dataset. All 120 main and 80 small-budget scValue sketches contain exactly the requested number of distinct training representatives. [Rerun verification](results/bio_panel/scvalue/rerun/rerun_verification.csv) · [Implementation and reproducibility](README.md#label-informed-planar-scvalue-baseline)
 
-Entries give **scValue / CLUSTERFUCKS-AM (bio) / CLUSTERFUCKS-AM** with the optimized wrapper for radius-based methods. We average five splits per embedding, then weight the eight embeddings equally. Runtime averages per-split construction-time medians from separate batches.
+Entries give **scValue / CLUSTERFUCKS-AM-bio / CLUSTERFUCKS-AM** with the optimized wrapper for radius-based methods. We average five splits per embedding, then weight the eight embeddings equally. Runtime averages per-split construction-time medians from separate batches.
 
 | Budget | Macro recall | Accuracy | Hausdorff distance | Gini | Rare-type preservation | Construction (ms) |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -168,21 +168,21 @@ Entries give **scValue / CLUSTERFUCKS-AM (bio) / CLUSTERFUCKS-AM** with the opti
 | 64 | 70.01% / 69.11% / 67.78% | 79.85% / 78.82% / 78.54% | 0.1420 / 0.0512 / 0.0517 | 0.4364 / 0.4778 / 0.4893 | 63.75% / 68.75% / 66.25% | 468.92 / 5.57 / 4.80 |
 | 128 | 71.21% / 70.41% / 69.97% | 80.09% / 80.07% / 79.86% | 0.1036 / 0.0361 / 0.0367 | 0.4332 / 0.5019 / 0.4947 | 67.50% / 72.50% / 73.75% | 473.05 / 6.64 / 5.68 |
 
-- **Label transfer.** scValue leads mean macro recall at all three main budgets and averages 69.18% versus 68.53% for AM (bio), the highest-ranked label-free method. Centroid-best4 is the next label-free method at 67.96%. scValue beats AM (bio) on 4, 4, and 6 of the eight embeddings at `k = 32, 64, 128`, with one tie at 32. It gains 7.62–9.20 percentage points on Enteroendocrine across budgets, while losing 7.70 points on PBMC3k UMAP at 32 and 7.74 points on Muraro at 128. In the adaptive comparison, centroid-best4 leads at 32 and scValue leads at 64 and 128.
-- **Coverage and runtime.** scValue has the largest mean full-embedding Hausdorff distance at every main budget, 2.8–3.0× AM (bio) by the ratio of means. Native Hopper, native Treehopper, and AM (bio) each dominate scValue on Hausdorff distance and recorded construction time in all 24 optimized settings. scValue takes 71–101× as long as AM (bio) by the ratio of budget means. Construction time includes AnnData preparation, random-forest training, out-of-bag scoring, and selection. The official multithreaded forest and the C++ methods ran in separate batches on the same machine.
-- **Composition and rare types.** scValue has the lowest mean Gini at each main budget across the coarse, adaptive, and optimized comparisons. The underlying statistic uses zero counts for absent types. scValue preserves 60.83% of the two least abundant types per embedding on average, versus 67.50% for AM (bio) and 68.75% for W-best4 in the optimized panel. scValue outright wins Gini in 14/24 optimized settings and ties for best rare-type preservation in 10/24, with zero outright rare-type wins.
-- **Joint Pareto frontier.** On the three primary objectives in the optimized protocol, Treehopper is nondominated in 24/24 settings, L in 23/24, AM (bio) in 13/24, and scValue in 10/24. scValue is on the Gini–runtime frontier in 14/24 settings and on the Hausdorff–runtime frontier in 0/24. [All frontier and dominance counts](results/bio_panel/scvalue/rerun/frontier_counts.csv) · [Pairwise dominance versus scValue](results/bio_panel/scvalue/rerun/dominance_counts.csv)
-- **Very small budgets.** At `k = 8`, scValue reaches 53.10% macro recall versus 51.72% for AM (bio) and 53.94% for L. At `k = 16`, AM (bio) leads at 62.14% versus 61.27% for scValue and 61.44% for centroid-best4. scValue's accuracy exceeds AM (bio)'s by 11.06 and 3.32 percentage points, respectively, but scValue preserves 12.5% and 30.0% of the two rarest types versus 37.5% and 56.3% for AM (bio). [Small-budget recall](results/bio_panel/scvalue/rerun/small-coarse_macro_recall_vs_k.pdf) · [Small-budget rare-type preservation](results/bio_panel/scvalue/rerun/small-coarse_rare_preservation_vs_k.pdf)
+- **Label transfer.** scValue leads mean macro recall at all three main budgets and averages 69.18% versus 68.53% for CLUSTERFUCKS-AM-bio, the highest-ranked label-free method. Centroid-best4 is the next label-free method at 67.96%. scValue beats CLUSTERFUCKS-AM-bio on 4, 4, and 6 of the eight embeddings at `k = 32, 64, 128`, with one tie at 32. It gains 7.62–9.20 percentage points on Enteroendocrine across budgets, while losing 7.70 points on PBMC3k UMAP at 32 and 7.74 points on Muraro at 128. In the adaptive comparison, centroid-best4 leads at 32 and scValue leads at 64 and 128.
+- **Coverage and runtime.** scValue has the largest mean full-embedding Hausdorff distance at every main budget, 2.8–3.0× CLUSTERFUCKS-AM-bio by the ratio of means. Native Hopper, native Treehopper, and CLUSTERFUCKS-AM-bio each dominate scValue on Hausdorff distance and recorded construction time in all 24 optimized settings. scValue takes 71–101× as long as CLUSTERFUCKS-AM-bio by the ratio of budget means. Construction time includes AnnData preparation, random-forest training, out-of-bag scoring, and selection. The official multithreaded forest and the C++ methods ran in separate batches on the same machine.
+- **Composition and rare types.** scValue has the lowest mean Gini at each main budget across the coarse, adaptive, and optimized comparisons. The underlying statistic uses zero counts for absent types. scValue preserves 60.83% of the two least abundant types per embedding on average, versus 67.50% for CLUSTERFUCKS-AM-bio and 68.75% for W-best4 in the optimized panel. scValue outright wins Gini in 14/24 optimized settings and ties for best rare-type preservation in 10/24, with zero outright rare-type wins.
+- **Joint Pareto frontier.** On the three primary objectives in the optimized protocol, Treehopper is nondominated in 24/24 settings, L in 23/24, CLUSTERFUCKS-AM-bio in 13/24, and scValue in 10/24. scValue is on the Gini–runtime frontier in 14/24 settings and on the Hausdorff–runtime frontier in 0/24. [All frontier and dominance counts](results/bio_panel/scvalue/rerun/frontier_counts.csv) · [Pairwise dominance versus scValue](results/bio_panel/scvalue/rerun/dominance_counts.csv)
+- **Very small budgets.** At `k = 8`, scValue reaches 53.10% macro recall versus 51.72% for CLUSTERFUCKS-AM-bio and 53.94% for L. At `k = 16`, CLUSTERFUCKS-AM-bio leads at 62.14% versus 61.27% for scValue and 61.44% for centroid-best4. scValue's accuracy exceeds CLUSTERFUCKS-AM-bio's by 11.06 and 3.32 percentage points, respectively, but scValue preserves 12.5% and 30.0% of the two rarest types versus 37.5% and 56.3% for CLUSTERFUCKS-AM-bio. [Small-budget recall](results/bio_panel/scvalue/rerun/small-coarse_macro_recall_vs_k.pdf) · [Small-budget rare-type preservation](results/bio_panel/scvalue/rerun/small-coarse_rare_preservation_vs_k.pdf)
 
 ![Gini coefficient versus matched sketch size](results/bio_panel/scvalue/rerun/coarse_gini_vs_k.png)
 
 ![Rare-type preservation versus matched sketch size](results/bio_panel/scvalue/rerun/coarse_rare_preservation_vs_k.png)
 
-The rare-type preservation results suggest three distinct regimes. On easier datasets (CellBench, PBMC3k, and Enteroendocrine), most algorithms approach 100% preservation at moderate budgets. On PBMC3k UMAP at k = 32, CLUSTERFUCKS-L and AM (bio) already represent both rarest types on every split, achieving 100% preservation versus 50% for scValue. On Enteroendocrine, both scValue and W-best4 achieve 100% at all three budgets.
+The rare-type preservation results suggest three distinct regimes. On easier datasets (CellBench, PBMC3k, and Enteroendocrine), most algorithms approach 100% preservation at moderate budgets. On PBMC3k UMAP at k = 32, CLUSTERFUCKS-L and CLUSTERFUCKS-AM-bio already represent both rarest types on every split, achieving 100% preservation versus 50% for scValue. On Enteroendocrine, both scValue and W-best4 achieve 100% at all three budgets.
 
 On intermediate datasets, the CLUSTERFUCKS pull ahead. On both Zheng68k embeddings, scValue quadruples its sketch budget without improving rare-type preservation at all, remaining at 50%. Meanwhile, the best CLUSTERFUCKS variants reach 80% on UMAP, and L rises from 60% to 90% on t-SNE. On Muraro pancreas at k = 128, the best CLUSTERFUCKS variants reach 70%, compared to 40% for scValue.
 
-On harder datasets, nearly everyone gets clusterfucked. On Tabula Sapiens bone marrow, scValue and AM (bio) stay at 0%, while W-best4 reaches only 10% at k = 64 and 128. These results suggest that geometric sketching may be more effective at preserving rare cell types when they occupy distinct regions of the embedding rather than being intermingled with common populations, although this hypothesis remains to be tested. [Rare-type preservation vector PDF](results/bio_panel/scvalue/rerun/coarse_rare_preservation_vs_k.pdf)
+On harder datasets, nearly everyone gets clusterfucked. On Tabula Sapiens bone marrow, scValue and CLUSTERFUCKS-AM-bio stay at 0%, while W-best4 reaches only 10% at k = 64 and 128. These results suggest that geometric sketching may be more effective at preserving rare cell types when they occupy distinct regions of the embedding rather than being intermingled with common populations, although this hypothesis remains to be tested. [Rare-type preservation vector PDF](results/bio_panel/scvalue/rerun/coarse_rare_preservation_vs_k.pdf)
 
 ![Spatial distribution of the two rarest cell types across the eight benchmark embeddings](results/bio_panel/scvalue/rerun/rare_type_embeddings.png)
 
@@ -212,7 +212,7 @@ We average the five saved splits within each of the 24 embedding–budget settin
 | centroid-best4 | 1 | 3 | 8 | 7 | 0 | 0 | 13 |
 | CLUSTERFUCKS-L | 23 | 13 | 10 | 23 | 11 | 7 | 23 |
 | CLUSTERFUCKS-AM | 4 | 6 | 6 | 10 | 2 | 2 | 19 |
-| CLUSTERFUCKS-AM (bio) | 3 | 9 | 10 | 13 | 7 | 3 | 20 |
+| CLUSTERFUCKS-AM-bio | 3 | 9 | 10 | 13 | 7 | 3 | 20 |
 | CLUSTERFUCKS-W | 2 | 1 | 4 | 7 | 4 | 0 | 15 |
 | CLUSTERFUCKS-W11 | 1 | 2 | 4 | 7 | 5 | 2 | 17 |
 | CLUSTERFUCKS-W-best4 | 3 | 3 | 6 | 6 | 3 | 0 | 14 |
@@ -220,9 +220,9 @@ We average the five saved splits within each of the 24 embedding–budget settin
 | treehopper | 24 | 24 | 3 | 24 | 24 | 24 | 24 |
 | scValue | 0 | 10 | 10 | 10 | 14 | 0 | 16 |
 
-On the three primary objectives, Treehopper is on the frontier in 24/24 settings, CLUSTERFUCKS-L in 23/24, centroid in 16/24, and CLUSTERFUCKS-AM (bio) in 13/24. At least one CLUSTERFUCKS variant dominates native Hopper in 20/24 settings and scValue in 12/24. Individually, AM (bio) dominates them in 15/24 and 10/24, and L in 11/24 and 5/24. No method dominates Treehopper on all three. However, Treehopper's impressive Pareto frontier membership is largely attributable to how quickly it fucks up. Removing runtime from the three primary objectives reduces its frontier membership from 24/24 to 3/24. [Pairwise counts](results/bio_panel/scvalue/rerun/multiobjective/primary_dominance_counts.csv) · [Pairwise results by setting](results/bio_panel/scvalue/rerun/multiobjective/primary_dominance_by_setting.csv)
+On the three primary objectives, Treehopper is on the frontier in 24/24 settings, CLUSTERFUCKS-L in 23/24, centroid in 16/24, and CLUSTERFUCKS-AM-bio in 13/24. At least one CLUSTERFUCKS variant dominates native Hopper in 20/24 settings and scValue in 12/24. Individually, CLUSTERFUCKS-AM-bio dominates them in 15/24 and 10/24, and L in 11/24 and 5/24. No method dominates Treehopper on all three. However, Treehopper's impressive Pareto frontier membership is largely attributable to how quickly it fucks up. Removing runtime from the three primary objectives reduces its frontier membership from 24/24 to 3/24. [Pairwise counts](results/bio_panel/scvalue/rerun/multiobjective/primary_dominance_counts.csv) · [Pairwise results by setting](results/bio_panel/scvalue/rerun/multiobjective/primary_dominance_by_setting.csv)
 
-scValue gains 0.65 percentage points of mean recall over AM (bio) (69.18% versus 68.53%) and 2.36 points over Hopper. Its mean construction time is 471 ms versus 5.62 ms for AM (bio) and 6.39 ms for Hopper. By the ratio of means, scValue takes 83.7× as long and has 2.89× the Hausdorff distance of AM (bio). scValue uses the training cell-type labels for selection. The geometric methods use coordinates alone. The evaluation is limited to planar embeddings, so its results apply to this two-dimensional adaptation. [scValue comparisons by setting](results/bio_panel/scvalue/rerun/multiobjective/scvalue_tradeoffs.csv)
+scValue gains 0.65 percentage points of mean recall over CLUSTERFUCKS-AM-bio (69.18% versus 68.53%) and 2.36 points over Hopper. Its mean construction time is 471 ms versus 5.62 ms for CLUSTERFUCKS-AM-bio and 6.39 ms for Hopper. By the ratio of means, scValue takes 83.7× as long and has 2.89× the Hausdorff distance of CLUSTERFUCKS-AM-bio. scValue uses the training cell-type labels for selection. The geometric methods use coordinates alone. The evaluation is limited to planar embeddings, so its results apply to this two-dimensional adaptation. [scValue comparisons by setting](results/bio_panel/scvalue/rerun/multiobjective/scvalue_tradeoffs.csv)
 
 After subtracting the mean across methods within each embedding–budget setting, the optimized Pearson correlation is +0.091 between Hausdorff distance and macro recall and −0.135 between Gini and rare-type preservation. Among label-free methods, the correlations are −0.096 and −0.278, respectively. Better geometric coverage has little association with better label transfer in this panel, and lower Gini is only weakly associated with better rare-type preservation. Adding the three secondary metrics increases mean frontier size from 5.29 to 7.96 of 11 methods per setting. The three-objective frontier is more selective. [Correlations by protocol](results/bio_panel/scvalue/rerun/multiobjective/conditional_correlations.csv)
 
@@ -306,9 +306,9 @@ Apply the same unconditional and conditional means to these maxima. Both family-
 
 **Optimized planar benchmark.** We compare unrounded five-split means in 24 embedding–budget settings. The rates and severities are empirical and carry no claim of statistical significance or mathematical novelty.
 
-- AM (bio) completely clusterfucks scValue on Hausdorff distance and runtime in 24/24 settings. With recall included, AM (bio) clusterfucks scValue in 10/24 and Hopper in 15/24. The family beats Hopper on each primary pair in 22/24 settings and on all three jointly in 20/24. Treehopper stays unclusterfucked whenever runtime is included, but the family beats it in 20/24 settings on Hausdorff distance and recall alone.
+- CLUSTERFUCKS-AM-bio completely clusterfucks scValue on Hausdorff distance and runtime in 24/24 settings. With recall included, CLUSTERFUCKS-AM-bio clusterfucks scValue in 10/24 and Hopper in 15/24. The family beats Hopper on each primary pair in 22/24 settings and on all three jointly in 20/24. Treehopper stays unclusterfucked whenever runtime is included, but the family beats it in 20/24 settings on Hausdorff distance and recall alone.
 - The family wins on Hausdorff distance in all 24 settings against both Hopper and scValue. The geometric mean improvement factors are 1.09× and 2.97×, respectively. The same frequency can hide very different severity.
-- CLUSTERFUCKS-L leads the family in geometric coverage and runtime, CLUSTERFUCKS-AM (bio) in macro recall and accuracy, and CLUSTERFUCKS-W-best4 in rare-type preservation. Treehopper reverse-clusterfucks even the fastest family variant on runtime in all 24 settings, with a 2.71× geometric mean speedup. scValue reverse-clusterfucks AM (bio) by 4.85 Gini points and 0.65 recall points on average. AM (bio)'s geometric mean improvement factors against scValue are 2.85× on Hausdorff distance and 190.85× on recorded runtime. The latter averages paired log severities. The 83.7× above is the ratio of arithmetic mean runtimes.
+- CLUSTERFUCKS-L leads the family in geometric coverage and runtime, CLUSTERFUCKS-AM-bio in macro recall and accuracy, and CLUSTERFUCKS-W-best4 in rare-type preservation. Treehopper reverse-clusterfucks even the fastest family variant on runtime in all 24 settings, with a 2.71× geometric mean speedup. scValue reverse-clusterfucks CLUSTERFUCKS-AM-bio by 4.85 Gini points and 0.65 recall points on average. CLUSTERFUCKS-AM-bio's geometric mean improvement factors against scValue are 2.85× on Hausdorff distance and 190.85× on recorded runtime. The latter averages paired log severities. The 83.7× above is the ratio of arithmetic mean runtimes.
 
 ![Family-wise clusterfuck rates for the optimized protocol](results/bio_panel/scvalue/rerun/multiobjective/familywise_clusterfuck_rates.png)
 
@@ -329,7 +329,7 @@ We added the authors' published 2D RNA UMAP from the SCAtlasHCL viewer for 23,08
 | Method | `k = 8` | `k = 16` | `k = 32` | `k = 42` | `k = 64` | `k = 128` |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | CLUSTERFUCKS-AM | 19.03% | 37.57% | 74.28% | 95.55% | 97.84% | 98.00% |
-| CLUSTERFUCKS-AM (bio) | 18.96% | 37.23% | 71.49% | 95.41% | 97.90% | 98.21% |
+| CLUSTERFUCKS-AM-bio | 18.96% | 37.23% | 71.49% | 95.41% | 97.90% | 98.21% |
 | CLUSTERFUCKS-L | 19.04% | 37.81% | 73.51% | 94.09% | 98.74% | 98.66% |
 | centroid | 19.04% | 37.31% | 72.81% | 94.08% | 99.02% | 98.74% |
 | Hopper | 19.00% | 37.20% | 72.06% | 92.35% | 97.21% | 98.15% |
@@ -349,26 +349,32 @@ We use adaptive radius search for the five radius-based methods and native fixed
 
 [Vector PDF](results/scatlashcl/adaptive_sweep_metrics.pdf) · [Per-budget means and split SDs](results/scatlashcl/adaptive_sweep_summary.csv) · [Per-split runs and timing batches](results/scatlashcl/adaptive_sweep_runs.csv)
 
+The paper figure shows the requested ten budgets (`k = 8, 12, 16, 20, 24, 28, 32, 36, 40, 42`). Its runtime panel shades the separate timing batches. The tables and comparisons below use all 35 budgets.
+
+![SCAtlasHCL paper figure with normalized recall, Hausdorff distance, and construction runtime](results/scatlashcl/adaptive_sweep_paper.png)
+
+[Paper figure PDF](results/scatlashcl/adaptive_sweep_paper.pdf)
+
 | Method | Mean macro recall | Recall wins / 35 | Lowest Hausdorff / 35 |
 | --- | ---: | ---: | ---: |
-| CLUSTERFUCKS-AM (bio) | 58.16% | 15 | 0 |
+| CLUSTERFUCKS-AM-bio | 58.16% | 15 | 0 |
 | CLUSTERFUCKS-L | 57.63% | 8 | 0 |
 | centroid | 56.77% | 10 | 11 |
 | Hopper | 56.69% | 1 | 0 |
 | CLUSTERFUCKS-AM | 55.35% | 0 | 0 |
 | CLUSTERFUCKS-W | 53.95% | 1 | 24 |
 
-Each budget gets equal weight. Wins use the unrounded five-split means, with no ties for first. AM (bio) leads at every budget from **32 through 41**, and beats Hopper on mean recall at every budget from **22 through 42**. At `k = 32` it reaches 75.13% recall (98.61% of the ceiling), with 32 lines represented and 32 native centers on all five splits. W takes the recall lead at `k = 42` (95.88% versus 95.09% for AM (bio)), represents 41 lines on average, and uses all 42 native centers on every split.
+Each budget gets equal weight. Wins use the unrounded five-split means, with no ties for first. CLUSTERFUCKS-AM-bio leads at every budget from **32 through 41**, and beats Hopper on mean recall at every budget from **22 through 42**. At `k = 32` it reaches 75.13% recall (98.61% of the ceiling), with 32 lines represented and 32 native centers on all five splits. W takes the recall lead at `k = 42` (95.88% versus 95.09% for CLUSTERFUCKS-AM-bio), represents 41 lines on average, and uses all 42 native centers on every split.
 
-The recall and Hausdorff winners differ at **28 of 35** budgets. At `k = 32`, W has the lowest Hausdorff distance (0.10919 versus 0.13589 for AM (bio)) and the lowest recall (67.88% versus 75.13%). L also has a smaller Hausdorff distance (0.12358) and nearly matches AM (bio)'s recall (74.75%). Even on this locally well-separated embedding, putting every cell near a representative and putting it near a representative of its own line can favor different sketches.
+The recall and Hausdorff winners differ at **28 of 35** budgets. At `k = 32`, W has the lowest Hausdorff distance (0.10919 versus 0.13589 for CLUSTERFUCKS-AM-bio) and the lowest recall (67.88% versus 75.13%). L also has a smaller Hausdorff distance (0.12358) and nearly matches CLUSTERFUCKS-AM-bio's recall (74.75%). Even on this locally well-separated embedding, putting every cell near a representative and putting it near a representative of its own line can favor different sketches.
 
-In the new timing batch, at `k = 41` AM (bio) takes 4.18 ms versus 5.99 ms for Hopper and 3.00 ms for L. That comparison uses a single budget within a single batch.
+In the new timing batch, at `k = 41` CLUSTERFUCKS-AM-bio takes 4.18 ms versus 5.99 ms for Hopper and 3.00 ms for L. That comparison uses a single budget within a single batch.
 
-![Paired SCAtlasHCL macro recall differences between AM (bio) and Hopper, default AM, and W](results/scatlashcl/adaptive_sweep_recall_advantage.png)
+![Paired SCAtlasHCL macro recall differences between CLUSTERFUCKS-AM-bio and Hopper, default AM, and W](results/scatlashcl/adaptive_sweep_recall_advantage.png)
 
 [Vector PDF](results/scatlashcl/adaptive_sweep_recall_advantage.pdf) · [Paired per-split differences](results/scatlashcl/adaptive_sweep_paired.csv)
 
-| AM (bio) vs. | Mean difference (pp) | Mean within-budget split SD (pp) | All paired wins / ties / losses | Fully native paired wins / ties / losses | Fully native mean difference (pp) |
+| CLUSTERFUCKS-AM-bio vs. | Mean difference (pp) | Mean within-budget split SD (pp) | All paired wins / ties / losses | Fully native paired wins / ties / losses | Fully native mean difference (pp) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Hopper | +1.47 | 1.89 | 114 / 1 / 60 | 42 / 1 / 24 | +1.52 |
 | CLUSTERFUCKS-AM | +2.81 | 1.47 | 151 / 0 / 24 | 23 / 0 / 10 | +2.25 |
@@ -376,9 +382,103 @@ In the new timing batch, at `k = 41` AM (bio) takes 4.18 ms versus 5.99 ms for H
 | CLUSTERFUCKS-L | +0.53 | 0.73 | 94 / 0 / 81 | 15 / 0 / 15 | +0.22 |
 | centroid | +1.39 | 1.00 | 112 / 0 / 63 | 31 / 0 / 6 | +1.74 |
 
-The paired gaps are in percentage points. The shaded bands show one sample SD across splits at each budget. Hopper is the most variable comparison. At `k = 32`, the five gaps range from −0.56 to +4.18 points, and Hopper wins one split. At `k = 41`, AM (bio) wins all five, with gaps from +0.14 to +6.68 points. Averaged over the full sweep separately for each saved split, the Hopper gap ranges from −0.85 to +2.55 points.
+The paired gaps are in percentage points. The shaded bands show one sample SD across splits at each budget. Hopper is the most variable comparison. At `k = 32`, the five gaps range from −0.56 to +4.18 points, and Hopper wins one split. At `k = 41`, CLUSTERFUCKS-AM-bio wins all five, with gaps from +0.14 to +6.68 points. Averaged over the full sweep separately for each saved split, the Hopper gap ranges from −0.85 to +2.55 points.
 
-For the native-only comparison, we keep a budget–split pair only when both methods use all $k$ native representatives. The means weight each eligible pair equally. AM (bio)'s mean advantage stays positive against each comparator, though the smallest gap is against L, with 15 wins and 15 losses. Only one pair has all six methods fully native (`k = 14`, split 2 using zero-based split IDs), and L leads that pair (33.22% versus 32.98% for AM (bio)). The native-only evidence supports a pairwise advantage on those subsets, with too little common coverage to establish a six-way ranking.
+For the native-only comparison, we keep a budget–split pair only when both methods use all $k$ native representatives. The means weight each eligible pair equally. CLUSTERFUCKS-AM-bio's mean advantage stays positive against each comparator, though the smallest gap is against L, with 15 wins and 15 losses. Only one pair has all six methods fully native (`k = 14`, split 2 using zero-based split IDs), and L leads that pair (33.22% versus 32.98% for CLUSTERFUCKS-AM-bio). The native-only evidence supports a pairwise advantage on those subsets, with too little common coverage to establish a six-way ranking.
+
+### Biological performance and geometry across 16 planar embeddings
+
+The expanded panel adds SCAtlasHCL and seven embeddings to the original eight. We compare the six methods from the SCAtlasHCL sweep and include Gonzalez for fixed-radius covering. We use the same five stratified 80/20 splits, fixed radii (`d = 0.03, 0.06, 0.12`) and adaptive matched budgets (`k = 32, 64, 128`). The smaller budget sweeps target $0.5\le k/m\le1$, where $m$ is the number of types. Each point averages five splits. We keep the full SCAtlasHCL sweep above and use only its common budgets in the expanded figures. The original eight-embedding aggregates use their original method rosters and protocols. Timing batch labels in the run CSV distinguish saved panel measurements, the new cohorts, the Gonzalez replay, and the finer sweeps. [Benchmark runs](results/bio_geometry/benchmark_runs.csv) · [Means](results/bio_geometry/benchmark_means.csv) · [Paired recall](results/bio_geometry/paired_recall.csv)
+
+**Datasets.** The existing CellBench five-line UMAP is already `sc_10x_5cl`. All 3,918 barcodes and labels match the source. The human pancreas addition uses the supplied scGPT query UMAP, which contains Xin, Segerstolpe, and Lawlor cells. The scGPT reference contains Baron and Muraro cells, so we use only the query here. The mouse E15.5 endocrinogenesis dataset uses the supplied scVelo UMAP and eight fine-grained cluster labels. MacParland uses GEO processed expression from 8,444 cells, with the 2,000 highest-variance genes and 30 PCs. The two CEL-seq2 and two Zhengmix embeddings use the archived 32-PC, 2,000-feature scran representations. The five locally computed UMAPs use 15 neighbors, minimum distance 0.5, Euclidean distance, and seed 42. The coordinates for the planar evaluation are transductive. [Source and preprocessing manifest](results/bio_geometry/sources.csv) · [MacParland GEO](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE115469) · [scGPT pancreas](https://scgpt.readthedocs.io/en/v0.1.5/tutorial_reference_mapping.html) · [scVelo endocrinogenesis](https://scvelo.readthedocs.io/en/stable/scvelo.datasets.pancreas.html) · [CellBench and Zhengmix archive](https://zenodo.org/records/3966234)
+
+![Labeled gallery of the 16 benchmark embeddings](results/bio_geometry/embedding_gallery.png)
+
+[Vector PDF with rasterized point clouds](results/bio_geometry/embedding_gallery.pdf) · [Cell-type color and number key](results/bio_geometry/embedding_gallery_labels.csv)
+
+#### Which populations resemble separated disks?
+
+We use the benchmark's isotropic unit-span normalization. For a cell $x$ in type $T$, its margin $r(x)$ is the distance to its nearest cell of any other type. Macro overlap $O(d)$ averages the fraction of cells with $r(x)\le d$ equally across types. The separated one-center fraction $F(d)$ counts types with $a_T\le d<b_T$, where $a_T$ is the best input-centered covering radius and $b_T=\min_{x\in T}r(x)$. For the rare-type margin bound we also report the fraction with $d<\max_{x\in T}r(x)$. We compute these on the full embedding and each training split. The per-type tables also give covariance eigenvalue ratios, minimum enclosing disk radii, and the coefficient of variation of within-type nearest-neighbor distances. Population imbalance uses the size Gini and largest-to-smallest type ratio. Silhouette scores use every reference cell. Above 5,000 cells, the per-type mean uses up to 384 seeded query cells per type.
+
+At `d = 0.06`, **only SCAtlasHCL has a nonzero $F(d)$**, with 8 of 42 types qualifying. Its macro 10-NN purity is 99.31%, yet 51.01% of a typical type falls within radius $d$ of a different type. Three-line CEL-seq2 has just 1.42% overlap at the same radius, but its types need larger radii to fit in one ball. One of its three types qualifies near `d = 0.1025`. These are the closest examples on the measured radius grid. The one-center condition says nothing about uniform sampling within a disk.
+
+![Macro overlap and separated one-center fraction versus normalized radius](results/bio_geometry/overlap_and_separation.png)
+
+![Local purity, overlap, elongation, and density variation across embeddings](results/bio_geometry/geometry_profiles.png)
+
+[Overlap and separation PDF](results/bio_geometry/overlap_and_separation.pdf) · [Geometry profiles PDF](results/bio_geometry/geometry_profiles.pdf) · [Per-cell, per-type, and radius tables](results/bio_geometry/)
+
+#### Does geometry explain who wins?
+
+At `d = 0.06`, default AM uses **13.56% fewer centers than Gonzalez** on average, and W uses **28.84% fewer**. Each beats Gonzalez on all 16 embeddings at that radius. W uses fewer centers than AM on all 16 and fewer than centroid on 8. The center savings extend beyond the disk-like examples. On bone marrow, where $F(0.06)=0$, AM saves 20.31% and W saves 26.40% versus Gonzalez. The macro overlap of 90.73% exceeds the cell-weighted overlap of 75.79%. The margin bound guarantees a representative for only 4 of 25 full-embedding types at this radius.
+
+At the three common matched budgets, CLUSTERFUCKS-AM-bio averages **76.72% recall**, alongside 76.74% for centroid, 76.00% for Hopper, 75.95% for W, and 75.60% for default AM. The paired mean gains over Hopper, default AM, and W are **0.72, 1.12, and 0.78 pp**. Restricting each comparison to pairs where both sketches are entirely native leaves 34, 5, and 6 pairs out of 240, respectively. The corresponding gains are 0.48, 2.57, and 3.12 pp. The fully native pairs are sparse at these budgets.
+
+Changing the budget can flip the conclusion. At `k = 32, 64, 128`, CLUSTERFUCKS-AM-bio averages 5.56 pp over W on the scGPT pancreas query and 3.92 pp below W on Muraro. In the smaller sweeps, CLUSTERFUCKS-AM-bio trails default AM on the query at `k = 6–11` (46.16% versus 50.83%) and leads on Muraro at `k = 5–10` (60.93% versus 49.69% for Hopper). MacParland's sweep covers `k = 10–20`, with a contiguous CLUSTERFUCKS-AM-bio advantage over Hopper from 14 through 20 that reaches 11.39 pp at 17. On mouse endocrinogenesis, Hopper leads across `k = 4–8` on average (54.04% versus 48.86% for CLUSTERFUCKS-AM-bio). Bone marrow exposes a different limit. CLUSTERFUCKS-AM-bio leads on average over `k = 13–25`, with just 29.96% recall. At `k = 32`, W represents 14 of 25 types on average and gets 29.96% recall, while L gets 32.66% recall with 13.2 represented types.
+
+![Fixed-radius center counts, macro recall, and Hausdorff distance](results/bio_geometry/fixed_radius.png)
+
+![Adaptive sketching at common and relative budgets](results/bio_geometry/matched_budget.png)
+
+[Fixed-radius PDF](results/bio_geometry/fixed_radius.pdf) · [Matched-budget PDF](results/bio_geometry/matched_budget.pdf)
+
+The smallest Hausdorff distance and highest recall share a winner in **16 of 48** common settings. The mean within-setting rank correlation is **−0.11** across the 45 settings where it is defined. Across embeddings, the CLUSTERFUCKS-AM-bio–Hopper recall gap has Spearman $\rho=-0.10$ with 10-NN purity, and AM's center savings against Gonzalez have $\rho=0.20$ with $F(0.06)$. Likewise, overlap has $\rho=-0.19$ with W's savings and $\rho=0.07$ with CLUSTERFUCKS-AM-bio's recall gap over default AM. High purity with imperfect global separation describes SCAtlasHCL well. It does not predict CLUSTERFUCKS-AM-bio's advantage across the panel. CellBench five-line and Zhengmix4uneq both have roughly 99% purity and essentially no mean recall gain over Hopper. These are exploratory comparisons across embeddings, including paired views of the same cohorts.
+
+The strongest paper examples are the contiguous SCAtlasHCL recall lead and the contrast between the two human pancreas panels at different relative budgets. For a limitation, mouse endocrinogenesis and bone marrow show how far label recovery can fall behind geometric coverage. The weak correlations make it hard to attribute a general advantage to any single geometry statistic.
+
+![Exploratory relationships between geometry and sketch performance](results/bio_geometry/geometry_vs_performance.png)
+
+[Vector PDF](results/bio_geometry/geometry_vs_performance.pdf) · [Per-embedding effects](results/bio_geometry/geometry_performance.csv) · [Correlations](results/bio_geometry/exploratory_correlations.csv)
+
+#### Geometry and recall across real embeddings
+
+We compare the held-out recall gap between CLUSTERFUCKS-AM-bio and each of Hopper, CLUSTERFUCKS-W, and CLUSTERFUCKS-AM. Each point is one embedding and averages the three common budgets equally. We use full-embedding geometry, with overlap measured at the existing reference radius `d = 0.06`. Separation uses the median minimum inter-type gap, compactness uses the median input-centered radius, elongation averages one minus the minor-to-major covariance eigenvalue ratio, and imbalance uses the population-size Gini. The overlap plot above uses the saved radius grid, and the separated one-center curve uses the exact per-type interval endpoints.
+
+| CLUSTERFUCKS-AM-bio recall gap vs. | Macro overlap | Separation | Input-centered radius | Elongation | Size Gini |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hopper | +0.34 | +0.05 | −0.27 | −0.23 | −0.07 |
+| CLUSTERFUCKS-W | +0.22 | −0.31 | −0.12 | +0.11 | +0.09 |
+| CLUSTERFUCKS-AM | +0.07 | +0.10 | −0.44 | +0.24 | −0.07 |
+
+The entries are Spearman correlations across 16 embeddings. Smaller populations in geometric extent are associated with a larger CLUSTERFUCKS-AM-bio advantage over CLUSTERFUCKS-AM ($\rho=-0.44$, or $-0.40$ without SCAtlasHCL). The overlap association with the Hopper gap is positive at all three measured radii, with $\rho$ between +0.14 and +0.34. At `d = 0.06`, the separated one-center fraction is nonzero only for SCAtlasHCL, so that statistic gives little leverage for comparing the other embeddings. These are exploratory associations across a small panel that includes paired views of the same cells.
+
+![CLUSTERFUCKS-AM-bio recall differences versus geometry, with one point per embedding](results/bio_geometry/recall_vs_population_geometry.png)
+
+[Vector PDF](results/bio_geometry/recall_vs_population_geometry.pdf) · [Plot data](results/bio_geometry/recall_geometry_points.csv) · [Correlations by radius and leave-one-embedding-out sensitivity](results/bio_geometry/recall_geometry_correlations.csv)
+
+Pooling embeddings and algorithms gives a moderately negative Hausdorff–recall correlation at each budget ($\rho=-0.54,-0.53,-0.48$ at `k = 32, 64, 128`). Within an embedding and budget, the mean rank correlations across the six algorithms are much weaker ($-0.11,+0.01,-0.23$). We can often tell which embeddings are easy from the Hausdorff distance. It tells us much less about which algorithm transfers labels better on a given embedding. Three-line CEL-seq2 is omitted from the within-embedding correlation means because recall ties across all methods at each budget.
+
+![Hausdorff distance and macro recall by embedding and budget, before and after centering within embeddings](results/bio_geometry/hausdorff_vs_recall.png)
+
+[Vector PDF](results/bio_geometry/hausdorff_vs_recall.pdf) · [Per-budget correlations](results/bio_geometry/hausdorff_recall_by_budget.csv) · [Per-embedding correlations](results/bio_geometry/hausdorff_recall_by_embedding.csv) · [Plot data](results/bio_geometry/hausdorff_recall_points.csv)
+
+#### Controlled perturbations of separated uniform disks
+
+The reference model has eight equal-radius disks with 220 points per disk, center spacing $6R$, and uniform sampling. We vary spacing, radial density, ellipse aspect ratio, population size imbalance, radius imbalance, and label intermingling separately. The truncated Gaussian keeps disk support. The ellipses preserve area, and the radius and size sweeps keep the mean radius and total population size fixed, respectively. For intermingling we exchange labels between neighboring populations while keeping the full set of coordinates and population counts fixed. Across the label-exchange levels, the stratified split can change which points are in training.
+
+We use six cloud seeds per setting and three stratified 80/20 splits per seed. All methods see the same training set and held-out cells on each split. We use the fixed radii $d/R\in\{1.15,1.5,1.85\}$ and adaptive budgets `k = 6, 7, 8, 9, 10`. Fixed-radius uniform sampling takes the shortest prefix of a uniform training-point permutation that covers the training set at radius $d$. At matched budgets, it takes exactly $k$ points from that permutation. Hopper and Treehopper use their native fixed-budget methods. Rare-type preservation is the fraction of the two smallest types represented, with ties favoring the same two types as in the imbalance sweep. Means first average splits within each cloud seed. The bands show one SD across cloud means for CLUSTERFUCKS-AM-bio and Hopper.
+
+**Separated disks.** At $d=1.5R$, the optimum is eight centers on every reference split. CLUSTERFUCKS-AM-bio, CLUSTERFUCKS-W, and centroid attain it on all 18 splits. CLUSTERFUCKS-AM averages 8.89 centers and attains it on 8 of 18 splits. Hopper averages 15.33 and Treehopper 15.78. At $d=1.85R$, CLUSTERFUCKS-AM attains eight centers on all 18 splits. This finite-sample result depends on the radius and is consistent with the asymptotic guarantee. At `k = 8`, the two AM variants, L, W, centroid, and Hopper all reach 100% recall with fully native sketches. On this reference input, the fixed-radius covering advantage does not translate into a matched-budget recall advantage over Hopper.
+
+![Population spacing, fixed-radius covering, and matched-budget label transfer](results/bio_synthetic/overlap_covering_and_recall.png)
+
+The top row shows means and one SD across the six cloud means. The dotted line marks the certified optimum of one center per population in the separated regime. The bottom row uses the saved sketches at seed 701, split 0, and `k = 8`, with shared coordinates and limits within each column. The intermediate case ($2.25R$ spacing) has disjoint disk supports, but 91.22% of cells are within covering radius $1.5R$ of another population on average. At $1.5R$ spacing, the disk supports intersect and this fraction reaches 100%. [Vector PDF](results/bio_synthetic/overlap_covering_and_recall.pdf) · [Setting means and seed SDs](results/bio_synthetic/setting_means.csv)
+
+**Overlap and shape.** At spacing $2.25R$, CLUSTERFUCKS-AM-bio scores 81.38% recall at `k = 8`, below Hopper's 85.75%. At spacing $1.5R$, it scores 62.20%, ahead of Hopper's 60.18% and W's 53.88%, with centroid highest at 63.16%. Against W, its 8.32-point gap falls to 6.73 points on the six pairs where both sketches are fully native. At aspect ratio 4, the two AM variants, L, W, and centroid still reach 100% recall with all eight representatives native, even though fixed-radius covering needs 16 to 23 centers on average. The strongest Gaussian concentration and radius heterogeneity also leave those five methods at 100% recall at `k = 8`.
+
+**Size imbalance and mixed labels.** At the largest size imbalance, W keeps both rare types on every `k = 8` split, as do both AM variants, L, centroid, and Hopper. Treehopper averages 22.22% rare-type preservation and uniform sampling averages 8.33%. With 40% label exchange, W keeps 83.33% of the two rare types versus 75.00% for CLUSTERFUCKS-AM-bio, and their recall is only 52.34% and 53.08%. Keeping a representative of a type is one condition for recall. Its neighbors can still belong to the wrong type.
+
+**Where CLUSTERFUCKS-W loses recall under strong overlap.** At `k = 8`, CLUSTERFUCKS-W has a smaller mean Hausdorff distance than Hopper ($1.50R$ versus $1.59R$) and the same 94.44% rare-type preservation. Its macro recall is 6.30 points lower. Across the 18 matched trials, the recall gap decomposes into **−7.20 points from populations represented by only one of the sketches** and **+0.90 points from populations represented by both**. All populations have the same held-out count here, so these contributions add directly to the macro recall gap. On the subset of held-out cells whose type appears in both sketches, CLUSTERFUCKS-W correctly classifies 68.35% versus 67.13% for Hopper. In the displayed split, CLUSTERFUCKS-W omits P2 and P6. Both sketches include P4 and P5, but their 1-NN regions differ. CLUSTERFUCKS-W gets 45.5% versus Hopper's 90.9% on P4, and 100% versus 47.7% on P5. This decomposition describes the errors in the saved sketches.
+
+![Nearest-neighbor classification regions and per-population recall at strongest overlap](results/bio_synthetic/overlap_classification_regions.png)
+
+Shading gives the predicted label, dots give the true held-out label, and rings mark errors. A dash in the recall strip means the population has no representative and its recall is zero. [Vector PDF](results/bio_synthetic/overlap_classification_regions.pdf) · [Per-population recall and representative counts](results/bio_synthetic/overlap_population_recall.csv) · [Error accounting by trial](results/bio_synthetic/overlap_error_attribution.csv)
+
+Supplementary figures cover all six perturbations. [Fixed-radius sweep PNG](results/bio_synthetic/fixed_radius_geometry_sweep.png) · [PDF](results/bio_synthetic/fixed_radius_geometry_sweep.pdf) · [Matched-budget sweep PNG](results/bio_synthetic/matched_geometry_sweep.png) · [PDF](results/bio_synthetic/matched_geometry_sweep.pdf) · [Representative placements PNG](results/bio_synthetic/geometry_placements.png) · [PDF](results/bio_synthetic/geometry_placements.pdf)
+
+The synthetic controls show that well-separated labels can saturate recall even when geometric coverage differs substantially. They also show a loss of recall when labels overlap or intermingle, including cases where W maintains better coverage or retains more rare types. That is one plausible reason for the weak within-embedding Hausdorff–recall relationship. The controls do not establish that the same mechanism explains a particular dataset or that being close to the separated-disk model predicts a CLUSTERFUCKS-AM-bio win.
+
+[Design and input hashes](results/bio_synthetic/design.csv) · [Geometry by input and radius](results/bio_synthetic/geometry.csv) · [All runs](results/bio_synthetic/runs.csv) · [Setting means and seed SDs](results/bio_synthetic/setting_means.csv) · [Paired and fully native comparisons](results/bio_synthetic/paired_matched.csv)
 
 ### Center counts across 17 datasets (`results/plots/suite_heatmap.png`, `results/plots/suite_centers.png`)
 13 synthetic datasets (`n = 30,000`, 10 seeds) and 4 real datasets (`pbmc3k_umap`, `usa13509`, `pbmc68k_tsne`, `pla85900`) at `d = 0.03, 0.06, 0.12`. Source: `results/suite.csv`. Paired per-seed `centroid / CLUSTERFUCKS-W` ratios with 95% CIs are in `results/summary.md`.
@@ -688,7 +788,7 @@ The figure shows a selected instance with five disks, 20,000 points
 per disk, $R=0.08$, and $d/R=1.20$. Gonzalez selects four centers
 in every disk, including the disk it initializes in. AM finds
 one center per disk and attains the certified optimum of five.
-The figure also shows the five representatives selected by AM (bio).
+The figure also shows the five representatives selected by CLUSTERFUCKS-AM-bio.
 
 The covers were verified on all 100,000 points. For readability,
 we plot 500 randomly sampled background points per disk and all
@@ -717,7 +817,7 @@ points per disk, Gonzalez uses 29–34 centers at $d/R=1.40$
 and 19–21 at $d/R=1.45$. Two opposite boundary centers suffice
 to cover a disk once $d>\sqrt{2}R$.
 
-| Points per disk | Gonzalez below $4m-3$, $d/R<\sqrt{2}$ | Gonzalez below $2m-1$, $d/R>\sqrt{2}$ | CLUSTERFUCKS-AM achieves OPT | CLUSTERFUCKS-AM (bio) achieves OPT |
+| Points per disk | Gonzalez below $4m-3$, $d/R<\sqrt{2}$ | Gonzalez below $2m-1$, $d/R>\sqrt{2}$ | CLUSTERFUCKS-AM achieves OPT | CLUSTERFUCKS-AM-bio achieves OPT |
 |---:|---:|---:|---:|---:|
 | 100 | 196/450 | 66/360 | 439/810 (54.2%) | 588/810 (72.6%) |
 | 500 | 106/450 | 0/360 | 519/810 (64.1%) | 597/810 (73.7%) |
@@ -746,7 +846,7 @@ cover even on the densest inputs. At $d/R=1.20$ with ten disks,
 it reaches OPT in only 13/30 trials. W and centroid each hit OPT in
 all 90 dense trials at that radius across the three disk counts.
 
-| $d/R$ at 20,000 points per disk | CLUSTERFUCKS-AM achieves OPT | CLUSTERFUCKS-AM (bio) achieves OPT |
+| $d/R$ at 20,000 points per disk | CLUSTERFUCKS-AM achieves OPT | CLUSTERFUCKS-AM-bio achieves OPT |
 |---:|---:|---:|
 | 1.05 | 35/90 | 0/90 |
 | 1.10 | 50/90 | 0/90 |

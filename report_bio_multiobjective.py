@@ -10,7 +10,7 @@ import pandas as pd
 
 from plot_bio_wrapper import PARETO_STYLE
 from plot_bio_panel import nondominated
-from plot_labels import AM, AM_BIO
+from plot_labels import canonical_name, read_csv, AM, AM_BIO
 
 
 PANEL = Path("results/bio_panel/scvalue/rerun")
@@ -37,7 +37,7 @@ AXIS_LABELS = {"hausdorff_distance": "Hausdorff distance (lower is better)",
 
 
 def setting_means(panel):
-    raw = pd.read_csv(PANEL / "evaluated_runs.csv", float_precision="round_trip")
+    raw = read_csv(PANEL / "evaluated_runs.csv", float_precision="round_trip")
     source_keys = SETTING + ["split", "algorithm"]
     methods = panel["algorithms"] + ["scValue"]
     matched = raw.loc[raw.regime.eq("matched-k") & raw.budget.isin(panel["budgets"])
@@ -123,7 +123,7 @@ def plot_tradeoffs(means, methods):
             artist, = ax.plot(x_scale * values[x], y_scale * values[y], marker=marker, color=color,
                               markeredgecolor="#222222", markeredgewidth=0.5,
                               linestyle="none", markersize=7, zorder=3)
-            legend.setdefault(method, artist)
+            legend.setdefault(canonical_name(method), artist)
         ax.set(xlabel=AXIS_LABELS[x], ylabel=AXIS_LABELS[y])
         if x == "median_ms":
             ax.set_xscale("log")
@@ -140,7 +140,7 @@ def plot_membership(counts, methods, n_settings):
     fig, ax = plt.subplots(figsize=(9, 5.4), layout="constrained")
     heat = ax.pcolormesh(matrix, cmap="Blues", vmin=0, vmax=n_settings)
     ax.set_xticks(np.arange(len(SHORT_LABELS)) + 0.5, SHORT_LABELS)
-    ax.set_yticks(np.arange(len(methods)) + 0.5, methods)
+    ax.set_yticks(np.arange(len(methods)) + 0.5, [canonical_name(method) for method in methods])
     ax.invert_yaxis()
     for (i, j), count in np.ndenumerate(matrix):
         ax.text(j + 0.5, i + 0.5, f"{count}/{n_settings}", ha="center", va="center",

@@ -364,7 +364,7 @@ void modeMain() {
             for (auto& [name, run] : algos) {
                 if (!runs(name, "main") || !selected(name)) continue;
                 if (name.rfind("maxcov", 0) == 0 && (double)D.n * D.n * 3.1416 * d * d > (double)cfg["maxcov_max_work"]) continue;
-                algRng.seed(seedFor("main:" + D.name + ":" + to_string(D.n) + ":" + to_string(D.seed) + ":" + to_string(d) + ":" + name));
+                algRng.seed(seedFor("main:" + D.name + ":" + to_string(D.n) + ":" + to_string(D.seed) + ":" + to_string(d) + ":" + algorithmSeedName(name)));
                 auto t0 = chrono::steady_clock::now();
                 Result r = run(D.pts, d);
                 double t = ms(t0);
@@ -400,7 +400,7 @@ void modeRadius() {
                 out << D.name << ',' << D.n << ',' << D.seed << ',' << k << ",farthest," << R << '\n';
             for (auto& [name, run] : algos) {
                 if (name == "farthest" || !runs(name, "radius") || !selected(name)) continue;
-                algRng.seed(seedFor("radius:" + D.name + ":" + to_string(D.seed) + ":" + to_string(k) + ":" + name));
+                algRng.seed(seedFor("radius:" + D.name + ":" + to_string(D.seed) + ":" + to_string(k) + ":" + algorithmSeedName(name)));
                 out << D.name << ',' << D.n << ',' << D.seed << ',' << k << ',' << name << ','
                     << radiusAtK(D.pts, run, k, R) << '\n';
             }
@@ -426,7 +426,7 @@ void modeCertified() {
             out << k << ",farthest," << R * scale << ',' << b.first << ',' << b.second << '\n';
         for (auto& [name, run] : algos) {
             if (name == "farthest" || !runs(name, "certified") || !selected(name)) continue;
-            algRng.seed(seedFor("certified:" + to_string(k) + ":" + name));
+            algRng.seed(seedFor("certified:" + to_string(k) + ":" + algorithmSeedName(name)));
             out << k << ',' << name << ',' << radiusAtK(pts, run, k, R) * scale << ',' << b.first << ',' << b.second << '\n';
         }
     }
@@ -443,7 +443,7 @@ void modeRotation() {
             for (double d : c["d"])
                 for (auto& [name, run] : algos)
                     if (runs(name, "rotation") && selected(name)) {
-                    algRng.seed(seedFor("rotation:" + D.name + ":" + to_string(D.seed) + ":" + to_string(a) + ":" + to_string(d) + ":" + name));
+                    algRng.seed(seedFor("rotation:" + D.name + ":" + to_string(D.seed) + ":" + to_string(a) + ":" + to_string(d) + ":" + algorithmSeedName(name)));
                     out << D.name << ',' << D.seed << ',' << a * 15 << ',' << d << ',' << name << ','
                         << run(pts, d).centers.size() << '\n';
                     }
@@ -486,7 +486,7 @@ void modeTiming() {
                 vector<Sample> samples;
                 samples.reserve(reps);
                 for (int i = 0; i < reps; ++i) {
-                    algRng.seed(seedFor("timing:" + D.name + ":" + to_string(D.n) + ":" + to_string(d) + ":" + name + ":" + to_string(i)));
+                    algRng.seed(seedFor("timing:" + D.name + ":" + to_string(D.n) + ":" + to_string(d) + ":" + algorithmSeedName(name) + ":" + to_string(i)));
                     auto t0 = chrono::steady_clock::now();
                     Result r = run(D.pts, d);
                     samples.push_back({ms(t0), std::move(r)});
@@ -511,7 +511,7 @@ struct LabeledData {
     vector<int> typeCounts;
 };
 
-LabeledData loadLabeledCsv(const string& name, const string& path) {
+LabeledData loadLabeledCsv(const string& name, const string& path, bool normalize = true) {
     ifstream in(path);
     if (!in) throw runtime_error("cannot open " + path);
     LabeledData ld;
@@ -539,6 +539,13 @@ LabeledData loadLabeledCsv(const string& name, const string& path) {
         ld.pts.push_back({x, y});
         ld.labels.push_back(id);
         ld.typeCounts[id]++;
+    }
+    if (!normalize) {
+        // Adaptive search uses the unit square's diameter as a fallback radius.
+        for (const auto& p : ld.pts)
+            if (!(0 <= p.x && p.x <= 1 && 0 <= p.y && p.y <= 1))
+                throw invalid_argument("Expected pre-scaled labeled coordinates in [0,1]^2");
+        return ld;
     }
     double x0 = 1e300, y0 = 1e300, x1 = -1e300, y1 = -1e300;
     for (auto& p : ld.pts) { x0 = min(x0, p.x); y0 = min(y0, p.y); x1 = max(x1, p.x); y1 = max(y1, p.y); }
@@ -728,7 +735,7 @@ void modeBio() {
             for (double d : job.ds) {
                 for (const string& aname : job.algNames) {
                     if (!selected(aname)) continue;
-                    algRng.seed(seedFor("bio:" + job.name + ":" + to_string(s) + ":" + to_string(d) + ":" + aname));
+                    algRng.seed(seedFor("bio:" + job.name + ":" + to_string(s) + ":" + to_string(d) + ":" + algorithmSeedName(aname)));
                     Result r = algos[aname](trPts, d);
                     if ((aname == AM || aname == AM_BIO) && !verifyCover(trPts, r.centers, d))
                         throw runtime_error(aname + " failed cover/separation check");
@@ -805,7 +812,7 @@ void modeBio() {
             };
             recordK8("farthest", fcs, 8, R8);
             for (const string& aname : {"random", "maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4", "centroid", "centroid-best4"}) {
-                algRng.seed(seedFor("bio-k8:" + aname));
+                algRng.seed(seedFor("bio-k8:" + algorithmSeedName(aname)));
                 vector<int> cs;
                 int nk = 0;
                 double rad = radiusAtK(ld.pts, algos[aname], 8, R8, &cs, &nk);
@@ -848,6 +855,7 @@ void modePlacements() {
             for (auto& p : pts) fp << p.x << ',' << p.y << '\n';
         }
         auto methods = onlyAlgos.empty() ? job["algorithms"].get<vector<string>>() : onlyAlgos;
+        for (auto& name : methods) name = canonicalAlgorithmName(name);
         for (const string& name : methods) {
             ofstream f(base + "_" + name + ".csv");
             const auto result = algos.at(name)(pts, d);
@@ -899,7 +907,8 @@ void exportBioPanelInputs(const filesystem::path& input, const filesystem::path&
     const auto& panel = cfg.at("bio_panel");
     filesystem::create_directories(output);
     for (const auto& name : panel.at("datasets").get<vector<string>>()) {
-        auto data = loadLabeledCsv(name, (input / (name + "_labels.csv")).string());
+        auto data = loadLabeledCsv(name, (input / (name + "_labels.csv")).string(),
+                                   panel.value("normalize_coordinates", true));
         nlohmann::json exported;
         exported["coordinates"] = nlohmann::json::array();
         for (const auto& p : data.pts) exported["coordinates"].push_back({p.x, p.y});
@@ -956,7 +965,7 @@ BioSketch radiusSketch(const vector<Point>& points, const Algo& run, const strin
         auto start = profile ? chrono::steady_clock::now() : chrono::steady_clock::time_point{};
         context.profile = profile ? &row.sweep : nullptr;
         context.budget = stage >= WrapperStage::Cutoff ? budget : 0;
-        algRng.seed(seedFor("bio:" + seedSuffix + to_string(d) + ":" + name));
+        algRng.seed(seedFor("bio:" + seedSuffix + to_string(d) + ":" + algorithmSeedName(name)));
         auto centers = run(points, d).centers;
         if (profile) {
             row.elapsed = ms(start);
@@ -979,7 +988,7 @@ BioSketch radiusSketch(const vector<Point>& points, const Algo& run, const strin
         auto start = profile ? chrono::steady_clock::now() : chrono::steady_clock::time_point{};
         context.profile = profile ? &row.sweep : nullptr;
         context.budget = 0;
-        algRng.seed(seedFor("bio-k:" + seedSuffix + name));
+        algRng.seed(seedFor("bio-k:" + seedSuffix + algorithmSeedName(name)));
         sketch.centers = run(points, sketch.chosenRadius).centers;
         if (profile) {
             row.elapsed = ms(start);
@@ -1011,7 +1020,7 @@ BioSketch adaptiveRadiusSketch(const vector<Point>& points, const Algo& run, con
     context.budget = budget;
 
     auto tryRadius = [&](double d) {
-        algRng.seed(seedFor("bio-adapt:" + seedSuffix + to_string(d) + ":" + name));
+        algRng.seed(seedFor("bio-adapt:" + seedSuffix + to_string(d) + ":" + algorithmSeedName(name)));
         return run(points, d).centers;
     };
 
@@ -1051,7 +1060,7 @@ BioSketch adaptiveRadiusSketch(const vector<Point>& points, const Algo& run, con
     if (sketch.centers.empty()) {
         sketch.chosenRadius = sqrt(2.0) + 1e-12;
         context.budget = 0;
-        algRng.seed(seedFor("bio-k:" + seedSuffix + name));
+        algRng.seed(seedFor("bio-k:" + seedSuffix + algorithmSeedName(name)));
         sketch.centers = run(points, sketch.chosenRadius).centers;
     } else if (lo > 0.0 && (int)sketch.centers.size() < budget) {
         for (int step = 0; step < bisectSteps && (int)sketch.centers.size() < budget; ++step) {
@@ -1076,8 +1085,9 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                   bool replayRadiusSearch, bool compareWrappers, bool adaptiveRadii = false) {
     const auto& panel = cfg.at("bio_panel");
     const auto datasets = panel.at("datasets").get<vector<string>>();
-    const auto methods = replayRadiusSearch ? vector<string>{AM, AM_BIO, "hopper", "treehopper"}
+    auto methods = replayRadiusSearch ? vector<string>{AM, AM_BIO, "hopper", "treehopper"}
                                            : panel.at("algorithms").get<vector<string>>();
+    for (auto& name : methods) name = canonicalAlgorithmName(name);
     const auto radii = panel.at("radii").get<vector<double>>();
     const auto budgetRadii = panel.value("budget_radii", radii);
     const int bisectSteps = panel.value("adaptive_bisect_steps", 3);
@@ -1115,7 +1125,8 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
     out << '\n';
 
     for (const string& dataset : datasets) {
-        const auto data = loadLabeledCsv(dataset, (input / (dataset + "_labels.csv")).string());
+        const auto data = loadLabeledCsv(dataset, (input / (dataset + "_labels.csv")).string(),
+                                         panel.value("normalize_coordinates", true));
         string seedName = dataset.substr(0, dataset.find_last_of('_'));
         if (dataset.size() >= 7 && dataset.compare(dataset.size() - 7, 7, "_paired") == 0)
             seedName = seedName.substr(0, seedName.find_last_of('_'));
@@ -1129,7 +1140,7 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                 if (!selected(name)) continue;
                 const auto& run = registry.at(name);
                 auto atRadius = [&](double d) {
-                    algRng.seed(seedFor("bio:" + seedSuffix + to_string(d) + ":" + name));
+                    algRng.seed(seedFor("bio:" + seedSuffix + to_string(d) + ":" + algorithmSeedName(name)));
                     return run(sample.train, d).centers;
                 };
                 const bool native = !replayRadiusSearch && (name == "hopper" || name == "treehopper");
@@ -1143,7 +1154,7 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                     if (native) {
                         if (name == "hopper")
                             return {hopperK(sample.train, budget).centers, budget, 0};
-                        algRng.seed(seedFor("bio-k:" + seedSuffix + name));
+                        algRng.seed(seedFor("bio-k:" + seedSuffix + algorithmSeedName(name)));
                         return {treehopperK(sample.train, budget, cfg.value("treehopper_parts", 8),
                                             algRng).centers, budget, 0};
                     }
@@ -1339,7 +1350,7 @@ int main(int argc, char** argv) {
         if (string(argv[i]) == "--only" && i + 1 < argc) {
             stringstream ss(argv[++i]);
             string tok;
-            while (getline(ss, tok, ',')) if (!tok.empty()) onlyAlgos.push_back(tok);
+            while (getline(ss, tok, ',')) if (!tok.empty()) onlyAlgos.push_back(canonicalAlgorithmName(tok));
         } else if (string(argv[i]) == "--am-diagnostics") {
             amDiagnostics = true;
         } else {

@@ -14,7 +14,18 @@ struct Algorithm {
 };
 
 inline constexpr const char* AM = "CLUSTERFUCKS-AM";
-inline constexpr const char* AM_BIO = "CLUSTERFUCKS-AM (bio)";
+inline constexpr const char* AM_BIO = "CLUSTERFUCKS-AM-bio";
+inline constexpr const char* LEGACY_AM_BIO = "CLUSTERFUCKS-AM (bio)";
+
+inline std::string canonicalAlgorithmName(const std::string& name) {
+    return name == LEGACY_AM_BIO ? AM_BIO : name;
+}
+
+// Preserve the historical seed keys when changing display names.
+inline const std::string& algorithmSeedName(const std::string& name) {
+    static const std::string legacyName = LEGACY_AM_BIO;
+    return name == AM_BIO ? legacyName : name;
+}
 
 inline Algorithm amAlgorithm(AMVariant variant, double c = 2.0) {
     return {variant == AMVariant::Geometric ? AM : AM_BIO,

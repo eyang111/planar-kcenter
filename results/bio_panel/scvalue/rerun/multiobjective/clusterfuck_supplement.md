@@ -12,9 +12,9 @@ These tables use five saved splits per setting in the optimized planar panel. Th
 | CLUSTERFUCKS-AM | hopper | 12/24 (50.00%) | 11/24 (45.83%) | 6/24 (25.00%) | 6/24 (25.00%) |
 | CLUSTERFUCKS-AM | treehopper | 0/24 (0.00%) | 0/24 (0.00%) | 14/24 (58.33%) | 0/24 (0.00%) |
 | CLUSTERFUCKS-AM | scValue | 24/24 (100.00%) | 9/24 (37.50%) | 9/24 (37.50%) | 9/24 (37.50%) |
-| CLUSTERFUCKS-AM (bio) | hopper | 19/24 (79.17%) | 16/24 (66.67%) | 18/24 (75.00%) | 15/24 (62.50%) |
-| CLUSTERFUCKS-AM (bio) | treehopper | 0/24 (0.00%) | 0/24 (0.00%) | 16/24 (66.67%) | 0/24 (0.00%) |
-| CLUSTERFUCKS-AM (bio) | scValue | 24/24 (100.00%) | 10/24 (41.67%) | 10/24 (41.67%) | 10/24 (41.67%) |
+| CLUSTERFUCKS-AM-bio | hopper | 19/24 (79.17%) | 16/24 (66.67%) | 18/24 (75.00%) | 15/24 (62.50%) |
+| CLUSTERFUCKS-AM-bio | treehopper | 0/24 (0.00%) | 0/24 (0.00%) | 16/24 (66.67%) | 0/24 (0.00%) |
+| CLUSTERFUCKS-AM-bio | scValue | 24/24 (100.00%) | 10/24 (41.67%) | 10/24 (41.67%) | 10/24 (41.67%) |
 | CLUSTERFUCKS-W | hopper | 0/24 (0.00%) | 0/24 (0.00%) | 10/24 (41.67%) | 0/24 (0.00%) |
 | CLUSTERFUCKS-W | treehopper | 0/24 (0.00%) | 0/24 (0.00%) | 13/24 (54.17%) | 0/24 (0.00%) |
 | CLUSTERFUCKS-W | scValue | 24/24 (100.00%) | 7/24 (29.17%) | 7/24 (29.17%) | 7/24 (29.17%) |
@@ -59,11 +59,11 @@ These tables use five saved splits per setting in the optimized planar panel. Th
 
 | Comparator | Hausdorff | Runtime | Macro recall | Gini | Rare types | Accuracy |
 | --- | --- | --- | --- | --- | --- | --- |
-| hopper | CLUSTERFUCKS-L (1.06×) | CLUSTERFUCKS-L (2.36×) | CLUSTERFUCKS-AM (bio) (+0.31 Gini pts) | CLUSTERFUCKS-AM (bio) (+1.71 pp) | CLUSTERFUCKS-W-best4 (+4.17 pp) | CLUSTERFUCKS-AM (bio) (+0.71 pp) |
-| treehopper | CLUSTERFUCKS-L (1.24×) | CLUSTERFUCKS-L (1/2.71×) | CLUSTERFUCKS-AM (bio) (+0.65 Gini pts) | CLUSTERFUCKS-AM (bio) (+2.08 pp) | CLUSTERFUCKS-W-best4 (+5.42 pp) | CLUSTERFUCKS-AM (bio) (+0.59 pp) |
-| scValue | CLUSTERFUCKS-L (2.89×) | CLUSTERFUCKS-L (318.76×) | CLUSTERFUCKS-AM (bio) (-4.85 Gini pts) | CLUSTERFUCKS-AM (bio) (-0.65 pp) | CLUSTERFUCKS-W-best4 (+7.92 pp) | CLUSTERFUCKS-AM (bio) (-0.76 pp) |
-| centroid | CLUSTERFUCKS-L (1.01×) | CLUSTERFUCKS-L (1.82×) | CLUSTERFUCKS-AM (bio) (+1.70 Gini pts) | CLUSTERFUCKS-AM (bio) (+1.34 pp) | CLUSTERFUCKS-W-best4 (+5.42 pp) | CLUSTERFUCKS-AM (bio) (+0.20 pp) |
-| centroid-best4 | CLUSTERFUCKS-L (1.02×) | CLUSTERFUCKS-L (6.35×) | CLUSTERFUCKS-AM (bio) (+1.42 Gini pts) | CLUSTERFUCKS-AM (bio) (+0.57 pp) | CLUSTERFUCKS-W-best4 (+3.75 pp) | CLUSTERFUCKS-AM (bio) (+0.00 pp) |
+| hopper | CLUSTERFUCKS-L (1.06×) | CLUSTERFUCKS-L (2.36×) | CLUSTERFUCKS-AM-bio (+0.31 Gini pts) | CLUSTERFUCKS-AM-bio (+1.71 pp) | CLUSTERFUCKS-W-best4 (+4.17 pp) | CLUSTERFUCKS-AM-bio (+0.71 pp) |
+| treehopper | CLUSTERFUCKS-L (1.24×) | CLUSTERFUCKS-L (1/2.71×) | CLUSTERFUCKS-AM-bio (+0.65 Gini pts) | CLUSTERFUCKS-AM-bio (+2.08 pp) | CLUSTERFUCKS-W-best4 (+5.42 pp) | CLUSTERFUCKS-AM-bio (+0.59 pp) |
+| scValue | CLUSTERFUCKS-L (2.89×) | CLUSTERFUCKS-L (318.76×) | CLUSTERFUCKS-AM-bio (-4.85 Gini pts) | CLUSTERFUCKS-AM-bio (-0.65 pp) | CLUSTERFUCKS-W-best4 (+7.92 pp) | CLUSTERFUCKS-AM-bio (-0.76 pp) |
+| centroid | CLUSTERFUCKS-L (1.01×) | CLUSTERFUCKS-L (1.82×) | CLUSTERFUCKS-AM-bio (+1.70 Gini pts) | CLUSTERFUCKS-AM-bio (+1.34 pp) | CLUSTERFUCKS-W-best4 (+5.42 pp) | CLUSTERFUCKS-AM-bio (+0.20 pp) |
+| centroid-best4 | CLUSTERFUCKS-L (1.02×) | CLUSTERFUCKS-L (6.35×) | CLUSTERFUCKS-AM-bio (+1.42 Gini pts) | CLUSTERFUCKS-AM-bio (+0.57 pp) | CLUSTERFUCKS-W-best4 (+3.75 pp) | CLUSTERFUCKS-AM-bio (+0.00 pp) |
 
 Hausdorff and runtime severities are geometric mean improvement factors. Bounded metrics use Gini points or percentage points.
 

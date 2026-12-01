@@ -10,6 +10,8 @@ from time import perf_counter
 
 import numpy as np
 import pandas as pd
+
+from plot_labels import read_csv
 from scipy.spatial import cKDTree
 from scipy.spatial.distance import cdist
 
@@ -52,7 +54,7 @@ def run_suites(work, scvalue_source):
     for protocol, mode in (("optimized", "bio-panel"), ("adaptive", "bio-panel-adaptive")):
         runs = work / protocol / "am_comparison_runs.csv"
         expected = panel["splits"] * len(panel["algorithms"]) * (len(panel["radii"]) + len(BUDGETS))
-        if not runs.exists() or len(pd.read_csv(runs)) != expected:
+        if not runs.exists() or len(read_csv(runs)) != expected:
             subprocess.run([binary, mode, "data", protocol], cwd=work, check=True)
 
     if not (work / "inputs" / f"{DATASET}.json").exists():
@@ -91,14 +93,14 @@ def score_runs(work, output, repeats):
     rare = np.argsort(np.bincount(labels), kind="stable")[:2]
     sources = []
     for protocol in ("optimized", "adaptive"):
-        source = pd.read_csv(work / protocol / "am_comparison_runs.csv")
+        source = read_csv(work / protocol / "am_comparison_runs.csv")
         if protocol == "adaptive":
             source = source[source.regime.eq("matched-k")]
         sources.append(source.assign(protocol=protocol))
     sources.append(pd.DataFrame(uniform_runs(train, repeats)).assign(protocol="native"))
     scvalue = work / "scvalue" / f"{DATASET}_sketches.csv"
     if scvalue.exists():
-        source = pd.read_csv(scvalue)
+        source = read_csv(scvalue)
         expected = {(split, budget) for split in range(len(train)) for budget in BUDGETS}
         if len(source) != len(expected) or set(zip(source.split, source.budget)) != expected:
             raise ValueError("Incomplete scValue runs. Resume with --scvalue-source.")
@@ -164,7 +166,7 @@ def main():
         parser.error("Run python fetch_data.py --scatlashcl first")
     repeats = run_suites(work, source)
     args.out.mkdir(parents=True, exist_ok=True)
-    geometry = pd.read_csv(work / "results/suite.csv")
+    geometry = read_csv(work / "results/suite.csv")
     if not geometry.dataset.eq(DATASET).all() or set(geometry.d) != {0.03, 0.06, 0.12}:
         raise ValueError("Incomplete SCAtlasHCL geometry runs")
     shutil.copyfile(work / "results/suite.csv", args.out / "geometry.csv")

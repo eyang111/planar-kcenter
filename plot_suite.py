@@ -7,7 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import numpy as np
-from plot_labels import AM, AM_BIO, AM_COLORS, AM_MARKERS
+from plot_labels import canonical_name, LEGACY_AM_BIO, AM, AM_BIO, AM_COLORS, AM_MARKERS
 
 R = Path("results")
 OUT = R / "plots"
@@ -57,7 +57,12 @@ plt.rcParams.update({
     "font.size": 8.5,
 })
 
-read = lambda name: list(csv.DictReader(open(R / name))) if (R / name).exists() else []
+def read(name):
+    path = R / name
+    if not path.exists():
+        return []
+    with path.open() as source:
+        return list(csv.DictReader(line.replace(LEGACY_AM_BIO, AM_BIO) for line in source))
 summary = []
 
 def ci(xs):
@@ -72,7 +77,7 @@ def bars(ax, groups, series, values, errs=None):
             x0 + (k - (len(series) - 1) / 2) * w,
             [values.get((g, s), np.nan) for g in groups],
             w,
-            label=s,
+            label=canonical_name(s),
             color=COLORS.get(s),
             yerr=[errs.get((g, s), 0) for g in groups] if errs else None,
             capsize=1.2,
@@ -91,7 +96,7 @@ def plot_placements():
     panels = []
     for path in point_files:
         base = path.stem.removesuffix("_points")
-        files = [(f.stem[len(base) + 1:], f)
+        files = [(canonical_name(f.stem[len(base) + 1:]), f)
                  for f in (R / "placements").glob(base + "_*.csv") if f != path]
         files.sort(key=lambda item: order.index(item[0]) if item[0] in order else len(order))
         panels.append((path, base, files))
@@ -113,7 +118,7 @@ def plot_placements():
             ax.set_aspect("equal")
             ax.set_xlim(lower[0], upper[0])
             ax.set_ylim(lower[1], upper[1])
-            ax.set_title(f"{base}\n{name} ({len(centers)} centers)", fontsize=8.5)
+            ax.set_title(f"{base}\n{canonical_name(name)} ({len(centers)} centers)", fontsize=8.5)
             ax.axis("on")
             ax.set_xticks([])
             ax.set_yticks([])
@@ -217,7 +222,7 @@ if heat_data:
                 if (name, a) in raw:
                     mat[i, j] = np.mean(raw[name, a]) / best
         im = ax.imshow(mat, cmap="YlGnBu_r", vmin=1.0, vmax=1.55, aspect="auto")
-        ax.set_xticks(range(len(heat_algs)), heat_algs,
+        ax.set_xticks(range(len(heat_algs)), [canonical_name(method) for method in heat_algs],
                       rotation=38, ha="right", fontsize=7.5)
         ax.set_yticks(range(len(ds)), [f"{n} ({largest[n]//1000}k)" if largest[n] >= 10000 else f"{n} ({largest[n]})" for n in ds], fontsize=7.5)
         ax.set_title(f"d = {d} (centers / best found)", fontsize=9.5)
@@ -335,7 +340,7 @@ if cert:
             y_mid.append(0.5 * (rad_v / hi + rad_v / lo))
         ls = "--" if a in ("farthest", "maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p") else "-"
         lw = 2.0 if "best4" in a or a in ("centroid", "CLUSTERFUCKS-W") else 1.3
-        ax.plot(xs, y_mid, marker="o", ms=4.5, lw=lw, ls=ls, color=COLORS.get(a), label=a)
+        ax.plot(xs, y_mid, marker="o", ms=4.5, lw=lw, ls=ls, color=COLORS.get(a), label=canonical_name(a))
         if any(abs(hi - lo) > 1e-6 for lo, hi in zip(y_lo, y_hi)):
             ax.fill_between(xs, y_lo, y_hi, color=COLORS.get(a), alpha=0.10)
     for k in ks_c:
@@ -394,7 +399,7 @@ if rot:
             lows = [rot_stats[n, d, a][1] for n in names]
             highs = [rot_stats[n, d, a][2] for n in names]
             ax.errorbar(x0 + off, means, yerr=[np.subtract(means, lows), np.subtract(highs, means)],
-                        fmt="o", ms=3.5, capsize=2.2, lw=1.1, color=COLORS.get(a), label=a)
+                        fmt="o", ms=3.5, capsize=2.2, lw=1.1, color=COLORS.get(a), label=canonical_name(a))
         ax.set_xticks(x0, names, fontsize=7.5, rotation=30, ha="right")
         ax.axhline(1, color="black", lw=0.8, alpha=0.6)
         ax.set_title(f"Rotating the input by 0-165 degrees, d = {d}")
@@ -486,7 +491,7 @@ if tm:
                 ls = "--" if a in ("farthest-scan", "centroid-strip", "hopper", "treehopper32") else "-"
                 lw = 2.1 if a in ("centroid", "CLUSTERFUCKS-W", "maxcov", "treehopper") else 1.2
                 ax.errorbar(n, m, yerr=[m - q1, q3 - m], marker=AM_MARKERS.get(a, "o"), ms=3, lw=lw, capsize=2,
-                            color=COLORS.get(a), label=a, ls=ls)
+                            color=COLORS.get(a), label=canonical_name(a), ls=ls)
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_title(f"uniform, d = {d}")
         ax.set_xlabel("n"); ax.set_ylabel("median ms (IQR)")
@@ -548,7 +553,7 @@ if tm:
                 if sub:
                     ms_v, pr_v = zip(*sub)
                     ax.scatter(ms_v, pr_v, s=36, marker=mk, color=COLORS.get(a),
-                               alpha=0.88, edgecolors="black", lw=0.4, label=f"{a} ({short})")
+                               alpha=0.88, edgecolors="black", lw=0.4, label=f"{canonical_name(a)} ({short})")
         lo = min(min(m, p) for (_, _, _, m, p) in oos_pts) * 0.6
         hi = max(max(m, p) for (_, _, _, m, p) in oos_pts) * 1.6
         xs_line = np.logspace(math.log10(lo), math.log10(hi), 100)
@@ -632,7 +637,7 @@ if tm:
     for row_ax in axes[:, 0]:
         row_ax.set_ylabel("centers / fewest found (lower is better)")
     handles = [Line2D([], [], marker=AM_MARKERS[method], color=AM_COLORS[method],
-                      linestyle="none", markeredgecolor="black", markeredgewidth=0.5, label=method)
+                      linestyle="none", markeredgecolor="black", markeredgewidth=0.5, label=canonical_name(method))
                for method in (AM, AM_BIO)]
     fig.legend(handles=handles, ncol=2, loc="lower center", frameon=False, fontsize=8)
     fig.suptitle("Quality–runtime Pareto frontiers", fontsize=11.5, y=0.995)
@@ -721,11 +726,11 @@ if bio:
             pts_k, pts_rec, pts_rec_sd, pts_rad, pts_miss = map(np.array, (pts_k, pts_rec, pts_rec_sd, pts_rad, pts_miss))
             ls = "--" if a == "uniform-sample" else "-"
             lw = 2.2 if a in ("centroid", "CLUSTERFUCKS-W", "uniform-sample") else 1.2
-            ax_rec.plot(pts_k, pts_rec, marker="o", ms=3.2, lw=lw, ls=ls, color=COLORS.get(a), label=a)
+            ax_rec.plot(pts_k, pts_rec, marker="o", ms=3.2, lw=lw, ls=ls, color=COLORS.get(a), label=canonical_name(a))
             if a == "uniform-sample":
                 ax_rec.fill_between(pts_k, pts_rec - pts_rec_sd, pts_rec + pts_rec_sd, color=COLORS.get(a), alpha=0.14)
-            ax_rad.plot(pts_k, pts_rad, marker="o", ms=3.2, lw=lw, ls=ls, color=COLORS.get(a), label=a)
-            ax_miss.plot(pts_k, pts_miss, marker="o", ms=3.2, lw=lw, ls=ls, color=COLORS.get(a), label=a)
+            ax_rad.plot(pts_k, pts_rad, marker="o", ms=3.2, lw=lw, ls=ls, color=COLORS.get(a), label=canonical_name(a))
+            ax_miss.plot(pts_k, pts_miss, marker="o", ms=3.2, lw=lw, ls=ls, color=COLORS.get(a), label=canonical_name(a))
 
             # Mark d = 0.06 directly on centroid and maxcov/farthest so the leftward shift is visible.
             if a in ("centroid", "CLUSTERFUCKS-W", "maxcov", "farthest") and a != "uniform-sample":

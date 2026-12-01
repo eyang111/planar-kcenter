@@ -151,6 +151,85 @@ with native Hopper, Treehopper, and uniform sampling controls. The results are
 saved in `results/scatlashcl/` and reported separately from the eight-embedding panel.
 Pass a saved viewer response to `fetch_data.py --scatlashcl PORTAL_JSON` for offline import.
 
+## Expanded planar biological panel
+
+The expanded comparisons use the original eight embeddings, SCAtlasHCL, and seven
+additional embeddings. The original aggregates are still under `results/bio_panel/`.
+`CLUSTERFUCKS-AM-bio` is the canonical result label. The suite and plot readers
+accept the previous spelling, and CLUSTERFUCKS-AM-bio keeps its historical seed keys.
+
+[Dataset sources, label fields, and input hashes](results/bio_geometry/sources.csv)
+record the exact inputs. Set `SOURCE` to a local directory with the MacParland GEO
+files named `macparland_counts.csv.gz` and `macparland_labels.tsv.gz`, the scGPT
+query as `scgpt_test.h5ad`, and scVelo's pancreas file as `endocrinogenesis.h5ad`.
+Set `BIO_DATA` to a directory with the original nine labeled input files.
+
+```sh
+make build/suite
+python prepare_bio_geometry_inputs.py "$SOURCE" "$BIO_DATA" published
+python prepare_bio_geometry_inputs.py "$SOURCE" "$BIO_DATA" macparland
+python prepare_bio_geometry_inputs.py "$SOURCE" "$BIO_DATA" zenodo --fetch-zenodo
+python benchmark_bio_geometry.py "$BIO_DATA" /tmp/bio-new \
+    macparland_umap scgpt_pancreas_umap sc_celseq2_umap sc_celseq2_5cl_umap \
+    zhengmix4uneq_umap zhengmix8uneq_umap endocrinogenesis_umap
+```
+
+The Zenodo importer caches only one published representation and the needed
+annotation fields per file. `benchmark_bio_geometry.py` accepts `--gonzalez-only`
+for missing fixed-radius baselines on the original cohorts, or `--budgets` for a
+matched-only sweep. It reuses the raw runs in its work directory when their input
+hashes and settings match. To regenerate the geometry and figures, export a
+combined directory of normalized input JSONs with `suite bio-panel-inputs`
+using the cohort list from the manifest, then run:
+
+```sh
+python bio_geometry.py "$EXPORTED_INPUTS" results/bio_geometry
+python report_bio_geometry.py "$EXPORTED_INPUTS"
+```
+
+The last command uses the saved combined run CSV. Pass the new-run and Gonzalez
+work directories and optional `--fine PATH [PATH ...]` to rebuild that CSV from
+the individual timing batches.
+
+The added local UMAPs were generated with umap-learn 0.6.0, scikit-learn 1.9.1,
+and NumPy 2.5.5.
+
+### Geometry follow-up and controlled biological benchmarks
+
+The real-data follow-up and compact SCAtlasHCL figure read the saved CSVs.
+
+```sh
+python report_bio_geometry_followup.py
+python report_scatlashcl_sweep.py --compact-only
+```
+
+The synthetic benchmark generates labeled clouds, then calls the existing
+`bio-panel-adaptive` driver for fixed-radius and adaptive matched-budget runs.
+It uses a common coordinate frame, eight populations, cloud seeds 701–706,
+and three existing panel splits per cloud. All parameter levels are in
+`benchmark_synthetic_bio.py` and the input hashes are in
+`results/bio_synthetic/design.csv`.
+
+```sh
+make build/suite
+python benchmark_synthetic_bio.py --work /tmp/bio-synthetic-controlled
+python report_synthetic_bio.py
+```
+
+With the same configuration and input hashes, the benchmark command reuses
+the raw suite runs in the work directory and verifies the saved representatives
+and scores. The reporting command reads the saved `results/bio_synthetic/runs.csv`.
+It averages the repeated splits within each seed before computing setting means
+and seed variability. The example panels use seed 701, split 0, and the strongest
+level of each perturbation alongside the reference.
+
+To redraw the spacing-only figure and inspect the saved classifications, pass
+the synthetic work directory's exported inputs to the plotting script.
+
+```sh
+python plot_synthetic_overlap.py /tmp/bio-synthetic-controlled/inputs
+```
+
 ### Exact fixed-budget wrapper benchmark
 
 Run `make bio-wrapper BIO_DATA=data` for the matched-budget comparison, then

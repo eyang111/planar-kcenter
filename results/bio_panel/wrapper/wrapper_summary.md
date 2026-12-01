@@ -44,4 +44,4 @@ The 320 radius-based sketches in the earlier k=128 replay also matched exactly. 
 
 ## Grid investigation
 
-A prototype used a fresh radius-sized hash grid for AM scoring and marking for the configuration now labeled CLUSTERFUCKS-AM (bio), preserving strip candidate order. It matched every ordered sketch in 12 cases (split 0 on four embeddings, all three budgets), and was faster in 9 cases with a median strip/grid speedup of 1.14×. The production wrapper retains the strip traversal.
+A prototype used a fresh radius-sized hash grid for AM scoring and marking for the configuration now labeled CLUSTERFUCKS-AM-bio, preserving strip candidate order. It matched every ordered sketch in 12 cases (split 0 on four embeddings, all three budgets), and was faster in 9 cases with a median strip/grid speedup of 1.14×. The production wrapper retains the strip traversal.

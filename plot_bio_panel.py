@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from plot_labels import AM, AM_BIO, AM_COLORS, AM_MARKERS
+from plot_labels import canonical_name, read_csv, AM, AM_BIO, AM_COLORS, AM_MARKERS
 
 BASELINES = ("hopper", "treehopper")
 TITLES = {
@@ -89,7 +89,7 @@ def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
                               markeredgecolor="#202020" if markers else None, markeredgewidth=0.65,
                               linestyle="none" if frontier else STYLES.get(method, "-"),
                               color=palette[method])
-            legend.setdefault(method, artist)
+            legend.setdefault(canonical_name(method), artist)
         if frontier:
             points = pareto(rows, y)
             ax.plot(points[x], points[y], color="0.55", linewidth=0.9, zorder=1)
@@ -207,8 +207,8 @@ def summarize(runs, fixed, matched, output, repeats):
     historical_runs = output / "hausdorff_runtime_runs.csv"
     historical_summary = output / "hausdorff_runtime_summary.csv"
     if historical_runs.exists() and historical_summary.exists():
-        old = pd.read_csv(historical_runs)
-        old_summary = pd.read_csv(historical_summary)
+        old = read_csv(historical_runs)
+        old_summary = read_csv(historical_summary)
         old_count = old_summary.loc[old_summary.algorithm == AM, "pareto_dominates_hopper"].sum()
         fresh = runs[(runs.budget == 128) & ~runs.algorithm.isin(BASELINES)]
         check = fresh.merge(old, on=["dataset", "split", "algorithm", "k"],
@@ -224,7 +224,7 @@ def summarize(runs, fixed, matched, output, repeats):
                   "baseline protocol changed, so the dominance counts are protocol-specific.", ""]
     replay_path = output / "am_replay_k128.csv"
     if replay_path.exists():
-        replay = pd.read_csv(replay_path)
+        replay = read_csv(replay_path)
         replay_means = replay.groupby(["dataset", "algorithm", "budget"], as_index=False)[
             ["median_ms", "hausdorff_distance", "macro_recall", "accuracy"]].mean()
         replay_comparison = compare(replay_means, keys)
@@ -232,7 +232,7 @@ def summarize(runs, fixed, matched, output, repeats):
             lines.append(f"Replaying the old radius-search protocol with repeated timings yielded "
                          f"{rows.dominates.sum()}/{len(rows)} panels dominated versus {baseline}.")
         if historical_runs.exists():
-            check = replay.merge(pd.read_csv(historical_runs),
+            check = replay.merge(read_csv(historical_runs),
                                  on=["dataset", "split", "algorithm", "k"],
                                  suffixes=("", "_old"), validate="one_to_one")
             equal = check.representative_indices.eq(check.representative_indices_old)
@@ -246,7 +246,7 @@ def main():
     parser.add_argument("results", type=Path, nargs="?", default=Path("results/bio_panel"))
     output = parser.parse_args().results
     panel = json.loads(Path("config.json").read_text())["suite"]["bio_panel"]
-    runs = pd.read_csv(output / "am_comparison_runs.csv")
+    runs = read_csv(output / "am_comparison_runs.csv")
     validate(runs, panel)
     metrics = ["k", "hausdorff_distance", "macro_recall", "accuracy", "median_ms"]
     fixed = runs[runs.regime == "radius"].groupby(["dataset", "algorithm", "d"])[metrics].mean().reset_index()
@@ -254,7 +254,7 @@ def main():
 
     reference = None
     if (output / "bio_metrics.csv").exists():
-        saved = pd.read_csv(output / "bio_metrics.csv")
+        saved = read_csv(output / "bio_metrics.csv")
         reference = saved[saved.algorithm == "all-train-1nn"].groupby("dataset").macro_recall.mean()
     figure(fixed, panel, output, "fixed_radius", "k", "macro_recall",
            "Mean center count", "Mean macro recall", "Fixed-radius label transfer", reference=reference)

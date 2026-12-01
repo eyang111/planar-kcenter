@@ -2,9 +2,9 @@ protocol,algorithm,baseline,dominates,dominated,settings
 adaptive,CLUSTERFUCKS-AM,hopper,3,5,24
 adaptive,CLUSTERFUCKS-AM,scValue,7,0,24
 adaptive,CLUSTERFUCKS-AM,treehopper,0,0,24
-adaptive,CLUSTERFUCKS-AM (bio),hopper,3,2,24
-adaptive,CLUSTERFUCKS-AM (bio),scValue,6,0,24
-adaptive,CLUSTERFUCKS-AM (bio),treehopper,0,0,24
+adaptive,CLUSTERFUCKS-AM-bio,hopper,3,2,24
+adaptive,CLUSTERFUCKS-AM-bio,scValue,6,0,24
+adaptive,CLUSTERFUCKS-AM-bio,treehopper,0,0,24
 adaptive,CLUSTERFUCKS-L,hopper,12,0,24
 adaptive,CLUSTERFUCKS-L,scValue,8,0,24
 adaptive,CLUSTERFUCKS-L,treehopper,0,1,24
@@ -35,9 +35,9 @@ adaptive,treehopper,treehopper,0,0,24
 coarse,CLUSTERFUCKS-AM,hopper,6,0,24
 coarse,CLUSTERFUCKS-AM,scValue,9,0,24
 coarse,CLUSTERFUCKS-AM,treehopper,0,0,24
-coarse,CLUSTERFUCKS-AM (bio),hopper,15,0,24
-coarse,CLUSTERFUCKS-AM (bio),scValue,10,0,24
-coarse,CLUSTERFUCKS-AM (bio),treehopper,0,1,24
+coarse,CLUSTERFUCKS-AM-bio,hopper,15,0,24
+coarse,CLUSTERFUCKS-AM-bio,scValue,10,0,24
+coarse,CLUSTERFUCKS-AM-bio,treehopper,0,1,24
 coarse,CLUSTERFUCKS-L,hopper,11,0,24
 coarse,CLUSTERFUCKS-L,scValue,5,0,24
 coarse,CLUSTERFUCKS-L,treehopper,0,1,24
@@ -68,9 +68,9 @@ coarse,treehopper,treehopper,0,0,24
 optimized,CLUSTERFUCKS-AM,hopper,6,0,24
 optimized,CLUSTERFUCKS-AM,scValue,9,0,24
 optimized,CLUSTERFUCKS-AM,treehopper,0,0,24
-optimized,CLUSTERFUCKS-AM (bio),hopper,15,0,24
-optimized,CLUSTERFUCKS-AM (bio),scValue,10,0,24
-optimized,CLUSTERFUCKS-AM (bio),treehopper,0,1,24
+optimized,CLUSTERFUCKS-AM-bio,hopper,15,0,24
+optimized,CLUSTERFUCKS-AM-bio,scValue,10,0,24
+optimized,CLUSTERFUCKS-AM-bio,treehopper,0,1,24
 optimized,CLUSTERFUCKS-L,hopper,11,0,24
 optimized,CLUSTERFUCKS-L,scValue,5,0,24
 optimized,CLUSTERFUCKS-L,treehopper,0,1,24

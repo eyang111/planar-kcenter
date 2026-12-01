@@ -7,14 +7,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from matplotlib.ticker import NullFormatter, ScalarFormatter
+from matplotlib.patches import Patch
 
 from benchmark_scatlashcl import DATASET
 from plot_bio_panel import AM, AM_BIO, AM_MARKERS, COLORS, STYLES, plt
+from plot_labels import PLANAR_COMPARISON_METHODS as METHODS
+from plot_labels import canonical_name, read_csv
 from report_bio_scvalue import evaluate
 
-METHODS = (AM, AM_BIO, "CLUSTERFUCKS-W", "CLUSTERFUCKS-L", "centroid", "hopper")
 PLOT_COMPARATORS = ("hopper", AM, "CLUSTERFUCKS-W")
 BUDGETS = range(8, 43)
+PAPER_BUDGETS = (8, 12, 16, 20, 24, 28, 32, 36, 40, 42)
 KEYS = ["budget", "split", "algorithm"]
 BATCHES = {"Original cohort": "o", "Adaptive pilot": "^", "Integer sweep": "s"}
 MARKERS = {**AM_MARKERS, "CLUSTERFUCKS-W": "D", "CLUSTERFUCKS-L": "v",
@@ -32,11 +35,11 @@ TIE_TOLERANCE = 1e-14  # Absorb floating-point summation differences between sav
 
 
 def combine_runs(output, fresh, inputs):
-    original = pd.read_csv(output / "bio_runs.csv", float_precision="round_trip")
+    original = read_csv(output / "bio_runs.csv", float_precision="round_trip")
     original = original.query("protocol == 'adaptive' and regime == 'matched-k'")
     original = original[original.budget.isin(BUDGETS) & original.algorithm.isin(METHODS)]
-    pilot = pd.read_csv(output / "adaptive_pilot_runs.csv", float_precision="round_trip")
-    sweep = pd.read_csv(fresh, float_precision="round_trip").assign(protocol="adaptive")
+    pilot = read_csv(output / "adaptive_pilot_runs.csv", float_precision="round_trip")
+    sweep = read_csv(fresh, float_precision="round_trip").assign(protocol="adaptive")
     runs = pd.concat([frame.assign(timing_batch=batch) for frame, batch in
                       zip((original, pilot, sweep), BATCHES)], ignore_index=True)
     expected = set(product(BUDGETS, range(5), METHODS))
@@ -109,13 +112,49 @@ def summarize(runs, output):
 
 
 def display_name(method):
-    return {"hopper": "Hopper", "centroid": "Centroid"}.get(method, method)
+    return {"hopper": "Hopper", "centroid": "Centroid"}.get(method, canonical_name(method))
 
 
 def save(fig, output, stem):
     for extension in ("png", "pdf"):
         fig.savefig(output / f"{stem}.{extension}", dpi=240)
     plt.close(fig)
+
+
+def plot_compact(summary, output):
+    summary = summary[summary.budget.isin(PAPER_BUDGETS)]
+    if len(summary) != len(PAPER_BUDGETS) * len(METHODS):
+        raise ValueError("Missing saved settings for the paper sweep")
+    fig, axes = plt.subplots(1, 3, figsize=(11.2, 3.55), sharex=True)
+    colors = {"Original cohort": "#eeeeee", "Adaptive pilot": "#e3edf8", "Integer sweep": "white"}
+    runtime_ax = axes[-1]
+    for budget, batch in summary[["budget", "timing_batch"]].drop_duplicates().itertuples(index=False):
+        runtime_ax.axvspan(budget - 0.85, budget + 0.85, color=colors[batch], lw=0, zorder=0)
+    for ax, metric in zip(axes, ("normalized_recall", "hausdorff_distance", "median_ms")):
+        for method in METHODS:
+            group = summary[summary.algorithm.eq(method)].sort_values("budget")
+            ax.plot(group.budget, group[f"{metric}_mean"] * (100 if metric == "normalized_recall" else 1),
+                    color=COLORS[method], marker=MARKERS[method], ms=3.5, lw=1.25,
+                    ls="none" if metric == "median_ms" else STYLES.get(method, "-"),
+                    label=display_name(method))
+        title = "Macro recall / theoretical ceiling (%)" if metric == "normalized_recall" else METRICS[metric]
+        ax.set_title(title, fontsize=9.5)
+        ax.set_xticks(PAPER_BUDGETS)
+        ax.tick_params(axis="x", labelsize=8, labelrotation=30)
+        ax.grid(axis="y", alpha=0.2)
+    axes[0].axhline(100, color="0.48", lw=0.7, ls="--", zorder=0)
+    runtime_ax.set_yscale("log")
+    runtime_ax.set_yticks([2, 3, 5, 10, 20])
+    runtime_ax.yaxis.set_major_formatter(ScalarFormatter())
+    runtime_ax.yaxis.set_minor_formatter(NullFormatter())
+    handles, _ = axes[0].get_legend_handles_labels()
+    handles.extend(Patch(facecolor=color, edgecolor="0.65", lw=0.5, label=f"Timing · {batch.lower()}")
+                   for batch, color in colors.items())
+    fig.subplots_adjust(left=0.054, right=0.986, top=0.90, bottom=0.27, wspace=0.25)
+    fig.supxlabel("Sketch budget $k$", y=0.135, fontsize=9)
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.012),
+               ncol=5, frameon=False, fontsize=7.5)
+    save(fig, output, "adaptive_sweep_paper")
 
 
 def plot(summary, paired, output):
@@ -157,6 +196,7 @@ def plot(summary, paired, output):
                ncol=3, frameon=False, fontsize=8, title_fontsize=8)
     fig.tight_layout(rect=(0.012, 0.09, 0.99, 0.88))
     save(fig, output, "adaptive_sweep_metrics")
+    plot_compact(summary, output)
 
     fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.5), sharex=True, sharey=True)
     for ax, method in zip(axes, PLOT_COMPARATORS):
@@ -170,7 +210,7 @@ def plot(summary, paired, output):
         ax.set_xticks([8, 16, 24, 32, 42])
         ax.grid(axis="y", alpha=0.2)
     axes[0].set_ylabel("Paired macro recall difference (pp)")
-    fig.suptitle("CLUSTERFUCKS-AM (bio) · Macro recall advantage", fontsize=13)
+    fig.suptitle(f"{AM_BIO} · Macro recall advantage", fontsize=13)
     fig.text(0.5, 0.035, "Mean paired difference across five splits · shading shows ±1 split SD",
              ha="center", fontsize=8)
     fig.tight_layout(rect=(0, 0.07, 1, 0.91))
@@ -182,7 +222,11 @@ def main():
     parser.add_argument("--out", type=Path, default=Path("results/scatlashcl"))
     parser.add_argument("--fresh-runs", type=Path)
     parser.add_argument("--inputs", type=Path)
+    parser.add_argument("--compact-only", action="store_true", help="plot the paper sweep from saved means")
     args = parser.parse_args()
+    if args.compact_only:
+        plot_compact(read_csv(args.out / "adaptive_sweep_summary.csv"), args.out)
+        return
     if bool(args.fresh_runs) != bool(args.inputs):
         parser.error("--fresh-runs and --inputs must be supplied together")
     saved = args.out / "adaptive_sweep_runs.csv"
@@ -190,7 +234,7 @@ def main():
         runs = combine_runs(args.out, args.fresh_runs, args.inputs)
         runs.to_csv(saved, index=False)
     else:
-        runs = pd.read_csv(saved, float_precision="round_trip")
+        runs = read_csv(saved, float_precision="round_trip")
     summary, paired = summarize(runs, args.out)
     plot(summary, paired, args.out)
 

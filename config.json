@@ -52,7 +52,7 @@
       "datasets": ["cellbench5_umap", "pbmc3k_umap_paired", "pbmc3k_tsne_paired",
                    "zheng68k_umap_paired", "zheng68k_tsne_paired", "muraro_umap",
                    "marrow_umap", "Enteroendocrine"],
-      "algorithms": ["centroid", "centroid-best4", "CLUSTERFUCKS-L", "CLUSTERFUCKS-AM", "CLUSTERFUCKS-AM (bio)",
+      "algorithms": ["centroid", "centroid-best4", "CLUSTERFUCKS-L", "CLUSTERFUCKS-AM", "CLUSTERFUCKS-AM-bio",
                      "CLUSTERFUCKS-W", "CLUSTERFUCKS-W11", "CLUSTERFUCKS-W-best4",
                      "hopper", "treehopper"],
       "radii": [0.03, 0.06, 0.12],
@@ -223,7 +223,7 @@
           "centroid",
           "CLUSTERFUCKS-W",
           "CLUSTERFUCKS-AM",
-          "CLUSTERFUCKS-AM (bio)"
+          "CLUSTERFUCKS-AM-bio"
         ]
       },
       {
@@ -236,7 +236,7 @@
           "centroid",
           "CLUSTERFUCKS-W",
           "CLUSTERFUCKS-AM",
-          "CLUSTERFUCKS-AM (bio)"
+          "CLUSTERFUCKS-AM-bio"
         ]
       },
       {
@@ -249,7 +249,7 @@
           "centroid",
           "CLUSTERFUCKS-W",
           "CLUSTERFUCKS-AM",
-          "CLUSTERFUCKS-AM (bio)"
+          "CLUSTERFUCKS-AM-bio"
         ]
       },
       {
@@ -262,7 +262,7 @@
           "centroid-g2",
           "CLUSTERFUCKS-W",
           "CLUSTERFUCKS-AM",
-          "CLUSTERFUCKS-AM (bio)"
+          "CLUSTERFUCKS-AM-bio"
         ]
       },
       {
@@ -275,7 +275,7 @@
           "centroid-best4",
           "CLUSTERFUCKS-W",
           "CLUSTERFUCKS-AM",
-          "CLUSTERFUCKS-AM (bio)"
+          "CLUSTERFUCKS-AM-bio"
         ]
       }
     ]

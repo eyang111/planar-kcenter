@@ -5,6 +5,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from plot_labels import read_csv
 from scipy.spatial.distance import cdist
 
 from plot_bio_panel import AM, AM_BIO, COLORS, compare, figure, nondominated, pareto
@@ -104,7 +106,7 @@ def plot_panel(frame, panel, output, stem, ylabel, metric, budget=None, fixed_co
 
 def plot_saved_rare_preservation(panel, output):
     methods = [*panel["algorithms"], "scValue"]
-    raw = pd.read_csv(output / "evaluated_runs.csv", float_precision="round_trip")
+    raw = read_csv(output / "evaluated_runs.csv", float_precision="round_trip")
     matched = raw[raw.regime.eq("matched-k") & raw.budget.isin(panel["budgets"])]
     matched = matched[matched.protocol.isin(["coarse", "scValue"])]
     keys = ["dataset", "algorithm", "budget", "split"]
@@ -139,7 +141,7 @@ def verify_rerun(protocol, fresh, saved):
 
 
 def historical_claims(panel_results):
-    wrapper = pd.read_csv(panel_results/"wrapper/wrapper_runs.csv").query("stage in ['optimized','native']")
+    wrapper = read_csv(panel_results/"wrapper/wrapper_runs.csv").query("stage in ['optimized','native']")
     quality_metrics = ["hausdorff_distance", "macro_recall", "accuracy", "median_ms"]
     mean = wrapper.groupby(["dataset", "budget", "algorithm"], as_index=False)[quality_metrics].mean()
     frontier = pd.concat([pareto(rows, "hausdorff_distance")
@@ -151,7 +153,7 @@ def historical_claims(panel_results):
         claims[f"{method} mean speedup vs Hopper"] = pairs.speedup.mean()
         claims[f"{method} dominates Hopper (of 24)"] = pairs.dominates.sum()
         claims[f"{method} on Hausdorff–runtime frontier (of 24)"] = (frontier.algorithm==method).sum()
-    coarse = pd.read_csv(panel_results/"am_comparison_runs.csv")
+    coarse = read_csv(panel_results/"am_comparison_runs.csv")
     matched = coarse.query("regime == 'matched-k'").groupby(["budget", "algorithm"])[quality_metrics].mean()
     for budget, rows in matched.groupby(level="budget"):
         matched_budget = rows.droplevel("budget")
@@ -178,7 +180,7 @@ def render_panel(all_runs, panel, output, *, png=False, existing_only=False):
     reference_path = PANEL/"bio_metrics.csv"
     reference = None
     if reference_path.exists():
-        saved_metrics = pd.read_csv(reference_path)
+        saved_metrics = read_csv(reference_path)
         reference = saved_metrics.query("algorithm == 'all-train-1nn'").groupby("dataset").macro_recall.mean()
     def render(frame, config, stem, label, metric, budget=None, *, formats=("pdf",), **kwargs):
         if existing_only:
@@ -258,29 +260,29 @@ def main():
         plot_saved_rare_preservation(panel, args.out)
         return
     if args.saved_plots:
-        render_panel(pd.read_csv(args.out / "evaluated_runs.csv", float_precision="round_trip"),
+        render_panel(read_csv(args.out / "evaluated_runs.csv", float_precision="round_trip"),
                      panel, args.out, existing_only=True)
         return
     if args.inputs is None:
         parser.error("inputs are required unless --rare-preservation-only is used")
     datasets=panel["datasets"]
-    sc=pd.concat([pd.read_csv(args.out/f"{name}_sketches.csv") for name in datasets],ignore_index=True)
+    sc=pd.concat([read_csv(args.out/f"{name}_sketches.csv") for name in datasets],ignore_index=True)
     main_budgets = panel["budgets"]
     expected = pd.MultiIndex.from_product([datasets, range(panel["splits"]), main_budgets], names=KEYS)
     actual = pd.MultiIndex.from_frame(sc[sc.budget.isin(main_budgets)][KEYS])
     if not expected.sort_values().equals(actual.sort_values()):
         raise ValueError("Missing or duplicate main-panel scValue measurements")
     sc[sc.status!="ok"].to_csv(args.out/"unsupported_budgets.csv",index=False)
-    sources = [("coarse", pd.read_csv(args.panel_results/"am_comparison_runs.csv"))]
+    sources = [("coarse", read_csv(args.panel_results/"am_comparison_runs.csv"))]
     adaptive = args.panel_results/"adaptive/am_comparison_runs.csv"
     if adaptive.exists():
-        sources.append(("adaptive", pd.read_csv(adaptive).query("regime == 'matched-k'")))
+        sources.append(("adaptive", read_csv(adaptive).query("regime == 'matched-k'")))
     wrapper = args.panel_results/"wrapper/wrapper_runs.csv"
     if wrapper.exists():
-        sources.append(("optimized", pd.read_csv(wrapper).query("stage in ['optimized','native']")))
+        sources.append(("optimized", read_csv(wrapper).query("stage in ['optimized','native']")))
     small_path=args.out/"small_geometric_runs.csv"
     if small_path.exists():
-        sources.append(("small-coarse",pd.read_csv(small_path).query("regime == 'matched-k'")))
+        sources.append(("small-coarse",read_csv(small_path).query("regime == 'matched-k'")))
     if args.verify_against:
         saved = args.verify_against
         saved_sc = saved/"scvalue"
@@ -288,9 +290,9 @@ def main():
                   ("adaptive", adaptive, saved/"adaptive/am_comparison_runs.csv"),
                   ("wrapper", wrapper, saved/"wrapper/wrapper_runs.csv"),
                   ("small-coarse", small_path, saved_sc/"small_geometric_runs.csv")]
-        verification = [verify_rerun(protocol, pd.read_csv(fresh), pd.read_csv(prior))
+        verification = [verify_rerun(protocol, read_csv(fresh), read_csv(prior))
                         for protocol, fresh, prior in checks]
-        prior_sc = pd.concat([pd.read_csv(saved_sc/f"{name}_sketches.csv") for name in datasets])
+        prior_sc = pd.concat([read_csv(saved_sc/f"{name}_sketches.csv") for name in datasets])
         verification.append(verify_rerun("scValue", sc, prior_sc))
         pd.DataFrame(verification).to_csv(args.out/"rerun_verification.csv",index=False)
         claims = pd.concat([historical_claims(saved).rename("saved"),

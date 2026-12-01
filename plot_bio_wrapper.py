@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from plot_labels import AM_COLORS, AM_MARKERS, AM_BIO
+from plot_labels import read_csv, AM_COLORS, AM_MARKERS, AM_BIO
 from plot_bio_panel import AM, BASELINES, compare, figure, pareto
 
 STAGES = ["original", "sort_once", "cutoff", "reuse_buffers", "unique_radii", "optimized"]
@@ -51,14 +51,14 @@ def verify(runs, historical_path, panel):
         actual = runs[runs.stage == stage].set_index(KEYS)[SKETCH].sort_index()
         pd.testing.assert_frame_equal(actual, reference, check_exact=True)
 
-    saved = pd.read_csv(historical_path)
+    saved = read_csv(historical_path)
     saved = saved[saved.regime == "matched-k"].set_index(KEYS)[SKETCH].sort_index()
     fresh = runs[runs.stage.isin(["optimized", "native"])].set_index(KEYS)[SKETCH].sort_index()
     pd.testing.assert_frame_equal(fresh, saved, check_exact=True)
     replay_path = historical_path.with_name("hausdorff_runtime_runs.csv")
     replay_count = 0
     if replay_path.exists():
-        replay = pd.read_csv(replay_path)
+        replay = read_csv(replay_path)
         replay = replay[~replay.algorithm.isin(BASELINES)].assign(budget=lambda rows: rows.k)
         replay = replay.set_index(KEYS).sort_index()
         pd.testing.assert_series_equal(fresh.loc[replay.index, "representative_indices"],
@@ -152,12 +152,12 @@ def report(runs, profiles, output, verified, historical, replay_count):
                   "matched exactly. That replay's Hopper and Treehopper used radius search.", ""]
     grid_path = output / "am_grid_probe.csv"
     if grid_path.exists():
-        grid = pd.read_csv(grid_path)
+        grid = read_csv(grid_path)
         grid_wins = (grid.grid_ms < grid.strip_ms).sum()
         ratio = (grid.strip_ms / grid.grid_ms).median()
         lines += ["## Grid investigation", "",
                   f"A prototype used a fresh radius-sized hash grid for AM scoring and marking "
-                  f"for the configuration now labeled CLUSTERFUCKS-AM (bio), preserving strip candidate order. It matched every ordered sketch in "
+                  f"for the configuration now labeled CLUSTERFUCKS-AM-bio, preserving strip candidate order. It matched every ordered sketch in "
                   f"{len(grid)} cases (split 0 on four embeddings, all three budgets), and was "
                   f"faster in {grid_wins} cases with a median strip/grid speedup of {ratio:.2f}×. "
                   "The production wrapper retains the strip traversal.", ""]
@@ -298,8 +298,8 @@ def main():
     parser.add_argument("--summaries-only", action="store_true")
     args = parser.parse_args()
     panel = json.loads(Path("config.json").read_text())["suite"]["bio_panel"]
-    runs = pd.read_csv(args.output / "wrapper_runs.csv")
-    profiles = pd.read_csv(args.output / "wrapper_profiles.csv")
+    runs = read_csv(args.output / "wrapper_runs.csv")
+    profiles = read_csv(args.output / "wrapper_profiles.csv")
     verification = verify(runs, args.historical, panel)
     means = report(runs, profiles, args.output, *verification)
 

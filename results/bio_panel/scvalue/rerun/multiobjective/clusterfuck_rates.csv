@@ -69,41 +69,41 @@ adaptive,CLUSTERFUCKS-AM,treehopper,hausdorff_runtime,0,24,0.0,0.0
 adaptive,CLUSTERFUCKS-AM,treehopper,primary_three,0,24,0.0,0.0
 adaptive,CLUSTERFUCKS-AM,treehopper,rare_runtime,0,24,0.0,0.0
 adaptive,CLUSTERFUCKS-AM,treehopper,recall_runtime,0,24,0.0,0.0
-adaptive,CLUSTERFUCKS-AM (bio),centroid,all_six,2,24,0.08333333333333333,8.333333333333332
-adaptive,CLUSTERFUCKS-AM (bio),centroid,gini_runtime,5,24,0.20833333333333334,20.833333333333336
-adaptive,CLUSTERFUCKS-AM (bio),centroid,hausdorff_recall,8,24,0.3333333333333333,33.33333333333333
-adaptive,CLUSTERFUCKS-AM (bio),centroid,hausdorff_runtime,8,24,0.3333333333333333,33.33333333333333
-adaptive,CLUSTERFUCKS-AM (bio),centroid,primary_three,5,24,0.20833333333333334,20.833333333333336
-adaptive,CLUSTERFUCKS-AM (bio),centroid,rare_runtime,13,24,0.5416666666666666,54.166666666666664
-adaptive,CLUSTERFUCKS-AM (bio),centroid,recall_runtime,8,24,0.3333333333333333,33.33333333333333
-adaptive,CLUSTERFUCKS-AM (bio),centroid-best4,all_six,3,24,0.125,12.5
-adaptive,CLUSTERFUCKS-AM (bio),centroid-best4,gini_runtime,11,24,0.4583333333333333,45.83333333333333
-adaptive,CLUSTERFUCKS-AM (bio),centroid-best4,hausdorff_recall,4,24,0.16666666666666666,16.666666666666664
-adaptive,CLUSTERFUCKS-AM (bio),centroid-best4,hausdorff_runtime,5,24,0.20833333333333334,20.833333333333336
-adaptive,CLUSTERFUCKS-AM (bio),centroid-best4,primary_three,4,24,0.16666666666666666,16.666666666666664
-adaptive,CLUSTERFUCKS-AM (bio),centroid-best4,rare_runtime,21,24,0.875,87.5
-adaptive,CLUSTERFUCKS-AM (bio),centroid-best4,recall_runtime,15,24,0.625,62.5
-adaptive,CLUSTERFUCKS-AM (bio),hopper,all_six,3,24,0.125,12.5
-adaptive,CLUSTERFUCKS-AM (bio),hopper,gini_runtime,4,24,0.16666666666666666,16.666666666666664
-adaptive,CLUSTERFUCKS-AM (bio),hopper,hausdorff_recall,15,24,0.625,62.5
-adaptive,CLUSTERFUCKS-AM (bio),hopper,hausdorff_runtime,5,24,0.20833333333333334,20.833333333333336
-adaptive,CLUSTERFUCKS-AM (bio),hopper,primary_three,3,24,0.125,12.5
-adaptive,CLUSTERFUCKS-AM (bio),hopper,rare_runtime,6,24,0.25,25.0
-adaptive,CLUSTERFUCKS-AM (bio),hopper,recall_runtime,3,24,0.125,12.5
-adaptive,CLUSTERFUCKS-AM (bio),scValue,all_six,5,24,0.20833333333333334,20.833333333333336
-adaptive,CLUSTERFUCKS-AM (bio),scValue,gini_runtime,7,24,0.2916666666666667,29.166666666666668
-adaptive,CLUSTERFUCKS-AM (bio),scValue,hausdorff_recall,6,24,0.25,25.0
-adaptive,CLUSTERFUCKS-AM (bio),scValue,hausdorff_runtime,24,24,1.0,100.0
-adaptive,CLUSTERFUCKS-AM (bio),scValue,primary_three,6,24,0.25,25.0
-adaptive,CLUSTERFUCKS-AM (bio),scValue,rare_runtime,21,24,0.875,87.5
-adaptive,CLUSTERFUCKS-AM (bio),scValue,recall_runtime,6,24,0.25,25.0
-adaptive,CLUSTERFUCKS-AM (bio),treehopper,all_six,0,24,0.0,0.0
-adaptive,CLUSTERFUCKS-AM (bio),treehopper,gini_runtime,0,24,0.0,0.0
-adaptive,CLUSTERFUCKS-AM (bio),treehopper,hausdorff_recall,16,24,0.6666666666666666,66.66666666666666
-adaptive,CLUSTERFUCKS-AM (bio),treehopper,hausdorff_runtime,0,24,0.0,0.0
-adaptive,CLUSTERFUCKS-AM (bio),treehopper,primary_three,0,24,0.0,0.0
-adaptive,CLUSTERFUCKS-AM (bio),treehopper,rare_runtime,0,24,0.0,0.0
-adaptive,CLUSTERFUCKS-AM (bio),treehopper,recall_runtime,0,24,0.0,0.0
+adaptive,CLUSTERFUCKS-AM-bio,centroid,all_six,2,24,0.08333333333333333,8.333333333333332
+adaptive,CLUSTERFUCKS-AM-bio,centroid,gini_runtime,5,24,0.20833333333333334,20.833333333333336
+adaptive,CLUSTERFUCKS-AM-bio,centroid,hausdorff_recall,8,24,0.3333333333333333,33.33333333333333
+adaptive,CLUSTERFUCKS-AM-bio,centroid,hausdorff_runtime,8,24,0.3333333333333333,33.33333333333333
+adaptive,CLUSTERFUCKS-AM-bio,centroid,primary_three,5,24,0.20833333333333334,20.833333333333336
+adaptive,CLUSTERFUCKS-AM-bio,centroid,rare_runtime,13,24,0.5416666666666666,54.166666666666664
+adaptive,CLUSTERFUCKS-AM-bio,centroid,recall_runtime,8,24,0.3333333333333333,33.33333333333333
+adaptive,CLUSTERFUCKS-AM-bio,centroid-best4,all_six,3,24,0.125,12.5
+adaptive,CLUSTERFUCKS-AM-bio,centroid-best4,gini_runtime,11,24,0.4583333333333333,45.83333333333333
+adaptive,CLUSTERFUCKS-AM-bio,centroid-best4,hausdorff_recall,4,24,0.16666666666666666,16.666666666666664
+adaptive,CLUSTERFUCKS-AM-bio,centroid-best4,hausdorff_runtime,5,24,0.20833333333333334,20.833333333333336
+adaptive,CLUSTERFUCKS-AM-bio,centroid-best4,primary_three,4,24,0.16666666666666666,16.666666666666664
+adaptive,CLUSTERFUCKS-AM-bio,centroid-best4,rare_runtime,21,24,0.875,87.5
+adaptive,CLUSTERFUCKS-AM-bio,centroid-best4,recall_runtime,15,24,0.625,62.5
+adaptive,CLUSTERFUCKS-AM-bio,hopper,all_six,3,24,0.125,12.5
+adaptive,CLUSTERFUCKS-AM-bio,hopper,gini_runtime,4,24,0.16666666666666666,16.666666666666664
+adaptive,CLUSTERFUCKS-AM-bio,hopper,hausdorff_recall,15,24,0.625,62.5
+adaptive,CLUSTERFUCKS-AM-bio,hopper,hausdorff_runtime,5,24,0.20833333333333334,20.833333333333336
+adaptive,CLUSTERFUCKS-AM-bio,hopper,primary_three,3,24,0.125,12.5
+adaptive,CLUSTERFUCKS-AM-bio,hopper,rare_runtime,6,24,0.25,25.0
+adaptive,CLUSTERFUCKS-AM-bio,hopper,recall_runtime,3,24,0.125,12.5
+adaptive,CLUSTERFUCKS-AM-bio,scValue,all_six,5,24,0.20833333333333334,20.833333333333336
+adaptive,CLUSTERFUCKS-AM-bio,scValue,gini_runtime,7,24,0.2916666666666667,29.166666666666668
+adaptive,CLUSTERFUCKS-AM-bio,scValue,hausdorff_recall,6,24,0.25,25.0
+adaptive,CLUSTERFUCKS-AM-bio,scValue,hausdorff_runtime,24,24,1.0,100.0
+adaptive,CLUSTERFUCKS-AM-bio,scValue,primary_three,6,24,0.25,25.0
+adaptive,CLUSTERFUCKS-AM-bio,scValue,rare_runtime,21,24,0.875,87.5
+adaptive,CLUSTERFUCKS-AM-bio,scValue,recall_runtime,6,24,0.25,25.0
+adaptive,CLUSTERFUCKS-AM-bio,treehopper,all_six,0,24,0.0,0.0
+adaptive,CLUSTERFUCKS-AM-bio,treehopper,gini_runtime,0,24,0.0,0.0
+adaptive,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_recall,16,24,0.6666666666666666,66.66666666666666
+adaptive,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_runtime,0,24,0.0,0.0
+adaptive,CLUSTERFUCKS-AM-bio,treehopper,primary_three,0,24,0.0,0.0
+adaptive,CLUSTERFUCKS-AM-bio,treehopper,rare_runtime,0,24,0.0,0.0
+adaptive,CLUSTERFUCKS-AM-bio,treehopper,recall_runtime,0,24,0.0,0.0
 adaptive,CLUSTERFUCKS-L,centroid,all_six,2,24,0.08333333333333333,8.333333333333332
 adaptive,CLUSTERFUCKS-L,centroid,gini_runtime,15,24,0.625,62.5
 adaptive,CLUSTERFUCKS-L,centroid,hausdorff_recall,5,24,0.20833333333333334,20.833333333333336
@@ -314,41 +314,41 @@ coarse,CLUSTERFUCKS-AM,treehopper,hausdorff_runtime,0,24,0.0,0.0
 coarse,CLUSTERFUCKS-AM,treehopper,primary_three,0,24,0.0,0.0
 coarse,CLUSTERFUCKS-AM,treehopper,rare_runtime,0,24,0.0,0.0
 coarse,CLUSTERFUCKS-AM,treehopper,recall_runtime,0,24,0.0,0.0
-coarse,CLUSTERFUCKS-AM (bio),centroid,all_six,1,24,0.041666666666666664,4.166666666666666
-coarse,CLUSTERFUCKS-AM (bio),centroid,gini_runtime,9,24,0.375,37.5
-coarse,CLUSTERFUCKS-AM (bio),centroid,hausdorff_recall,5,24,0.20833333333333334,20.833333333333336
-coarse,CLUSTERFUCKS-AM (bio),centroid,hausdorff_runtime,6,24,0.25,25.0
-coarse,CLUSTERFUCKS-AM (bio),centroid,primary_three,3,24,0.125,12.5
-coarse,CLUSTERFUCKS-AM (bio),centroid,rare_runtime,12,24,0.5,50.0
-coarse,CLUSTERFUCKS-AM (bio),centroid,recall_runtime,7,24,0.2916666666666667,29.166666666666668
-coarse,CLUSTERFUCKS-AM (bio),centroid-best4,all_six,3,24,0.125,12.5
-coarse,CLUSTERFUCKS-AM (bio),centroid-best4,gini_runtime,17,24,0.7083333333333334,70.83333333333334
-coarse,CLUSTERFUCKS-AM (bio),centroid-best4,hausdorff_recall,6,24,0.25,25.0
-coarse,CLUSTERFUCKS-AM (bio),centroid-best4,hausdorff_runtime,12,24,0.5,50.0
-coarse,CLUSTERFUCKS-AM (bio),centroid-best4,primary_three,6,24,0.25,25.0
-coarse,CLUSTERFUCKS-AM (bio),centroid-best4,rare_runtime,20,24,0.8333333333333334,83.33333333333334
-coarse,CLUSTERFUCKS-AM (bio),centroid-best4,recall_runtime,11,24,0.4583333333333333,45.83333333333333
-coarse,CLUSTERFUCKS-AM (bio),hopper,all_six,8,24,0.3333333333333333,33.33333333333333
-coarse,CLUSTERFUCKS-AM (bio),hopper,gini_runtime,11,24,0.4583333333333333,45.83333333333333
-coarse,CLUSTERFUCKS-AM (bio),hopper,hausdorff_recall,18,24,0.75,75.0
-coarse,CLUSTERFUCKS-AM (bio),hopper,hausdorff_runtime,19,24,0.7916666666666666,79.16666666666666
-coarse,CLUSTERFUCKS-AM (bio),hopper,primary_three,15,24,0.625,62.5
-coarse,CLUSTERFUCKS-AM (bio),hopper,rare_runtime,20,24,0.8333333333333334,83.33333333333334
-coarse,CLUSTERFUCKS-AM (bio),hopper,recall_runtime,16,24,0.6666666666666666,66.66666666666666
-coarse,CLUSTERFUCKS-AM (bio),scValue,all_six,3,24,0.125,12.5
-coarse,CLUSTERFUCKS-AM (bio),scValue,gini_runtime,8,24,0.3333333333333333,33.33333333333333
-coarse,CLUSTERFUCKS-AM (bio),scValue,hausdorff_recall,10,24,0.4166666666666667,41.66666666666667
-coarse,CLUSTERFUCKS-AM (bio),scValue,hausdorff_runtime,24,24,1.0,100.0
-coarse,CLUSTERFUCKS-AM (bio),scValue,primary_three,10,24,0.4166666666666667,41.66666666666667
-coarse,CLUSTERFUCKS-AM (bio),scValue,rare_runtime,22,24,0.9166666666666666,91.66666666666666
-coarse,CLUSTERFUCKS-AM (bio),scValue,recall_runtime,10,24,0.4166666666666667,41.66666666666667
-coarse,CLUSTERFUCKS-AM (bio),treehopper,all_six,0,24,0.0,0.0
-coarse,CLUSTERFUCKS-AM (bio),treehopper,gini_runtime,0,24,0.0,0.0
-coarse,CLUSTERFUCKS-AM (bio),treehopper,hausdorff_recall,16,24,0.6666666666666666,66.66666666666666
-coarse,CLUSTERFUCKS-AM (bio),treehopper,hausdorff_runtime,0,24,0.0,0.0
-coarse,CLUSTERFUCKS-AM (bio),treehopper,primary_three,0,24,0.0,0.0
-coarse,CLUSTERFUCKS-AM (bio),treehopper,rare_runtime,0,24,0.0,0.0
-coarse,CLUSTERFUCKS-AM (bio),treehopper,recall_runtime,0,24,0.0,0.0
+coarse,CLUSTERFUCKS-AM-bio,centroid,all_six,1,24,0.041666666666666664,4.166666666666666
+coarse,CLUSTERFUCKS-AM-bio,centroid,gini_runtime,9,24,0.375,37.5
+coarse,CLUSTERFUCKS-AM-bio,centroid,hausdorff_recall,5,24,0.20833333333333334,20.833333333333336
+coarse,CLUSTERFUCKS-AM-bio,centroid,hausdorff_runtime,6,24,0.25,25.0
+coarse,CLUSTERFUCKS-AM-bio,centroid,primary_three,3,24,0.125,12.5
+coarse,CLUSTERFUCKS-AM-bio,centroid,rare_runtime,12,24,0.5,50.0
+coarse,CLUSTERFUCKS-AM-bio,centroid,recall_runtime,7,24,0.2916666666666667,29.166666666666668
+coarse,CLUSTERFUCKS-AM-bio,centroid-best4,all_six,3,24,0.125,12.5
+coarse,CLUSTERFUCKS-AM-bio,centroid-best4,gini_runtime,17,24,0.7083333333333334,70.83333333333334
+coarse,CLUSTERFUCKS-AM-bio,centroid-best4,hausdorff_recall,6,24,0.25,25.0
+coarse,CLUSTERFUCKS-AM-bio,centroid-best4,hausdorff_runtime,12,24,0.5,50.0
+coarse,CLUSTERFUCKS-AM-bio,centroid-best4,primary_three,6,24,0.25,25.0
+coarse,CLUSTERFUCKS-AM-bio,centroid-best4,rare_runtime,20,24,0.8333333333333334,83.33333333333334
+coarse,CLUSTERFUCKS-AM-bio,centroid-best4,recall_runtime,11,24,0.4583333333333333,45.83333333333333
+coarse,CLUSTERFUCKS-AM-bio,hopper,all_six,8,24,0.3333333333333333,33.33333333333333
+coarse,CLUSTERFUCKS-AM-bio,hopper,gini_runtime,11,24,0.4583333333333333,45.83333333333333
+coarse,CLUSTERFUCKS-AM-bio,hopper,hausdorff_recall,18,24,0.75,75.0
+coarse,CLUSTERFUCKS-AM-bio,hopper,hausdorff_runtime,19,24,0.7916666666666666,79.16666666666666
+coarse,CLUSTERFUCKS-AM-bio,hopper,primary_three,15,24,0.625,62.5
+coarse,CLUSTERFUCKS-AM-bio,hopper,rare_runtime,20,24,0.8333333333333334,83.33333333333334
+coarse,CLUSTERFUCKS-AM-bio,hopper,recall_runtime,16,24,0.6666666666666666,66.66666666666666
+coarse,CLUSTERFUCKS-AM-bio,scValue,all_six,3,24,0.125,12.5
+coarse,CLUSTERFUCKS-AM-bio,scValue,gini_runtime,8,24,0.3333333333333333,33.33333333333333
+coarse,CLUSTERFUCKS-AM-bio,scValue,hausdorff_recall,10,24,0.4166666666666667,41.66666666666667
+coarse,CLUSTERFUCKS-AM-bio,scValue,hausdorff_runtime,24,24,1.0,100.0
+coarse,CLUSTERFUCKS-AM-bio,scValue,primary_three,10,24,0.4166666666666667,41.66666666666667
+coarse,CLUSTERFUCKS-AM-bio,scValue,rare_runtime,22,24,0.9166666666666666,91.66666666666666
+coarse,CLUSTERFUCKS-AM-bio,scValue,recall_runtime,10,24,0.4166666666666667,41.66666666666667
+coarse,CLUSTERFUCKS-AM-bio,treehopper,all_six,0,24,0.0,0.0
+coarse,CLUSTERFUCKS-AM-bio,treehopper,gini_runtime,0,24,0.0,0.0
+coarse,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_recall,16,24,0.6666666666666666,66.66666666666666
+coarse,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_runtime,0,24,0.0,0.0
+coarse,CLUSTERFUCKS-AM-bio,treehopper,primary_three,0,24,0.0,0.0
+coarse,CLUSTERFUCKS-AM-bio,treehopper,rare_runtime,0,24,0.0,0.0
+coarse,CLUSTERFUCKS-AM-bio,treehopper,recall_runtime,0,24,0.0,0.0
 coarse,CLUSTERFUCKS-L,centroid,all_six,5,24,0.20833333333333334,20.833333333333336
 coarse,CLUSTERFUCKS-L,centroid,gini_runtime,14,24,0.5833333333333334,58.333333333333336
 coarse,CLUSTERFUCKS-L,centroid,hausdorff_recall,6,24,0.25,25.0
@@ -559,41 +559,41 @@ optimized,CLUSTERFUCKS-AM,treehopper,hausdorff_runtime,0,24,0.0,0.0
 optimized,CLUSTERFUCKS-AM,treehopper,primary_three,0,24,0.0,0.0
 optimized,CLUSTERFUCKS-AM,treehopper,rare_runtime,0,24,0.0,0.0
 optimized,CLUSTERFUCKS-AM,treehopper,recall_runtime,0,24,0.0,0.0
-optimized,CLUSTERFUCKS-AM (bio),centroid,all_six,1,24,0.041666666666666664,4.166666666666666
-optimized,CLUSTERFUCKS-AM (bio),centroid,gini_runtime,10,24,0.4166666666666667,41.66666666666667
-optimized,CLUSTERFUCKS-AM (bio),centroid,hausdorff_recall,5,24,0.20833333333333334,20.833333333333336
-optimized,CLUSTERFUCKS-AM (bio),centroid,hausdorff_runtime,6,24,0.25,25.0
-optimized,CLUSTERFUCKS-AM (bio),centroid,primary_three,3,24,0.125,12.5
-optimized,CLUSTERFUCKS-AM (bio),centroid,rare_runtime,13,24,0.5416666666666666,54.166666666666664
-optimized,CLUSTERFUCKS-AM (bio),centroid,recall_runtime,7,24,0.2916666666666667,29.166666666666668
-optimized,CLUSTERFUCKS-AM (bio),centroid-best4,all_six,3,24,0.125,12.5
-optimized,CLUSTERFUCKS-AM (bio),centroid-best4,gini_runtime,17,24,0.7083333333333334,70.83333333333334
-optimized,CLUSTERFUCKS-AM (bio),centroid-best4,hausdorff_recall,6,24,0.25,25.0
-optimized,CLUSTERFUCKS-AM (bio),centroid-best4,hausdorff_runtime,12,24,0.5,50.0
-optimized,CLUSTERFUCKS-AM (bio),centroid-best4,primary_three,6,24,0.25,25.0
-optimized,CLUSTERFUCKS-AM (bio),centroid-best4,rare_runtime,20,24,0.8333333333333334,83.33333333333334
-optimized,CLUSTERFUCKS-AM (bio),centroid-best4,recall_runtime,11,24,0.4583333333333333,45.83333333333333
-optimized,CLUSTERFUCKS-AM (bio),hopper,all_six,8,24,0.3333333333333333,33.33333333333333
-optimized,CLUSTERFUCKS-AM (bio),hopper,gini_runtime,11,24,0.4583333333333333,45.83333333333333
-optimized,CLUSTERFUCKS-AM (bio),hopper,hausdorff_recall,18,24,0.75,75.0
-optimized,CLUSTERFUCKS-AM (bio),hopper,hausdorff_runtime,19,24,0.7916666666666666,79.16666666666666
-optimized,CLUSTERFUCKS-AM (bio),hopper,primary_three,15,24,0.625,62.5
-optimized,CLUSTERFUCKS-AM (bio),hopper,rare_runtime,20,24,0.8333333333333334,83.33333333333334
-optimized,CLUSTERFUCKS-AM (bio),hopper,recall_runtime,16,24,0.6666666666666666,66.66666666666666
-optimized,CLUSTERFUCKS-AM (bio),scValue,all_six,3,24,0.125,12.5
-optimized,CLUSTERFUCKS-AM (bio),scValue,gini_runtime,8,24,0.3333333333333333,33.33333333333333
-optimized,CLUSTERFUCKS-AM (bio),scValue,hausdorff_recall,10,24,0.4166666666666667,41.66666666666667
-optimized,CLUSTERFUCKS-AM (bio),scValue,hausdorff_runtime,24,24,1.0,100.0
-optimized,CLUSTERFUCKS-AM (bio),scValue,primary_three,10,24,0.4166666666666667,41.66666666666667
-optimized,CLUSTERFUCKS-AM (bio),scValue,rare_runtime,22,24,0.9166666666666666,91.66666666666666
-optimized,CLUSTERFUCKS-AM (bio),scValue,recall_runtime,10,24,0.4166666666666667,41.66666666666667
-optimized,CLUSTERFUCKS-AM (bio),treehopper,all_six,0,24,0.0,0.0
-optimized,CLUSTERFUCKS-AM (bio),treehopper,gini_runtime,0,24,0.0,0.0
-optimized,CLUSTERFUCKS-AM (bio),treehopper,hausdorff_recall,16,24,0.6666666666666666,66.66666666666666
-optimized,CLUSTERFUCKS-AM (bio),treehopper,hausdorff_runtime,0,24,0.0,0.0
-optimized,CLUSTERFUCKS-AM (bio),treehopper,primary_three,0,24,0.0,0.0
-optimized,CLUSTERFUCKS-AM (bio),treehopper,rare_runtime,0,24,0.0,0.0
-optimized,CLUSTERFUCKS-AM (bio),treehopper,recall_runtime,0,24,0.0,0.0
+optimized,CLUSTERFUCKS-AM-bio,centroid,all_six,1,24,0.041666666666666664,4.166666666666666
+optimized,CLUSTERFUCKS-AM-bio,centroid,gini_runtime,10,24,0.4166666666666667,41.66666666666667
+optimized,CLUSTERFUCKS-AM-bio,centroid,hausdorff_recall,5,24,0.20833333333333334,20.833333333333336
+optimized,CLUSTERFUCKS-AM-bio,centroid,hausdorff_runtime,6,24,0.25,25.0
+optimized,CLUSTERFUCKS-AM-bio,centroid,primary_three,3,24,0.125,12.5
+optimized,CLUSTERFUCKS-AM-bio,centroid,rare_runtime,13,24,0.5416666666666666,54.166666666666664
+optimized,CLUSTERFUCKS-AM-bio,centroid,recall_runtime,7,24,0.2916666666666667,29.166666666666668
+optimized,CLUSTERFUCKS-AM-bio,centroid-best4,all_six,3,24,0.125,12.5
+optimized,CLUSTERFUCKS-AM-bio,centroid-best4,gini_runtime,17,24,0.7083333333333334,70.83333333333334
+optimized,CLUSTERFUCKS-AM-bio,centroid-best4,hausdorff_recall,6,24,0.25,25.0
+optimized,CLUSTERFUCKS-AM-bio,centroid-best4,hausdorff_runtime,12,24,0.5,50.0
+optimized,CLUSTERFUCKS-AM-bio,centroid-best4,primary_three,6,24,0.25,25.0
+optimized,CLUSTERFUCKS-AM-bio,centroid-best4,rare_runtime,20,24,0.8333333333333334,83.33333333333334
+optimized,CLUSTERFUCKS-AM-bio,centroid-best4,recall_runtime,11,24,0.4583333333333333,45.83333333333333
+optimized,CLUSTERFUCKS-AM-bio,hopper,all_six,8,24,0.3333333333333333,33.33333333333333
+optimized,CLUSTERFUCKS-AM-bio,hopper,gini_runtime,11,24,0.4583333333333333,45.83333333333333
+optimized,CLUSTERFUCKS-AM-bio,hopper,hausdorff_recall,18,24,0.75,75.0
+optimized,CLUSTERFUCKS-AM-bio,hopper,hausdorff_runtime,19,24,0.7916666666666666,79.16666666666666
+optimized,CLUSTERFUCKS-AM-bio,hopper,primary_three,15,24,0.625,62.5
+optimized,CLUSTERFUCKS-AM-bio,hopper,rare_runtime,20,24,0.8333333333333334,83.33333333333334
+optimized,CLUSTERFUCKS-AM-bio,hopper,recall_runtime,16,24,0.6666666666666666,66.66666666666666
+optimized,CLUSTERFUCKS-AM-bio,scValue,all_six,3,24,0.125,12.5
+optimized,CLUSTERFUCKS-AM-bio,scValue,gini_runtime,8,24,0.3333333333333333,33.33333333333333
+optimized,CLUSTERFUCKS-AM-bio,scValue,hausdorff_recall,10,24,0.4166666666666667,41.66666666666667
+optimized,CLUSTERFUCKS-AM-bio,scValue,hausdorff_runtime,24,24,1.0,100.0
+optimized,CLUSTERFUCKS-AM-bio,scValue,primary_three,10,24,0.4166666666666667,41.66666666666667
+optimized,CLUSTERFUCKS-AM-bio,scValue,rare_runtime,22,24,0.9166666666666666,91.66666666666666
+optimized,CLUSTERFUCKS-AM-bio,scValue,recall_runtime,10,24,0.4166666666666667,41.66666666666667
+optimized,CLUSTERFUCKS-AM-bio,treehopper,all_six,0,24,0.0,0.0
+optimized,CLUSTERFUCKS-AM-bio,treehopper,gini_runtime,0,24,0.0,0.0
+optimized,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_recall,16,24,0.6666666666666666,66.66666666666666
+optimized,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_runtime,0,24,0.0,0.0
+optimized,CLUSTERFUCKS-AM-bio,treehopper,primary_three,0,24,0.0,0.0
+optimized,CLUSTERFUCKS-AM-bio,treehopper,rare_runtime,0,24,0.0,0.0
+optimized,CLUSTERFUCKS-AM-bio,treehopper,recall_runtime,0,24,0.0,0.0
 optimized,CLUSTERFUCKS-L,centroid,all_six,5,24,0.20833333333333334,20.833333333333336
 optimized,CLUSTERFUCKS-L,centroid,gini_runtime,14,24,0.5833333333333334,58.333333333333336
 optimized,CLUSTERFUCKS-L,centroid,hausdorff_recall,6,24,0.25,25.0

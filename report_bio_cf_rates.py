@@ -4,6 +4,8 @@ import json
 import math
 import numpy as np
 import pandas as pd
+
+from plot_labels import read_csv
 from matplotlib import pyplot as plt
 from matplotlib.ticker import PercentFormatter
 
@@ -32,14 +34,14 @@ def dominance_rows(panel, comparators=COMPARATORS):
 
 def verify(individual):
     keys = ["protocol", *SETTING, "algorithm", "baseline"]
-    saved = pd.read_csv(OUTPUT / "primary_dominance_by_setting.csv").set_index(keys).sort_index()
+    saved = read_csv(OUTPUT / "primary_dominance_by_setting.csv").set_index(keys).sort_index()
     primary = individual[individual.objectives.eq("primary_three") & individual.baseline.isin(BASELINES)]
     original = saved.loc[saved.index.get_level_values("algorithm").str.startswith("CLUSTERFUCKS-"),
                          "dominates"]
     pd.testing.assert_series_equal(primary.set_index(keys).dominates.sort_index(), original)
 
     keys = ["protocol", "budget", "algorithm"]
-    saved = pd.read_csv(PANEL / "dominance_counts.csv").set_index(keys).sort_index()
+    saved = read_csv(PANEL / "dominance_counts.csv").set_index(keys).sort_index()
     for objective, column in (
         ("hausdorff_runtime", "hausdorff_runtime_baseline_dominates"),
         ("primary_three", "coverage_recall_runtime_baseline_dominates"),
@@ -59,7 +61,7 @@ def describe_colorbar(colorbar, labels):
 
 def plot_family_rates(rates=None, family=FAMILY):
     if rates is None:
-        rates = pd.read_csv(OUTPUT / "clusterfuck_rates.csv", float_precision="round_trip")
+        rates = read_csv(OUTPUT / "clusterfuck_rates.csv", float_precision="round_trip")
     rows = rates[rates.protocol.eq("optimized") & rates.algorithm.eq(family)]
     order = ["hopper", "treehopper", "scValue", "centroid", "centroid-best4"]
     values = rows.pivot(index="baseline", columns="objectives", values="cf_percent")
@@ -268,8 +270,8 @@ def report_severity(panel):
 
 
 def write_supplement(panel):
-    rates = pd.read_csv(OUTPUT / "clusterfuck_rates.csv").query("protocol == 'optimized'")
-    severity = pd.read_csv(OUTPUT / "clusterfuck_metric_summary.csv", na_values=["undefined"])
+    rates = read_csv(OUTPUT / "clusterfuck_rates.csv").query("protocol == 'optimized'")
+    severity = read_csv(OUTPUT / "clusterfuck_metric_summary.csv", na_values=["undefined"])
     severity = severity.query("protocol == 'optimized'")
     variants = [name for name in panel["algorithms"] if name.startswith("CLUSTERFUCKS-")]
     primary = list(OBJECTIVES)[:4]
@@ -340,7 +342,7 @@ def main():
         plot_family_rates()
         return
     if args.severity_plot:
-        summary = pd.read_csv(OUTPUT / "clusterfuck_metric_summary.csv", na_values=["undefined"])
+        summary = read_csv(OUTPUT / "clusterfuck_metric_summary.csv", na_values=["undefined"])
         plot_severity(summary)
         return
     with open("config.json") as config:
