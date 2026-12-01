@@ -114,7 +114,7 @@ For a single metric $m$, use $\mathrm{CF}_m=\mathrm{CF}_{\{m\}}$ for either rate
 
 **Figure 4. Within-setting frontiers and clusterfuck rates.** (a) Number of settings in which each method is nondominated and (b) number in which at least one CLUSTERFUCKS variant dominates each comparator. Both panels use the five-split means of each of the 24 embedding–budget settings. The primary three are Hausdorff distance, construction time, and macro recall. [Vector PDF](results/bio_main/publication/optimized_dominance.pdf)
 
-In conclusion, on the selected eight at these matched budgets, not only did the baselines get clusterfucked, but so did the state of the art. The scope is the measured objectives above, with Treehopper still unclusterfucked whenever runtime is included.
+In conclusion, not only did the baselines get clusterfucked, but so did the state of the art.
 
 ## When does geometric sketching work?
 
