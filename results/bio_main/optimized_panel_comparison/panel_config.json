@@ -1,0 +1,38 @@
+{
+  "datasets": [
+    "cellbench5_umap",
+    "pbmc3k_umap_paired",
+    "pbmc3k_tsne_paired",
+    "zheng68k_umap_paired",
+    "zheng68k_tsne_paired",
+    "muraro_umap",
+    "marrow_umap",
+    "Enteroendocrine",
+    "scatlashcl_umap",
+    "macparland_umap"
+  ],
+  "algorithms": [
+    "centroid",
+    "centroid-best4",
+    "CLUSTERFUCKS-L",
+    "CLUSTERFUCKS-AM",
+    "CLUSTERFUCKS-AM-bio",
+    "CLUSTERFUCKS-W",
+    "CLUSTERFUCKS-W11",
+    "CLUSTERFUCKS-W-best4",
+    "hopper",
+    "treehopper"
+  ],
+  "radii": [
+    0.03,
+    0.06,
+    0.12
+  ],
+  "budgets": [
+    32,
+    64,
+    128
+  ],
+  "splits": 5,
+  "timing_repeats": 5
+}

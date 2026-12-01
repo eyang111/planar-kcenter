@@ -23,9 +23,9 @@ BUDGETS = {
 }
 
 
-def placements(runs, inputs, output):
+def placements(runs, inputs, output, budgets_by_dataset=BUDGETS, compact=False):
     color_key = []
-    for dataset, budgets in BUDGETS.items():
+    for dataset, budgets in budgets_by_dataset.items():
         data = json.loads((inputs / f"{dataset}.json").read_text())
         points, labels = np.asarray(data["coordinates"]), np.asarray(data["labels"])
         colors = plt.cm.turbo(np.linspace(0.06, .94, len(data["types"])))
@@ -33,7 +33,9 @@ def placements(runs, inputs, output):
                          for label, color in zip(data["types"], colors))
         order = np.random.default_rng(42).permutation(len(points))
         subset = runs.query("dataset == @dataset and split == 0 and budget in @budgets").set_index(["budget", "algorithm"])
-        fig, axes = plt.subplots(len(budgets), 5, figsize=(12.3, 2*len(budgets)+.75), layout="constrained")
+        height = 1.7 if compact else 2
+        fig, axes = plt.subplots(len(budgets), 5, figsize=(12.3, height*len(budgets)+.75),
+                                 squeeze=False, layout="constrained")
         for k, row in zip(budgets, axes):
             for method, ax in zip(PLACEMENT_METHODS, row):
                 ax.set(xlim=(-.025, points[:, 0].max()+.025), ylim=(-.025, points[:, 1].max()+.025), aspect="equal")

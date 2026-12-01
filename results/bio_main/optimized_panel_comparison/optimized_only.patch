@@ -1,0 +1,27 @@
+--- suite.cpp
++++ suite.cpp
+@@ -1224,8 +1224,7 @@
+                         out << ',' << (native ? "native" : wrapperStages[(int)stage]);
+                     out << '\n';
+ 
+-                    if (compareWrappers && !native &&
+-                        (stage == WrapperStage::Original || stage == WrapperStage::TopUp)) {
++                    if (compareWrappers && !native && stage == WrapperStage::Original) {
+                         WrapperProfile profile;
+                         auto profiled = construct(radius, budget, stage, &profile);
+                         if (profiled.centers != sketch.centers)
+@@ -1256,13 +1255,7 @@
+                             measure(0, budget, WrapperStage::Original);
+                             continue;
+                         }
+-                        BioSketch expected;
+-                        // Rotate stage order across splits to reduce order effects.
+-                        for (int i = 0; i < (int)wrapperStages.size(); ++i) {
+-                            auto stage = (WrapperStage)((i + split) % wrapperStages.size());
+-                            auto measured = measure(0, budget, stage, i ? &expected : nullptr);
+-                            if (!i) expected = std::move(measured);
+-                        }
++                        measure(0, budget, WrapperStage::TopUp);
+                     }
+                 } else {
+                     if (!replayRadiusSearch)

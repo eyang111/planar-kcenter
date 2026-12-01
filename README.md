@@ -317,7 +317,7 @@ preservation is the fraction of the two least abundant types that appear in
 the sketch for each embedding. The older runs without representative IDs
 cannot be rescored. The whole-dataset embeddings make label transfer
 transductive. This planar adaptation tests one part of the paper's
-high-dimensional benchmark. [Figures and findings](RESULTS.md#label-informed-scvalue-baseline)
+high-dimensional benchmark. [Figures and findings](BIO_RESULTS.md#label-informed-scvalue-baseline)
 
 ### Real-data recall decomposition and representative placements
 
@@ -372,3 +372,18 @@ zero-offset pilot sketches. Pass `--offset-work` if the pilot's raw timing cache
 lives outside `/tmp/am-offset-ablation`. The score phase writes split-level
 metrics, population scores, availability, equal-embedding summaries, paired
 decompositions, and the PNG and PDF under `results/zero_am/`.
+
+### Reproduce the paper's biological panel
+
+See [BIO_RESULTS.md](BIO_RESULTS.md) for the selected eight embeddings, the
+separate 16-embedding benchmark, and the figures. Build the paper tables and
+curves from the saved CSVs, and use the normalized input exports described
+above to regenerate the split-0 placement figures:
+
+```sh
+python report_bio_main.py --inputs "$EXPORTED_INPUTS"
+```
+
+Run without `--inputs` to regenerate only the benchmark tables and curves.
+The command reads the saved representative indices and trace artifacts. It
+writes to `results/bio_main/`.
