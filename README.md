@@ -318,3 +318,17 @@ the sketch for each embedding. The older runs without representative IDs
 cannot be rescored. The whole-dataset embeddings make label transfer
 transductive. This planar adaptation tests one part of the paper's
 high-dimensional benchmark. [Figures and findings](RESULTS.md#label-informed-scvalue-baseline)
+
+### Real-data recall decomposition and representative placements
+
+Replay the saved sketches using the normalized input exports and the labeled
+CSVs for the paired UMAP and t-SNE views.
+
+```sh
+python report_bio_recall_decomposition.py "$EXPORTED_INPUTS" "$BIO_DATA"
+python plot_bio_representatives.py "$EXPORTED_INPUTS"
+```
+
+The replay checks each input export against the published benchmark hash.
+The plotting command saves split-zero plates and five-split summaries under
+`results/bio_geometry/recall_decomposition/`.
