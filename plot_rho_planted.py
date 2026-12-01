@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 import numpy as np
 import pandas as pd
+from plot_labels import algorithm_legend, color, plot_algorithm
 
 plt.rcParams.update({
     "font.size": 8.8,
@@ -53,7 +54,7 @@ def plot_phase_heatmap(ax, sub: pd.DataFrame, alg: str, title: str,
         a_star = np.minimum(1.0, rho_interp / (gamma * (1.0 - rho_interp)))
         y_interp = np.interp(a_star, alphas, np.arange(len(alphas)))
         mask = a_star <= alphas.max() + 0.02
-        ax.plot(x_grid[mask], y_interp[mask], color="#0284c7", ls="--", lw=2.2,
+        ax.plot(x_grid[mask], y_interp[mask], color=color("centroid"), ls="--", lw=2.2,
                 label=r"mean exits core ($\rho \geq 0.25$)")
 
     ax.set_xticks(np.arange(len(rhos)))
@@ -104,34 +105,15 @@ def main():
     sc250 = sc[(sc["regime"] == "skew_blob") & (sc["n"] == 250000)]
     sc100 = sc[(sc["regime"] == "skew_blob") & (sc["n"] == 100000)]
     algs_d = [
-        "hopper", "CLUSTERFUCKS-L", "CLUSTERFUCKS-AM",
-        "centroid", "centroid+LS", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W+LS",
+        "CLUSTERFUCKS-L", "CLUSTERFUCKS-AM",
+        "CLUSTERFUCKS-W", "CLUSTERFUCKS-W+LS",
+        "centroid", "centroid+LS", "hopper",
     ]
-    colors = {
-        "hopper": "#6b7280",
-        "CLUSTERFUCKS-L": "#8b5cf6",
-        "CLUSTERFUCKS-AM": "#f59e0b",
-        "centroid": "#0284c7",
-        "centroid+LS": "#0369a1",
-        "CLUSTERFUCKS-W": "#10b981",
-        "CLUSTERFUCKS-W+LS": "#047857",
-    }
-    markers = {
-        "hopper": "v",
-        "CLUSTERFUCKS-L": "^",
-        "CLUSTERFUCKS-AM": "D",
-        "centroid": "s",
-        "centroid+LS": "s",
-        "CLUSTERFUCKS-W": "o",
-        "CLUSTERFUCKS-W+LS": "o",
-    }
     rhos_s = sorted(sc250["rho"].unique())
     for alg in algs_d:
         g = sc250[sc250["algorithm"] == alg].groupby("rho")["ratio_to_opt"].mean()
-        ls = "-" if ("+LS" in alg or alg in ("hopper", "CLUSTERFUCKS-AM")) else "--"
-        lw = 2.3 if alg == "CLUSTERFUCKS-W+LS" else 1.5
-        ax3.plot(rhos_s, [g[r] for r in rhos_s], marker=markers[alg], ls=ls, lw=lw,
-                 color=colors[alg], label=alg, markersize=5.5)
+        lw = 2.2 if alg == "CLUSTERFUCKS-W+LS" else 1.5
+        plot_algorithm(ax3, rhos_s, [g[r] for r in rhos_s], alg, linewidth=lw)
 
     # Pull exact cell stats directly from the rho=0.12 DataFrame slice (zero hardcoding!)
     c_wls = sc250[(sc250["algorithm"] == "CLUSTERFUCKS-W+LS") & (np.isclose(sc250["rho"], 0.12))]
@@ -156,9 +138,9 @@ def main():
     ax3.annotate(
         "\n".join(note_lines),
         xy=(0.12, r_wls + 0.005), xytext=(0.128, 1.11),
-        fontsize=6.3, color="#065f46", fontweight="bold",
-        bbox=dict(boxstyle="round,pad=0.22", fc="#ecfdf5", ec="#10b981", lw=0.8),
-        arrowprops=dict(arrowstyle="->", color="#047857", lw=1.0),
+        fontsize=6.3, color="#00543D", fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.22", fc="#ecfdf5", ec=color("CLUSTERFUCKS-W"), lw=0.8),
+        arrowprops=dict(arrowstyle="->", color=color("CLUSTERFUCKS-W"), lw=1.0),
     )
     ax3.set_xticks(rhos_s)
     ax3.set_ylim(0.93, 2.82)
@@ -166,7 +148,7 @@ def main():
     ax3.set_ylabel("Centers / certified exact OPT (k* = 250)")
     ax3.set_title("D. Certified Robust-OPT Scale (n = 250,000)", fontweight="bold")
     ax3.grid(alpha=0.25)
-    ax3.legend(loc="upper right", frameon=True, framealpha=0.95, fontsize=6.8, ncol=1)
+    algorithm_legend(ax3, loc="upper right", frameon=True, framealpha=0.95, fontsize=6.8, ncol=1)
 
     out_dir = Path("results/plots")
     out_dir.mkdir(parents=True, exist_ok=True)

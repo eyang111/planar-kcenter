@@ -7,6 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from plot_labels import color, display_name
 
 plt.rcParams.update({
     "font.size": 9.0,
@@ -30,10 +31,11 @@ BASE_ORDER = [
     "CLUSTERFUCKS-W",
 ]
 
-COLORS_RAW = "#9aa5b1"
-COLORS_LS = "#1d4ed8"
-COLORS_HARD_RAW = "#d97706"
-COLORS_HARD_LS = "#b91c1c"
+COLORS_RAW = color("Uniform")
+COLORS_LS = color("centroid")
+COLORS_HARD_RAW = color("CLUSTERFUCKS-W11")
+COLORS_HARD_LS = color("Hopper+LS")
+COLORS_TSP_LS = color("CLUSTERFUCKS-W")
 
 
 def main():
@@ -77,10 +79,10 @@ def main():
         ax.text(l_hard - 0.012, idx + off, f"{l_hard:.3f}", va="center", ha="right", fontsize=7.0, color=COLORS_HARD_LS)
 
     ax.axvline(1.0, color="#374151", ls="--", lw=0.9, alpha=0.7)
-    ax.axvline(sol["CLUSTERFUCKS-W"], color="#059669", ls=":", lw=1.1, alpha=0.85)
-    ax.text(sol["CLUSTERFUCKS-W"] + 0.015, -0.62, "raw W (1.109)", fontsize=7.0, color="#047857", va="center")
+    ax.axvline(sol["CLUSTERFUCKS-W"], color=COLORS_TSP_LS, ls=":", lw=1.1, alpha=0.85)
+    ax.text(sol["CLUSTERFUCKS-W"] + 0.015, -0.62, "raw W (1.109)", fontsize=7.0, color="#00543D", va="center")
     ax.set_yticks(y)
-    ax.set_yticklabels(BASE_ORDER)
+    ax.set_yticklabels([display_name(b) for b in BASE_ORDER])
     ax.set_ylim(-0.90, 7.65)
     ax.set_xlim(0.91, 1.94)
     ax.set_xlabel("Mean center-count ratio (lower is better)")
@@ -101,15 +103,15 @@ def main():
         ax.plot([lv, rv], [idx, idx], color="#cbd5e1", lw=2.6, zorder=2)
         ax.scatter([rv], [idx], color=COLORS_RAW, s=42, zorder=3,
                    label="Raw initialization" if idx == 0 else None)
-        ax.scatter([lv], [idx], color="#0f766e", s=48, zorder=4,
+        ax.scatter([lv], [idx], color=COLORS_TSP_LS, s=48, zorder=4,
                    label="+ 2-for-1 LS" if idx == 0 else None)
-        ax.text(lv - 0.008, idx, f"{lv:.3f}", va="center", ha="right", fontsize=7.5, color="#0f766e", fontweight="bold")
+        ax.text(lv - 0.008, idx, f"{lv:.3f}", va="center", ha="right", fontsize=7.5, color="#00543D", fontweight="bold")
         if abs(rv - lv) > 0.04:
             ax.text(rv + 0.008, idx, f"{rv:.3f}", va="center", ha="left", fontsize=7.2, color="#475569")
 
     ax.axvline(1.0, color="#64748b", ls="--", lw=0.9, alpha=0.7)
     ax.set_yticks(y)
-    ax.set_yticklabels(BASE_ORDER, fontsize=7.4)
+    ax.set_yticklabels([display_name(b) for b in BASE_ORDER], fontsize=7.4)
     ax.set_xlim(0.60, 1.12)
     ax.set_xlabel("Mean centers / Hopper (4 untouched TSPLIB maps)")
     ax.set_title("B. Untouched TSPLIB Transfer (12 Map-Radius Cells)", fontweight="bold")
@@ -126,28 +128,22 @@ def main():
     ]
     vals = [pt.loc[a, "ratio_to_opt"] for a in c_algs]
     swaps = [int(pt.loc[a, "swaps"]) for a in c_algs]
-    bar_colors = []
-    for a, v in zip(c_algs, vals):
-        if a in ("CLUSTERFUCKS-W+LS", "centroid+LS", "maxcov+LS"):
-            bar_colors.append("#dc2626")
-        elif v <= 1.001:
-            bar_colors.append("#059669")
-        else:
-            bar_colors.append("#64748b")
+    bar_colors = [color(a) for a in c_algs]
 
     yc = np.arange(len(c_algs))
-    bars = ax.barh(yc, vals, color=bar_colors, height=0.64, edgecolor="#1f2937", linewidth=0.5)
-    ax.axvline(1.0, color="#059669", ls="--", lw=1.0, alpha=0.8)
-    ax.axvline(1.5, color="#dc2626", ls=":", lw=1.2, alpha=0.9)
+    bars = ax.barh(yc, vals, color=bar_colors, height=0.64, edgecolor="#252525", linewidth=0.55)
+    ax.axvline(1.0, color=COLORS_TSP_LS, ls="--", lw=1.0, alpha=0.8)
+    ax.axvline(1.5, color=COLORS_HARD_LS, ls=":", lw=1.2, alpha=0.9)
     for bar, a, v, sw in zip(bars, c_algs, vals, swaps):
         is_ls = "+LS" in a
         lbl = f"{v:.2f}x ({sw} sw)" if is_ls else f"{v:.2f}x (raw)"
+        stuck = is_ls and v >= 1.49 and sw == 0
         ax.text(v + 0.04, bar.get_y() + bar.get_height() / 2.0, lbl,
                 va="center", ha="left", fontsize=7.2,
-                color="#991b1b" if (is_ls and v >= 1.49 and sw == 0) else "#1f2937",
-                fontweight="bold" if (is_ls and v >= 1.49 and sw == 0) else "normal")
+                color=COLORS_HARD_LS if stuck else "#1f2937",
+                fontweight="bold" if stuck else "normal")
     ax.set_yticks(yc)
-    ax.set_yticklabels(c_algs)
+    ax.set_yticklabels([display_name(a) for a in c_algs])
     ax.set_xlim(0.0, 3.15)
     ax.set_xlabel("Center count / exact OPT (OPT = 40)")
     ax.set_title("C. 2D Peanut-Tripod (MIS+LS Stuck vs. AM & greedySC+LS)", fontweight="bold")
