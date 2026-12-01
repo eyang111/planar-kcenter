@@ -9,7 +9,8 @@ from matplotlib.ticker import MaxNLocator, NullFormatter, NullLocator
 
 from benchmark_highd_bio import BUDGETS, MATCHED_DIMENSIONS as DIMENSIONS, SMALL_50D_BUDGET
 from plot_highd import plt
-from plot_labels import algorithm_order, color, display_name, line_style, line_style_kwargs, marker
+from plot_labels import algorithm_legend, BEETLE_SIZE, is_beetle, plot_algorithm, scatter_algorithm
+from plot_labels import algorithm_order, color, display_name, line_style, marker
 from report_bio_cf_rates import FAMILY, LOG_METRICS, log_severity, severity_summary
 from report_bio_multiobjective import DIRECTIONS, OBJECTIVES, costs
 
@@ -100,9 +101,8 @@ def plot_dimensions(means):
             ax = axes[row, column]
             for method in sorted(METHODS, key=algorithm_order):
                 values = means.loc[means.budget.eq(budget) & means.algorithm.eq(method)]
-                ax.plot(values.D, values[metric] * (100 if percentage else 1),
-                        linewidth=1.7, label=display_name(method),
-                        **line_style_kwargs(method))
+                plot_algorithm(ax, values.D, values[metric] * (100 if percentage else 1), method,
+                        linewidth=1.7, label=display_name(method))
             ax.grid(alpha=0.25)
             if metric == "median_ms":
                 ax.set_yscale("log")
@@ -121,11 +121,11 @@ def plot_dimensions(means):
     fig.supxlabel("PCA dimension D", fontsize=10)
     handles, legend = axes[0, 0].get_legend_handles_labels()
     family_size = len(PCA_CLUSTERFUCKS)
-    family_legend = legend_ax.legend(handles[:family_size], legend[:family_size],
+    family_legend = algorithm_legend(legend_ax, handles[:family_size], legend[:family_size], sort=False,
                                      loc="center", bbox_to_anchor=(0.5, 0.75),
                                      ncol=family_size, fontsize=8, frameon=False)
     legend_ax.add_artist(family_legend)
-    legend_ax.legend(handles[family_size:], legend[family_size:],
+    algorithm_legend(legend_ax, handles[family_size:], legend[family_size:], sort=False,
                      loc="center", bbox_to_anchor=(0.5, 0.25),
                      ncol=len(METHODS) - family_size, fontsize=8, frameon=False)
     for extension in ("png", "pdf"):
@@ -153,9 +153,8 @@ def plot_paper_dimensions(means):
             scale = 100 if metric in PLOT_METRICS[2:] else 1
             for method in sorted(PAPER_METHODS, key=algorithm_order):
                 series = budget_values[metric].xs(method, level="algorithm").reindex(DIMENSIONS)
-                ax.plot(series.index, scale * series, label=display_name(method),
-                        linewidth=1.9 if method == "CLUSTERFUCKS-AM-pc" else 1.45,
-                        **line_style_kwargs(method))
+                plot_algorithm(ax, series.index, scale * series, method, label=display_name(method),
+                        linewidth=1.9 if method == "CLUSTERFUCKS-AM-pc" else 1.45)
 
             if column == 0:
                 ax.set_ylabel(label, fontsize=9)
@@ -177,8 +176,54 @@ def plot_paper_dimensions(means):
 
     fig.supxlabel("PCA dimension $D$", fontsize=10)
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="outside upper center", ncol=3, fontsize=8, frameon=False)
+    algorithm_legend(fig, handles, labels, sort=False, loc="outside upper center", ncol=3, fontsize=8, frameon=False)
     save_figure(fig, "pbmc3k_paper_dimensions")
+
+
+def plot_legacy_dimensions(means):
+    titles = ("Hausdorff distance relative to Hopper\n(lower is better)",
+              "Construction runtime relative to Hopper\n(lower is better)",
+              "Held-out macro recall (%)\n(higher is better)",
+              "Rare-type preservation (%)\n(higher is better)")
+    values = means.xs(64, level="budget").loc[:, list(PLOT_METRICS)].copy()
+    for metric in PLOT_METRICS[:2]:
+        values[metric] = values[metric].div(values[metric].xs("hopper", level="algorithm"), level="D")
+
+    fig = plt.figure(figsize=(8.0, 5.9), layout="constrained")
+    grid = fig.add_gridspec(2, 1, height_ratios=[0.50, 4.95])
+    legend_ax = fig.add_subplot(grid[0])
+    legend_ax.set_axis_off()
+    axes = grid[1].subgridspec(2, 2).subplots(sharex=True)
+    fig.suptitle("Effect of dimensionality on biological sketching · k = 64", fontsize=13)
+
+    for ax, metric, title in zip(axes.flat, PLOT_METRICS, titles, strict=True):
+        for method in PAPER_METHODS:
+            series = values[metric].xs(method, level="algorithm").reindex(DIMENSIONS)
+            scale = 100 if metric in PLOT_METRICS[2:] else 1
+            plot_algorithm(ax, series.index, scale * series, method, label=display_name(method),
+                    linewidth=1.9 if method == "CLUSTERFUCKS-AM-pc" else 1.45)
+
+        ax.set_title(title, fontsize=9.5, pad=6)
+        ax.set_xscale("log")
+        ax.set_xticks(DIMENSIONS, [str(dimension) for dimension in DIMENSIONS])
+        ax.xaxis.set_minor_locator(NullLocator())
+        ax.tick_params(labelsize=8.5)
+        ax.grid(axis="y", color="0.9", linewidth=0.6)
+        ax.set_axisbelow(True)
+        if metric in PLOT_METRICS[:2]:
+            ax.set_yscale("log")
+            ax.axhline(1, color="0.68", linewidth=0.8, linestyle="--", zorder=1)
+        if metric == "hausdorff_distance":
+            ax.set_yticks([1, 2, 3], ["1", "2", "3"])
+            ax.yaxis.set_minor_formatter(NullFormatter())
+        elif metric == "rare_preservation":
+            ax.set_ylim(-3, 104)
+            ax.set_yticks([0, 25, 50, 75, 100])
+
+    fig.supxlabel("PCA dimension D", fontsize=9)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    algorithm_legend(legend_ax, handles, labels, loc="center", ncol=3, fontsize=8, frameon=False)
+    save_figure(fig, "pbmc3k_paper_dimensions_k64")
 
 
 def hausdorff_ranges(values):
@@ -195,6 +240,18 @@ def hausdorff_ranges(values):
     right_pad = max(0.003, 0.09 * (ordered[-1] - ordered[gap + 1]))
     return ((ordered[0] - left_pad, ordered[gap] + min(left_pad, gaps[gap] / 4)),
             (ordered[gap + 1] - min(right_pad, gaps[gap] / 4), ordered[-1] + right_pad))
+
+
+def budget_marker(ax, x, y, method, budget_color, *, inset=False):
+    if is_beetle(method):
+        ax.scatter(x, y, s=BEETLE_SIZE**2, facecolors="none", edgecolors=budget_color,
+                   linewidths=.65, zorder=3)
+        scatter_algorithm(ax, x, y, method, label="_nolegend_", zorder=4)
+    elif inset:
+        ax.scatter(x, y, s=9, marker=marker(method), color=budget_color)
+    else:
+        ax.scatter(x, y, s=30 if marker(method) == "^" else 24, marker=marker(method),
+                   color=budget_color, edgecolors="white", linewidths=.5, zorder=3)
 
 
 def plot_paper_50d(means):
@@ -248,9 +305,8 @@ def plot_paper_50d(means):
             for column, budget_color in enumerate(budget_colors):
                 for i, method in enumerate(methods):
                     if visible[i, column]:
-                        ax.scatter(matrix[i, column], rows[i] + offsets[column],
-                                   s=30 if marker(method) == "^" else 24, marker=marker(method),
-                                   color=budget_color, edgecolors="white", linewidths=.5, zorder=3)
+                        budget_marker(ax, matrix[i, column], rows[i] + offsets[column],
+                                      method, budget_color)
 
 
             for boundary in group_boundaries:
@@ -284,7 +340,7 @@ def plot_paper_50d(means):
         for budget, budget_color, offset in zip(BUDGETS_50D, budget_colors, offsets, strict=True):
             distances = values["hausdorff_distance"].xs(budget).reindex(methods)
             for method, distance, row in zip(methods, distances, rows, strict=True):
-                zoom.scatter(distance, row + offset, s=9, marker=marker(method), color=budget_color)
+                budget_marker(zoom, distance, row + offset, method, budget_color, inset=True)
         zoom.xaxis.set_major_locator(MaxNLocator(3))
         zoom.tick_params(axis="x", labelsize=6)
         zoom.title.set_fontsize(7)
@@ -316,12 +372,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--paper-figures", action="store_true", help="plot only from saved measurements")
     parser.add_argument("--50d-analysis", dest="analysis_50d", action="store_true", help="report the four 50D budgets")
+    parser.add_argument("--supplementary-figure", action="store_true",
+                        help="plot the eleven-algorithm dimensional comparison from saved means")
     args = parser.parse_args()
+    if args.supplementary_figure:
+        plot_dimensions(pd.read_csv(OUTPUT / "pbmc3k_matched_setting_means.csv"))
+        return
     if args.paper_figures or args.analysis_50d:
         means_50d = load_means((50,), BUDGETS_50D)
         if args.paper_figures:
             means = load_means().set_index([*SETTING, "algorithm"])
             plot_paper_dimensions(means)
+            plot_legacy_dimensions(means)
             plot_paper_50d(means_50d.set_index([*SETTING, "algorithm"]))
         if args.analysis_50d:
             means_50d.to_csv(OUTPUT / "pbmc3k_50d_setting_means.csv", index=False)

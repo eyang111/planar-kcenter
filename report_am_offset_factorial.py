@@ -163,6 +163,10 @@ def report(runs,out):
         pivot=frame[frame.offset.notna()].pivot(index=["dataset","regime","offset"],columns="fallback",values=list(METRICS))
         effects.append(pivot.xs("backward",axis=1,level=1)-pivot.xs("pivot",axis=1,level=1))
     pd.concat(effects).reset_index().to_csv(out/"backward_minus_pivot.csv",index=False)
+    plot_factorial(table, aggregate.reset_index(), out)
+
+
+def plot_factorial(table, aggregate, out):
     for regime,metrics in (("matched",[m for m in METRICS if m!="k"]),
                            ("fixed",[m for m in METRICS if m!="represented"])):
         fig,axes=plt.subplots(3,3,figsize=(10.1,7.0),layout="constrained")
@@ -171,10 +175,10 @@ def report(runs,out):
                 color=dict(zip(BUDGETS,("#148184","#aa3377","#365784")))[dataset]
                 ax.plot(g.offset,g[metric],color=color,ls="-" if rule=="pivot" else "--",lw=.85,alpha=.62)
             for rule in ("pivot","backward"):
-                g=aggregate.reset_index().query("regime==@regime and fallback==@rule")
+                g=aggregate.query("regime==@regime and fallback==@rule")
                 ax.plot(g.offset,g[metric],color=".15",marker="o" if rule=="pivot" else "s",ms=3,
                         lw=1.6,ls="-" if rule=="pivot" else "--")
-            baseline=aggregate.reset_index().query("regime==@regime and algorithm==@L")[metric].iloc[0]
+            baseline=aggregate.query("regime==@regime and algorithm==@L")[metric].iloc[0]
             if pd.notna(baseline):
                 ax.axhline(baseline,color=algorithm_color(L),ls=line_style(L),lw=.8)
             ax.set(title=METRICS[metric],xticks=[0,.25,.5,.75,1],xlabel="Offset fraction α")
@@ -191,15 +195,22 @@ def report(runs,out):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("inputs",type=Path)
-    parser.add_argument("labeled",type=Path)
-    parser.add_argument("--work",type=Path,required=True)
+    parser.add_argument("inputs",type=Path,nargs="?")
+    parser.add_argument("labeled",type=Path,nargs="?")
+    parser.add_argument("--work",type=Path)
+    parser.add_argument("--plots-only",action="store_true")
     parser.add_argument("--pilot",type=Path,default=ROOT/"results/am_offsets")
     parser.add_argument("--out",type=Path,default=ROOT/"results/am_offset_factorial")
     args=parser.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)
-    runs,traces=collect(args.pilot,args.work.resolve(),args.labeled.resolve(),args.inputs.resolve(),args.out)
     plt.rcParams.update({"font.size":8,"pdf.fonttype":42,"axes.titleweight":"normal"})
+    if args.plots_only:
+        plot_factorial(read_csv(args.out / "cohort_means.csv"),
+                       read_csv(args.out / "equal_cohort_means.csv"), args.out)
+        return
+    if args.inputs is None or args.labeled is None or args.work is None:
+        parser.error("inputs, labeled and --work are required when running the experiment")
+    runs,traces=collect(args.pilot,args.work.resolve(),args.labeled.resolve(),args.inputs.resolve(),args.out)
     report(measure(runs,traces,args.inputs,args.out),args.out)
 
 

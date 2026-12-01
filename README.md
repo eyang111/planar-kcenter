@@ -61,8 +61,39 @@ Random numbers use only raw `mt19937` output, so a seed produces identical data 
 
 ## Running
 
+Use Python 3.14.7. From this checkout, create the local environment:
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+The requirements pin the package versions used for the saved figures. If your configured
+index lacks a pin, use `--index-url https://pypi.org/simple` or
+`--no-index --find-links PATH` for a wheelhouse.
+
+Rebuild figures from the saved CSVs and archived plotting inputs:
+
+```sh
+make plots
+make plots-geometric
+make plots-bio
+make plots-highd
+```
+
+These targets only render figures. They default to `.venv/bin/python` and accept
+`PYTHON=/path/to/python`. No external datasets or C++ builds are required for plotting.
+[saved_inputs](saved_inputs/) contains the exact exported coordinates, labels, train
+splits, and placement point clouds used by the renderers. It also stores the raw
+offset-pilot timing cache used by the zero-offset report. Verify the inputs and saved
+measurements with `shasum -a 256 -c saved_inputs/SHA256SUMS` and
+`shasum -a 256 -c saved_inputs/results.sha256` from the repository root.
+
+To run new experiments, use a C++17 compiler and the nlohmann/json headers
+(`brew install nlohmann-json` on macOS). The commands below can write new measurements.
+Use a separate output directory or checkout when you want to keep the saved results.
+
 ```bash
-python3 -m venv .venv && .venv/bin/pip install numpy scipy pandas matplotlib anndata
 make data           # download core datasets + 4 untouched TSPLIB sets (brd14051, d15112, d18512, rl11849) into data/
 make suite          # run every suite mode -> results/*.csv
 make lp             # LP / ILP lower bounds for n <= 3000 -> results/lp.csv
@@ -163,6 +194,11 @@ record the exact inputs. Set `SOURCE` to a local directory with the MacParland G
 files named `macparland_counts.csv.gz` and `macparland_labels.tsv.gz`, the scGPT
 query as `scgpt_test.h5ad`, and scVelo's pancreas file as `endocrinogenesis.h5ad`.
 Set `BIO_DATA` to a directory with the original nine labeled input files.
+For new PCA runs, supply the original Scanpy PBMC3k `pbmc3k.h5ad` and, for
+PBMC68k, the Zheng counts archive. The pinned scValue source checkout is needed
+only for new scValue runs. Keep downloaded raw data locally under
+`data/external/` and pass the paths explicitly to the relevant experiment commands.
+
 
 ```sh
 make build/suite
@@ -223,11 +259,10 @@ It averages the repeated splits within each seed before computing setting means
 and seed variability. The example panels use seed 701, split 0, and the strongest
 level of each perturbation alongside the reference.
 
-To redraw the spacing-only figure and inspect the saved classifications, pass
-the synthetic work directory's exported inputs to the plotting script.
+To redraw the spacing-only figure and inspect the saved classifications, use the archived synthetic inputs.
 
 ```sh
-python plot_synthetic_overlap.py /tmp/bio-synthetic-controlled/inputs
+python plot_synthetic_overlap.py saved_inputs/synthetic --plots-only
 ```
 
 ### Exact fixed-budget wrapper benchmark
@@ -369,7 +404,7 @@ python report_zero_am.py "$EXPORTED_INPUTS" "$BIO_DATA" --work /tmp/zero-am-work
 
 The C++ phase reuses the saved adaptive sketches and the common-budget
 zero-offset pilot sketches. Pass `--offset-work` if the pilot's raw timing cache
-lives outside `/tmp/am-offset-ablation`. The score phase writes split-level
+lives outside the saved offset-pilot timing cache in `saved_inputs/am-offset-timings/`. The score phase writes split-level
 metrics, population scores, availability, equal-embedding summaries, paired
 decompositions, and the PNG and PDF under `results/zero_am/`.
 

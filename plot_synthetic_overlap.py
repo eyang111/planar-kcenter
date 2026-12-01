@@ -10,10 +10,11 @@ from scipy.spatial.distance import cdist
 
 from benchmark_synthetic_bio import LEVELS, POPULATIONS, RADII, RADIUS, SEEDS
 from plot_bio_panel import AM_BIO, plt
+from plot_labels import algorithm_legend, errorbar_algorithm, is_beetle, scatter_algorithm
 from plot_labels import PLANAR_COMPARISON_METHODS as METHODS, read_csv
 from report_scatlashcl_sweep import save
 from report_synthetic_bio import W, method_label
-from plot_labels import color, line_style_kwargs, marker, ordered_legend
+from plot_labels import color, marker
 
 EXAMPLES = {0: "Well-separated", 3: "Intermediate radius overlap", 4: "Strong overlap"}
 DISPLAY_METHODS = (AM_BIO, W, "hopper")
@@ -21,7 +22,7 @@ TYPE_COLORS = plt.cm.tab10(np.arange(POPULATIONS))
 SPACING = LEVELS["spacing"]
 
 
-def score_saved_sketches(runs, inputs, output):
+def score_saved_sketches(runs, inputs, output=None):
     recall, attribution, examples = [], [], {}
     runs = runs[runs.factor.isin(("reference", "spacing")) & runs.budget.eq(POPULATIONS)
                 & runs.algorithm.isin(DISPLAY_METHODS)]
@@ -76,8 +77,9 @@ def score_saved_sketches(runs, inputs, output):
                                         cells=mask.sum(), w_correct=(mask & w_correct).sum(),
                                         hopper_correct=(mask & hopper_correct).sum(),
                                         w_closer_wrong_hopper_correct=(mask & w_closer_hopper_correct).sum()))
-    pd.DataFrame(recall).to_csv(output / "overlap_population_recall.csv", index=False)
-    pd.DataFrame(attribution).to_csv(output / "overlap_error_attribution.csv", index=False)
+    if output is not None:
+        pd.DataFrame(recall).to_csv(output / "overlap_population_recall.csv", index=False)
+        pd.DataFrame(attribution).to_csv(output / "overlap_error_attribution.csv", index=False)
     return examples
 
 
@@ -87,8 +89,11 @@ def bounds(points):
 
 
 def draw_centers(ax, points, reps, method, size=33):
-    ax.scatter(*points[reps].T, marker=marker(method), s=size, facecolors="white",
-               edgecolors=color(method), linewidths=1.45, clip_on=False, zorder=4)
+    if is_beetle(method):
+        scatter_algorithm(ax, *points[reps].T, method, clip_on=False, zorder=4, label="_nolegend_")
+    else:
+        ax.scatter(*points[reps].T, marker=marker(method), s=size, facecolors="white",
+                   edgecolors=color(method), linewidths=1.45, clip_on=False, zorder=4)
 
 
 def set_view(ax, lower, upper):
@@ -109,10 +114,9 @@ def plot_overlap(means, examples, output):
         for method in METHODS:
             values = frame[frame.algorithm.eq(method)].sort_values("level")
             x = np.asarray(SPACING)[values.level.to_numpy()]
-            ax.errorbar(x, scale*values[f"{metric}_mean"], yerr=scale*values[f"{metric}_std"],
+            errorbar_algorithm(ax, x, scale*values[f"{metric}_mean"], method, yerr=scale*values[f"{metric}_std"],
                         ecolor=(*to_rgb(color(method)), 0.30),
                         elinewidth=0.7, capsize=1.6, lw=1.1,
-                        **line_style_kwargs(method),
                         label=method_label(method))
         ax.set(xlim=(6.28, 1.24), xticks=SPACING, xticklabels=[f"{x:g}" for x in SPACING],
                xlabel="Population spacing / $R$", ylabel=label, title=title)
@@ -133,7 +137,7 @@ def plot_overlap(means, examples, output):
                     transform=ax.transAxes, ha="center", va="top", fontsize=7.5, color="0.22")
             if row == 1:
                 ax.set_title(f"{title} · {SPACING[level]:g}$R$", fontsize=8.5, pad=5)
-    fig.legend(*ordered_legend(*axes[0, 0].get_legend_handles_labels()), loc="outside lower center",
+    algorithm_legend(fig, *axes[0, 0].get_legend_handles_labels(), loc="outside lower center",
                ncol=3, frameon=False, fontsize=8)
     fig.suptitle("Error bars show ±1 SD across six cloud means", fontsize=8, color="0.3")
     save(fig, output, "overlap_covering_and_recall")
@@ -193,10 +197,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", type=Path, help="saved synthetic inputs exported by suite")
     parser.add_argument("--out", type=Path, default=Path("results/bio_synthetic"))
+    parser.add_argument("--plots-only", action="store_true")
     args = parser.parse_args()
     plt.rcParams.update({"font.size": 8.5, "pdf.fonttype": 42, "axes.spines.top": False,
                          "axes.spines.right": False, "axes.titleweight": "normal"})
-    examples = score_saved_sketches(read_csv(args.out / "runs.csv", float_precision="round_trip"), args.inputs, args.out)
+    examples = score_saved_sketches(read_csv(args.out / "runs.csv", float_precision="round_trip"), args.inputs, None if args.plots_only else args.out)
     plot_overlap(read_csv(args.out / "setting_means.csv"), examples, args.out)
     plot_regions(examples[max(EXAMPLES)], args.out)
 

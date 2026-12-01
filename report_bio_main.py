@@ -7,7 +7,8 @@ import numpy as np
 import pandas as pd
 
 from plot_bio_panel import plt
-from plot_labels import HOPPER_GONZALEZ, algorithm_order, display_name, line_style_kwargs
+from plot_labels import algorithm_legend, plot_algorithm
+from plot_labels import HOPPER_GONZALEZ, algorithm_order, display_name
 from plot_bio_representatives import placements
 from report_bio_geometry import COHORTS
 
@@ -122,8 +123,8 @@ def curves(fig, axes, panels, metric, ylabel, regime, ylimits=None):
             if rows.empty:
                 continue
             label = HOPPER_GONZALEZ if combined and algorithm == "hopper" else display_name(algorithm)
-            line, = ax.plot(rows[xcol], rows[metric] * (100 if metric in PERCENT else 1),
-                            label=label, lw=1.15, **line_style_kwargs(algorithm))
+            line = plot_algorithm(ax, rows[xcol], rows[metric] * (100 if metric in PERCENT else 1), algorithm,
+                            label=label, lw=1.15)
             handles.setdefault(algorithm, line)
         if not ax.lines:
             ax.text(.5, .5, "No eligible rare types", ha="center", va="center", transform=ax.transAxes)
@@ -143,7 +144,7 @@ def curves(fig, axes, panels, metric, ylabel, regime, ylimits=None):
         if ax.get_subplotspec().is_last_row():
             ax.set_xlabel(xlabel)
     fig.supylabel(ylabel, fontsize=10)
-    fig.legend(handles=[handles[m] for m in sorted(handles, key=algorithm_order)], loc="outside lower center",
+    algorithm_legend(fig, handles=[handles[m] for m in sorted(handles, key=algorithm_order)], loc="outside lower center",
                ncol=4, frameon=False, fontsize=8)
 
 
@@ -205,9 +206,24 @@ def ranking_comparison(aggregate):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inputs", type=Path, help="Saved normalized input JSONs for the placement figures")
+    parser.add_argument("--plots-only", action="store_true")
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
     plt.rcParams.update({"font.size": 8, "pdf.fonttype": 42, "axes.spines.top": False, "axes.spines.right": False})
+    if args.plots_only:
+        for stem, regime, metrics in (
+            ("matched", "matched", MATCHED),
+            ("fixed", "radius", {"k": "Number of centers", "macro_recall": "Macro recall (%)"}),
+        ):
+            figures(pd.read_csv(OUT / f"{stem}_embedding_means.csv"),
+                    pd.read_csv(OUT / f"{stem}_aggregates.csv"), regime, metrics)
+        inputs = args.inputs or Path("saved_inputs/bio")
+        placements(pd.read_csv(OUT / "placement_runs.csv"), inputs, OUT, EXAMPLES,
+                   compact=True, write_key=False)
+        for suffix in ("png", "pdf"):
+            name = f"macparland_trace.{suffix}"
+            shutil.copyfile(ROOT / "am_offsets" / name, OUT / name)
+        return
     pd.DataFrame({"embedding": PANEL, "title": [COHORTS[d] for d in PANEL],
                   "biological_dataset": [cohort(d) for d in PANEL]}).to_csv(OUT / "panel.csv", index=False)
     matched = pd.read_csv(ROOT / "zero_am/runs.csv").query("dataset in @PANEL")

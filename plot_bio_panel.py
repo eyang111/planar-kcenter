@@ -9,7 +9,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from plot_labels import canonical_name, read_csv, AM, AM_BIO, algorithm_order, display_name, line_style_kwargs, ordered_legend
+from plot_labels import algorithm_legend, errorbar_algorithm, plot_algorithm
+from plot_labels import canonical_name, read_csv, AM, AM_BIO, algorithm_order, display_name
 
 BASELINES = ("hopper", "treehopper")
 TITLES = {
@@ -76,10 +77,8 @@ def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
             legend.setdefault("Full-training 1-NN", line)
         for method in panel["algorithms"]:
             values = rows[rows.algorithm == method]
-            style = line_style_kwargs(method)
-            if frontier:
-                style["linestyle"] = "none"
-            artist, = ax.plot(values[x], values[y], **style)
+            options = {"linestyle": "none"} if frontier else {}
+            artist = plot_algorithm(ax, values[x], values[y], method, **options)
             legend.setdefault(display_name(method), artist)
         if frontier:
             points = pareto(rows, y)
@@ -99,9 +98,9 @@ def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
         legend_columns = 4 if len(legend) > 9 else 3
         fig.supxlabel(xlabel, y=0.065 if legend_columns == 4 else 0.057)
         fig.supylabel(ylabel)
-        fig.legend(*ordered_legend(legend.values(), legend.keys()), loc="lower center", ncol=legend_columns, fontsize=8)
+        algorithm_legend(fig, legend.values(), legend.keys(), loc="lower center", ncol=legend_columns, fontsize=8)
     else:
-        fig.legend(*ordered_legend(legend.values(), legend.keys()), loc="outside lower center", ncol=3, fontsize=8)
+        algorithm_legend(fig, legend.values(), legend.keys(), loc="outside lower center", ncol=3, fontsize=8)
     fig.suptitle(title)
     for suffix in formats:
         fig.savefig(output / f"{filename}.{suffix}", dpi=165)
@@ -262,12 +261,11 @@ def plot_doublet_qc(results, output):
             splits = rows.split.nunique()
             for method in methods:
                 group = rows.loc[rows.algorithm.eq(method)].groupby(setting)
-                style = line_style_kwargs(method)
                 if y == "macro_recall":
-                    artist, = ax.plot(group[x].mean(), group[y].mean(), **style)
+                    artist = plot_algorithm(ax, group[x].mean(), group[y].mean(), method)
                 else:
-                    artist = ax.errorbar(group[x].mean(), group[y].mean(), yerr=group[y].std(),
-                                         capsize=2, **style)
+                    artist = errorbar_algorithm(ax, group[x].mean(), group[y].mean(), method,
+                                                yerr=group[y].std(), capsize=2)
                 legend.setdefault(display_name(method), artist)
             if y == "macro_recall":
                 artist = ax.axhline(reference[dataset], color=".5", linestyle=":", linewidth=1)
@@ -280,7 +278,7 @@ def plot_doublet_qc(results, output):
         for ax in axes.flat[len(datasets):]:
             ax.set_visible(False)
         fig.suptitle(f"{title}\nAll five cohorts screened for doublets before re-embedding")
-        fig.legend(*ordered_legend(legend.values(), legend.keys()),
+        algorithm_legend(fig, legend.values(), legend.keys(),
                    loc="outside lower center", ncol=3, fontsize=8)
         fig.savefig(output / f"{filename}_qc.png", dpi=165)
         plt.close(fig)

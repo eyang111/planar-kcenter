@@ -13,7 +13,8 @@ import pandas as pd
 
 from benchmark_bio_geometry import ROOT, run_panel
 from plot_bio_panel import plt
-from plot_labels import HOPPER_GONZALEZ, line_style_kwargs, ordered_legend
+from plot_labels import algorithm_legend, plot_algorithm
+from plot_labels import HOPPER_GONZALEZ
 from plot_labels import PLANAR_COMPARISON_METHODS, read_csv
 from report_bio_geometry import COHORTS, DETAILED_BUDGETS, name_of
 from report_bio_recall_decomposition import load_saved
@@ -269,7 +270,10 @@ def summarize(scored,types,out):
     split_scope=pair_means.reset_index().assign(scope=lambda x:np.where(x.dataset.isin(pilot),"pilot","remaining"))
     split_scope.groupby(["scope","dataset","baseline","definition"])[cols].mean().groupby(
         level=[0,2,3])[cols].agg(["mean","count"]).to_csv(out/"paired_by_scope.csv")
-    complete=complete.reset_index()
+    return rare_tradeoffs(complete.reset_index(), settings)
+
+
+def rare_tradeoffs(complete, settings):
     for group in RARE:
         metric=f"{group}_recall"
         hd=settings[settings[metric].notna()].groupby(level=[1,2]).hausdorff_distance.mean()
@@ -295,8 +299,7 @@ def plot(means,out):
                 if combined and method == "farthest":
                     continue
                 g=means[means.algorithm.eq(method)]
-                ax.plot(g[x],100*g[f"{group}_recall_mean"],lw=2 if method==ZERO else 1,
-                        **line_style_kwargs(method),
+                plot_algorithm(ax, g[x],100*g[f"{group}_recall_mean"], method,lw=2 if method==ZERO else 1,
                         label=labels.get(method,name_of(method)))
             ax.set(xlabel="Sketch budget" if x=="budget" else "Hausdorff distance",
                    ylabel="Rare-type macro recall (%)" if x=="budget" else None)
@@ -304,21 +307,30 @@ def plot(means,out):
                 ax.set_xticks(DETAILED_BUDGETS)
             ax.grid(alpha=.18)
         row[0].set_title("Two least abundant types" if group=="two_rarest" else "Types below 1% of training cells")
-    fig.legend(*ordered_legend(*axes[0,0].get_legend_handles_labels()),loc="outside lower center",ncol=3,frameon=False,fontsize=8)
+    algorithm_legend(fig, *axes[0,0].get_legend_handles_labels(),loc="outside lower center",ncol=3,frameon=False,fontsize=8)
     save(fig,out,"rare_recall_tradeoffs")
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("inputs",type=Path)
-    parser.add_argument("labeled",type=Path)
-    parser.add_argument("--work",type=Path,required=True)
-    parser.add_argument("--phase",choices=["cpp","scvalue","score"],required=True)
-    parser.add_argument("--offset-work",type=Path,default=Path("/tmp/am-offset-ablation"),
+    parser.add_argument("inputs",type=Path,nargs="?")
+    parser.add_argument("labeled",type=Path,nargs="?")
+    parser.add_argument("--work",type=Path)
+    parser.add_argument("--plots-only",action="store_true")
+    parser.add_argument("--phase",choices=["cpp","scvalue","score"])
+    parser.add_argument("--offset-work",type=Path,default=ROOT/"saved_inputs/am-offset-timings",
                         help="raw offset pilot timing cache")
     parser.add_argument("--scvalue-source",type=Path)
     parser.add_argument("--out",type=Path,default=ROOT/"results/zero_am")
     args=parser.parse_args()
+    if args.plots_only:
+        plt.rcParams.update({"font.size":8.5,"pdf.fonttype":42,"axes.titleweight":"normal"})
+        means = pd.read_csv(args.out / "equal_embedding_by_budget.csv")
+        settings = pd.read_csv(args.out / "dataset_budget_means.csv").set_index(["dataset", "budget", "algorithm"])
+        plot(rare_tradeoffs(means, settings), args.out)
+        return
+    if None in (args.inputs, args.labeled, args.work, args.phase):
+        parser.error("inputs, labeled, --work and --phase are required when running the experiment")
     args.work=args.work.resolve()
     args.work.mkdir(parents=True,exist_ok=True)
     if args.phase=="cpp":

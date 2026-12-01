@@ -1,5 +1,6 @@
 """Summarize the controlled geometry sweeps and draw the paper figures."""
 import argparse
+import json
 from itertools import product
 from pathlib import Path
 
@@ -10,8 +11,9 @@ from benchmark_synthetic_bio import (
     LEVELS, METHODS, POPULATIONS, RADII, RADIUS, SEEDS, make_cloud,
 )
 from plot_bio_panel import AM, AM_BIO, plt
+from plot_labels import algorithm_legend, plot_algorithm
 from plot_labels import read_csv
-from plot_labels import algorithm_order, color, display_name as method_label, line_style_kwargs, marker, ordered_legend
+from plot_labels import algorithm_order, color, display_name as method_label, marker
 from report_scatlashcl_sweep import save
 
 W = "CLUSTERFUCKS-W"
@@ -99,8 +101,7 @@ def plot_sweeps(means, output, matched):
                 group = settings[settings.algorithm.eq(method)]
                 mean = group[f"{metric}_mean"].to_numpy() * scale
                 sd = group[f"{metric}_std"].to_numpy() * scale
-                ax.plot(group.level, mean, lw=1.1, label=method_label(method),
-                        **line_style_kwargs(method))
+                plot_algorithm(ax, group.level, mean, method, lw=1.1, label=method_label(method))
                 # Bands show across-cloud variability for the focal heuristic and Hopper.
                 if method in (AM_BIO, "hopper"):
                     high = mean + sd
@@ -120,12 +121,12 @@ def plot_sweeps(means, output, matched):
                 ax.set_ylim(-2, 103)
             ax.grid(axis="y", alpha=0.2)
     fig.suptitle(title, fontsize=12)
-    fig.legend(*ordered_legend(*axes[0, 0].get_legend_handles_labels()), loc="outside lower center", ncol=4,
+    algorithm_legend(fig, *axes[0, 0].get_legend_handles_labels(), loc="outside lower center", ncol=4,
                frameon=False, fontsize=8)
     save(fig, output, stem)
 
 
-def examples(runs, output):
+def examples(runs, output, inputs=None):
     fig, axes = plt.subplots(2, 4, figsize=(11.8, 3.9), layout="constrained")
     settings = [("reference", 0), *((factor, len(values)-1) for factor, values in LEVELS.items())]
     titles = ["Separated uniform disks", "Closest populations", "Truncated Gaussian", "Elongated populations",
@@ -133,7 +134,13 @@ def examples(runs, output):
     shown = runs[runs.seed.eq(SEEDS[0]) & runs.split.eq(0) & runs.budget.eq(POPULATIONS)]
     methods = (AM, AM_BIO, W)
     for (factor, level), title, ax in zip(settings, titles, axes.flat):
-        points, labels = make_cloud(SEEDS[0], factor, level)
+        if inputs is None:
+            points, labels = make_cloud(SEEDS[0], factor, level)
+        else:
+            name, = shown.loc[shown.factor.eq(factor) & shown.level.eq(level), "dataset"].unique()
+            saved = json.loads((inputs / f"{name}.json").read_text())
+            points = np.asarray(saved["coordinates"])
+            labels = np.array([int(saved["types"][i][1:]) - 1 for i in saved["labels"]])
         ax.scatter(*points.T, s=2, c=labels, cmap="tab10", vmin=0, vmax=9, lw=0, alpha=0.45)
         selected = shown[shown.factor.eq(factor) & shown.level.eq(level)].set_index("algorithm")
         for method in methods:
@@ -157,14 +164,16 @@ def examples(runs, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("results/bio_synthetic"))
+    parser.add_argument("--plots-only", action="store_true")
+    parser.add_argument("--inputs", type=Path, default=Path("saved_inputs/synthetic"))
     args = parser.parse_args()
     plt.rcParams.update({"font.size": 8.5, "pdf.fonttype": 42, "axes.spines.top": False,
                          "axes.spines.right": False, "axes.titleweight": "normal"})
     runs = read_csv(args.out / "runs.csv")
-    means = summarize(runs, args.out)
+    means = read_csv(args.out / "setting_means.csv") if args.plots_only else summarize(runs, args.out)
     plot_sweeps(means, args.out, matched=False)
     plot_sweeps(means, args.out, matched=True)
-    examples(runs, args.out)
+    examples(runs, args.out, args.inputs if args.plots_only else None)
 
 
 if __name__ == "__main__":

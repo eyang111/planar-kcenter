@@ -1,6 +1,10 @@
 """Shared algorithm names, plotting styles, and legend order."""
 
-from matplotlib.path import Path
+from beetle_markers import (
+    plot_beetles,
+    scatter_beetles,
+    beetle_handler_map,
+)
 
 AM = "CLUSTERFUCKS-AM"
 AM_BIO = "CLUSTERFUCKS-AM-bio"
@@ -8,16 +12,7 @@ LEGACY_AM_BIO = "CLUSTERFUCKS-AM (bio)"
 HOPPER_GONZALEZ = "Hopper / Gonzalez"
 PLANAR_COMPARISON_METHODS = (AM, AM_BIO, "CLUSTERFUCKS-W", "CLUSTERFUCKS-L", "centroid", "hopper")
 
-TREE_MARKER = Path([
-    (0, 1),
-    (0.8, -0.5),
-    (0.18, -0.5),
-    (0.18, -1),
-    (-0.18, -1),
-    (-0.18, -0.5),
-    (-0.8, -0.5),
-    (0, 1),
-])
+BEETLE_SIZE = 13
 
 def canonical_name(name):
     return AM_BIO if name == LEGACY_AM_BIO else name
@@ -32,17 +27,15 @@ _STYLES = {
     AM_BIO: ("#8052E3", "^", "-."),
     "Zero-offset AM": ("#E58DB4", "^", "--"),
     "CLUSTERFUCKS-W": ("#008E66", "^", "-"),
-    "CLUSTERFUCKS-W11": ("#E66C00", "^", ":"),
-    # "CLUSTERFUCKS-W-best4": ("#00845F", "^", "--"),
+    "CLUSTERFUCKS-W11": ("#E66C00", "^", "--"),
     "CLUSTERFUCKS-W-best4": ("#60C4A5", "^", "--"),
 
     "centroid": ("#0072B2", "s", "-"),
-    # "centroid-best4": ("#0072B2", "s", "--"),
     "centroid-best4": ("#56B4E9", "s", "--"),
 
     # Baselines
-    "Hopper": ("#252525", "o", "-"),
-    "Treehopper": ("#6A8B10", TREE_MARKER, ":"),
+    "Hopper": ("#F07867", "o", ":"),
+    "Treehopper": ("#84B302", "o", ":"),
     "Gonzalez": ("#252525", "o", "--"),
     "scValue": ("#A65353", "p", "-"),
     "GeoSketch": ("#795548", "D", "-."),
@@ -52,6 +45,7 @@ _STYLES = {
     "Sampled 20": ("#526E92", "h", "-."),
     "Full-training 1-NN": ("#333333", "*", "--"),
 }
+
 # Extra variants need distinct shades when plotted beside their base methods.
 _VARIANT_COLORS = {
     "CLUSTERFUCKS-L-grid": "#AC7400",
@@ -68,14 +62,18 @@ _VARIANT_COLORS = {
     "CLUSTERFUCKS-L-strip": "#E5AC38",
     "centroid-g1": "#80C7EF",
     "centroid-g2": "#3198D0",
-    "Hopper-best4": "#515151",
+    "Hopper-best4": "#C65343",
     "Gonzalez-grid": "#666666",
     "Gonzalez-scan": "#A0A0A0",
     "Treehopper32": "#6B6410",
     "Max Coverage-any": "#9498B8",
 }
+
 _HOLLOW = {"Gonzalez", "GeoSketch", "Uniform"}
+_BEETLES = {"Hopper", "Treehopper"}
+
 _ORDER = {name: rank for rank, name in enumerate(_STYLES)}
+
 _ALIASES = {
     "hopper": "Hopper", "treehopper": "Treehopper", "farthest": "Gonzalez",
     "Farthest First": "Gonzalez", "maxcov": "Max Coverage", "random": "Random",
@@ -83,6 +81,7 @@ _ALIASES = {
     "CLUSTERFUCKS-AM (zero offset)": "Zero-offset AM",
     "all-train-1nn": "Full-training 1-NN",
 }
+
 _VARIANT_NAMES = {
     "hopper-best4": "Hopper-best4", "treehopper32": "Treehopper32",
     "farthest-grid": "Gonzalez-grid", "farthest-scan": "Gonzalez-scan",
@@ -134,25 +133,88 @@ def hollow_marker(name):
     return _base(name) in _HOLLOW
 
 
+def is_beetle(name):
+    return _base(name) in _BEETLES
+
+
 def line_style_kwargs(name):
     shade, symbol, line = style(name)
     hollow = hollow_marker(name)
-    return dict(color=shade, marker=symbol, linestyle=line,
-                # markersize=5.5 if symbol == "^" else 4.5,
-                markersize=7 if symbol is TREE_MARKER else 5.5 if symbol == "^" else 4.5,
-                markerfacecolor="white" if hollow else shade,
-                markeredgecolor=shade if hollow else "#252525",
-                markeredgewidth=1 if hollow else .5)
+    return dict(
+        color=shade,
+        marker=symbol,
+        linestyle=line,
+        markersize=5.5 if symbol == "^" else 4.5,
+        markerfacecolor="white" if hollow else shade,
+        markeredgecolor=shade if hollow else "#252525",
+        markeredgewidth=1 if hollow else .5,
+    )
 
 
 def scatter_style(name):
     shade, symbol, _ = style(name)
     hollow = hollow_marker(name)
-    return dict(color="white" if hollow else shade, marker=symbol,
-                # s=45 if symbol == "^" else 30,
-                s=60 if symbol is TREE_MARKER else 45 if symbol == "^" else 30,
-                edgecolors=shade if hollow else "#252525",
-                linewidths=1 if hollow else .5)
+    return dict(
+        color="white" if hollow else shade,
+        marker=symbol,
+        s=45 if symbol == "^" else 30,
+        edgecolors=shade if hollow else "#252525",
+        linewidths=1 if hollow else .5,
+    )
+
+
+def plot_algorithm(ax, x, y, name, **kwargs):
+    """Plot an algorithm using its shared style, including beetle markers."""
+    if is_beetle(name):
+        options = dict(
+            color=color(name),
+            size=BEETLE_SIZE,
+            linestyle=line_style(name),
+            label=display_name(name),
+        )
+        return plot_beetles(ax, x, y, **(options | kwargs))
+
+    options = line_style_kwargs(name)
+    options["label"] = display_name(name)
+    return ax.plot(x, y, **(options | kwargs))[0]
+
+
+def scatter_algorithm(ax, x, y, name, **kwargs):
+    """Scatter an algorithm using its shared style, including beetle markers."""
+    if is_beetle(name):
+        options = dict(
+            color=color(name),
+            size=BEETLE_SIZE,
+            label=display_name(name),
+        )
+
+        # Convert scatter-specific arguments to Line2D arguments.
+        kwargs = kwargs.copy()
+        if "s" in kwargs:
+            options["size"] = kwargs.pop("s") ** .5
+        kwargs.pop("edgecolors", None)
+        kwargs.pop("linewidths", None)
+        kwargs.pop("marker", None)
+
+        return scatter_beetles(ax, x, y, **(options | kwargs))
+
+    options = scatter_style(name)
+    options["label"] = display_name(name)
+    return ax.scatter(x, y, **(options | kwargs))
+
+
+def errorbar_algorithm(ax, x, y, name, *, xerr=None, yerr=None, ecolor=None,
+                       elinewidth=None, capsize=None, **kwargs):
+    """Keep error bars and use the algorithm glyph for the central values."""
+    errors = dict(xerr=xerr, yerr=yerr, ecolor=ecolor, elinewidth=elinewidth, capsize=capsize)
+    if not is_beetle(name):
+        options = line_style_kwargs(name)
+        options["label"] = display_name(name)
+        return ax.errorbar(x, y, **errors, **(options | kwargs))
+    line = plot_algorithm(ax, x, y, name, **kwargs)
+    ax.errorbar(x, y, fmt="none", color=line.get_color(), lw=line.get_linewidth(),
+                zorder=line.get_zorder() - .1, **errors)
+    return line
 
 
 def algorithm_order(name):
@@ -164,8 +226,29 @@ def algorithm_order(name):
 
 
 def ordered_legend(handles, labels):
-    entries = sorted(zip(handles, labels, strict=True), key=lambda entry: algorithm_order(entry[1]))
+    entries = sorted(
+        zip(handles, labels, strict=True),
+        key=lambda entry: algorithm_order(entry[1])
+    )
     return tuple(zip(*entries)) if entries else ([], [])
+
+
+def algorithm_legend(ax, handles=None, labels=None, *, sort=True, **kwargs):
+    """Draw an ordered legend, preserving multicolored beetle markers."""
+    if handles is None:
+        handles, inferred_labels = ax.get_legend_handles_labels()
+        if labels is None:
+            labels = inferred_labels
+    else:
+        handles = list(handles)
+        if labels is None:
+            labels = [handle.get_label() for handle in handles]
+    if sort:
+        handles, labels = ordered_legend(handles, labels)
+    handlers = kwargs.pop("handler_map", {}) or {}
+    handlers = handlers | beetle_handler_map(handles)
+
+    return ax.legend(handles, labels, handler_map=handlers, **kwargs)
 
 
 def read_csv(*args, **kwargs):

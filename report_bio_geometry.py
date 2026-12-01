@@ -8,8 +8,9 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 from plot_bio_panel import AM, AM_BIO, TITLES, plt
+from plot_labels import algorithm_legend, plot_algorithm
 from plot_labels import PLANAR_COMPARISON_METHODS as METHODS
-from plot_labels import display_name as name_of, line_style_kwargs, ordered_legend, read_csv
+from plot_labels import display_name as name_of, read_csv
 from report_scatlashcl_sweep import save
 
 EXPANDED_TITLES = {
@@ -104,7 +105,7 @@ def summarize(runs, output):
     return summary
 
 
-def gallery(datasets, output):
+def gallery(datasets, output, *, write_key=True):
     fig, axes = plt.subplots(4, 4, figsize=(13, 10), layout="constrained")
     key_rows = []
     for dataset, ax in zip(COHORTS, axes.flat):
@@ -129,7 +130,8 @@ def gallery(datasets, output):
         ax.axis("off")
     fig.suptitle("Biological benchmark embeddings")
     save(fig, output, "embedding_gallery")
-    pd.DataFrame(key_rows).to_csv(output / "embedding_gallery_labels.csv", index=False)
+    if write_key:
+        pd.DataFrame(key_rows).to_csv(output / "embedding_gallery_labels.csv", index=False)
 
 
 def plot_geometry_curves(types, curves, output):
@@ -159,14 +161,15 @@ def plot_geometry_curves(types, curves, output):
     save(fig, output, "overlap_and_separation")
 
 
-def geometry_figures(types, curves, output):
+def geometry_figures(types, curves, output, *, write_profile=True):
     plot_geometry_curves(types, curves, output)
     type_metrics = ["mean_purity", "silhouette", "covariance_minor_major", "same_type_nn_cv"]
     profile = types.groupby("dataset")[type_metrics].mean()
     profile = profile.join(curves[np.isclose(curves.radius, 0.06)].set_index("dataset")[
         ["overlap_macro", "separated_one_center", "margin_guaranteed", "types", "size_gini"]])
     profile = profile.reindex(COHORTS)
-    profile.to_csv(output / "embedding_profiles.csv")
+    if write_profile:
+        profile.to_csv(output / "embedding_profiles.csv")
     panels = {
         "mean_purity": "Mean 10-NN purity", "overlap_macro": "$O(0.06)$",
         "covariance_minor_major": "Covariance minor / major", "same_type_nn_cv": "Same-type NN distance CV",
@@ -214,7 +217,7 @@ def performance_figures(summary, output):
                         grouped = grouped[grouped.schedule.eq("common")]
                     grouped = grouped.sort_values(x)
                     scale = 100 if metric in ("macro_recall", "normalized_recall") else 1
-                    line, = ax.plot(grouped[x], scale*grouped[metric], lw=0.9, **line_style_kwargs(method))
+                    line = plot_algorithm(ax, grouped[x], scale*grouped[metric], method, label="_nolegend_", lw=0.9)
                     legend.setdefault(name_of(method), line)
                 ax.set_xscale("log")
                 if x in ("budget", "d"):
@@ -229,12 +232,12 @@ def performance_figures(summary, output):
                     ax.set_xlabel({"relative_budget": "$k/m$", "budget": "$k$", "d": "$d$"}[x])
                 ax.grid(axis="y", alpha=0.18)
             row[0].set_ylabel(COHORTS[dataset], fontsize=7.5)
-        fig.legend(*ordered_legend(legend.values(), legend.keys()), loc="outside lower center", ncol=4, frameon=False, fontsize=8)
+        algorithm_legend(fig, legend.values(), legend.keys(), loc="outside lower center", ncol=4, frameon=False, fontsize=8)
         fig.suptitle("Fixed-radius covering" if fixed else "Matched-budget sketching · adaptive search")
         save(fig, output, stem)
 
 
-def associations(summary, profile, output):
+def associations(summary, profile, output, *, write_tables=True):
     fixed = summary[np.isclose(summary.d, 0.06)].pivot(index="dataset", columns="algorithm", values="k")
     common = summary[summary.schedule.eq("common") & summary.regime.eq("matched-k")]
     recall = common.groupby(["dataset", "algorithm"]).macro_recall.mean().unstack()
@@ -249,9 +252,11 @@ def associations(summary, profile, output):
     within_setting = common.groupby(["dataset", "budget"])[["macro_recall", "hausdorff_distance"]].corr(
         method="spearman").loc[(slice(None), slice(None), "macro_recall"), "hausdorff_distance"]
     within_setting.index = within_setting.index.droplevel(2)
-    within_setting.rename("hausdorff_recall_rho").to_csv(output / "hausdorff_recall_rank.csv")
+    if write_tables:
+        within_setting.rename("hausdorff_recall_rho").to_csv(output / "hausdorff_recall_rank.csv")
     associations["mean_hausdorff_recall_rho"] = within_setting.groupby("dataset").mean()
-    associations.to_csv(output / "geometry_performance.csv")
+    if write_tables:
+        associations.to_csv(output / "geometry_performance.csv")
     panels = [
         ("separated_one_center", "am_gonzalez_center_reduction", "$F(0.06)$", "AM centers saved vs. Gonzalez (%)"),
         ("overlap_macro", "w_gonzalez_center_reduction", "$O(0.06)$", "W centers saved vs. Gonzalez (%)"),
@@ -270,7 +275,8 @@ def associations(summary, profile, output):
         ax.axhline(0, color="0.7", lw=0.7)
         ax.set(xlabel=xlabel, ylabel=ylabel, title=f"Spearman $\\rho$ = {rho:.2f}")
     save(fig, output, "geometry_vs_performance")
-    pd.DataFrame(correlations).to_csv(output / "exploratory_correlations.csv", index=False)
+    if write_tables:
+        pd.DataFrame(correlations).to_csv(output / "exploratory_correlations.csv", index=False)
 
 
 def main():
@@ -280,12 +286,20 @@ def main():
     parser.add_argument("gonzalez", type=Path, nargs="?")
     parser.add_argument("--fine", type=Path, nargs="*", default=[])
     parser.add_argument("--output", type=Path, default=Path("results/bio_geometry"))
+    parser.add_argument("--plots-only", action="store_true")
     args = parser.parse_args()
     plt.rcParams.update({"font.size": 8.5, "pdf.fonttype": 42, "axes.spines.top": False,
                          "axes.spines.right": False, "axes.titleweight": "normal"})
     datasets = {name: json.loads((args.inputs / f"{name}.json").read_text()) for name in COHORTS}
     types = pd.concat([read_csv(args.output / f"{name}_types.csv").query("split == 'full'") for name in COHORTS])
     curves = pd.concat([read_csv(args.output / f"{name}_curves.csv").query("split == 'full'") for name in COHORTS])
+    if args.plots_only:
+        summary = read_csv(args.output / "benchmark_means.csv")
+        gallery(datasets, args.output, write_key=False)
+        profile = geometry_figures(types, curves, args.output, write_profile=False)
+        performance_figures(summary, args.output)
+        associations(summary, profile, args.output, write_tables=False)
+        return
     if bool(args.fresh) != bool(args.gonzalez):
         parser.error("Supply both benchmark directories or use the saved combined CSV")
     saved = args.output / "benchmark_runs.csv"

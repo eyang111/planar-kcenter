@@ -28,7 +28,7 @@ def dataset_legend(fig):
     fig.legend(handles=handles, loc="outside lower center", ncol=4, frameon=False, fontsize=8)
 
 
-def recall_associations(common, types, curves, output):
+def recall_associations(common, types, curves, output, *, write_tables=True):
     gaps = common.groupby(["dataset", "algorithm"]).macro_recall.mean().unstack()
     features = types.groupby("dataset").agg(
         median_inter_type_gap=("margin_min", "median"),
@@ -61,8 +61,10 @@ def recall_associations(common, types, curves, output):
                                     omit_one_max=max(ranges, default=np.nan)))
     scatter_data = pd.concat(points, ignore_index=True)
     correlations = pd.DataFrame(records)
-    scatter_data.to_csv(output / "recall_geometry_points.csv", index=False)
-    correlations.to_csv(output / "recall_geometry_correlations.csv", index=False)
+    if write_tables:
+        scatter_data.to_csv(output / "recall_geometry_points.csv", index=False)
+    if write_tables:
+        correlations.to_csv(output / "recall_geometry_correlations.csv", index=False)
 
     fig, axes = plt.subplots(3, 5, figsize=(13.3, 7.5), sharey="row", layout="constrained")
     for method, row in zip(COMPARATORS, axes):
@@ -82,17 +84,19 @@ def recall_associations(common, types, curves, output):
     save(fig, output, "recall_vs_population_geometry")
 
 
-def cover_recall(common, output):
+def cover_recall(common, output, *, write_tables=True):
     metrics = ["hausdorff_distance", "macro_recall"]
     common = common.copy()
     avg = common.groupby(["dataset", "budget"])[metrics].transform("mean")
     common[["hausdorff_centered", "recall_centered"]] = common[metrics] - avg
-    common[["dataset", "budget", "algorithm", *metrics, "hausdorff_centered", "recall_centered"]].to_csv(
-        output / "hausdorff_recall_points.csv", index=False)
+    if write_tables:
+        common[["dataset", "budget", "algorithm", *metrics, "hausdorff_centered", "recall_centered"]].to_csv(
+            output / "hausdorff_recall_points.csv", index=False)
     within = common.groupby(["dataset", "budget"])[metrics].corr(method="spearman")
     within = within.loc[(slice(None), slice(None), "hausdorff_distance"), "macro_recall"].droplevel(2)
     within = within.rename("within_embedding_rho").reset_index()
-    within.to_csv(output / "hausdorff_recall_by_embedding.csv", index=False)
+    if write_tables:
+        within.to_csv(output / "hausdorff_recall_by_embedding.csv", index=False)
     records = []
     fig, axes = plt.subplots(2, 3, figsize=(10.6, 6.2), layout="constrained")
     for column, budget in enumerate(DETAILED_BUDGETS):
@@ -121,12 +125,14 @@ def cover_recall(common, output):
     axes[1, 0].set_ylabel("Macro recall − embedding mean (pp)")
     dataset_legend(fig)
     save(fig, output, "hausdorff_vs_recall")
-    pd.DataFrame(records).to_csv(output / "hausdorff_recall_by_budget.csv", index=False)
+    if write_tables:
+        pd.DataFrame(records).to_csv(output / "hausdorff_recall_by_budget.csv", index=False)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("results/bio_geometry"))
+    parser.add_argument("--plots-only", action="store_true")
     args = parser.parse_args()
     plt.rcParams.update({"font.size": 8.5, "pdf.fonttype": 42, "axes.spines.top": False,
                          "axes.spines.right": False, "axes.titleweight": "normal"})
@@ -136,8 +142,8 @@ def main():
                         for dataset in COHORTS])
     common = read_csv(args.out / "benchmark_means.csv").query("regime == 'matched-k' and schedule == 'common'")
     plot_geometry_curves(types, curves, args.out)
-    recall_associations(common, types, curves, args.out)
-    cover_recall(common, args.out)
+    recall_associations(common, types, curves, args.out, write_tables=not args.plots_only)
+    cover_recall(common, args.out, write_tables=not args.plots_only)
 
 
 if __name__ == "__main__":

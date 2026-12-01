@@ -123,7 +123,7 @@ def score(runs,traces,inputs,out):
     return results
 
 
-def focus_plot(inputs,traces,d,out):
+def focus_plot(inputs,traces,d,out, *, write_tables=True):
     data=json.loads((inputs/"macparland_umap.json").read_text())
     pts=np.array(data["coordinates"])
     labels=np.array(data["types"])[data["labels"]]
@@ -140,44 +140,45 @@ def focus_plot(inputs,traces,d,out):
         for pop in sorted(exclusive & set(s["erased"])):
             i=next(i for i,t in enumerate(bio) if t["population_center"]==pop)
             events.append((j,i,pop))
-    records=[]
-    for name in ("alpha_4","alpha_4_backward","alpha_6","alpha_6_backward"):
-        for i,step in enumerate(trace_labels(traces[name],labels,train)):
-            records.append(dict(variant=name,iteration=i+1,**step))
-    (out/"macparland_trace.json").write_text(json.dumps(records,indent=2)+"\n")
-    comparisons=[]
-    for name, steps in variants.items():
-        live = train[np.lexsort((np.arange(len(train)),pts[train,1],pts[train,0]))]
-        for i,s in enumerate(steps,1):
-            assert live[0]==s["p"]
-            for offset in (2/3,1):
-                q=pts[live[0]]+[offset*d,0]
-                candidates=live[np.sum((pts[live]-q)**2,axis=1)<=s["delta"]**2]
-                if len(candidates):
-                    distances=cdist(pts[candidates],pts[live],"sqeuclidean")
-                    winner=candidates[(distances<=d*d).sum(axis=1).argmax()]
-                for backward in (False,True):
-                    selected=live[0]
+    if write_tables:
+        records=[]
+        for name in ("alpha_4","alpha_4_backward","alpha_6","alpha_6_backward"):
+            for i,step in enumerate(trace_labels(traces[name],labels,train)):
+                records.append(dict(variant=name,iteration=i+1,**step))
+        (out/"macparland_trace.json").write_text(json.dumps(records,indent=2)+"\n")
+        comparisons=[]
+        for name, steps in variants.items():
+            live = train[np.lexsort((np.arange(len(train)),pts[train,1],pts[train,0]))]
+            for i,s in enumerate(steps,1):
+                assert live[0]==s["p"]
+                for offset in (2/3,1):
+                    q=pts[live[0]]+[offset*d,0]
+                    candidates=live[np.sum((pts[live]-q)**2,axis=1)<=s["delta"]**2]
                     if len(candidates):
-                        selected=winner
-                    elif backward:
-                        eligible=live[1:][(pts[live[1:],0]<=q[0]) &
-                                          (np.sum((pts[live[1:]]-pts[live[0]])**2,axis=1)<=d*d)]
-                        if len(eligible):
-                            selected=eligible[-1]
-                    if (offset,backward)==VARIANTS[name]:
-                        assert selected==s["center"]
-                        np.testing.assert_array_equal(candidates,s["candidates"])
-                    covered=live[np.sum((pts[live]-pts[selected])**2,axis=1)<=d*d]
-                    picked={labels[t["center"]] for t in steps[:i-1]} | {labels[selected]}
-                    erased=set(labels[covered])-set(labels[live[~np.isin(live,covered)]])-picked
-                    comparisons.append(dict(state_of=REFERENCES[name],iteration=i,anchor=s["population_p"],
-                                            offset=offset,backward=backward,candidates=len(candidates),
-                                            same_type_candidates=np.count_nonzero(labels[candidates]==s["population_p"]),
-                                            selected_index=selected,selected_type=labels[selected],
-                                            erased="|".join(sorted(erased))))
-            live=live[~np.isin(live,s["covered"])]
-    pd.DataFrame(comparisons).to_csv(out/"macparland_same_state_choices.csv",index=False)
+                        distances=cdist(pts[candidates],pts[live],"sqeuclidean")
+                        winner=candidates[(distances<=d*d).sum(axis=1).argmax()]
+                    for backward in (False,True):
+                        selected=live[0]
+                        if len(candidates):
+                            selected=winner
+                        elif backward:
+                            eligible=live[1:][(pts[live[1:],0]<=q[0]) &
+                                              (np.sum((pts[live[1:]]-pts[live[0]])**2,axis=1)<=d*d)]
+                            if len(eligible):
+                                selected=eligible[-1]
+                        if (offset,backward)==VARIANTS[name]:
+                            assert selected==s["center"]
+                            np.testing.assert_array_equal(candidates,s["candidates"])
+                        covered=live[np.sum((pts[live]-pts[selected])**2,axis=1)<=d*d]
+                        picked={labels[t["center"]] for t in steps[:i-1]} | {labels[selected]}
+                        erased=set(labels[covered])-set(labels[live[~np.isin(live,covered)]])-picked
+                        comparisons.append(dict(state_of=REFERENCES[name],iteration=i,anchor=s["population_p"],
+                                                offset=offset,backward=backward,candidates=len(candidates),
+                                                same_type_candidates=np.count_nonzero(labels[candidates]==s["population_p"]),
+                                                selected_index=selected,selected_type=labels[selected],
+                                                erased="|".join(sorted(erased))))
+                live=live[~np.isin(live,s["covered"])]
+        pd.DataFrame(comparisons).to_csv(out/"macparland_same_state_choices.csv",index=False)
     cell_colors=dict(zip(data["types"],plt.cm.tab20(np.arange(len(data["types"])))))
     fig,axes=plt.subplots(len(events),2,figsize=(7.6,2.65*len(events)),squeeze=False,layout="constrained")
     for row,(j,i,title) in zip(axes,events):
@@ -236,15 +237,27 @@ def plot_ablation(runs,out,fixed):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs",type=Path)
-    parser.add_argument("labeled",type=Path)
-    parser.add_argument("--work",type=Path,required=True)
+    parser.add_argument("labeled",type=Path,nargs="?")
+    parser.add_argument("--work",type=Path)
+    parser.add_argument("--plots-only",action="store_true")
     parser.add_argument("--out",type=Path,default=ROOT/"results/am_offsets")
     args=parser.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)
-    runs,traces,d=collect(args.work.resolve(),args.labeled.resolve(),args.inputs.resolve(),args.out.resolve())
-    results=score(runs,traces,args.inputs,args.out)
     plt.rcParams.update({"font.size":8.5,"pdf.fonttype":42,"axes.titleweight":"normal"})
-    focus_plot(args.inputs,traces,d,args.out)
+    if args.plots_only:
+        focus_jobs = {"alpha_4", "alpha_4_backward", "alpha_6", "alpha_6_backward"}
+        with gzip.open(args.out / "traces.jsonl.gz", "rt") as source:
+            traces = {task["job"]: task["steps"] for line in source
+                      if (task := json.loads(line))["job"] in focus_jobs}
+        requests = json.loads((args.out / "trace_requests.json").read_text())
+        d = next(job["radius"] for job in requests if job["id"] == "alpha_4")
+        results = pd.read_csv(args.out / "runs.csv")
+    else:
+        if args.work is None or args.labeled is None:
+            parser.error("labeled and --work are required when running the experiment")
+        runs,traces,d=collect(args.work.resolve(),args.labeled.resolve(),args.inputs.resolve(),args.out.resolve())
+        results=score(runs,traces,args.inputs,args.out)
+    focus_plot(args.inputs,traces,d,args.out,write_tables=not args.plots_only)
     plot_ablation(results,args.out,False)
     plot_ablation(results,args.out,True)
 

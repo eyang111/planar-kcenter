@@ -59,7 +59,7 @@ def describe_colorbar(colorbar, labels):
                              va="top", fontsize=9, annotation_clip=False)
 
 
-def plot_family_rates(rates=None, family=FAMILY):
+def plot_family_rates(rates=None, family=FAMILY, *, output=OUTPUT, stem="familywise_clusterfuck_rates"):
     if rates is None:
         rates = read_csv(OUTPUT / "clusterfuck_rates.csv", float_precision="round_trip")
     rows = rates[rates.protocol.eq("optimized") & rates.algorithm.eq(family)]
@@ -98,7 +98,7 @@ def plot_family_rates(rates=None, family=FAMILY):
     colorbar.solids.set_rasterized(False)
     fig.text(0.5, 0.047, "H = Hausdorff distance, T = runtime, R = macro recall, G = Gini coefficient.",
              ha="center", color="#384860", fontsize=9)
-    save(fig, "familywise_clusterfuck_rates")
+    save(fig, stem, output)
 
 
 METRICS = {
@@ -207,7 +207,7 @@ def factor_label(exponent, precision):
     return f"{'1/' if exponent < 0 else ''}{magnitude}×"
 
 
-def plot_severity(summary, family=FAMILY):
+def plot_severity(summary, family=FAMILY, *, output=OUTPUT, stem="clusterfuck_severity"):
     rows = summary[summary.protocol.eq("optimized") & summary.algorithm.eq(family)]
     means = rows.pivot(index="baseline", columns="metric", values="mean_severity")
     comparators = ["hopper", "treehopper", "scValue", "centroid", "centroid-best4"]
@@ -253,7 +253,7 @@ def plot_severity(summary, family=FAMILY):
         describe_colorbar(colorbar, [(-limit, "Reverse-clusterfucked"),
                                      (0, "Neutral"), (limit, "Clusterfucked")])
         colorbar.solids.set_rasterized(False)
-    save(fig, "clusterfuck_severity")
+    save(fig, stem, output)
 
 
 def report_severity(panel):

@@ -10,7 +10,8 @@ from matplotlib.colors import to_hex
 from scipy.stats import spearmanr
 
 from plot_bio_panel import plt
-from plot_labels import color, ordered_legend, scatter_style
+from plot_labels import algorithm_legend, scatter_algorithm
+from plot_labels import color
 from plot_labels import read_csv
 from report_bio_geometry import COHORTS, name_of
 from report_bio_recall_decomposition import PLACEMENT_METHODS, PRIMARY, KEYS, load_saved
@@ -24,7 +25,7 @@ BUDGETS = {
 }
 
 
-def placements(runs, inputs, output, budgets_by_dataset=BUDGETS, compact=False):
+def placements(runs, inputs, output, budgets_by_dataset=BUDGETS, compact=False, *, write_key=True):
     color_key = []
     for dataset, budgets in budgets_by_dataset.items():
         data = json.loads((inputs / f"{dataset}.json").read_text())
@@ -70,7 +71,8 @@ def placements(runs, inputs, output, budgets_by_dataset=BUDGETS, compact=False):
         fig.legend(handles=handles, loc="outside lower center", ncol=4, frameon=False, fontsize=8)
         fig.suptitle(f"{COHORTS[dataset]} · saved split 0")
         save(fig, output, f"placements_{dataset}")
-    pd.DataFrame(color_key).to_csv(output / "placement_color_key.csv", index=False)
+    if write_key:
+        pd.DataFrame(color_key).to_csv(output / "placement_color_key.csv", index=False)
 
 
 def summaries(root, output):
@@ -140,15 +142,19 @@ def summaries(root, output):
     common = matched.query("schedule == 'common'")
     settings=common.groupby(["dataset","overlap_macro","algorithm"])[["hausdorff_over_hopper","recall_gap_pp"]].mean().reset_index()
     fixed=fixed.groupby(["dataset","overlap_macro","algorithm"]).centers_over_gonzalez.mean().reset_index()
+    plot_summaries(fixed, settings, pairs, metrics, output)
+
+
+def plot_summaries(fixed, settings, pairs, metrics, output):
     fig, axes=plt.subplots(1,3,figsize=(10.5,3.2),layout="constrained")
     for ax,frame,y,title,ref in zip(axes,(fixed,settings,settings),("centers_over_gonzalez","hausdorff_over_hopper","recall_gap_pp"),
                                   ("Centers / Gonzalez at $d=0.06$","Hausdorff / Hopper","Recall − Hopper (pp)"),(1,1,0)):
         for method in PLACEMENT_METHODS:
             g=frame[frame.algorithm.eq(method)]
-            ax.scatter(g.overlap_macro,g[y],label=name_of(method),**scatter_style(method))
+            scatter_algorithm(ax, g.overlap_macro,g[y], method,label=name_of(method))
         ax.axhline(ref,ls=":",color=".5")
         ax.set(title=title,xlabel="Macro overlap at $d=0.06$")
-    fig.legend(*ordered_legend(*axes[0].get_legend_handles_labels()),loc="outside lower center",ncol=3,frameon=False)
+    algorithm_legend(fig, *axes[0].get_legend_handles_labels(),loc="outside lower center",ncol=3,frameon=False)
     save(fig,output,"performance_by_overlap")
     fig,axes=plt.subplots(1,len(PRIMARY),figsize=(12,3.45),sharex=True,layout="constrained")
     for ax,(a,b) in zip(axes,PRIMARY):
@@ -171,6 +177,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs",type=Path)
     parser.add_argument("--results",type=Path,default=Path("results"))
+    parser.add_argument("--plots-only", action="store_true")
     args=parser.parse_args()
     plt.rcParams.update({"font.size":8.5,"pdf.fonttype":42,"axes.titleweight":"normal"})
     output=args.results/"bio_geometry/recall_decomposition"
@@ -183,8 +190,18 @@ def main():
                 missing=sorted(set(range(5))-{s for b,s,a in available if b==k and a==method})
                 if missing:
                     print(f"Unavailable: {dataset}, k={k}, {method}, splits {missing}")
-    summaries(args.results,output)
-    placements(requested,args.inputs,output)
+    if args.plots_only:
+        matched = read_csv(output / "matched_budget.csv").query("schedule == 'common'")
+        settings = matched.groupby(["dataset", "overlap_macro", "algorithm"])[
+            ["hausdorff_over_hopper", "recall_gap_pp"]].mean().reset_index()
+        fixed = read_csv(output / "fixed_radius.csv").query("d == .06")
+        fixed = fixed.groupby(["dataset", "overlap_macro", "algorithm"]).centers_over_gonzalez.mean().reset_index()
+        pairs = read_csv(output / "paired_contributions.csv")
+        metrics = ["recall_gap_pp", "first_only_pp", "second_only_pp", "both_pp"]
+        plot_summaries(fixed, settings, pairs, metrics, output)
+    else:
+        summaries(args.results,output)
+    placements(requested,args.inputs,output,write_key=not args.plots_only)
 
 
 if __name__=="__main__":

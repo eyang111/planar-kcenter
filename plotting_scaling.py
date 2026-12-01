@@ -1,6 +1,7 @@
 import argparse
 import csv
-from plot_labels import display_name, line_style_kwargs, ordered_legend, scatter_style
+from plot_labels import algorithm_legend, plot_algorithm, scatter_algorithm
+from plot_labels import display_name
 from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
@@ -57,10 +58,8 @@ for ax, (suffix, ylabel, title) in zip(axes[:3], plots):
         if suffix == "mean_clusters" and args.mode == "k":
             values = [v / count for v, count in zip(values, k)]
 
-        ax.plot(
-            x,
-            values,
-            **line_style_kwargs(name),
+        plot_algorithm(
+            ax, x, values, name,
             linewidth=1.8,
             alpha=0.65,
             label=display_name(name),
@@ -133,10 +132,8 @@ for name, runtime, clusters in points:
         )
 
     # Draw the smaller colored algorithm dot.
-    ax.scatter(
-        runtime,
-        clusters,
-        **scatter_style(name),
+    scatter_algorithm(
+        ax, runtime, clusters, name, label="_nolegend_",
         alpha=0.9,
         zorder=4,
     )
@@ -173,8 +170,8 @@ handles.append(
 )
 labels.append("Pareto-optimal")
 
-fig.legend(
-    *ordered_legend(handles, labels),
+algorithm_legend(
+    fig, handles, labels,
     loc="lower center",
     bbox_to_anchor=(0.5, 0.01),
     ncol=4,

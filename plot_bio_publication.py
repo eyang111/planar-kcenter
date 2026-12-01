@@ -1,4 +1,5 @@
 """Render biological paper figures from saved measurements and sketches."""
+import argparse
 import json
 from pathlib import Path
 from string import ascii_lowercase
@@ -8,8 +9,9 @@ import pandas as pd
 from matplotlib.lines import Line2D
 
 from plot_bio_panel import nondominated, plt
-from plot_labels import algorithm_order, color, display_name, line_style_kwargs, marker, scatter_style
-from report_bio_multiobjective import OBJECTIVES, SHORT_LABELS, costs, plot_tradeoffs
+from plot_labels import algorithm_legend, algorithm_order, color, display_name, marker, plot_algorithm, scatter_algorithm
+from report_bio_multiobjective import OBJECTIVES, SHORT_LABELS, costs, plot_membership, plot_tradeoffs
+from report_bio_cf_rates import plot_family_rates, plot_severity
 
 ROOT = Path("results")
 BIO = ROOT / "bio_main"
@@ -50,7 +52,7 @@ def save(fig, name, output=OUT):
 
 def legend(fig, ax):
     handles, labels = ax.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="outside lower center", ncol=4, frameon=False, fontsize=8)
+    algorithm_legend(fig, handles, labels, loc="outside lower center", ncol=4, frameon=False, fontsize=8)
 
 
 def panel_title(ax, i, title):
@@ -61,8 +63,7 @@ def curves(ax, data, metric, x, methods):
     ylabel, scale = LABELS[metric]
     for method in methods:
         rows = data.loc[data.algorithm.eq(method)].sort_values(x)
-        ax.plot(rows[x], rows[metric] * scale, lw=1.2,
-                label=display_name(method), **line_style_kwargs(method))
+        plot_algorithm(ax, rows[x], rows[metric] * scale, method, lw=1.2)
     ax.set_ylabel(ylabel)
     if x == "budget":
         ax.set_xticks(BUDGETS)
@@ -118,8 +119,7 @@ def pareto_panel(ax, rows, pair, methods):
     ax.plot(front[x] * xscale, front[y] * yscale, "--", color=".5", lw=1)
     for method in methods:
         row = rows.loc[method]
-        ax.scatter(row[x] * xscale, row[y] * yscale, label=display_name(method),
-                   **scatter_style(method),
+        scatter_algorithm(ax, row[x] * xscale, row[y] * yscale, method,
                    zorder=4 if method in front.index else 3)
     if x == "median_ms":
         ax.set_xscale("log")
@@ -128,10 +128,9 @@ def pareto_panel(ax, rows, pair, methods):
     ax.set_axisbelow(True)
 
 
-def pareto(means, methods):
+def pareto(means, methods, *, aggregate_only=False):
     metrics = list(PRIMARY)
     overall = means.groupby("algorithm")[metrics].mean()
-    by_budget = means.groupby(["budget", "algorithm"])[metrics].mean()
 
     fig, axes = plt.subplots(2, 2, figsize=(8.3, 6.1), layout="constrained")
     for i, (ax, pair) in enumerate(zip(axes.flat, PARETO_PAIRS, strict=True)):
@@ -139,6 +138,10 @@ def pareto(means, methods):
         panel_title(ax, i, "")
     legend(fig, axes[0, 0])
     save(fig, "optimized_pareto_aggregate")
+    if aggregate_only:
+        return
+
+    by_budget = means.groupby(["budget", "algorithm"])[metrics].mean()
 
     fig, axes = plt.subplots(3, 3, figsize=(9, 7.2), sharex="row", sharey="row",
                              layout="constrained")
@@ -156,6 +159,25 @@ def pareto(means, methods):
                 ax.set_title(f"$k = {budget}$")
     legend(fig, axes[0, 0])
     save(fig, "optimized_pareto_by_budget")
+
+
+def legacy_pareto(aggregate, methods):
+    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.45), sharex=True, sharey=True, layout="constrained")
+    for i, (budget, ax) in enumerate(zip(BUDGETS, axes, strict=True)):
+        rows = aggregate.loc[aggregate.budget.eq(budget)].set_index("algorithm")
+        front = rows.loc[nondominated(rows[["median_ms", "hausdorff_distance"]].to_numpy())]
+        front = front.sort_values("median_ms")
+        ax.plot(front.median_ms, front.hausdorff_distance, "--", color=".5", lw=.9)
+        for method in methods:
+            row = rows.loc[method]
+            scatter_algorithm(ax, row.median_ms, row.hausdorff_distance, method, zorder=3)
+        ax.set_xscale("log")
+        ax.set_xlabel("Construction time (ms)")
+        ax.grid(alpha=.18)
+        panel_title(ax, i, f"$k={budget}$")
+    fig.supylabel("Hausdorff distance")
+    legend(fig, axes[0])
+    save(fig, "optimized_pareto")
 
 
 def per_embedding_pareto(means, methods):
@@ -207,9 +229,9 @@ def placements():
     rng = np.random.default_rng(42)
     fig, axes = plt.subplots(2, 2, figsize=(7.2, 6.8), layout="constrained")
     for i, (dataset, k, methods) in enumerate(views):
-        data = pd.read_csv(Path("data") / f"{dataset}_labels.csv")
+        data = pd.read_csv(Path("saved_inputs/bio") / f"{dataset}_labels.csv")
         points = data[["x", "y"]].to_numpy()
-        np.testing.assert_allclose(points, np.loadtxt(Path("data") / f"{dataset}.csv", delimiter=","))
+        np.testing.assert_allclose(points, np.loadtxt(Path("saved_inputs/bio") / f"{dataset}.csv", delimiter=","))
         labels, types = pd.factorize(data.celltype, sort=True)
         rare = np.argsort(np.bincount(labels), kind="stable")[:2]
         subset = runs.loc[runs.dataset.eq(dataset) & runs.budget.eq(k) & runs.split.eq(0)]
@@ -249,11 +271,17 @@ def placements():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--aggregate-pareto-only", action="store_true")
+    args = parser.parse_args()
     plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42, "axes.spines.top": False,
                          "axes.spines.right": False})
     OUT.mkdir(exist_ok=True)
     means = selected("setting_means")
     methods = method_order(means)
+    if args.aggregate_pareto_only:
+        pareto(means, methods, aggregate_only=True)
+        return
     expected = pd.MultiIndex.from_product([PANEL, BUDGETS, methods], names=["dataset", "budget", "algorithm"])
     observed = pd.MultiIndex.from_frame(means[["dataset", "budget", "algorithm"]])
     config = json.loads((OPT / "panel_config.json").read_text())
@@ -278,9 +306,15 @@ def main():
     metric_grid(aggregate, ("accuracy", "gini"), "budget", "optimized_secondary_metrics")
     embedding_grids(means, methods)
     pareto(means, methods)
+    legacy_pareto(aggregate, methods)
     per_embedding_pareto(means, methods)
     plot_tradeoffs(means, methods, OPT, "selected_optimized_tradeoffs")
     dominance(methods)
+    plot_membership(selected("frontier_counts"), methods, 24, OPT, "selected_optimized_frontiers")
+    rates = selected("cf_rates").assign(protocol="optimized").rename(columns={"objective": "objectives"})
+    plot_family_rates(rates, output=OPT, stem="selected_optimized_cf_rates")
+    plot_severity(selected("severity_summary").assign(protocol="optimized"),
+                  output=OPT, stem="selected_optimized_cf_severity")
     placements()
 
 

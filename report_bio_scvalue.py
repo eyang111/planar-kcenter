@@ -174,7 +174,8 @@ def render_panel(all_runs, panel, output, *, png=False, existing_only=False):
     for protocol, geometric in all_runs.query("protocol!='scValue'").groupby("protocol"):
         budgets=geometric.query("regime=='matched-k'").budget.unique()
         comparison.extend([geometric,sc_eval[sc_eval.budget.isin(budgets)].assign(protocol=protocol)])
-    avg=summarize(pd.concat(comparison,ignore_index=True),output)
+    avg = (read_csv(output / "per_embedding.csv") if existing_only
+           else summarize(pd.concat(comparison, ignore_index=True), output))
     plot_config = {**panel, "algorithms": [*panel["algorithms"], "scValue"]}
     reference_path = PANEL/"bio_metrics.csv"
     reference = None
@@ -212,7 +213,8 @@ def render_panel(all_runs, panel, output, *, png=False, existing_only=False):
     # Match actual fixed-radius counts per split; never assign an input radius to scValue.
     observed=fixed.merge(sc_eval,left_on=["dataset","split","k"],right_on=["dataset","split","budget"],
                          suffixes=("_radius_method","_scvalue"))
-    observed.to_csv(output/"fixed_radius_exact_size_matches.csv",index=False)
+    if not existing_only:
+        observed.to_csv(output/"fixed_radius_exact_size_matches.csv",index=False)
     # Plot fixed-radius methods at achieved center counts; scValue uses only k.
     curves = fixed.groupby(["dataset","algorithm","d"],as_index=False).agg(
         k=("k","mean"), **{m:(m,"mean") for m in SCORES})
@@ -252,7 +254,7 @@ def main():
     parser.add_argument("--rare-preservation-only", action="store_true",
                         help="plot coarse rare-type preservation from the saved evaluated CSV")
     parser.add_argument("--saved-plots", action="store_true",
-                        help="Refresh summaries and existing plots from evaluated_runs.csv")
+                        help="Render existing plots from saved runs and embedding means")
     args=parser.parse_args()
     panel=json.loads(Path("config.json").read_text())["suite"]["bio_panel"]
     if args.rare_preservation_only:

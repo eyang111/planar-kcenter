@@ -1,5 +1,6 @@
 import csv
-from plot_labels import display_name, line_style_kwargs, ordered_legend
+from plot_labels import algorithm_legend, plot_algorithm
+from plot_labels import display_name
 import re
 from pathlib import Path
 import matplotlib.pyplot as plt
@@ -99,10 +100,8 @@ def plot_results(filename):
             values = [float(row[col]) for row in data]
             name = col.removesuffix(suffix)
 
-            ax.plot(
-                d,
-                values,
-                **line_style_kwargs(name),
+            plot_algorithm(
+                ax, d, values, name,
                 linewidth=1.8,
                 alpha=0.7,
                 label=display_name(name)
@@ -124,8 +123,8 @@ def plot_results(filename):
     # One shared legend for both subplots.
     handles, labels = axes[0].get_legend_handles_labels()
 
-    fig.legend(
-        *ordered_legend(handles, labels),
+    algorithm_legend(
+        fig, handles, labels,
         loc="lower center",
         bbox_to_anchor=(0.5, 0.01),
         ncol=4,

@@ -7,7 +7,8 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Circle
 import numpy as np
 import pandas as pd
-from plot_labels import HOPPER_GONZALEZ, algorithm_order, color, display_name, line_style_kwargs, marker, ordered_legend, read_csv, scatter_style, AM, AM_BIO
+from plot_labels import algorithm_legend, plot_algorithm, scatter_algorithm
+from plot_labels import HOPPER_GONZALEZ, algorithm_order, color, display_name, line_style_kwargs, marker, read_csv, AM, AM_BIO
 
 PLOTS = Path("results/plots")
 PLOTS.mkdir(parents=True, exist_ok=True)
@@ -109,7 +110,7 @@ def plot_untouched_and_ls():
     ax.set_xlabel("Approximation ratio (1.00 = exact OPT, lower is better)")
     ax.set_title("(a) OPT / LP gap closure")
     ax.grid(axis="x")
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=7.4, loc="lower right")
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=7.4, loc="lower right")
 
     # Panel B: Untouched TSPLIB Pareto frontier (winning quadrant clearly shaded)
     ax = axes[1]
@@ -167,7 +168,7 @@ def plot_untouched_and_ls():
         if alg not in agg.index:
             continue
         xval, yval = agg.loc[alg, "ms"], agg.loc[alg, "ratio"]
-        ax.scatter(xval, yval, zorder=5 if is_ours else 3, **scatter_style(alg))
+        scatter_algorithm(ax, xval, yval, alg, label="_nolegend_", zorder=5 if is_ours else 3)
         weight = "bold" if alg in ("centroid", "centroid+LS", "CLUSTERFUCKS-W+LS") else "normal"
         ax.annotate(lbl, (xval, yval), xytext=(dx, dy), textcoords="offset points",
                     fontsize=7.4, color="#0f172a" if is_ours else "#64748b",
@@ -180,7 +181,7 @@ def plot_untouched_and_ls():
     ax.set_ylabel("Mean centers / Hopper (lower is better)")
     ax.set_title("(b) Untouched TSPLIB (4 datasets)")
     ax.grid(True, which="major")
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=7.6, loc="lower right")
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=7.6, loc="lower right")
 
     save_fig(fig, "untouched_and_ls")
 
@@ -206,7 +207,7 @@ def plot_kershner_and_packing():
         g = sub[sub.algorithm == alg].groupby("n")["kd2"].mean()
         if g.empty:
             continue
-        ax.plot(g.index, g.values, linewidth=lw, label=display_name(alg), **line_style_kwargs(alg))
+        plot_algorithm(ax, g.index, g.values, alg, linewidth=lw, label=display_name(alg))
     ax.axhline(KERSHNER, color="#0f172a", linestyle="--", linewidth=1.3,
                label=f"Continuum Kershner = {KERSHNER:.3f}")
     ax.axhspan(0.35, KERSHNER, color="#e2e8f0", alpha=0.55)
@@ -236,7 +237,7 @@ def plot_kershner_and_packing():
     ax.set_title("(a) Covering density")
     ax.set_ylim(0.355, 0.88)
     ax.grid(True)
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=6.1, ncol=2, loc="upper left")
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=6.1, ncol=2, loc="upper left")
 
     # Panel B: Theorem 2 distinct triggering centers per occupied cell vs density n*d^2
     ax = axes[1]
@@ -245,7 +246,7 @@ def plot_kershner_and_packing():
     for alg in ("centroid", "CLUSTERFUCKS-W", "CLUSTERFUCKS-L"):
         g_max = dfv[dfv.algorithm == alg].groupby("nd2")["max_cell_visits"].max()
         g_mean = dfv[dfv.algorithm == alg].groupby("nd2")["mean_cell_visits"].mean()
-        ax.plot(g_max.index, g_max.values, linewidth=2.1, label=f"{display_name(alg)} (max)", **line_style_kwargs(alg))
+        plot_algorithm(ax, g_max.index, g_max.values, alg, linewidth=2.1, label=f"{display_name(alg)} (max)")
         if alg != "CLUSTERFUCKS-L":
             style = line_style_kwargs(alg)
             style["linestyle"] = "--"  # Mean versus maximum.
@@ -268,7 +269,7 @@ def plot_kershner_and_packing():
     ax.set_title("(b) Cell visits vs density")
     ax.set_ylim(0, 215)
     ax.grid(True)
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=6.0, loc="upper right", bbox_to_anchor=(0.99, 0.90))
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=6.0, loc="upper right", bbox_to_anchor=(0.99, 0.90))
 
     # Panel C: Runtime vs k at fixed n = 300k (direct test of Theorem 2 k-independence + Hash vs TreeGrid)
     ax = axes[2]
@@ -277,7 +278,7 @@ def plot_kershner_and_packing():
         g = s300[s300.algorithm == alg].sort_values("centers")
         if g.empty:
             continue
-        ax.plot(g["centers"], g["median_ms"], linewidth=2.0, label=display_name(alg), **line_style_kwargs(alg))
+        plot_algorithm(ax, g["centers"], g["median_ms"], alg, linewidth=2.0, label=display_name(alg))
     c_hi = s300[(s300.algorithm == "centroid") & np.isclose(s300.d, 0.015)].iloc[0]
     h_hi = s300[(s300.algorithm == "hopper") & np.isclose(s300.d, 0.015)].iloc[0]
     ax.annotate(f"Flat in k (Theorem 2):\n{h_hi.median_ms / c_hi.median_ms:.1f}× faster than Hopper\nat d = 0.015",
@@ -296,7 +297,7 @@ def plot_kershner_and_packing():
     ax.set_ylabel("Median runtime (ms, log scale)")
     ax.set_title("(c) k-independence & TreeGrid (n = 300k)")
     ax.grid(True, which="major")
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=6.5, ncol=2, loc="upper left")
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=6.5, ncol=2, loc="upper left")
 
     save_fig(fig, "kershner_packing")
 
@@ -344,7 +345,7 @@ def plot_phase_and_hopper():
     ax.set_title("(a) Sweep phase breakdown")
     ax.set_xlim(0, left.max() * 1.44)
     ax.grid(axis="x")
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=7.0, loc="upper right")
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=7.0, loc="upper right")
 
     # Shared helper for Panels B (d = 0.06) and C (d = 0.015)
     datasets = ["uniform100k", "pla85900", "pbmc68k_tsne", "zheng68k_tsne"]
@@ -364,8 +365,7 @@ def plot_phase_and_hopper():
             ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.55, note,
                     ha="center", va="bottom", fontsize=6.4, color="#1e293b")
     subc = fp[(fp.algorithm == "centroid-hash") & np.isclose(fp.d, 0.06)].set_index("dataset").loc[datasets]
-    ax.plot(x, subc["clean_ms"].to_numpy(), linewidth=2.2, zorder=6, label=display_name("centroid-hash"),
-            **line_style_kwargs("centroid-hash"))
+    plot_algorithm(ax, x, subc["clean_ms"].to_numpy(), "centroid-hash", linewidth=2.2, zorder=6, label=display_name("centroid-hash"))
     for xi, val in zip(x, subc["clean_ms"].to_numpy()):
         ax.text(xi, val - 1.5 if val > 5 else val + 1.1, f"{val:.1f}", ha="center",
                 va="top" if val > 5 else "bottom", fontsize=7.0, color="#0f766e", fontweight="bold",
@@ -376,7 +376,7 @@ def plot_phase_and_hopper():
     ax.set_title("(b) Moderate k (d = 0.06)")
     ax.set_ylim(0, subh["clean_ms"].max() * 1.42)
     ax.grid(axis="y")
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=6.7, loc="upper right")
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=6.7, loc="upper right")
 
     # Panel C: d = 0.015 (large k ~ 1,388-2,750, log scale)
     ax = axes[2]
@@ -390,8 +390,7 @@ def plot_phase_and_hopper():
             ax.text(b.get_x() + b.get_width() / 2, b.get_height() * 1.08, lbl_d,
                     ha="center", va="bottom", fontsize=6.4, color="#1e293b")
     subc2 = fp[(fp.algorithm == "centroid-hash") & np.isclose(fp.d, 0.015)].set_index("dataset").loc[datasets]
-    ax.plot(x, subc2["clean_ms"].to_numpy(), linewidth=2.2, zorder=6, label=display_name("centroid-hash"),
-            **line_style_kwargs("centroid-hash"))
+    plot_algorithm(ax, x, subc2["clean_ms"].to_numpy(), "centroid-hash", linewidth=2.2, zorder=6, label=display_name("centroid-hash"))
     for xi, val in zip(x, subc2["clean_ms"].to_numpy()):
         ax.text(xi, val * 0.72, f"{val:.1f}", ha="center", va="top",
                 fontsize=7.0, color="#0f766e", fontweight="bold",
@@ -438,8 +437,7 @@ def plot_crossover_and_selector():
         ax.text(min(cross_deg + 4, 68), y_bot * 1.07, "Grid faster", fontsize=7.6, color="#0f766e", fontweight="bold")
     for column, method in (("strip_ms", "centroid-strip"), ("grid_ms", "centroid-grid"),
                            ("auto_ms", "centroid-auto")):
-        ax.plot(fc.angle_deg, fc[column], linewidth=2, label=display_name(method),
-                **line_style_kwargs(method))
+        plot_algorithm(ax, fc.angle_deg, fc[column], method, linewidth=2, label=display_name(method))
     ax.set_yscale("log")
     ax.set_yticks([1.5, 2, 3, 5, 7], ["1.5", "2", "3", "5", "7"])
     ax.yaxis.set_minor_formatter(plt.NullFormatter())
@@ -448,7 +446,7 @@ def plot_crossover_and_selector():
     ax.set_ylabel("Median runtime (ms, identical centers)")
     ax.set_title("(a) Strip vs grid crossover")
     ax.grid(True, which="major")
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=7.3, loc="upper left")
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=7.3, loc="upper left")
 
     # Panel B: Vertical-line Theta(nk) adversary vs Grid O(n log n) fix — varying k at fixed n = 20k
     ax = axes[1]
@@ -458,8 +456,7 @@ def plot_crossover_and_selector():
         ("centers_C", "C_grid_ms", "centroid-grid"),
         ("centers_L", "L_grid_ms", "CLUSTERFUCKS-L-grid"),
     ):
-        ax.plot(fv[centers], fv[column], linewidth=2, label=display_name(method),
-                **line_style_kwargs(method))
+        plot_algorithm(ax, fv[centers], fv[column], method, linewidth=2, label=display_name(method))
     vhi = fv.iloc[-1]
     # Placed cleanly in the open wedge below FS-L strip (5.5-20 ms) and above FS-C grid (1.1-1.4 ms)
     ax.annotate(f"Grid fix: {vhi.C_strip_ms / vhi.C_grid_ms:.0f}× faster\nat k = {int(vhi.centers_C):,} (identical centers)",
@@ -478,7 +475,7 @@ def plot_crossover_and_selector():
     ax.set_ylabel("Median runtime (ms)")
     ax.set_title("(b) Vertical-line Θ(nk) blowup")
     ax.grid(True, which="major")
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=6.7, loc="upper left")
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=6.7, loc="upper left")
 
     # Panel C: Heuristic selector evaluation across 14 geometries (counterbalanced timings)
     ax = axes[2]
@@ -491,11 +488,11 @@ def plot_crossover_and_selector():
     max_g = (ratio_grid.max() - 1.0) * 100.0
     max_a = (ratio_auto.max() - 1.0) * 100.0
     ax.axvline(1.0, color="#475569", linestyle=":", linewidth=1.2)
-    ax.scatter(ratio_strip, y, **scatter_style("centroid-strip"),
+    scatter_algorithm(ax, ratio_strip, y, "centroid-strip",
                label=f"Always strip (max +{max_s:.0f}%)", zorder=3)
-    ax.scatter(ratio_grid, y, **scatter_style("centroid-grid"),
+    scatter_algorithm(ax, ratio_grid, y, "centroid-grid",
                label=f"Always grid (max +{max_g:.0f}%)", zorder=3)
-    ax.scatter(ratio_auto, y, **scatter_style("centroid-auto"),
+    scatter_algorithm(ax, ratio_auto, y, "centroid-auto",
                label=f"Heuristic auto (ours, max +{max_a:.1f}%)", zorder=4)
     ax.set_xscale("log")
     ax.set_xlim(0.78, max(9.2, ratio_strip.max() * 1.25))
@@ -505,7 +502,7 @@ def plot_crossover_and_selector():
     ax.set_xlabel("Runtime / hindsight oracle (1.0 = optimal)")
     ax.set_title("(c) Backend selector (14 geometries)")
     ax.grid(axis="x", which="major")
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=6.9, loc="upper right")
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=6.9, loc="upper right")
 
     save_fig(fig, "crossover_and_selector")
 
@@ -521,8 +518,8 @@ def plot_adversaries_and_attribution():
     # Panel A: Sampled decoy sweep — Hopper gray dashed, Ours bold solid
     ax = axes[0, 0]
     for method in ("hopper", "centroid", "CLUSTERFUCKS-W", "CLUSTERFUCKS-L"):
-        ax.plot(fd.rho, fd[method] / fd["maxcov"], linewidth=2,
-                label=display_name(method), **line_style_kwargs(method))
+        plot_algorithm(ax, fd.rho, fd[method] / fd["maxcov"], method, linewidth=2,
+                label=display_name(method))
     ax.axhline(1.0, color="#475569", linestyle=":", linewidth=1.2)
     r_at_1 = float((fd[np.isclose(fd.rho, 1.0)]["centroid"] / fd[np.isclose(fd.rho, 1.0)]["maxcov"]).iloc[0])
     r_max = float((fd["centroid"] / fd["maxcov"]).max())
@@ -535,7 +532,7 @@ def plot_adversaries_and_attribution():
     ax.set_ylabel("Centers / OPT (MaxCov attains OPT)")
     ax.set_title("(a) Decoy sweep")
     ax.grid(True)
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=7.3, loc="center right")
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=7.3, loc="center right")
 
     # Panel B: Targeted adversary breaking CLUSTERFUCKS-W (all 5 curves visually legible)
     ax = axes[0, 1]
@@ -570,7 +567,7 @@ def plot_adversaries_and_attribution():
     ax.set_ylabel("Centers / OPT (MaxCov attains OPT)")
     ax.set_title("(b) Left-weight trap (CLUSTERFUCKS-W)")
     ax.grid(True)
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=6.6, loc="upper left")
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=6.6, loc="upper left")
 
     # Panel C: Paired fixed-k top-up attribution across BOTH zheng68k_tsne AND pbmc3k_umap
     ax = axes[1, 0]
@@ -617,7 +614,7 @@ def plot_adversaries_and_attribution():
     ax.set_title("(c) Paired top-up attribution (both datasets)")
     ax.set_ylim(ymin_c - 18.0, ymax_c + 16.0)
     ax.grid(axis="y")
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=7.3, loc="lower left")
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=7.3, loc="lower left")
 
     # Panel D: Theorem 3 margin sufficient-condition check — honest framing across all valid covers
     ax = axes[1, 1]
@@ -641,7 +638,7 @@ def plot_adversaries_and_attribution():
             if len(b) > 0:
                 centers.append(np.sqrt(max(lo, 0.15) * hi))
                 means.append(b.preservation_rate.mean())
-        ax.plot(centers, means, linewidth=lw, label=display_name(alg), **line_style_kwargs(alg))
+        plot_algorithm(ax, centers, means, alg, linewidth=lw, label=display_name(alg))
     su = fr[fr.algorithm == "uniform-sample"]
     h_centers, h_means = [], []
     for lo, hi in zip(bins[:-1], bins[1:]):
@@ -659,7 +656,7 @@ def plot_adversaries_and_attribution():
     ax.set_title("(d) Rare-type margin bound")
     ax.set_ylim(-0.04, 1.08)
     ax.grid(True)
-    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=7.0, loc="lower left")
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=7.0, loc="lower left")
 
     save_fig(fig, "adversaries_and_attribution")
 
@@ -701,11 +698,11 @@ def plot_exponential_disk_example():
         ax.set_yticks([])
         ax.spines[["left", "bottom"]].set_visible(False)
     handles, labels = ax.get_legend_handles_labels()
-    fig.legend(*ordered_legend(handles, labels), loc="outside lower center", ncols=3, frameon=False)
+    algorithm_legend(fig, handles, labels, loc="outside lower center", ncols=3, frameon=False)
     save_fig(fig, "exponential_disks_example")
 
 
-def plot_exponential_disks(*, counts_only=False):
+def plot_exponential_disks(*, counts_only=False, write_summary=True):
     runs = read_csv(PAPER / "exponential_disks.csv")
     runs["centers_per_disk"] = runs.centers / runs.m
     runs["hit_opt"] = runs.centers.eq(runs.m).where(runs.opt_certified.eq(1))
@@ -717,7 +714,8 @@ def plot_exponential_disks(*, counts_only=False):
                     proposed_bound=("proposed_bound", "first"), bound_fraction=("meets_bound", "mean")))
     summary["optimum_fraction_all_trials"] = (
         summary.optimum_fraction_certified.fillna(0) * summary.certified_trials / summary.trials)
-    summary.to_csv(PAPER / "exponential_disks_summary.csv", index=False)
+    if write_summary:
+        summary.to_csv(PAPER / "exponential_disks_summary.csv", index=False)
 
     keys = ["m", "R", "d_ratio", "points_per_disk"]
     hopper = summary.loc[summary.algorithm.eq("Hopper")].set_index(keys).mean_centers_per_disk
@@ -741,7 +739,7 @@ def plot_exponential_disks(*, counts_only=False):
                     continue
                 series = panel[panel.algorithm.eq(method)].sort_values(key)
                 label = HOPPER_GONZALEZ if combined and method == "Hopper" else display_name(method)
-                ax.plot(series[key], series.mean_centers_per_disk, label=label, **line_style_kwargs(method))
+                plot_algorithm(ax, series[key], series.mean_centers_per_disk, method, label=label)
             ax.axhline(1, color="0.65", linewidth=0.7)
             ax.grid(axis="y")
             setting = f"d/R = {sample_size_ratio:.2f}" if row == 0 else f"{radius_sweep_size:,} points per disk"
@@ -761,7 +759,7 @@ def plot_exponential_disks(*, counts_only=False):
     axes[0, 0].set_ylabel("Mean center count / m")
     axes[1, 0].set_ylabel("Mean center count / m")
     handles, labels = axes[1, 0].get_legend_handles_labels()
-    fig.legend(*ordered_legend(handles, labels), loc="outside upper center", ncols=3, fontsize=8, frameon=False)
+    algorithm_legend(fig, handles, labels, loc="outside upper center", ncols=3, fontsize=8, frameon=False)
     save_fig(fig, "exponential_disks_counts")
     if counts_only:
         return
@@ -791,12 +789,14 @@ def plot_exponential_disks(*, counts_only=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("experiment", nargs="?", choices=["exponential-disks", "exponential-disks-example"])
-    experiment = parser.parse_args().experiment
+    parser.add_argument("--plots-only", action="store_true")
+    args = parser.parse_args()
+    experiment = args.experiment
     if experiment == "exponential-disks-example":
         plot_exponential_disk_example()
         return
     if experiment == "exponential-disks":
-        plot_exponential_disks()
+        plot_exponential_disks(write_summary=not args.plots_only)
         return
     plot_untouched_and_ls()
     plot_kershner_and_packing()

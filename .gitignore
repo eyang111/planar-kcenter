@@ -18,3 +18,6 @@ __pycache__/
 data/*.csv
 results/datasets/
 results/placements/*_points.csv
+
+# Local copies of external experiment datasets
+/data/external/

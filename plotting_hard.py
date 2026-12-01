@@ -7,7 +7,8 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import pandas as pd
 
-from plot_labels import algorithm_order, display_name, line_style_kwargs, scatter_style
+from plot_labels import algorithm_legend, plot_algorithm, scatter_algorithm
+from plot_labels import algorithm_order, display_name
 
 
 CONDITION = ["distribution", "n", "d"]
@@ -66,14 +67,12 @@ def save_plot(fig, path):
 def add_legend(fig, names, pareto=False):
     handles = []
     for name in names:
-        style = line_style_kwargs(name)
-        if pareto:
-            style["linestyle"] = "none"
-        handles.append(Line2D([], [], label=display_name(name), **style))
+        options = {"linestyle": "none"} if pareto else {}
+        handles.append(plot_algorithm(fig.axes[0], [], [], name, **options))
     if pareto:
         handles.append(Line2D([], [], color="black", marker="o", markerfacecolor="none",
                               linestyle="none", label="Pareto-optimal"))
-    fig.legend(handles=handles, loc="outside lower center", ncol=min(4, len(handles)),
+    algorithm_legend(fig, handles=handles, loc="outside lower center", ncol=min(4, len(handles)),
                fontsize=8)
 
 
@@ -83,7 +82,7 @@ def scaling_plot(data, metric, ylabel, path, names):
         subset = data[data["distribution"] == shape]
         for name in names:
             line = subset[subset["algorithm"] == name].sort_values("n")
-            ax.plot(line["n"], line[metric], **line_style_kwargs(name))
+            plot_algorithm(ax, line["n"], line[metric], name, label="_nolegend_")
         ax.set_xscale("log")
         sizes = sorted(subset["n"].unique())
         ax.set_xticks(sizes, [f"{n:,}" for n in sizes])
@@ -107,7 +106,7 @@ def pareto_plot(data, path, names):
                          (subset["ratio"] <= row.ratio) & (faster | smaller))
             if not dominates.any():
                 ax.scatter(row.median_ms, row.ratio, s=105, facecolors="none", edgecolors="black")
-            ax.scatter(row.median_ms, row.ratio, **scatter_style(row.algorithm))
+            scatter_algorithm(ax, row.median_ms, row.ratio, row.algorithm, label="_nolegend_")
         ax.set_xscale("log")
         ax.set_xlabel("Median runtime (ms)")
         ax.set_ylabel("Mean centers / best observed")
@@ -143,7 +142,9 @@ def quality_heatmap(data, path, names):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
-    results = parser.parse_args().results_dir
+    parser.add_argument("--plots-only", action="store_true")
+    args = parser.parse_args()
+    results = args.results_dir
     plots = results / "plots" / "hard"
     trials = read_trials(results / "hard_trials.csv")
 
@@ -154,11 +155,11 @@ def main():
     if paired.empty or len(paired.groupby(CONDITION)) != len(trials.groupby(CONDITION)):
         raise ValueError("At least one condition has no trials shared by its algorithms")
     summary = summarize(paired, CONDITION + ["algorithm"])
-    summary.to_csv(results / "hard_summary.csv", index=False)
-
-    # Every row in the overall comparison uses the same instance keys.
-    overall = summarize(matched_trials(trials, INSTANCE), ["algorithm"])
-    overall.sort_values("ratio").to_csv(results / "hard_overall.csv", index=False)
+    if not args.plots_only:
+        summary.to_csv(results / "hard_summary.csv", index=False)
+        # Every row in the overall comparison uses the same instance keys.
+        overall = summarize(matched_trials(trials, INSTANCE), ["algorithm"])
+        overall.sort_values("ratio").to_csv(results / "hard_overall.csv", index=False)
 
     plots.mkdir(parents=True, exist_ok=True)
     names = sorted(summary["algorithm"].unique(), key=algorithm_order)
@@ -174,7 +175,7 @@ def main():
 
     largest = summary[summary["n"] == summary["n"].max()]
     quality_heatmap(largest, plots / "quality_heatmap.png", names)
-    print(f"Saved summaries to {results} and plots to {plots}")
+    print(f"Saved hard benchmark plots to {plots}")
 
 
 if __name__ == "__main__":

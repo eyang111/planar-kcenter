@@ -12,8 +12,9 @@ from matplotlib.patches import Patch
 
 from benchmark_scatlashcl import DATASET
 from plot_bio_panel import AM, AM_BIO, plt
+from plot_labels import algorithm_legend, is_beetle, plot_algorithm, scatter_algorithm
 from plot_labels import PLANAR_COMPARISON_METHODS as METHODS
-from plot_labels import algorithm_order, color, display_name, line_style_kwargs, read_csv, scatter_style
+from plot_labels import algorithm_order, color, display_name, read_csv, scatter_style
 from report_bio_scvalue import evaluate
 
 PLOT_COMPARATORS = ("hopper", AM, "CLUSTERFUCKS-W")
@@ -128,11 +129,10 @@ def plot_compact(summary, output):
     for ax, metric in zip(axes, ("normalized_recall", "hausdorff_distance", "median_ms")):
         for method in sorted(METHODS, key=algorithm_order):
             group = summary[summary.algorithm.eq(method)].sort_values("budget")
-            style = line_style_kwargs(method)
-            if metric == "median_ms":
-                style["linestyle"] = "none"
-            ax.plot(group.budget, group[f"{metric}_mean"] * (100 if metric == "normalized_recall" else 1),
-                    lw=1.25, label=display_name(method), **style)
+            options = {"linestyle": "none"} if metric == "median_ms" else {}
+            plot_algorithm(ax, group.budget,
+                           group[f"{metric}_mean"] * (100 if metric == "normalized_recall" else 1),
+                           method, lw=1.25, **options)
         title = "Macro recall / theoretical ceiling (%)" if metric == "normalized_recall" else METRICS[metric]
         ax.set_title(title, fontsize=9.5)
         ax.set_xticks(PAPER_BUDGETS)
@@ -148,7 +148,7 @@ def plot_compact(summary, output):
                    for batch, color in colors.items())
     fig.subplots_adjust(left=0.054, right=0.986, top=0.90, bottom=0.27, wspace=0.25)
     fig.supxlabel("Sketch budget $k$", y=0.135, fontsize=9)
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.012),
+    algorithm_legend(fig, handles=handles, sort=False, loc="lower center", bbox_to_anchor=(0.5, 0.012),
                ncol=5, frameon=False, fontsize=7.5)
     save(fig, output, "adaptive_sweep_paper")
 
@@ -165,14 +165,18 @@ def plot(summary, paired, output):
                 # Preserve the algorithm glyph and distinguish timing batches by fill.
                 for batch, fill in BATCHES.items():
                     in_batch = group.timing_batch.eq(batch)
+                    if is_beetle(method):
+                        scatter_algorithm(ax, group.budget[in_batch], values[in_batch], method,
+                                          alpha=.45 + .55 * fill, label="_nolegend_")
+                        continue
                     style = scatter_style(method)
                     shade = style.pop("color")
                     style["s"] *= .6
                     ax.scatter(group.budget[in_batch], values[in_batch],
                                facecolors=(*to_rgb(shade), fill), **style)
             else:
-                ax.plot(group.budget, values * (100 if metric in PERCENT_METRICS else 1),
-                        lw=1.3, label=display_name(method), **line_style_kwargs(method))
+                plot_algorithm(ax, group.budget, values * (100 if metric in PERCENT_METRICS else 1), method,
+                        lw=1.3, label=display_name(method))
         if metric in ("normalized_recall", "native_fraction"):
             ax.axhline(100, color="0.55", lw=0.7, ls="--", zorder=0)
         if metric == "median_ms":
@@ -186,7 +190,7 @@ def plot(summary, paired, output):
     for ax in axes[1]:
         ax.set_xlabel("Sketch budget $k$")
     fig.suptitle("SCAtlasHCL · Adaptive sketch budget sweep", fontsize=13, y=0.98)
-    fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="upper center",
+    algorithm_legend(fig, *axes[0, 0].get_legend_handles_labels(), sort=False, loc="upper center",
                bbox_to_anchor=(0.5, 0.93), ncol=3, frameon=False)
     handles = [plt.Line2D([], [], color="0.3", ls="", marker="o", ms=4, label=batch,
                           markerfacecolor=(.3, .3, .3, fill)) for batch, fill in BATCHES.items()]
@@ -202,7 +206,7 @@ def plot(summary, paired, output):
         mean, sd = differences.mean(), differences.std()
         ax.axhline(0, color="0.5", lw=0.8, ls="--")
         ax.fill_between(mean.index, mean - sd, mean + sd, color=color(method), alpha=0.16)
-        ax.plot(mean.index, mean, lw=1.4, **line_style_kwargs(method))
+        plot_algorithm(ax, mean.index, mean, method, label="_nolegend_", lw=1.4)
         ax.set_title(f"vs. {display_name(method)}")
         ax.set_xlabel("Sketch budget $k$")
         ax.set_xticks([8, 16, 24, 32, 42])
@@ -221,7 +225,12 @@ def main():
     parser.add_argument("--fresh-runs", type=Path)
     parser.add_argument("--inputs", type=Path)
     parser.add_argument("--compact-only", action="store_true", help="plot the paper sweep from saved means")
+    parser.add_argument("--plots-only", action="store_true")
     args = parser.parse_args()
+    if args.plots_only:
+        plot(read_csv(args.out / "adaptive_sweep_summary.csv"),
+             read_csv(args.out / "adaptive_sweep_paired.csv"), args.out)
+        return
     if args.compact_only:
         plot_compact(read_csv(args.out / "adaptive_sweep_summary.csv"), args.out)
         return

@@ -1,7 +1,7 @@
 import csv
+from plot_labels import plot_algorithm
 from pathlib import Path
 import matplotlib.pyplot as plt
-from plot_labels import line_style_kwargs
 
 RESULTS_DIR = Path("results")
 PLOTS_DIR = RESULTS_DIR / "plots"
@@ -37,7 +37,7 @@ for metric, ylabel, suffix in [
                 y = [v/k for v in y]
             if metric == "success_rate":
                 y = [100*v for v in y]
-            ax.plot(x, y, label=name, **line_style_kwargs(name))
+            plot_algorithm(ax, x, y, name, label=name)
         if metric == "mean_clusters":
             ax.axhline(1, color="gray", linestyle=":", alpha=0.6, label="Target ratio = 1")
         if metric == "success_rate":
