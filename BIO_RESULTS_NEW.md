@@ -68,9 +68,9 @@ On average, L reduces Hausdorff distance by 7.14% while running 2.45× as fast a
 
 Treehopper is considerably harder to beat on runtime. CLUSTERFUCKS-AM-bio reduces Hausdorff distance by 19.61% on average, but Treehopper is faster in every setting.
 
-![Figure 3. Coverage versus construction time at matched budgets.](results/bio_main/publication/optimized_pareto.png)
+![Figure 3. Aggregate pairwise tradeoffs across the eight selected embeddings.](results/bio_main/publication/optimized_pareto_aggregate.png)
 
-**Figure 3. Coverage versus construction time at matched budgets.** Each panel shows a different budget. Points are equal-weight means over eight embedding means, each based on five splits. Dashed lines connect the nondominated aggregate points. Runtime is logarithmic. [Vector PDF](results/bio_main/publication/optimized_pareto.pdf)
+**Figure 3. Aggregate pairwise tradeoffs.** Each point gives one algorithm's equal-weight mean across 24 embedding–budget settings in the controlled optimized benchmark. Each setting contributes its five-split mean. All eleven algorithms are shown. Dashed lines connect the Pareto frontier of the unrounded aggregate means for each objective pair. CLUSTERFUCKS-AM-bio is the sole frontier member for recall and rare-type preservation. Construction time uses a logarithmic axis. [Vector PDF](results/bio_main/publication/optimized_pareto_aggregate.pdf) · [Budget-specific panels](BIO_SUPPLEMENTARY.md#budget-specific-pairwise-tradeoffs)
 
 We average the five saved splits within each of the 24 embedding–budget settings. A method dominates another if it is at least as good on every objective and strictly better on at least one. The primary objectives are lower Hausdorff distance, lower construction time, and higher held-out macro recall. The secondary objectives are lower Gini, higher preservation of the two rarest types, and higher accuracy. Figure 4 shows the within-setting results for the selected optimized panel with the complete original 11-method roster. [Counts for both optimized panels](results/bio_main/optimized_panel_comparison/frontier_counts.csv)
 
@@ -216,11 +216,11 @@ The PCA representation is transductive, since it was computed before splitting t
 
 Additional experiments on [PBMC68k](results/highd_bio/pbmc68k_transductive.csv) and [training-only PCA](results/highd_bio/pbmc3k_inductive.csv) are currently incomplete and are not included in the following comparisons.
 
-![Effect of dimensionality on biological sketching at k = 64](results/highd_bio/pbmc3k_paper_dimensions_k64.png)
+![Effect of PCA dimensionality on biological sketching at k = 32, 64, and 128](results/highd_bio/pbmc3k_paper_dimensions.png)
 
-**Figure 10. PBMC3k PCA across dimensions.** The figure compares six representative algorithms at `k = 64`. Hausdorff distance and construction time are normalized against Hopper at each dimension, using the unrounded means across ten splits. The complete comparison across all eleven algorithms and three budgets is available in the supplementary figure.
+**Figure 10. PBMC3k PCA across dimensions.** Columns show `k = 32, 64, 128` for six representative algorithms. Hausdorff distance and construction time are normalized against Hopper at the same dimension and budget, using the unrounded means across ten splits. Runtime uses a logarithmic axis, and each row shares its y-axis limits across budgets. The supplementary figure includes all eleven algorithms.
 
-[Dimensionality figure PDF](results/highd_bio/pbmc3k_paper_dimensions_k64.pdf)
+[Dimensionality figure PDF](results/highd_bio/pbmc3k_paper_dimensions.pdf)
 
 Most geometric algorithms achieve their highest macro recall around 5D–10D, after which their performance generally deteriorates. However, the extent of this deterioration varies considerably between algorithms. In particular, AM retains much more of its recall performance at higher dimensions than W or centroid.
 

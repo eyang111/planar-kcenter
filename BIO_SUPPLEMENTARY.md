@@ -56,21 +56,17 @@ We reran the original optimized implementation on the union of the original and 
 
 [All metrics by budget](results/bio_main/optimized_panel_comparison/metric_means.csv) · [Per-embedding means](results/bio_main/optimized_panel_comparison/setting_means.csv)
 
-Each panel shows one embedding at a fixed budget. Dashed lines connect nondominated points within that embedding. Runtime uses a logarithmic axis.
+#### Budget-specific pairwise tradeoffs
 
-![Hausdorff distance versus runtime at k = 32](results/bio_main/optimized_panel_comparison/selected_optimized_pareto_k32.png)
+![Budget-specific tradeoffs for Hausdorff distance, construction time, and macro recall.](results/bio_main/publication/optimized_pareto_by_budget.png)
 
-[Vector PDF](results/bio_main/optimized_panel_comparison/selected_optimized_pareto_k32.pdf)
+**Budget-specific pairwise tradeoffs.** Columns show the three sketch budgets. Each point gives one of eleven algorithms' equal-weight mean across the eight selected embeddings at that budget, using the five-split means from the controlled optimized benchmark. Dashed lines connect the Pareto frontiers of the unrounded aggregate means. Each row shares both axis limits across budgets, and construction time uses a logarithmic axis. [Vector PDF](results/bio_main/publication/optimized_pareto_by_budget.pdf) · [Within-setting frontier counts](results/bio_main/optimized_panel_comparison/frontier_counts.csv)
 
-![Hausdorff distance versus runtime at k = 64](results/bio_main/optimized_panel_comparison/selected_optimized_pareto_k64.png)
+- **Hausdorff distance vs. runtime.** The same tradeoff repeats across budgets. Treehopper is fastest and L gives lower Hausdorff distance. At `k = 64`, centroid briefly extends the frontier, lowering distance by 2.7% relative to L at about 10% more runtime.
+- **Macro recall vs. runtime.** At `k = 32` and `64`, L and both AM variants trade time for better recall, with centroid adding a point at 64. At `k = 128`, Treehopper dominates L, and W11 and Hopper join the frontier. The entire frontier then spans just 0.62 percentage points of recall, compared with 6.05 at 32 and 3.38 at 64.
+- **Hausdorff distance vs. macro recall.** The frontier has three members at each budget, including AM-bio throughout. Centroid takes the low-distance endpoint from L at 64. At 128, L returns and Hopper takes the high-recall endpoint, improving on AM-bio by 0.22 percentage points at about 3.0% greater Hausdorff distance.
 
-[Vector PDF](results/bio_main/optimized_panel_comparison/selected_optimized_pareto_k64.pdf)
-
-![Hausdorff distance versus runtime at k = 128](results/bio_main/optimized_panel_comparison/selected_optimized_pareto_k128.png)
-
-[Vector PDF](results/bio_main/optimized_panel_comparison/selected_optimized_pareto_k128.pdf)
-
-[Frontier counts](results/bio_main/optimized_panel_comparison/frontier_counts.csv)
+[Per-embedding Hausdorff–runtime plots at k = 32](results/bio_main/optimized_panel_comparison/selected_optimized_pareto_k32.pdf) · [k = 64](results/bio_main/optimized_panel_comparison/selected_optimized_pareto_k64.pdf) · [k = 128](results/bio_main/optimized_panel_comparison/selected_optimized_pareto_k128.pdf)
 
 ### Biological performance across eight single-cell embeddings
 
@@ -602,11 +598,11 @@ All variants use the existing radius-search and incremental farthest-first top-u
 
 ##### How does dimensionality affect biological sketching?
 
-![Effect of dimensionality on biological sketching at k = 64](results/highd_bio/pbmc3k_paper_dimensions_k64.png)
+![Effect of PCA dimensionality on biological sketching at k = 32, 64, and 128](results/highd_bio/pbmc3k_paper_dimensions.png)
 
-The figure compares six representative algorithms at `k = 64`. Hausdorff distance and construction time are normalized against Hopper at each dimension, using the unrounded means across ten splits. The complete comparison across all eleven algorithms and three budgets is available in the supplementary figure.
+Columns show `k = 32, 64, 128` for six representative algorithms. Hausdorff distance and construction time are normalized against Hopper at the same dimension and budget, using the unrounded means across ten splits. Runtime uses a logarithmic axis, and each row shares its y-axis limits across budgets. The supplementary figure includes all eleven algorithms.
 
-[Dimensionality vector PDF](results/highd_bio/pbmc3k_paper_dimensions_k64.pdf) · [Supplementary PNG](results/highd_bio/pbmc3k_matched_dimensions.png) · [Supplementary vector PDF](results/highd_bio/pbmc3k_matched_dimensions.pdf) · [Setting means](results/highd_bio/pbmc3k_matched_setting_means.csv)
+[Dimensionality vector PDF](results/highd_bio/pbmc3k_paper_dimensions.pdf) · [Supplementary PNG](results/highd_bio/pbmc3k_matched_dimensions.png) · [Supplementary vector PDF](results/highd_bio/pbmc3k_matched_dimensions.pdf) · [Setting means](results/highd_bio/pbmc3k_matched_setting_means.csv)
 
 Most geometric algorithms achieve their highest macro recall around 5D–10D, after which their performance generally deteriorates. However, the extent of this deterioration varies considerably between algorithms. In particular, AM retains much more of its recall performance at higher dimensions than W or centroid.
 

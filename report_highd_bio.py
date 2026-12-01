@@ -1,6 +1,7 @@
 """Report matched PBMC3k PCA results from the saved runs."""
 import argparse
 from pathlib import Path
+from string import ascii_lowercase
 
 import numpy as np
 import pandas as pd
@@ -144,50 +145,51 @@ def plot_dimensions(means):
 
 
 def plot_paper_dimensions(means):
-    titles = ("Hausdorff distance relative to Hopper\n(lower is better)",
-              "Construction runtime relative to Hopper\n(lower is better)",
-              "Held-out macro recall (%)\n(higher is better)",
-              "Rare-type preservation (%)\n(higher is better)")
-    values = means.xs(64, level="budget").loc[:, list(PLOT_METRICS)].copy()
+    labels = ("Hausdorff distance\n/ Hopper", "Construction runtime\n/ Hopper",
+              "Held-out macro\nrecall (%)", "Rare-type\npreservation (%)")
+    values = means.loc[:, list(PLOT_METRICS)].copy()
     for metric in PLOT_METRICS[:2]:
-        values[metric] = values[metric].div(values[metric].xs("hopper", level="algorithm"), level="D")
+        hopper = values[metric].xs("hopper", level="algorithm")
+        values[metric] = values[metric].div(hopper)
 
-    fig = plt.figure(figsize=(8.0, 5.9), layout="constrained")
-    grid = fig.add_gridspec(2, 1, height_ratios=[0.50, 4.95])
-    legend_ax = fig.add_subplot(grid[0])
-    legend_ax.set_axis_off()
-    axes = grid[1].subgridspec(2, 2).subplots(sharex=True)
-    fig.suptitle("Effect of dimensionality on biological sketching · k = 64", fontsize=13)
-
-    for ax, metric, title in zip(axes.flat, PLOT_METRICS, titles, strict=True):
-        for method in PAPER_METHODS:
-            series = values[metric].xs(method, level="algorithm").reindex(DIMENSIONS)
+    fig, axes = plt.subplots(4, 3, figsize=(8.3, 8), sharex=True, sharey="row",
+                             layout="constrained")
+    for column, budget in enumerate(BUDGETS):
+        budget_values = values.xs(budget, level="budget")
+        axes[0, column].set_title(f"$k = {budget}$", fontsize=11)
+        for row, (metric, label) in enumerate(zip(PLOT_METRICS, labels, strict=True)):
+            ax = axes[row, column]
+            panel = ascii_lowercase[row * len(BUDGETS) + column]
+            ax.set_title(f"({panel})", loc="left", fontsize=9)
             scale = 100 if metric in PLOT_METRICS[2:] else 1
-            ax.plot(series.index, scale * series, label="Hopper" if method == "hopper" else method,
-                    markersize=4.7, linewidth=1.9 if method == "CLUSTERFUCKS-AM-pc" else 1.45,
-                    **method_style(method))
+            for method in PAPER_METHODS:
+                series = budget_values[metric].xs(method, level="algorithm").reindex(DIMENSIONS)
+                ax.plot(series.index, scale * series, label="Hopper" if method == "hopper" else method,
+                        markersize=4.7, linewidth=1.9 if method == "CLUSTERFUCKS-AM-pc" else 1.45,
+                        **method_style(method))
 
-        ax.set_title(title, fontsize=9.5, pad=6)
-        ax.set_xscale("log")
-        ax.set_xticks(DIMENSIONS, [str(dimension) for dimension in DIMENSIONS])
-        ax.xaxis.set_minor_locator(NullLocator())
-        ax.tick_params(labelsize=8.5)
-        ax.grid(axis="y", color="0.9", linewidth=0.6)
-        ax.set_axisbelow(True)
-        if metric in PLOT_METRICS[:2]:
-            ax.set_yscale("log")
-            ax.axhline(1, color="0.68", linewidth=0.8, linestyle="--", zorder=1)
-        if metric == "hausdorff_distance":
-            ax.set_yticks([1, 2, 3], ["1", "2", "3"])
-            ax.yaxis.set_minor_formatter(NullFormatter())
-        elif metric == "rare_preservation":
-            ax.set_ylim(-3, 104)
-            ax.set_yticks([0, 25, 50, 75, 100])
+            if column == 0:
+                ax.set_ylabel(label, fontsize=9)
+            ax.set_xscale("log")
+            ax.set_xticks(DIMENSIONS, [str(dimension) for dimension in DIMENSIONS])
+            ax.xaxis.set_minor_locator(NullLocator())
+            ax.tick_params(labelsize=8.5)
+            ax.grid(axis="y", color="0.9", linewidth=0.6)
+            ax.set_axisbelow(True)
+            if metric in PLOT_METRICS[:2]:
+                ax.set_yscale("log")
+                ax.axhline(1, color="0.68", linewidth=0.8, linestyle="--", zorder=1)
+            if metric == "hausdorff_distance":
+                ax.set_yticks([1, 2, 4, 8], ["1", "2", "4", "8"])
+                ax.yaxis.set_minor_formatter(NullFormatter())
+            elif metric == "rare_preservation":
+                ax.set_ylim(-3, 104)
+                ax.set_yticks([0, 25, 50, 75, 100])
 
-    fig.supxlabel("PCA dimension D", fontsize=9)
+    fig.supxlabel("PCA dimension $D$", fontsize=10)
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    legend_ax.legend(handles, labels, loc="center", ncol=3, fontsize=8, frameon=False)
-    save_figure(fig, "pbmc3k_paper_dimensions_k64")
+    fig.legend(handles, labels, loc="outside upper center", ncol=3, fontsize=8, frameon=False)
+    save_figure(fig, "pbmc3k_paper_dimensions")
 
 
 def hausdorff_ranges(values):

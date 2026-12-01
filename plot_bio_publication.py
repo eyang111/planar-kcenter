@@ -10,7 +10,7 @@ from matplotlib.lines import Line2D
 from plot_bio_panel import STYLES, nondominated, plt
 from plot_bio_wrapper import PARETO_STYLE
 from plot_labels import canonical_name
-from report_bio_multiobjective import OBJECTIVES, SHORT_LABELS
+from report_bio_multiobjective import OBJECTIVES, SHORT_LABELS, costs
 
 ROOT = Path("results")
 BIO = ROOT / "bio_main"
@@ -37,7 +37,7 @@ PRIMARY = ("macro_recall", "hausdorff_distance", "median_ms", "rare_preservation
 
 
 def selected(name):
-    rows = pd.read_csv(OPT / f"{name}.csv")
+    rows = pd.read_csv(OPT / f"{name}.csv", float_precision="round_trip")
     return rows.loc[rows.panel.eq("selected8_optimized")].copy()
 
 
@@ -111,25 +111,61 @@ def embedding_grids(means, methods):
         save(fig, f"optimized_{metric}_by_embedding")
 
 
-def pareto(aggregate, methods):
-    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.45), sharex=True, sharey=True, layout="constrained")
-    for i, (budget, ax) in enumerate(zip(BUDGETS, axes, strict=True)):
-        rows = aggregate.loc[aggregate.budget.eq(budget)].set_index("algorithm")
-        front = rows.loc[nondominated(rows[["median_ms", "hausdorff_distance"]].to_numpy())]
-        front = front.sort_values("median_ms")
-        ax.plot(front.median_ms, front.hausdorff_distance, "--", color=".5", lw=.9)
-        for method in methods:
-            color, marker = STYLE[method]
-            row = rows.loc[method]
-            ax.scatter(row.median_ms, row.hausdorff_distance, color=color, marker=marker,
-                       s=31, edgecolors="#252525", linewidths=.35, label=method_label(method), zorder=3)
+PARETO_PAIRS = (
+    ("median_ms", "hausdorff_distance"),
+    ("median_ms", "macro_recall"),
+    ("macro_recall", "hausdorff_distance"),
+    ("macro_recall", "rare_preservation"),
+)
+
+
+def pareto_panel(ax, rows, pair, methods):
+    x, y = pair
+    xlabel, xscale = LABELS[x]
+    ylabel, yscale = LABELS[y]
+    front = rows.loc[nondominated(costs(rows, pair))].sort_values(x)
+    ax.plot(front[x] * xscale, front[y] * yscale, "--", color=".5", lw=1)
+    for method in methods:
+        color, marker = STYLE[method]
+        row = rows.loc[method]
+        ax.scatter(row[x] * xscale, row[y] * yscale, color=color, marker=marker,
+                   s=42, edgecolors="#252525", linewidths=.45, label=method_label(method),
+                   zorder=4 if method in front.index else 3)
+    if x == "median_ms":
         ax.set_xscale("log")
-        ax.set_xlabel("Construction time (ms)")
-        ax.grid(alpha=.18)
-        panel_title(ax, i, f"$k={budget}$")
-    fig.supylabel("Hausdorff distance")
-    legend(fig, axes[0])
-    save(fig, "optimized_pareto")
+    ax.set(xlabel=xlabel, ylabel=ylabel)
+    ax.grid(alpha=.18)
+    ax.set_axisbelow(True)
+
+
+def pareto(means, methods):
+    metrics = list(PRIMARY)
+    overall = means.groupby("algorithm")[metrics].mean()
+    by_budget = means.groupby(["budget", "algorithm"])[metrics].mean()
+
+    fig, axes = plt.subplots(2, 2, figsize=(8.3, 6.1), layout="constrained")
+    for i, (ax, pair) in enumerate(zip(axes.flat, PARETO_PAIRS, strict=True)):
+        pareto_panel(ax, overall, pair, methods)
+        panel_title(ax, i, "")
+    legend(fig, axes[0, 0])
+    save(fig, "optimized_pareto_aggregate")
+
+    fig, axes = plt.subplots(3, 3, figsize=(9, 7.2), sharex="row", sharey="row",
+                             layout="constrained")
+    for i, pair in enumerate(PARETO_PAIRS[:3]):
+        for j, budget in enumerate(BUDGETS):
+            ax = axes[i, j]
+            pareto_panel(ax, by_budget.xs(budget), pair, methods)
+            # Share the limits while keeping a readable x-axis on every row.
+            ax.tick_params(axis="x", labelbottom=True)
+            if j != 0:
+                ax.set_ylabel("")
+            if j != 1:
+                ax.set_xlabel("")
+            if i == 0:
+                ax.set_title(f"$k = {budget}$")
+    legend(fig, axes[0, 0])
+    save(fig, "optimized_pareto_by_budget")
 
 
 def dominance(methods):
@@ -236,7 +272,7 @@ def main():
     metric_grid(aggregate, PRIMARY, "budget", "optimized_matched_budget")
     metric_grid(aggregate, ("accuracy", "gini"), "budget", "optimized_secondary_metrics")
     embedding_grids(means, methods)
-    pareto(aggregate, methods)
+    pareto(means, methods)
     dominance(methods)
     placements()
 
