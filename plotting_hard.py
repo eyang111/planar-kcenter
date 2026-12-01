@@ -1,5 +1,4 @@
 import argparse
-import re
 from pathlib import Path
 
 import matplotlib
@@ -8,13 +7,12 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import pandas as pd
 
-from plot_labels import AM_COLORS, AM_MARKERS
+from plot_labels import algorithm_order, display_name, line_style_kwargs, scatter_style
 
 
 CONDITION = ["distribution", "n", "d"]
 INSTANCE = CONDITION + ["trial"]
 DISTRIBUTIONS = {"uniform": "Uniform", "disks": "Random disks", "gaussian": "Gaussian"}
-BASELINES = ["Random", "Max Coverage", "Sampled 20", "Farthest First"]
 
 
 def read_trials(path):
@@ -44,34 +42,6 @@ def summarize(trials, keys):
     )
 
 
-def algorithm_order(name):
-    family = name.split(" (")[0]
-    targets = re.search(r"K=(\d+)", name)
-    baseline = BASELINES.index(name) if name in BASELINES else len(BASELINES)
-    return family.startswith("CLUSTERFUCKS-"), baseline, family, int(targets[1]) if targets else 0, name
-
-
-def short_label(name):
-    if name.startswith(("CLUSTERFUCKS-L (", "CLUSTERFUCKS-M (")):
-        return name.split(" (")[0]
-    return re.sub(r"(λ=\d+)\.0+\)", r"\1)", name)
-
-
-def algorithm_colors(names):
-    families = BASELINES + ["CLUSTERFUCKS-L", "CLUSTERFUCKS-M", "CLUSTERFUCKS-AM"]
-    palette = plt.get_cmap("tab20").colors
-    colors = {family: palette[2 * i] for i, family in enumerate(families)}
-    extra_colors = [palette[i] for i in range(len(palette)) if i not in range(0, 14, 2)]
-    styles = {}
-    for name in names:
-        family = name.split(" (")[0]
-        if name in AM_COLORS:
-            styles[name] = AM_COLORS[name]
-        else:
-            styles[name] = colors[family] if family in colors else extra_colors.pop(0) if extra_colors else palette[len(styles) % len(palette)]
-    return styles
-
-
 def distribution_axes(data):
     shapes = list(dict.fromkeys(data["distribution"]))
     shapes.sort(key=lambda shape: (shape not in DISTRIBUTIONS, list(DISTRIBUTIONS).index(shape)
@@ -93,9 +63,13 @@ def save_plot(fig, path):
     plt.close(fig)
 
 
-def add_legend(fig, names, colors, pareto=False):
-    handles = [Line2D([], [], color=colors[name], marker=AM_MARKERS.get(name, "o"), linestyle="none",
-                      label=short_label(name)) for name in names]
+def add_legend(fig, names, pareto=False):
+    handles = []
+    for name in names:
+        style = line_style_kwargs(name)
+        if pareto:
+            style["linestyle"] = "none"
+        handles.append(Line2D([], [], label=display_name(name), **style))
     if pareto:
         handles.append(Line2D([], [], color="black", marker="o", markerfacecolor="none",
                               linestyle="none", label="Pareto-optimal"))
@@ -103,13 +77,13 @@ def add_legend(fig, names, colors, pareto=False):
                fontsize=8)
 
 
-def scaling_plot(data, metric, ylabel, path, names, colors):
+def scaling_plot(data, metric, ylabel, path, names):
     fig, panels = distribution_axes(data)
     for shape, ax in panels:
         subset = data[data["distribution"] == shape]
         for name in names:
             line = subset[subset["algorithm"] == name].sort_values("n")
-            ax.plot(line["n"], line[metric], "-", marker=AM_MARKERS.get(name, "o"), color=colors[name], markersize=4)
+            ax.plot(line["n"], line[metric], **line_style_kwargs(name))
         ax.set_xscale("log")
         sizes = sorted(subset["n"].unique())
         ax.set_xticks(sizes, [f"{n:,}" for n in sizes])
@@ -118,11 +92,11 @@ def scaling_plot(data, metric, ylabel, path, names, colors):
         if metric == "median_ms":
             ax.set_yscale("log")
     fig.suptitle(f"{ylabel} (d={data['d'].iloc[0]:g})")
-    add_legend(fig, names, colors)
+    add_legend(fig, names)
     save_plot(fig, path)
 
 
-def pareto_plot(data, path, names, colors):
+def pareto_plot(data, path, names):
     fig, panels = distribution_axes(data)
     for shape, ax in panels:
         subset = data[data["distribution"] == shape]
@@ -133,13 +107,12 @@ def pareto_plot(data, path, names, colors):
                          (subset["ratio"] <= row.ratio) & (faster | smaller))
             if not dominates.any():
                 ax.scatter(row.median_ms, row.ratio, s=105, facecolors="none", edgecolors="black")
-            ax.scatter(row.median_ms, row.ratio, color=colors[row.algorithm],
-                       marker=AM_MARKERS.get(row.algorithm, "o"), s=35)
+            ax.scatter(row.median_ms, row.ratio, **scatter_style(row.algorithm))
         ax.set_xscale("log")
         ax.set_xlabel("Median runtime (ms)")
         ax.set_ylabel("Mean centers / best observed")
     fig.suptitle(f"Quality vs. runtime (n={data['n'].iloc[0]:,}, d={data['d'].iloc[0]:g})")
-    add_legend(fig, names, colors, pareto=True)
+    add_legend(fig, names, pareto=True)
     save_plot(fig, path)
 
 
@@ -156,7 +129,7 @@ def quality_heatmap(data, path, names):
     image = ax.imshow(heat, aspect="auto", cmap=cmap, vmin=0)
     ax.set_xticks(range(len(columns)), [f"{DISTRIBUTIONS.get(s, s)}\nd={d:g}" for s, d in columns],
                   rotation=40, ha="right")
-    ax.set_yticks(range(len(names)), [short_label(name) for name in names])
+    ax.set_yticks(range(len(names)), [display_name(name) for name in names])
     for i, values in enumerate(heat.itertuples(index=False, name=None)):
         for j, value in enumerate(values):
             if pd.notna(value):
@@ -189,16 +162,15 @@ def main():
 
     plots.mkdir(parents=True, exist_ok=True)
     names = sorted(summary["algorithm"].unique(), key=algorithm_order)
-    colors = algorithm_colors(names)
     for d, data in summary.groupby("d"):
         active = [name for name in names if name in set(data["algorithm"])]
         scaling_plot(data, "mean_clusters", "Mean centers", plots / f"quality_d{d:g}.png",
-                     active, colors)
+                     active)
         scaling_plot(data, "median_ms", "Median runtime (ms)", plots / f"runtime_d{d:g}.png",
-                     active, colors)
+                     active)
         largest = data[data["n"] == data["n"].max()]
         active = [name for name in active if name in set(largest["algorithm"])]
-        pareto_plot(largest, plots / f"pareto_d{d:g}.png", active, colors)
+        pareto_plot(largest, plots / f"pareto_d{d:g}.png", active)
 
     largest = summary[summary["n"] == summary["n"].max()]
     quality_heatmap(largest, plots / "quality_heatmap.png", names)

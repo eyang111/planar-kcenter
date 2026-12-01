@@ -9,11 +9,12 @@ from matplotlib.lines import Line2D
 from matplotlib.colors import to_hex
 from scipy.stats import spearmanr
 
-from plot_bio_panel import COLORS, plt
+from plot_bio_panel import plt
+from plot_labels import color, ordered_legend, scatter_style
 from plot_labels import read_csv
 from report_bio_geometry import COHORTS, name_of
 from report_bio_recall_decomposition import PLACEMENT_METHODS, PRIMARY, KEYS, load_saved
-from report_scatlashcl_sweep import MARKERS, save
+from report_scatlashcl_sweep import save
 
 BUDGETS = {
     "scatlashcl_umap": (16, 32, 41, 42), "muraro_umap": (5, 8, 10, 32),
@@ -55,7 +56,7 @@ def placements(runs, inputs, output, budgets_by_dataset=BUDGETS, compact=False):
                     duplicate = counts[labels[center]] > 1
                     ax.scatter(*points[center], marker="o" if i < run.native_k else "^",
                                s=28 if duplicate else 19, facecolor=colors[labels[center]] if duplicate else "white",
-                               edgecolor="black", lw=.7, clip_on=False, zorder=5)
+                               edgecolor=color(method), lw=.7, clip_on=False, zorder=5)
                 ax.set_xlabel(f"{run.macro_recall:.1%} recall · HD {run.hausdorff_distance:.3f}\n"
                               f"{np.count_nonzero(counts)} types · {run.native_k:g}/{k} native", fontsize=7)
                 if k == budgets[0]:
@@ -144,10 +145,10 @@ def summaries(root, output):
                                   ("Centers / Gonzalez at $d=0.06$","Hausdorff / Hopper","Recall − Hopper (pp)"),(1,1,0)):
         for method in PLACEMENT_METHODS:
             g=frame[frame.algorithm.eq(method)]
-            ax.scatter(g.overlap_macro,g[y],color=COLORS[method],marker=MARKERS[method],s=20,label=name_of(method))
+            ax.scatter(g.overlap_macro,g[y],label=name_of(method),**scatter_style(method))
         ax.axhline(ref,ls=":",color=".5")
         ax.set(title=title,xlabel="Macro overlap at $d=0.06$")
-    fig.legend(*axes[0].get_legend_handles_labels(),loc="outside lower center",ncol=3,frameon=False)
+    fig.legend(*ordered_legend(*axes[0].get_legend_handles_labels()),loc="outside lower center",ncol=3,frameon=False)
     save(fig,output,"performance_by_overlap")
     fig,axes=plt.subplots(1,len(PRIMARY),figsize=(12,3.45),sharex=True,layout="constrained")
     for ax,(a,b) in zip(axes,PRIMARY):

@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from plot_bio_wrapper import PARETO_STYLE
+from plot_labels import display_name, line_style_kwargs, ordered_legend
 from plot_bio_panel import nondominated
 from plot_labels import canonical_name, read_csv, AM, AM_BIO
 
@@ -102,13 +102,13 @@ def scvalue_tradeoffs(protocol, means):
     ], ignore_index=True)
 
 
-def save(fig, stem):
+def save(fig, stem, output=OUTPUT):
     for suffix in ("png", "pdf"):
-        fig.savefig(OUTPUT / f"{stem}.{suffix}", dpi=170)
+        fig.savefig(output / f"{stem}.{suffix}", dpi=170)
     plt.close(fig)
 
 
-def plot_tradeoffs(means, methods):
+def plot_tradeoffs(means, methods, output=OUTPUT, stem="primary_tradeoffs"):
     aggregate = means.groupby("algorithm")[list(DIRECTIONS)].mean().reindex(methods)
     fig, axes = plt.subplots(1, 3, figsize=(12, 4.4), layout="constrained")
     legend = {}
@@ -119,11 +119,10 @@ def plot_tradeoffs(means, methods):
         y_scale = 100 if y == "macro_recall" else 1
         ax.plot(x_scale * frontier[x], y_scale * frontier[y], color="0.45", linewidth=1)
         for method, values in aggregate.iterrows():
-            color, marker = PARETO_STYLE.get(method, ("#777777", "p"))
-            artist, = ax.plot(x_scale * values[x], y_scale * values[y], marker=marker, color=color,
-                              markeredgecolor="#222222", markeredgewidth=0.5,
-                              linestyle="none", markersize=7, zorder=3)
-            legend.setdefault(canonical_name(method), artist)
+            style = line_style_kwargs(method)
+            style["linestyle"] = "none"
+            artist, = ax.plot(x_scale * values[x], y_scale * values[y], zorder=3, **style)
+            legend.setdefault(display_name(method), artist)
         ax.set(xlabel=AXIS_LABELS[x], ylabel=AXIS_LABELS[y])
         if x == "median_ms":
             ax.set_xscale("log")
@@ -131,8 +130,8 @@ def plot_tradeoffs(means, methods):
             ax.set_yscale("log")
         ax.grid(alpha=0.2)
     fig.suptitle("Optimized protocol · means across 24 settings\nLines connect the frontiers of the displayed means")
-    fig.legend(legend.values(), legend.keys(), loc="outside lower center", ncol=5, fontsize=8)
-    save(fig, "primary_tradeoffs")
+    fig.legend(*ordered_legend(legend.values(), legend.keys()), loc="outside lower center", ncol=5, fontsize=8)
+    save(fig, stem, output)
 
 
 def plot_membership(counts, methods, n_settings):
@@ -140,7 +139,7 @@ def plot_membership(counts, methods, n_settings):
     fig, ax = plt.subplots(figsize=(9, 5.4), layout="constrained")
     heat = ax.pcolormesh(matrix, cmap="Blues", vmin=0, vmax=n_settings)
     ax.set_xticks(np.arange(len(SHORT_LABELS)) + 0.5, SHORT_LABELS)
-    ax.set_yticks(np.arange(len(methods)) + 0.5, [canonical_name(method) for method in methods])
+    ax.set_yticks(np.arange(len(methods)) + 0.5, [display_name(method) for method in methods])
     ax.invert_yaxis()
     for (i, j), count in np.ndenumerate(matrix):
         ax.text(j + 0.5, i + 0.5, f"{count}/{n_settings}", ha="center", va="center",

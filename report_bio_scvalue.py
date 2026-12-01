@@ -9,7 +9,7 @@ import pandas as pd
 from plot_labels import read_csv
 from scipy.spatial.distance import cdist
 
-from plot_bio_panel import AM, AM_BIO, COLORS, compare, figure, nondominated, pareto
+from plot_bio_panel import AM, AM_BIO, compare, figure, nondominated, pareto
 
 PANEL = Path("results/bio_panel")
 KEYS = ["dataset", "split", "budget"]
@@ -98,10 +98,9 @@ def plot_panel(frame, panel, output, stem, ylabel, metric, budget=None, fixed_co
         title = f"{protocol.title()} protocol · planar scValue"
     if budget is not None:
         title += f" · k = {budget}"
-    palette = {**COLORS, "scValue": "#222222"}
     figure(frame.sort_values(x), panel, output, stem, x, metric, xlabel, ylabel, title,
            frontier=budget is not None, reference=reference,
-           colors=palette, shared_labels=True, formats=formats, percentage_axis=percentage_axis)
+           shared_labels=True, formats=formats, percentage_axis=percentage_axis)
 
 
 def plot_saved_rare_preservation(panel, output):

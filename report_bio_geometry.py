@@ -7,9 +7,9 @@ import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
-from plot_bio_panel import AM, AM_BIO, AM_MARKERS, COLORS, STYLES, TITLES, plt
+from plot_bio_panel import AM, AM_BIO, TITLES, plt
 from plot_labels import PLANAR_COMPARISON_METHODS as METHODS
-from plot_labels import canonical_name, read_csv
+from plot_labels import display_name as name_of, line_style_kwargs, ordered_legend, read_csv
 from report_scatlashcl_sweep import save
 
 EXPANDED_TITLES = {
@@ -25,11 +25,6 @@ EXPANDED_TITLES = {
 COHORTS = {**TITLES, **EXPANDED_TITLES}
 DETAILED_BUDGETS = (32, 64, 128)
 COVER_METHODS = (*METHODS, "farthest")
-METHOD_COLORS = {**COLORS, "farthest": "#545967"}
-
-
-def name_of(method):
-    return {"farthest": "Gonzalez", "centroid": "Centroid", "hopper": "Hopper"}.get(method, canonical_name(method))
 
 
 def combined_runs(datasets, fresh, gonzalez, repo, fine):
@@ -219,8 +214,7 @@ def performance_figures(summary, output):
                         grouped = grouped[grouped.schedule.eq("common")]
                     grouped = grouped.sort_values(x)
                     scale = 100 if metric in ("macro_recall", "normalized_recall") else 1
-                    line, = ax.plot(grouped[x], scale*grouped[metric], marker=AM_MARKERS.get(method, "o"),
-                                    ls=STYLES.get(method, "-"), ms=2, lw=0.9, color=METHOD_COLORS[method])
+                    line, = ax.plot(grouped[x], scale*grouped[metric], lw=0.9, **line_style_kwargs(method))
                     legend.setdefault(name_of(method), line)
                 ax.set_xscale("log")
                 if x in ("budget", "d"):
@@ -235,7 +229,7 @@ def performance_figures(summary, output):
                     ax.set_xlabel({"relative_budget": "$k/m$", "budget": "$k$", "d": "$d$"}[x])
                 ax.grid(axis="y", alpha=0.18)
             row[0].set_ylabel(COHORTS[dataset], fontsize=7.5)
-        fig.legend(legend.values(), legend.keys(), loc="outside lower center", ncol=4, frameon=False, fontsize=8)
+        fig.legend(*ordered_legend(legend.values(), legend.keys()), loc="outside lower center", ncol=4, frameon=False, fontsize=8)
         fig.suptitle("Fixed-radius covering" if fixed else "Matched-budget sketching · adaptive search")
         save(fig, output, stem)
 

@@ -5,7 +5,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from plot_labels import read_csv
+from plot_labels import display_name, read_csv
 from matplotlib import pyplot as plt
 from matplotlib.ticker import PercentFormatter
 
@@ -79,7 +79,7 @@ def plot_family_rates(rates=None, family=FAMILY):
     ax.set_xticks([i + 0.5 for i in range(7)],
                   ["H + T", "R + T", "H + R", "Primary 3", "G + T", "Rare + T", "All six"])
     ax.set_yticks([i + 0.5 for i in range(5)],
-                  ["Hopper", "Treehopper", "scValue", "Centroid", "Centroid-best4"])
+                  [display_name(method) for method in order])
     ax.invert_yaxis()
     ax.tick_params(length=0, pad=7, labelsize=10)
     for spine in ax.spines.values():
@@ -211,7 +211,7 @@ def plot_severity(summary, family=FAMILY):
     rows = summary[summary.protocol.eq("optimized") & summary.algorithm.eq(family)]
     means = rows.pivot(index="baseline", columns="metric", values="mean_severity")
     comparators = ["hopper", "treehopper", "scValue", "centroid", "centroid-best4"]
-    labels = ["Hopper", "Treehopper", "scValue", "Centroid", "Centroid-best4"]
+    labels = [display_name(method) for method in comparators]
     fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.3))
     fig.subplots_adjust(left=0.14, right=0.96, top=0.80, bottom=0.33, wspace=0.42)
     fig.suptitle("Clusterfuck severity", y=0.96, fontsize=16, fontweight="semibold")

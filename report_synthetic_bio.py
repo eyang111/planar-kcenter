@@ -9,10 +9,10 @@ import pandas as pd
 from benchmark_synthetic_bio import (
     LEVELS, METHODS, POPULATIONS, RADII, RADIUS, SEEDS, make_cloud,
 )
-from plot_bio_panel import AM, AM_BIO, COLORS, STYLES, plt
+from plot_bio_panel import AM, AM_BIO, plt
 from plot_labels import read_csv
-from report_bio_geometry import name_of
-from report_scatlashcl_sweep import MARKERS, save
+from plot_labels import algorithm_order, color, display_name as method_label, line_style_kwargs, marker, ordered_legend
+from report_scatlashcl_sweep import save
 
 W = "CLUSTERFUCKS-W"
 METRICS = ["k", "hausdorff_distance", "macro_recall", "rare_preservation", "native_fraction",
@@ -32,13 +32,7 @@ FACTORS = {
     "radius_spread": "Radius deviation $a$ in $R(1\\pm a)$",
     "mixed_labels": "Labels exchanged (%)",
 }
-PALETTE = {**COLORS, "uniform-sample": "#3e3e3e"}
-SYMBOLS = {**MARKERS, "treehopper": "X", "uniform-sample": "h"}
 CONDITIONS = ["factor", "level", "regime", "d", "budget"]
-
-
-def method_label(method):
-    return {"treehopper": "Treehopper", "uniform-sample": "Uniform sampling"}.get(method, name_of(method))
 
 
 def summarize(runs, output):
@@ -105,8 +99,8 @@ def plot_sweeps(means, output, matched):
                 group = settings[settings.algorithm.eq(method)]
                 mean = group[f"{metric}_mean"].to_numpy() * scale
                 sd = group[f"{metric}_std"].to_numpy() * scale
-                ax.plot(group.level, mean, color=PALETTE[method], marker=SYMBOLS[method],
-                        ms=3.5, lw=1.1, ls=STYLES.get(method, "-"), label=method_label(method))
+                ax.plot(group.level, mean, lw=1.1, label=method_label(method),
+                        **line_style_kwargs(method))
                 # Bands show across-cloud variability for the focal heuristic and Hopper.
                 if method in (AM_BIO, "hopper"):
                     high = mean + sd
@@ -114,7 +108,7 @@ def plot_sweeps(means, output, matched):
                     if metric in ("macro_recall", "rare_preservation", "native_fraction"):
                         low = low.clip(0, 100)
                         high = high.clip(0, 100)
-                    ax.fill_between(group.level, low, high, color=PALETTE[method], alpha=0.10)
+                    ax.fill_between(group.level, low, high, color=color(method), alpha=0.10)
             if i == 0:
                 ax.set_title(TITLES[metric])
             ax.set_xticks(range(len(ticks)), ticks)
@@ -126,7 +120,7 @@ def plot_sweeps(means, output, matched):
                 ax.set_ylim(-2, 103)
             ax.grid(axis="y", alpha=0.2)
     fig.suptitle(title, fontsize=12)
-    fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="outside lower center", ncol=4,
+    fig.legend(*ordered_legend(*axes[0, 0].get_legend_handles_labels()), loc="outside lower center", ncol=4,
                frameon=False, fontsize=8)
     save(fig, output, stem)
 
@@ -144,16 +138,16 @@ def examples(runs, output):
         selected = shown[shown.factor.eq(factor) & shown.level.eq(level)].set_index("algorithm")
         for method in methods:
             ids = np.fromstring(selected.at[method, "representative_indices"], sep="|", dtype=int)
-            ax.scatter(*points[ids].T, marker=SYMBOLS[method], s=44, facecolors="none",
-                       edgecolors=PALETTE[method], linewidths=1.3)
+            ax.scatter(*points[ids].T, marker=marker(method), s=44, facecolors="none",
+                       edgecolors=color(method), linewidths=1.3)
         ax.set_title(title, fontsize=9)
         ax.set_aspect("equal")
         ax.set_xlim(0.01, 0.99)
         ax.set_ylim(0.27, 0.73)
         ax.axis("off")
     axes.flat[-1].axis("off")
-    handles = [plt.Line2D([], [], color=PALETTE[method], ls="", marker=SYMBOLS[method],
-                          markerfacecolor="none", label=method_label(method)) for method in methods]
+    handles = [plt.Line2D([], [], color=color(method), ls="", marker=marker(method),
+                          markerfacecolor="none", label=method_label(method)) for method in sorted(methods, key=algorithm_order)]
     axes.flat[-1].legend(handles=handles, loc="center", frameon=False, fontsize=8)
     fig.suptitle(f"Labeled clouds and selected representatives · seed {SEEDS[0]}, split 0, $k={POPULATIONS}$",
                  fontsize=11)

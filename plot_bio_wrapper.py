@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from plot_labels import read_csv, AM_COLORS, AM_MARKERS, AM_BIO
+from plot_labels import read_csv, AM_BIO
 from plot_bio_panel import AM, BASELINES, compare, figure, pareto
 
 STAGES = ["original", "sort_once", "cutoff", "reuse_buffers", "unique_radii", "optimized"]
@@ -16,17 +16,6 @@ SKETCH = ["k", "native_k", "chosen_d", "representative_indices",
 QUALITY = ["hausdorff_distance", "macro_recall", "accuracy", "median_ms"]
 
 
-PARETO_STYLE = {
-    "centroid": ("#0072B2", "s"),
-    "centroid-best4": ("#56B4E9", "D"),
-    "CLUSTERFUCKS-L": ("#E69F00", "o"),
-    **{name: (color, AM_MARKERS[name]) for name, color in AM_COLORS.items()},
-    "CLUSTERFUCKS-W": ("#009E73", "P"),
-    "CLUSTERFUCKS-W11": ("#D55E00", "v"),
-    "CLUSTERFUCKS-W-best4": ("#6A51A3", "X"),
-    "hopper": ("#222222", "h"),
-    "treehopper": ("#F0E442", "*"),
-}
 
 
 def verify(runs, historical_path, panel):
@@ -306,14 +295,12 @@ def main():
     comparison = analyze(runs, means, panel, args.output)
     if args.summaries_only:
         return
-    colors = {name: color for name, (color, _) in PARETO_STYLE.items()}
-    markers = {name: marker for name, (_, marker) in PARETO_STYLE.items()}
     for budget in panel["budgets"]:
         filename = "hausdorff_runtime_pareto" if budget == 128 else f"hausdorff_runtime_pareto_k{budget}"
         figure(comparison[comparison.budget == budget], panel, args.output, filename,
                "median_ms", "hausdorff_distance", "Mean construction time (ms)",
                "Mean Hausdorff distance", f"Fixed-budget sketch construction · k = {budget}",
-               frontier=True, colors=colors, shared_labels=True, markers=markers)
+               frontier=True, shared_labels=True)
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from plot_labels import canonical_name, read_csv, AM, AM_BIO, AM_COLORS, AM_MARKERS
+from plot_labels import canonical_name, read_csv, AM, AM_BIO, algorithm_order, display_name, line_style_kwargs, ordered_legend
 
 BASELINES = ("hopper", "treehopper")
 TITLES = {
@@ -22,13 +22,6 @@ TITLES = {
     "marrow_umap": "Tabula Sapiens bone marrow",
     "Enteroendocrine": "Enteroendocrine",
 }
-COLORS = {
-    "centroid": "#148184", "centroid-best4": "#4caba9", "CLUSTERFUCKS-L": "#957328",
-    **AM_COLORS, "CLUSTERFUCKS-W": "#bf452b", "CLUSTERFUCKS-W11": "#df8b34",
-    "CLUSTERFUCKS-W-best4": "#984279", "hopper": "#365784", "treehopper": "#637935",
-}
-STYLES = {"centroid-best4": "--", "CLUSTERFUCKS-L": ":", "CLUSTERFUCKS-W11": ":",
-          "CLUSTERFUCKS-W-best4": "--", AM_BIO: "-."}
 
 
 def validate(runs, panel):
@@ -68,10 +61,9 @@ def pareto(group, quality):
 
 
 def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
-           frontier=False, reference=None, colors=None, shared_labels=False, markers=None,
+           frontier=False, reference=None, shared_labels=False,
            formats=("png", "pdf"), percentage_axis=False):
     fig, axes = plt.subplots(4, 2, figsize=(10.6, 12.1), layout="constrained")
-    palette = COLORS if colors is None else colors
     legend = {}
     for dataset, ax in zip(panel["datasets"], axes.flat, strict=True):
         rows = data[data.dataset == dataset]
@@ -84,12 +76,11 @@ def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
             legend.setdefault("Full-training 1-NN", line)
         for method in panel["algorithms"]:
             values = rows[rows.algorithm == method]
-            marker = markers[method] if markers else AM_MARKERS.get(method, "o")
-            artist, = ax.plot(values[x], values[y], marker=marker, markersize=6 if markers else 4,
-                              markeredgecolor="#202020" if markers else None, markeredgewidth=0.65,
-                              linestyle="none" if frontier else STYLES.get(method, "-"),
-                              color=palette[method])
-            legend.setdefault(canonical_name(method), artist)
+            style = line_style_kwargs(method)
+            if frontier:
+                style["linestyle"] = "none"
+            artist, = ax.plot(values[x], values[y], **style)
+            legend.setdefault(display_name(method), artist)
         if frontier:
             points = pareto(rows, y)
             ax.plot(points[x], points[y], color="0.55", linewidth=0.9, zorder=1)
@@ -108,9 +99,9 @@ def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
         legend_columns = 4 if len(legend) > 9 else 3
         fig.supxlabel(xlabel, y=0.065 if legend_columns == 4 else 0.057)
         fig.supylabel(ylabel)
-        fig.legend(legend.values(), legend.keys(), loc="lower center", ncol=legend_columns, fontsize=8)
+        fig.legend(*ordered_legend(legend.values(), legend.keys()), loc="lower center", ncol=legend_columns, fontsize=8)
     else:
-        fig.legend(legend.values(), legend.keys(), loc="outside lower center", ncol=3, fontsize=8)
+        fig.legend(*ordered_legend(legend.values(), legend.keys()), loc="outside lower center", ncol=3, fontsize=8)
     fig.suptitle(title)
     for suffix in formats:
         fig.savefig(output / f"{filename}.{suffix}", dpi=165)
@@ -241,10 +232,69 @@ def summarize(runs, fixed, matched, output, repeats):
     (output / "am_summary.md").write_text("\n".join(lines))
 
 
+def plot_doublet_qc(results, output):
+    runs = read_csv(results / "bio_metrics.csv")
+    names = {dataset.removesuffix("_paired") + "_doublet_qc": dataset for dataset in TITLES}
+    runs["dataset"] = runs.dataset.map(names)
+    if runs.dataset.isna().any():
+        raise ValueError("Unknown doublet-QC embedding")
+    datasets = [dataset for dataset in TITLES if dataset in set(runs.dataset)]
+    methods = sorted(set(runs.query("regime == 'radius'").algorithm), key=algorithm_order)
+    reference = runs.query("regime == 'reference'").groupby("dataset").macro_recall.mean()
+    plots = (
+        ("radius", "k", "macro_recall", "Fixed-radius label transfer",
+         "Mean centers (radius sweep)", "Mean macro recall", "fixed_radius"),
+        ("radius", "d", "k", "Center count at fixed input radius · mean ± split SD",
+         "Input covering radius $d$", "Mean center count", "centers_vs_input_radius"),
+        ("matched-k", "budget", "macro_recall", "Matched-size label transfer · farthest-first top-up",
+         "Matched center budget $k$", "Mean macro recall", "matched_k"),
+        ("matched-k", "budget", "training_radius", "Achieved training radius after farthest-first top-up · mean ± split SD",
+         "Matched center budget $k$", "Mean achieved training radius", "achieved_radius_vs_budget"),
+    )
+    for regime, x, y, title, xlabel, ylabel, filename in plots:
+        shape = (4, 2) if regime == "radius" else (3, 3)
+        size = (11, 10.6) if regime == "radius" else (16.5, 7.95)
+        fig, axes = plt.subplots(*shape, figsize=size, layout="constrained")
+        legend = {}
+        for dataset, ax in zip(datasets, axes.flat):
+            rows = runs.loc[runs.dataset.eq(dataset) & runs.regime.eq(regime)]
+            setting = "d" if regime == "radius" else "budget"
+            splits = rows.split.nunique()
+            for method in methods:
+                group = rows.loc[rows.algorithm.eq(method)].groupby(setting)
+                style = line_style_kwargs(method)
+                if y == "macro_recall":
+                    artist, = ax.plot(group[x].mean(), group[y].mean(), **style)
+                else:
+                    artist = ax.errorbar(group[x].mean(), group[y].mean(), yerr=group[y].std(),
+                                         capsize=2, **style)
+                legend.setdefault(display_name(method), artist)
+            if y == "macro_recall":
+                artist = ax.axhline(reference[dataset], color=".5", linestyle=":", linewidth=1)
+                legend.setdefault("Full-training 1-NN", artist)
+            ax.set(title=f"{TITLES[dataset]}\n{splits} splits", xlabel=xlabel, ylabel=ylabel, xscale="log")
+            if x == "budget":
+                ax.set_xticks([32, 64, 128], ["32", "64", "128"])
+                ax.minorticks_off()
+            ax.grid(alpha=.2)
+        for ax in axes.flat[len(datasets):]:
+            ax.set_visible(False)
+        fig.suptitle(f"{title}\nAll five cohorts screened for doublets before re-embedding")
+        fig.legend(*ordered_legend(legend.values(), legend.keys()),
+                   loc="outside lower center", ncol=3, fontsize=8)
+        fig.savefig(output / f"{filename}_qc.png", dpi=165)
+        plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path, nargs="?", default=Path("results/bio_panel"))
-    output = parser.parse_args().results
+    parser.add_argument("--doublet-qc", action="store_true", help="Render the saved doublet-QC panel")
+    args = parser.parse_args()
+    output = args.results
+    if args.doublet_qc:
+        plot_doublet_qc(output.with_name("bio_panel_doublet_qc"), output)
+        return
     panel = json.loads(Path("config.json").read_text())["suite"]["bio_panel"]
     runs = read_csv(output / "am_comparison_runs.csv")
     validate(runs, panel)

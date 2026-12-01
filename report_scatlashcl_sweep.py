@@ -7,21 +7,20 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from matplotlib.ticker import NullFormatter, ScalarFormatter
+from matplotlib.colors import to_rgb
 from matplotlib.patches import Patch
 
 from benchmark_scatlashcl import DATASET
-from plot_bio_panel import AM, AM_BIO, AM_MARKERS, COLORS, STYLES, plt
+from plot_bio_panel import AM, AM_BIO, plt
 from plot_labels import PLANAR_COMPARISON_METHODS as METHODS
-from plot_labels import canonical_name, read_csv
+from plot_labels import algorithm_order, color, display_name, line_style_kwargs, read_csv, scatter_style
 from report_bio_scvalue import evaluate
 
 PLOT_COMPARATORS = ("hopper", AM, "CLUSTERFUCKS-W")
 BUDGETS = range(8, 43)
 PAPER_BUDGETS = (8, 12, 16, 20, 24, 28, 32, 36, 40, 42)
 KEYS = ["budget", "split", "algorithm"]
-BATCHES = {"Original cohort": "o", "Adaptive pilot": "^", "Integer sweep": "s"}
-MARKERS = {**AM_MARKERS, "CLUSTERFUCKS-W": "D", "CLUSTERFUCKS-L": "v",
-           "centroid": "P", "hopper": "o"}
+BATCHES = {"Original cohort": 1, "Adaptive pilot": 0, "Integer sweep": .45}
 METRICS = {
     "macro_recall": "Held-out macro recall (%)",
     "normalized_recall": "Recall relative to ceiling (%)",
@@ -111,10 +110,6 @@ def summarize(runs, output):
     return summary, paired
 
 
-def display_name(method):
-    return {"hopper": "Hopper", "centroid": "Centroid"}.get(method, canonical_name(method))
-
-
 def save(fig, output, stem):
     for extension in ("png", "pdf"):
         fig.savefig(output / f"{stem}.{extension}", dpi=240)
@@ -131,12 +126,13 @@ def plot_compact(summary, output):
     for budget, batch in summary[["budget", "timing_batch"]].drop_duplicates().itertuples(index=False):
         runtime_ax.axvspan(budget - 0.85, budget + 0.85, color=colors[batch], lw=0, zorder=0)
     for ax, metric in zip(axes, ("normalized_recall", "hausdorff_distance", "median_ms")):
-        for method in METHODS:
+        for method in sorted(METHODS, key=algorithm_order):
             group = summary[summary.algorithm.eq(method)].sort_values("budget")
+            style = line_style_kwargs(method)
+            if metric == "median_ms":
+                style["linestyle"] = "none"
             ax.plot(group.budget, group[f"{metric}_mean"] * (100 if metric == "normalized_recall" else 1),
-                    color=COLORS[method], marker=MARKERS[method], ms=3.5, lw=1.25,
-                    ls="none" if metric == "median_ms" else STYLES.get(method, "-"),
-                    label=display_name(method))
+                    lw=1.25, label=display_name(method), **style)
         title = "Macro recall / theoretical ceiling (%)" if metric == "normalized_recall" else METRICS[metric]
         ax.set_title(title, fontsize=9.5)
         ax.set_xticks(PAPER_BUDGETS)
@@ -162,19 +158,21 @@ def plot(summary, paired, output):
                          "axes.spines.top": False, "axes.spines.right": False})
     fig, axes = plt.subplots(2, 3, figsize=(11.4, 6.6), sharex=True)
     for ax, (metric, title) in zip(axes.flat, METRICS.items()):
-        for method in METHODS:
+        for method in sorted(METHODS, key=algorithm_order):
             group = summary[summary.algorithm.eq(method)]
             values = group[f"{metric}_mean"]
             if metric == "median_ms":
-                # Match methods by color and identify each independent timing batch by marker.
-                for batch, marker in BATCHES.items():
+                # Preserve the algorithm glyph and distinguish timing batches by fill.
+                for batch, fill in BATCHES.items():
                     in_batch = group.timing_batch.eq(batch)
-                    ax.scatter(group.budget[in_batch], values[in_batch], marker=marker,
-                               color=COLORS[method], s=13, alpha=0.82)
+                    style = scatter_style(method)
+                    shade = style.pop("color")
+                    style["s"] *= .6
+                    ax.scatter(group.budget[in_batch], values[in_batch],
+                               facecolors=(*to_rgb(shade), fill), **style)
             else:
                 ax.plot(group.budget, values * (100 if metric in PERCENT_METRICS else 1),
-                        color=COLORS[method], ls=STYLES.get(method, "-"), marker=MARKERS[method],
-                        ms=3, lw=1.3, label=display_name(method))
+                        lw=1.3, label=display_name(method), **line_style_kwargs(method))
         if metric in ("normalized_recall", "native_fraction"):
             ax.axhline(100, color="0.55", lw=0.7, ls="--", zorder=0)
         if metric == "median_ms":
@@ -190,8 +188,8 @@ def plot(summary, paired, output):
     fig.suptitle("SCAtlasHCL · Adaptive sketch budget sweep", fontsize=13, y=0.98)
     fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="upper center",
                bbox_to_anchor=(0.5, 0.93), ncol=3, frameon=False)
-    handles = [plt.Line2D([], [], color="0.3", ls="", marker=marker, ms=4, label=batch)
-               for batch, marker in BATCHES.items()]
+    handles = [plt.Line2D([], [], color="0.3", ls="", marker="o", ms=4, label=batch,
+                          markerfacecolor=(.3, .3, .3, fill)) for batch, fill in BATCHES.items()]
     fig.legend(handles=handles, title="Runtime batches", loc="lower right", bbox_to_anchor=(0.98, 0.015),
                ncol=3, frameon=False, fontsize=8, title_fontsize=8)
     fig.tight_layout(rect=(0.012, 0.09, 0.99, 0.88))
@@ -203,8 +201,8 @@ def plot(summary, paired, output):
         differences = paired[paired.comparator.eq(method)].groupby("budget").recall_difference_pp
         mean, sd = differences.mean(), differences.std()
         ax.axhline(0, color="0.5", lw=0.8, ls="--")
-        ax.fill_between(mean.index, mean - sd, mean + sd, color=COLORS[method], alpha=0.16)
-        ax.plot(mean.index, mean, color=COLORS[method], marker=MARKERS[method], ms=3, lw=1.4)
+        ax.fill_between(mean.index, mean - sd, mean + sd, color=color(method), alpha=0.16)
+        ax.plot(mean.index, mean, lw=1.4, **line_style_kwargs(method))
         ax.set_title(f"vs. {display_name(method)}")
         ax.set_xlabel("Sketch budget $k$")
         ax.set_xticks([8, 16, 24, 32, 42])

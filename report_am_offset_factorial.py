@@ -10,7 +10,7 @@ import pandas as pd
 
 from benchmark_bio_geometry import ROOT, run_panel
 from plot_bio_panel import plt
-from plot_labels import read_csv
+from plot_labels import color as algorithm_color, line_style, read_csv
 from report_am_offsets import BUDGETS, L, OFFSETS, VARIANTS as PILOT, trace_labels
 from report_bio_geometry import COHORTS
 from report_bio_scvalue import evaluate
@@ -176,13 +176,14 @@ def report(runs,out):
                         lw=1.6,ls="-" if rule=="pivot" else "--")
             baseline=aggregate.reset_index().query("regime==@regime and algorithm==@L")[metric].iloc[0]
             if pd.notna(baseline):
-                ax.axhline(baseline,color=".48",ls=":",lw=.8)
+                ax.axhline(baseline,color=algorithm_color(L),ls=line_style(L),lw=.8)
             ax.set(title=METRICS[metric],xticks=[0,.25,.5,.75,1],xlabel="Offset fraction α")
             ax.grid(axis="y",alpha=.18)
         colors=("#148184","#aa3377","#365784")
         handles=[plt.Line2D([],[],color=c,label=COHORTS[name]) for c,name in zip(colors,BUDGETS)]
         handles.extend(plt.Line2D([],[],color=".15",ls=style,label=label) for style,label in
-                       (("-","Equal weight · pivot"),("--","Equal weight · backward"),(":","CLUSTERFUCKS-L mean")))
+                       (("-","Equal weight · pivot"),("--","Equal weight · backward")))
+        handles.append(plt.Line2D([],[],color=algorithm_color(L),ls=line_style(L),label=f"{L} mean"))
         fig.legend(handles=handles,loc="outside lower center",ncol=3,frameon=False,fontsize=8)
         fig.suptitle("Fixed radius d = 0.06" if regime=="fixed" else "Matched budgets · mean across each cohort’s three budgets")
         save(fig,out,f"offset_factorial_{regime}")

@@ -7,10 +7,9 @@ import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
 
-from plot_bio_panel import STYLES, nondominated, plt
-from plot_bio_wrapper import PARETO_STYLE
-from plot_labels import canonical_name
-from report_bio_multiobjective import OBJECTIVES, SHORT_LABELS, costs
+from plot_bio_panel import nondominated, plt
+from plot_labels import algorithm_order, color, display_name, line_style_kwargs, marker, scatter_style
+from report_bio_multiobjective import OBJECTIVES, SHORT_LABELS, costs, plot_tradeoffs
 
 ROOT = Path("results")
 BIO = ROOT / "bio_main"
@@ -27,8 +26,6 @@ PANEL = {
     "marrow_umap": "Tabula Sapiens bone marrow",
 }
 BUDGETS = (32, 64, 128)
-STYLE = {**PARETO_STYLE, "scValue": ("#c43c61", "p"),
-         "treehopper": ("#887300", "*"), "farthest": ("#777777", "<")}
 LABELS = {"k": ("Centers", 1), "macro_recall": ("Macro recall (%)", 100),
           "hausdorff_distance": ("Hausdorff distance", 1), "median_ms": ("Construction time (ms)", 1),
           "rare_preservation": ("Two-rarest-type preservation (%)", 100),
@@ -42,16 +39,12 @@ def selected(name):
 
 
 def method_order(data):
-    return sorted(data.algorithm.unique(), key=lambda m: (not m.startswith("CLUSTERFUCKS"), m.lower()))
+    return sorted(data.algorithm.unique(), key=algorithm_order)
 
 
-def method_label(method):
-    return "Gonzalez" if method == "farthest" else canonical_name(method)
-
-
-def save(fig, name):
+def save(fig, name, output=OUT):
     for suffix in ("png", "pdf"):
-        fig.savefig(OUT / f"{name}.{suffix}", dpi=350)
+        fig.savefig(output / f"{name}.{suffix}", dpi=350)
     plt.close(fig)
 
 
@@ -68,10 +61,8 @@ def curves(ax, data, metric, x, methods):
     ylabel, scale = LABELS[metric]
     for method in methods:
         rows = data.loc[data.algorithm.eq(method)].sort_values(x)
-        color, marker = STYLE[method]
-        ax.plot(rows[x], rows[metric] * scale, color=color, marker=marker, ms=4,
-                markeredgecolor="#252525", markeredgewidth=.35, lw=1.2,
-                linestyle=STYLES.get(method, "-"), label=method_label(method))
+        ax.plot(rows[x], rows[metric] * scale, lw=1.2,
+                label=display_name(method), **line_style_kwargs(method))
     ax.set_ylabel(ylabel)
     if x == "budget":
         ax.set_xticks(BUDGETS)
@@ -126,10 +117,9 @@ def pareto_panel(ax, rows, pair, methods):
     front = rows.loc[nondominated(costs(rows, pair))].sort_values(x)
     ax.plot(front[x] * xscale, front[y] * yscale, "--", color=".5", lw=1)
     for method in methods:
-        color, marker = STYLE[method]
         row = rows.loc[method]
-        ax.scatter(row[x] * xscale, row[y] * yscale, color=color, marker=marker,
-                   s=42, edgecolors="#252525", linewidths=.45, label=method_label(method),
+        ax.scatter(row[x] * xscale, row[y] * yscale, label=display_name(method),
+                   **scatter_style(method),
                    zorder=4 if method in front.index else 3)
     if x == "median_ms":
         ax.set_xscale("log")
@@ -168,6 +158,21 @@ def pareto(means, methods):
     save(fig, "optimized_pareto_by_budget")
 
 
+def per_embedding_pareto(means, methods):
+    for budget in BUDGETS:
+        fig, axes = plt.subplots(2, 4, figsize=(12, 5.1), layout="constrained")
+        for dataset, ax in zip(PANEL, axes.flat, strict=True):
+            rows = means.loc[means.dataset.eq(dataset) & means.budget.eq(budget)].set_index("algorithm")
+            pareto_panel(ax, rows, PARETO_PAIRS[0], methods)
+            ax.set(title=PANEL[dataset], ylabel="")
+            if not ax.get_subplotspec().is_last_row():
+                ax.set_xlabel("")
+        fig.supylabel("Hausdorff distance")
+        fig.suptitle(f"Selected optimized panel · $k={budget}$")
+        legend(fig, axes[0, 0])
+        save(fig, f"selected_optimized_pareto_k{budget}", OPT)
+
+
 def dominance(methods):
     counts = selected("frontier_counts").set_index("algorithm")
     rates = selected("cf_rates").query("algorithm == 'CLUSTERFUCKS family'")
@@ -182,7 +187,7 @@ def dominance(methods):
     for i, (ax, (data, title)) in enumerate(zip(axes, panels, strict=True)):
         heat = ax.pcolormesh(data, cmap="Blues", vmin=0, vmax=24, edgecolor="white", linewidth=.5)
         ax.set_xticks(np.arange(4) + .5, SHORT_LABELS[:4])
-        ax.set_yticks(np.arange(len(data)) + .5, [method_label(m) for m in data.index])
+        ax.set_yticks(np.arange(len(data)) + .5, [display_name(m) for m in data.index])
         ax.invert_yaxis()
         ax.tick_params(length=0)
         panel_title(ax, i, title)
@@ -220,20 +225,20 @@ def placements():
             colors[counts == 0] = "#e9e9e9"
             colors[rare] = ["#0072b2", "#d55e00"]
             ax.scatter(*points[order].T, c=colors[labels[order]], s=2, lw=0, alpha=.7, rasterized=True)
-            for start, end, marker in ((0, int(run.native_k), "o"), (int(run.native_k), k, "^")):
+            for start, end, linestyle in ((0, int(run.native_k), "-"), (int(run.native_k), k, "--")):
                 idx = chosen[start:end]
-                ax.scatter(*points[idx].T, c=colors[labels[idx]], edgecolor="#222", marker=marker,
-                           s=29, linewidth=.65, zorder=3)
+                ax.scatter(*points[idx].T, c=colors[labels[idx]], edgecolor=color(method), marker=marker(method),
+                           s=29, linewidth=.65, linestyle=linestyle, zorder=3)
             panel_title(ax, 2 * i + j, f"{PANEL[dataset]}, $k={k}$ · {method}")
             ax.set(xlabel=f"{run.macro_recall:.1%} recall · {np.count_nonzero(counts)} types · "
                           f"rarest counts {counts[rare[0]]}, {counts[rare[1]]}", aspect="equal",
                    xticks=[], yticks=[])
             ax.spines[:].set_visible(False)
-    handles = [Line2D([], [], marker=marker, linestyle="", markerfacecolor=color,
+    handles = [Line2D([], [], marker=symbol, linestyle="", markerfacecolor=shade,
                       markeredgecolor=edge, label=label)
-               for marker, color, edge, label in [
-                   ("o", "#fff", "#222", "Native representative"),
-                   ("^", "#fff", "#222", "Gonzalez top-up"),
+               for symbol, shade, edge, label in [
+                   ("o", "#fff", "#222", "Native representative (solid outline)"),
+                   ("o", "#fff", "#222", "Gonzalez top-up (dashed outline)"),
                    (".", "#0072b2", "#0072b2", "Rarest type"),
                    (".", "#d55e00", "#d55e00", "Second-rarest type"),
                    (".", "#bfc8cd", "#bfc8cd", "Other represented type"),
@@ -273,6 +278,8 @@ def main():
     metric_grid(aggregate, ("accuracy", "gini"), "budget", "optimized_secondary_metrics")
     embedding_grids(means, methods)
     pareto(means, methods)
+    per_embedding_pareto(means, methods)
+    plot_tradeoffs(means, methods, OPT, "selected_optimized_tradeoffs")
     dominance(methods)
     placements()
 

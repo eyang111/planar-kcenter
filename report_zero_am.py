@@ -12,12 +12,13 @@ import numpy as np
 import pandas as pd
 
 from benchmark_bio_geometry import ROOT, run_panel
-from plot_bio_panel import COLORS, plt
+from plot_bio_panel import plt
+from plot_labels import HOPPER_GONZALEZ, line_style_kwargs, ordered_legend
 from plot_labels import PLANAR_COMPARISON_METHODS, read_csv
 from report_bio_geometry import COHORTS, DETAILED_BUDGETS, name_of
 from report_bio_recall_decomposition import load_saved
 from report_bio_scvalue import evaluate
-from report_scatlashcl_sweep import MARKERS, save
+from report_scatlashcl_sweep import save
 
 ZERO = "CLUSTERFUCKS-AM (zero offset)"
 METHODS = (ZERO,*PLANAR_COMPARISON_METHODS,"treehopper","scValue","GeoSketch","farthest","maxcov","uniform-sample")
@@ -278,15 +279,24 @@ def summarize(scored,types,out):
 
 def plot(means,out):
     fig,axes=plt.subplots(2,2,figsize=(10.2,6.2),layout="constrained")
-    palette={**COLORS,ZERO:"#222222","GeoSketch":"#a461b6","scValue":"#d13d52",
-             "farthest":"#367f55","maxcov":"#a26e4d","uniform-sample":"#777777"}
-    labels={"treehopper":"Treehopper","uniform-sample":"Uniform sampling","maxcov":"Max Coverage (14 embeddings)"}
+    labels={"maxcov":"Max Coverage (14 embeddings)"}
+    coordinates = ["budget", *(column for group in RARE
+                               for column in (f"hausdorff_{group}", f"{group}_recall_mean"))]
+    hopper, gonzalez = (
+        means.loc[means.algorithm.eq(method), coordinates].sort_values("budget").reset_index(drop=True)
+        for method in ("hopper", "farthest")
+    )
+    combined = not hopper.empty and hopper.equals(gonzalez)
+    if combined:
+        labels["hopper"] = HOPPER_GONZALEZ
     for (row,group) in zip(axes,RARE):
         for ax,x in zip(row,("budget",f"hausdorff_{group}")):
             for method in METHODS:
+                if combined and method == "farthest":
+                    continue
                 g=means[means.algorithm.eq(method)]
-                ax.plot(g[x],100*g[f"{group}_recall_mean"],marker=MARKERS.get(method,"o"),ms=3.3,
-                        color=palette[method],lw=2 if method==ZERO else 1,ls=":" if method=="maxcov" else "-",
+                ax.plot(g[x],100*g[f"{group}_recall_mean"],lw=2 if method==ZERO else 1,
+                        **line_style_kwargs(method),
                         label=labels.get(method,name_of(method)))
             ax.set(xlabel="Sketch budget" if x=="budget" else "Hausdorff distance",
                    ylabel="Rare-type macro recall (%)" if x=="budget" else None)
@@ -294,7 +304,7 @@ def plot(means,out):
                 ax.set_xticks(DETAILED_BUDGETS)
             ax.grid(alpha=.18)
         row[0].set_title("Two least abundant types" if group=="two_rarest" else "Types below 1% of training cells")
-    fig.legend(*axes[0,0].get_legend_handles_labels(),loc="outside lower center",ncol=3,frameon=False,fontsize=8)
+    fig.legend(*ordered_legend(*axes[0,0].get_legend_handles_labels()),loc="outside lower center",ncol=3,frameon=False,fontsize=8)
     save(fig,out,"rare_recall_tradeoffs")
 
 

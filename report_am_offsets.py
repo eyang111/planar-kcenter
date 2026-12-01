@@ -13,7 +13,7 @@ from matplotlib.patches import Circle
 
 from benchmark_bio_geometry import ROOT, run_panel
 from plot_bio_panel import AM, AM_BIO, plt
-from plot_labels import read_csv
+from plot_labels import color, marker, read_csv
 from report_bio_geometry import COHORTS
 from report_bio_recall_decomposition import load_saved
 from report_bio_scvalue import evaluate
@@ -178,20 +178,21 @@ def focus_plot(inputs,traces,d,out):
                                             erased="|".join(sorted(erased))))
             live=live[~np.isin(live,s["covered"])]
     pd.DataFrame(comparisons).to_csv(out/"macparland_same_state_choices.csv",index=False)
-    color=dict(zip(data["types"],plt.cm.tab20(np.arange(len(data["types"])))))
+    cell_colors=dict(zip(data["types"],plt.cm.tab20(np.arange(len(data["types"])))))
     fig,axes=plt.subplots(len(events),2,figsize=(7.6,2.65*len(events)),squeeze=False,layout="constrained")
     for row,(j,i,title) in zip(axes,events):
         for ax,index,steps,method in zip(row,(j,i),(geo,bio),(AM,AM_BIO)):
             s=steps[index]
             covered={p for earlier in steps[:index] for p in earlier["covered"]}
             live=[p for p in train if p not in covered]
-            ax.scatter(*pts[live].T,c=[color[x] for x in labels[live]],s=2,alpha=.42,lw=0)
+            ax.scatter(*pts[live].T,c=[cell_colors[x] for x in labels[live]],s=2,alpha=.42,lw=0)
             ax.scatter(*pts[s["candidates"]].T,facecolors="none",edgecolors="black",s=21,lw=.5)
             p,q,center=pts[s["p"]],s["q"],pts[s["center"]]
             ax.add_patch(Circle(q,s["delta"],fill=False,ls="--",color=".3"))
-            ax.add_patch(Circle(center,d,fill=False,color="#aa3377"))
-            for xy,m,label in ((p,"^","p"),(q,"+","q"),(center,"s","center")):
-                ax.scatter(*xy,marker=m,s=35,label=label,zorder=5)
+            ax.add_patch(Circle(center,d,fill=False,color=color(method)))
+            for xy,m,label,shade in ((p,"o","p",".25"),(q,"+","q",".25"),
+                                      (center,marker(method),"center",color(method))):
+                ax.scatter(*xy,marker=m,s=35,color=shade,label=label,zorder=5)
             lower=np.minimum.reduce([p,np.asarray(q)-s["delta"],center-d])-.01
             upper=np.maximum.reduce([p,np.asarray(q)+s["delta"],center+d])+.01
             ax.set(xlim=(lower[0],upper[0]),ylim=(lower[1],upper[1]),aspect="equal")

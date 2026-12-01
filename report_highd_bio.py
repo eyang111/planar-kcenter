@@ -8,21 +8,17 @@ import pandas as pd
 from matplotlib.ticker import MaxNLocator, NullFormatter, NullLocator
 
 from benchmark_highd_bio import BUDGETS, MATCHED_DIMENSIONS as DIMENSIONS, SMALL_50D_BUDGET
-from plot_bio_panel import COLORS as BIO_COLORS, STYLES as BIO_STYLES
-from plot_bio_wrapper import PARETO_STYLE
-from plot_highd import COLORS, LABELS, MARKERS, plt
+from plot_highd import plt
+from plot_labels import algorithm_order, color, display_name, line_style, line_style_kwargs, marker
 from report_bio_cf_rates import FAMILY, LOG_METRICS, log_severity, severity_summary
 from report_bio_multiobjective import DIRECTIONS, OBJECTIVES, costs
 
 
 OUTPUT = Path("results/highd_bio")
 SETTING = ["D", "budget"]
-PLANAR_NAMES = {"CLUSTERFUCKS-L-pc": "CLUSTERFUCKS-L",
-                "CLUSTERFUCKS-AM-pc": "CLUSTERFUCKS-AM",
-                "CLUSTERFUCKS-W-pc": "CLUSTERFUCKS-W",
-                "CLUSTERFUCKS-W11-pc": "CLUSTERFUCKS-W11",
-                "CLUSTERFUCKS-W-pc-best4": "CLUSTERFUCKS-W-best4"}
-METHODS = (*PLANAR_NAMES, "centroid-pc", "centroid-pc-best4",
+PCA_CLUSTERFUCKS = ("CLUSTERFUCKS-L-pc", "CLUSTERFUCKS-AM-pc", "CLUSTERFUCKS-W-pc",
+                    "CLUSTERFUCKS-W11-pc", "CLUSTERFUCKS-W-pc-best4")
+METHODS = (*PCA_CLUSTERFUCKS, "centroid-pc", "centroid-pc-best4",
            "hopper", "treehopper", "scValue", "uniform-sample")
 METRICS = ("hausdorff_distance", "median_ms", "macro_recall", "rare_preservation", "accuracy")
 PLOT_METRICS = METRICS[:4]
@@ -82,13 +78,6 @@ def comparisons(means):
     return pd.DataFrame(dominance), pd.DataFrame(severity)
 
 
-def method_style(method):
-    planar = PLANAR_NAMES.get(method)
-    return dict(color=BIO_COLORS[planar] if planar else COLORS.get(method, "#222222"),
-                marker=PARETO_STYLE[planar][1] if planar else MARKERS.get(method, "X"),
-                linestyle=BIO_STYLES.get(planar, "-"))
-
-
 def save_figure(fig, stem):
     with plt.rc_context({"pdf.fonttype": 42}):
         for extension in ("png", "pdf"):
@@ -109,11 +98,11 @@ def plot_dimensions(means):
         percentage = metric in ("macro_recall", "rare_preservation")
         for column, budget in enumerate(BUDGETS):
             ax = axes[row, column]
-            for method in METHODS:
+            for method in sorted(METHODS, key=algorithm_order):
                 values = means.loc[means.budget.eq(budget) & means.algorithm.eq(method)]
                 ax.plot(values.D, values[metric] * (100 if percentage else 1),
-                        linewidth=1.7, markersize=4.7, label=LABELS.get(method, method),
-                        **method_style(method))
+                        linewidth=1.7, label=display_name(method),
+                        **line_style_kwargs(method))
             ax.grid(alpha=0.25)
             if metric == "median_ms":
                 ax.set_yscale("log")
@@ -131,7 +120,7 @@ def plot_dimensions(means):
 
     fig.supxlabel("PCA dimension D", fontsize=10)
     handles, legend = axes[0, 0].get_legend_handles_labels()
-    family_size = len(PLANAR_NAMES)
+    family_size = len(PCA_CLUSTERFUCKS)
     family_legend = legend_ax.legend(handles[:family_size], legend[:family_size],
                                      loc="center", bbox_to_anchor=(0.5, 0.75),
                                      ncol=family_size, fontsize=8, frameon=False)
@@ -162,11 +151,11 @@ def plot_paper_dimensions(means):
             panel = ascii_lowercase[row * len(BUDGETS) + column]
             ax.set_title(f"({panel})", loc="left", fontsize=9)
             scale = 100 if metric in PLOT_METRICS[2:] else 1
-            for method in PAPER_METHODS:
+            for method in sorted(PAPER_METHODS, key=algorithm_order):
                 series = budget_values[metric].xs(method, level="algorithm").reindex(DIMENSIONS)
-                ax.plot(series.index, scale * series, label="Hopper" if method == "hopper" else method,
-                        markersize=4.7, linewidth=1.9 if method == "CLUSTERFUCKS-AM-pc" else 1.45,
-                        **method_style(method))
+                ax.plot(series.index, scale * series, label=display_name(method),
+                        linewidth=1.9 if method == "CLUSTERFUCKS-AM-pc" else 1.45,
+                        **line_style_kwargs(method))
 
             if column == 0:
                 ax.set_ylabel(label, fontsize=9)
@@ -213,15 +202,14 @@ def plot_paper_50d(means):
               "Construction runtime (ms)\n(lower is better)",
               "Held-out macro recall (%)\n(higher is better)",
               "Rare-type preservation (%)\n(higher is better)")
-    methods = [method for method in METHODS if method != "uniform-sample"]
+    methods = sorted((method for method in METHODS if method != "uniform-sample"), key=algorithm_order)
     values = means.xs(50, level="D")
     values = values.loc[values.index.get_level_values("algorithm").isin(methods)]
-    names = {"hopper": "Hopper", "treehopper": "Treehopper"}
     rows = np.arange(len(methods), dtype=float)
-    group_boundaries = (len(PLANAR_NAMES), len(PLANAR_NAMES) + 2)
+    group_boundaries = (len(PCA_CLUSTERFUCKS), len(PCA_CLUSTERFUCKS) + 2)
     for boundary in group_boundaries:
         rows[boundary:] += 0.35
-    budget_styles = [("D", "#00876C"), ("o", "#0072B2"), ("s", "#D55E00"), ("^", "#7B3F98")]
+    budget_colors = ("#00876C", "#0072B2", "#D55E00", "#7B3F98")
     offsets = np.array([-0.27, -0.09, 0.09, 0.27])
     ranges = hausdorff_ranges(values)
 
@@ -253,13 +241,17 @@ def plot_paper_50d(means):
         main_ax.set_title(title, fontsize=9, pad=8, x=0.78 if len(metric_axes) == 2 else 0.5)
         for ax, span in zip(metric_axes, metric_ranges, strict=True):
             visible = (matrix >= span[0]) & (matrix <= span[1]) if span else np.ones(matrix.shape, dtype=bool)
-            for row, distances, shown in zip(rows, matrix, visible, strict=True):
+            for method, row, distances, shown in zip(methods, rows, matrix, visible, strict=True):
                 # NaNs disconnect consecutive budgets that fall in different segments.
-                ax.plot(np.where(shown, distances, np.nan), row + offsets, color="0.78", linewidth=0.75, zorder=2)
-            for column, (budget, (marker, color)) in enumerate(zip(BUDGETS_50D, budget_styles, strict=True)):
-                shown = visible[:, column]
-                ax.scatter(matrix[shown, column], rows[shown] + offsets[column], s=24, marker=marker,
-                           color=color, edgecolors="white", linewidths=0.35, zorder=3, label=f"k = {budget}")
+                ax.plot(np.where(shown, distances, np.nan), row + offsets, color=color(method),
+                        linestyle=line_style(method), linewidth=0.75, zorder=2)
+            for column, budget_color in enumerate(budget_colors):
+                for i, method in enumerate(methods):
+                    if visible[i, column]:
+                        ax.scatter(matrix[i, column], rows[i] + offsets[column],
+                                   s=30 if marker(method) == "^" else 24, marker=marker(method),
+                                   color=budget_color, edgecolors="white", linewidths=.5, zorder=3)
+
 
             for boundary in group_boundaries:
                 ax.axhline((rows[boundary - 1] + rows[boundary]) / 2, color="0.86", linewidth=0.65)
@@ -289,18 +281,19 @@ def plot_paper_50d(means):
         # Keep the complete axis and magnify the geometric range in an inset.
         geometric = values.loc[values.index.get_level_values("algorithm") != "scValue", "hausdorff_distance"]
         zoom = left.inset_axes([0.46, 0.65, 0.49, 0.28], facecolor="white")
-        for budget, (marker, color), offset in zip(BUDGETS_50D, budget_styles, offsets, strict=True):
-            zoom.scatter(values["hausdorff_distance"].xs(budget).reindex(methods), rows + offset,
-                         s=9, marker=marker, color=color)
-        zoom.set(xlim=(geometric.min() - 0.003, geometric.max() + 0.003), ylim=(rows[-1] + 0.6, -0.6),
-                 yticks=[], title="Geometric range")
+        for budget, budget_color, offset in zip(BUDGETS_50D, budget_colors, offsets, strict=True):
+            distances = values["hausdorff_distance"].xs(budget).reindex(methods)
+            for method, distance, row in zip(methods, distances, rows, strict=True):
+                zoom.scatter(distance, row + offset, s=9, marker=marker(method), color=budget_color)
         zoom.xaxis.set_major_locator(MaxNLocator(3))
         zoom.tick_params(axis="x", labelsize=6)
         zoom.title.set_fontsize(7)
-    left.set_yticks(rows, [names.get(method, method) for method in methods])
+    left.set_yticks(rows, [display_name(method) for method in methods])
     left.set_ylim(rows[-1] + 0.66, -0.66)
-    handles, labels = left.get_legend_handles_labels()
-    legend_ax.legend(handles, labels, loc="center", ncol=4, fontsize=8.5, frameon=False)
+    handles = [plt.Line2D([], [], color=budget_color, marker="o", linestyle="none",
+                          markersize=4.5, label=f"k = {budget}")
+               for budget, budget_color in zip(BUDGETS_50D, budget_colors, strict=True)]
+    legend_ax.legend(handles=handles, loc="center", ncol=4, fontsize=8.5, frameon=False)
     save_figure(fig, "pbmc3k_paper_budgets_50d")
 
 

@@ -1,5 +1,5 @@
 import csv
-from plot_labels import AM_COLORS, AM_MARKERS
+from plot_labels import display_name, line_style_kwargs, ordered_legend
 import re
 from pathlib import Path
 import matplotlib.pyplot as plt
@@ -102,13 +102,10 @@ def plot_results(filename):
             ax.plot(
                 d,
                 values,
-                "-",
-                marker=AM_MARKERS.get(name, "o"),
-                color=AM_COLORS.get(name),
-                markersize=5,
+                **line_style_kwargs(name),
                 linewidth=1.8,
                 alpha=0.7,
-                label=name
+                label=display_name(name)
             )
 
         add_reference_lines(ax, param, value)
@@ -128,8 +125,7 @@ def plot_results(filename):
     handles, labels = axes[0].get_legend_handles_labels()
 
     fig.legend(
-        handles,
-        labels,
+        *ordered_legend(handles, labels),
         loc="lower center",
         bbox_to_anchor=(0.5, 0.01),
         ncol=4,

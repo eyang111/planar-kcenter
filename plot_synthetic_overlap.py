@@ -9,10 +9,11 @@ from matplotlib.colors import to_rgb
 from scipy.spatial.distance import cdist
 
 from benchmark_synthetic_bio import LEVELS, POPULATIONS, RADII, RADIUS, SEEDS
-from plot_bio_panel import AM_BIO, STYLES, plt
+from plot_bio_panel import AM_BIO, plt
 from plot_labels import PLANAR_COMPARISON_METHODS as METHODS, read_csv
 from report_scatlashcl_sweep import save
-from report_synthetic_bio import PALETTE, SYMBOLS, W, method_label
+from report_synthetic_bio import W, method_label
+from plot_labels import color, line_style_kwargs, marker, ordered_legend
 
 EXAMPLES = {0: "Well-separated", 3: "Intermediate radius overlap", 4: "Strong overlap"}
 DISPLAY_METHODS = (AM_BIO, W, "hopper")
@@ -86,8 +87,8 @@ def bounds(points):
 
 
 def draw_centers(ax, points, reps, method, size=33):
-    ax.scatter(*points[reps].T, marker=SYMBOLS[method], s=size, facecolors="white",
-               edgecolors=PALETTE[method], linewidths=1.45, clip_on=False, zorder=4)
+    ax.scatter(*points[reps].T, marker=marker(method), s=size, facecolors="white",
+               edgecolors=color(method), linewidths=1.45, clip_on=False, zorder=4)
 
 
 def set_view(ax, lower, upper):
@@ -109,9 +110,9 @@ def plot_overlap(means, examples, output):
             values = frame[frame.algorithm.eq(method)].sort_values("level")
             x = np.asarray(SPACING)[values.level.to_numpy()]
             ax.errorbar(x, scale*values[f"{metric}_mean"], yerr=scale*values[f"{metric}_std"],
-                        ecolor=(*to_rgb(PALETTE[method]), 0.30),
-                        elinewidth=0.7, capsize=1.6, color=PALETTE[method], lw=1.1,
-                        ls=STYLES.get(method, "-"), marker=SYMBOLS[method], ms=4,
+                        ecolor=(*to_rgb(color(method)), 0.30),
+                        elinewidth=0.7, capsize=1.6, lw=1.1,
+                        **line_style_kwargs(method),
                         label=method_label(method))
         ax.set(xlim=(6.28, 1.24), xticks=SPACING, xticklabels=[f"{x:g}" for x in SPACING],
                xlabel="Population spacing / $R$", ylabel=label, title=title)
@@ -132,7 +133,7 @@ def plot_overlap(means, examples, output):
                     transform=ax.transAxes, ha="center", va="top", fontsize=7.5, color="0.22")
             if row == 1:
                 ax.set_title(f"{title} · {SPACING[level]:g}$R$", fontsize=8.5, pad=5)
-    fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="outside lower center",
+    fig.legend(*ordered_legend(*axes[0, 0].get_legend_handles_labels()), loc="outside lower center",
                ncol=3, frameon=False, fontsize=8)
     fig.suptitle("Error bars show ±1 SD across six cloud means", fontsize=8, color="0.3")
     save(fig, output, "overlap_covering_and_recall")
@@ -176,7 +177,7 @@ def plot_regions(example, output):
                    linewidths=0.30, alpha=0.66)
         draw_centers(ax, points, reps, method)
         set_view(ax, lower, upper)
-        ax.set_title(method_label(method), color=PALETTE[method], fontsize=9)
+        ax.set_title(method_label(method), color=color(method), fontsize=9)
         for i, (score, count) in enumerate(zip(recall, counts)):
             cells.add_patch(plt.Rectangle((i, 0), 1, 1, color=TYPE_COLORS[i], alpha=0.22))
             cells.text(i + 0.5, 0.58, f"{100*score:.0f}%" if count else "—", ha="center", va="center", fontsize=8)

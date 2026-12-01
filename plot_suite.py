@@ -7,7 +7,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import numpy as np
-from plot_labels import canonical_name, LEGACY_AM_BIO, AM, AM_BIO, AM_COLORS, AM_MARKERS
+from plot_labels import canonical_name, LEGACY_AM_BIO, AM, AM_BIO
+from plot_labels import color, display_name, line_style_kwargs, ordered_legend, scatter_style
 
 R = Path("results")
 OUT = R / "plots"
@@ -23,31 +24,6 @@ MAIN = [
     "random", "maxcov", "farthest", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p",
     "centroid", "centroid-best4", "CLUSTERFUCKS-W", "CLUSTERFUCKS-W-best4",
 ]
-COLORS = {
-    "random": "#7f7f7f",
-    "sampled20": "#bcbd22",
-    "maxcov": "#ff7f0e",
-    "maxcov-any": "#ffbb78",
-    "farthest": "#2ca02c",
-    "farthest-scan": "#98df8a",
-    "hopper": "#006d2c",
-    "treehopper": "#a6761d",
-    "treehopper32": "#d95f02",
-    "CLUSTERFUCKS-L": "#d62728",
-    "CLUSTERFUCKS-M": "#8c564b",
-    "CLUSTERFUCKS-M-p": "#e377c2",
-    **AM_COLORS,
-    "CLUSTERFUCKS-W11": "#17becf",
-    "CLUSTERFUCKS-W": "#9467bd",
-    "CLUSTERFUCKS-W-best4": "#54278f",
-    "centroid": "#1f77b4",
-    "centroid-strip": "#aec7e8",
-    "centroid-g1": "#6baed6",
-    "centroid-g2": "#3182bd",
-    "centroid-best4": "#08306b",
-    "uniform-sample": "#444444",
-}
-
 plt.rcParams.update({
     "axes.spines.top": False,
     "axes.spines.right": False,
@@ -77,8 +53,8 @@ def bars(ax, groups, series, values, errs=None):
             x0 + (k - (len(series) - 1) / 2) * w,
             [values.get((g, s), np.nan) for g in groups],
             w,
-            label=canonical_name(s),
-            color=COLORS.get(s),
+            label=display_name(s),
+            color=color(s),
             yerr=[errs.get((g, s), 0) for g in groups] if errs else None,
             capsize=1.2,
             error_kw={"lw": 0.7},
@@ -114,11 +90,11 @@ def plot_placements():
             ax.scatter(points[:, 0], points[:, 1], s=0.2, c="#bbbbbb")
             for x, y in centers:
                 ax.add_patch(plt.Circle((x, y), d, fill=False, lw=0.45, color="#222222"))
-            ax.scatter(centers[:, 0], centers[:, 1], s=3, c="#d62728", zorder=4)
+            ax.scatter(centers[:, 0], centers[:, 1], s=7, c=color(name), marker=line_style_kwargs(name)["marker"], zorder=4)
             ax.set_aspect("equal")
             ax.set_xlim(lower[0], upper[0])
             ax.set_ylim(lower[1], upper[1])
-            ax.set_title(f"{base}\n{canonical_name(name)} ({len(centers)} centers)", fontsize=8.5)
+            ax.set_title(f"{base}\n{display_name(name)} ({len(centers)} centers)", fontsize=8.5)
             ax.axis("on")
             ax.set_xticks([])
             ax.set_yticks([])
@@ -171,7 +147,7 @@ for d in ds_radii:
         ax.set_ylabel("centers / max coverage")
         ax.set_title(f"Centers needed at d = {d}, largest n (mean, 95% CI over seeds; lower is better)", pad=42)
         handles, labels = ax.get_legend_handles_labels()
-        ax.legend(handles, labels, ncol=6,
+        ax.legend(*ordered_legend(handles, labels), ncol=6,
                   fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.15), frameon=False)
         fig.tight_layout()
         fig.savefig(OUT / "suite_centers.png", dpi=160, bbox_inches="tight")
@@ -222,7 +198,7 @@ if heat_data:
                 if (name, a) in raw:
                     mat[i, j] = np.mean(raw[name, a]) / best
         im = ax.imshow(mat, cmap="YlGnBu_r", vmin=1.0, vmax=1.55, aspect="auto")
-        ax.set_xticks(range(len(heat_algs)), [canonical_name(method) for method in heat_algs],
+        ax.set_xticks(range(len(heat_algs)), [display_name(method) for method in heat_algs],
                       rotation=38, ha="right", fontsize=7.5)
         ax.set_yticks(range(len(ds)), [f"{n} ({largest[n]//1000}k)" if largest[n] >= 10000 else f"{n} ({largest[n]})" for n in ds], fontsize=7.5)
         ax.set_title(f"d = {d} (centers / best found)", fontsize=9.5)
@@ -263,7 +239,7 @@ if lp:
     ax.set_ylim(0, 2.08)
     ax.set_title(f"Ratio to LP lower bound (n <= 3000, all d; {len(lp)} instances, {solved} ILP-certified)", pad=42)
     handles, labels = ax.get_legend_handles_labels()
-    ax.legend(handles, labels, ncol=6,
+    ax.legend(*ordered_legend(handles, labels), ncol=6,
               fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.15), frameon=False)
     fig.tight_layout()
     fig.savefig(OUT / "suite_lp_gap.png", dpi=160, bbox_inches="tight")
@@ -307,7 +283,7 @@ if rad:
             bars(ax, names, rad_algs, vals)
             ax.set_ylabel("radius / farthest-first radius")
             ax.set_title(f"k-center radius, k = {k} (lower is better)", pad=42)
-            ax.legend(ncol=4, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.15), frameon=False)
+            ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), ncol=4, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.15), frameon=False)
             fig.tight_layout()
             fig.savefig(OUT / f"suite_radius_k{k}.png", dpi=160, bbox_inches="tight")
             plt.close(fig)
@@ -338,11 +314,10 @@ if cert:
             y_lo.append(rad_v / hi)
             y_hi.append(rad_v / lo)
             y_mid.append(0.5 * (rad_v / hi + rad_v / lo))
-        ls = "--" if a in ("farthest", "maxcov", "CLUSTERFUCKS-L", "CLUSTERFUCKS-M-p") else "-"
         lw = 2.0 if "best4" in a or a in ("centroid", "CLUSTERFUCKS-W") else 1.3
-        ax.plot(xs, y_mid, marker="o", ms=4.5, lw=lw, ls=ls, color=COLORS.get(a), label=canonical_name(a))
+        ax.plot(xs, y_mid, lw=lw, **line_style_kwargs(a), label=display_name(a))
         if any(abs(hi - lo) > 1e-6 for lo, hi in zip(y_lo, y_hi)):
-            ax.fill_between(xs, y_lo, y_hi, color=COLORS.get(a), alpha=0.10)
+            ax.fill_between(xs, y_lo, y_hi, color=color(a), alpha=0.10)
     for k in ks_c:
         by = {r["algorithm"]: r for r in cert if int(r["k"]) == k}
         lo, hi = float(by["farthest"]["opt_lower"]), float(by["farthest"]["opt_upper"])
@@ -355,7 +330,7 @@ if cert:
     ax.set_xlabel("k (number of centers)")
     ax.set_ylabel("radius / published OPT (shaded band where OPT bracketed)")
     ax.set_title("TSPLIB usa13509 (n = 13,509): fixed-k radius vs certified optima (Gaar & Sinnl / Contardo et al.)")
-    ax.legend(ncol=4, fontsize=7.5, loc="upper right", frameon=True, framealpha=0.9)
+    ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), ncol=4, fontsize=7.5, loc="upper right", frameon=True, framealpha=0.9)
     fig.tight_layout()
     fig.savefig(OUT / "certified_usa13509.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
@@ -399,7 +374,7 @@ if rot:
             lows = [rot_stats[n, d, a][1] for n in names]
             highs = [rot_stats[n, d, a][2] for n in names]
             ax.errorbar(x0 + off, means, yerr=[np.subtract(means, lows), np.subtract(highs, means)],
-                        fmt="o", ms=3.5, capsize=2.2, lw=1.1, color=COLORS.get(a), label=canonical_name(a))
+                        capsize=2.2, lw=1.1, **line_style_kwargs(a), label=display_name(a))
         ax.set_xticks(x0, names, fontsize=7.5, rotation=30, ha="right")
         ax.axhline(1, color="black", lw=0.8, alpha=0.6)
         ax.set_title(f"Rotating the input by 0-165 degrees, d = {d}")
@@ -459,14 +434,14 @@ if suite and dl:
             meds.append(np.median(normed))
             q1s.append(np.percentile(normed, 25))
             q3s.append(np.percentile(normed, 75))
-        ax2.plot(ratios, meds, marker="o", ms=4, lw=1.8, color=COLORS.get(a), label=f"{a} (median & IQR)")
-        ax2.fill_between(ratios, q1s, q3s, color=COLORS.get(a), alpha=0.16)
+        ax2.plot(ratios, meds, lw=1.8, label=f"{display_name(a)} (median & IQR)", **line_style_kwargs(a))
+        ax2.fill_between(ratios, q1s, q3s, color=color(a), alpha=0.16)
     ax2.axhline(1.0, color="black", lw=0.8, ls=":")
     ax2.axvline(0.5, color="gray", lw=0.8, ls="--")
     ax2.set_xlabel("delta / d")
     ax2.set_ylabel("centers relative to delta/d = 0.5")
     ax2.set_title("Fixed-offset shift sensitivity (d = 0.06, 14 datasets)")
-    ax2.legend(fontsize=7.5, frameon=True, framealpha=0.9)
+    ax2.legend(*ordered_legend(*ax2.get_legend_handles_labels()), fontsize=7.5, frameon=True, framealpha=0.9)
     fig.tight_layout()
     fig.savefig(OUT / "ablations.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
@@ -488,15 +463,14 @@ if tm:
                          for r in tm if r["dataset"] == "uniform" and r["d"] == d and r["algorithm"] == a)
             if pts:
                 n, m, q1, q3 = map(np.array, zip(*pts))
-                ls = "--" if a in ("farthest-scan", "centroid-strip", "hopper", "treehopper32") else "-"
                 lw = 2.1 if a in ("centroid", "CLUSTERFUCKS-W", "maxcov", "treehopper") else 1.2
-                ax.errorbar(n, m, yerr=[m - q1, q3 - m], marker=AM_MARKERS.get(a, "o"), ms=3, lw=lw, capsize=2,
-                            color=COLORS.get(a), label=canonical_name(a), ls=ls)
+                ax.errorbar(n, m, yerr=[m - q1, q3 - m], lw=lw, capsize=2,
+                            label=display_name(a), **line_style_kwargs(a))
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_title(f"uniform, d = {d}")
         ax.set_xlabel("n"); ax.set_ylabel("median ms (IQR)")
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, ncol=5, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.03), frameon=False)
+    fig.legend(*ordered_legend(handles, labels), ncol=5, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, 1.03), frameon=False)
     fig.suptitle("Runtime scaling on uniform [0, 1]^2 (n = 10k to 300k)", fontsize=11, y=1.10)
     fig.tight_layout(rect=[0, 0, 1, 0.89])
     fig.savefig(OUT / "timing.png", dpi=160, bbox_inches="tight")
@@ -546,14 +520,18 @@ if tm:
 
     if oos_pts:
         fig, ax = plt.subplots(figsize=(6.8, 5.4))
-        markers = {"pbmc68k_tsne": ("o", "PBMC 68k"), "zheng68k_tsne": ("^", "Zheng 68k (held-out)"), "pla85900": ("s", "pla85900")}
+        datasets = {"pbmc68k_tsne": ("PBMC 68k", 1),
+                    "zheng68k_tsne": ("Zheng 68k (held-out)", .45),
+                    "pla85900": ("pla85900", 0)}
         for a in oos_algs:
-            for ds_name, (mk, short) in markers.items():
+            for ds_name, (short, fill) in datasets.items():
                 sub = [(m, p) for (dn, _, aa, m, p) in oos_pts if dn == ds_name and aa == a]
                 if sub:
                     ms_v, pr_v = zip(*sub)
-                    ax.scatter(ms_v, pr_v, s=36, marker=mk, color=COLORS.get(a),
-                               alpha=0.88, edgecolors="black", lw=0.4, label=f"{canonical_name(a)} ({short})")
+                    style = scatter_style(a)
+                    shade = style.pop("color")
+                    ax.scatter(ms_v, pr_v, facecolors=(*matplotlib.colors.to_rgb(shade), fill),
+                               label=f"{display_name(a)} ({short})", **style)
         lo = min(min(m, p) for (_, _, _, m, p) in oos_pts) * 0.6
         hi = max(max(m, p) for (_, _, _, m, p) in oos_pts) * 1.6
         xs_line = np.logspace(math.log10(lo), math.log10(hi), 100)
@@ -564,7 +542,7 @@ if tm:
         ax.set_xlabel("measured median runtime on real dataset (ms)")
         ax.set_ylabel("predicted runtime from uniform power-law fit (ms)")
         ax.set_title(f"Out-of-sample runtime prediction ({agree}/{total} pairwise winners match)")
-        ax.legend(fontsize=6.2, ncol=2, loc="upper left", frameon=True, framealpha=0.9)
+        ax.legend(*ordered_legend(*ax.get_legend_handles_labels()), fontsize=6.2, ncol=2, loc="upper left", frameon=True, framealpha=0.9)
         fig.tight_layout()
         fig.savefig(OUT / "timing_oos.png", dpi=160, bbox_inches="tight")
         plt.close(fig)
@@ -603,8 +581,7 @@ if tm:
             a = r["algorithm"]
             x, y = float(r["median_ms"]), int(r["centers"]) / best
             pts_p.append((x, y, a))
-            s_sz = 65 if a in ("centroid", "CLUSTERFUCKS-W") else 34
-            ax.scatter(x, y, s=s_sz, marker=AM_MARKERS.get(a, "o"), color=COLORS.get(a), edgecolors="black", lw=0.5, zorder=4)
+            ax.scatter(x, y, zorder=4, **scatter_style(a))
         front, best_y = [], float("inf")
         for x, y, a in sorted(pts_p, key=lambda t: t[0]):
             if y < best_y - 1e-9:
@@ -614,7 +591,7 @@ if tm:
             fx, fy = zip(*front)
             ax.plot(fx, fy, color="black", ls="--", lw=1.0, alpha=0.55, zorder=2)
         for x, y, a in pts_p:
-            if a in AM_COLORS:
+            if a in (AM, AM_BIO):
                 continue
             dx, dy, ha = label_offsets.get(a, (6, 3, "left"))
             if name == "zheng68k_tsne" and d == "0.06":
@@ -622,7 +599,7 @@ if tm:
                     dx, dy, ha = -7, 4, "right"
                 elif a == "CLUSTERFUCKS-W11":
                     dx, dy, ha = 6, -10, "left"
-            ax.annotate(a, (x, y), xytext=(dx, dy), textcoords="offset points",
+            ax.annotate(display_name(a), (x, y), xytext=(dx, dy), textcoords="offset points",
                         fontsize=7.1, ha=ha, fontweight="bold" if a in ("centroid", "CLUSTERFUCKS-W") else "normal",
                         zorder=5)
         ax.set_xscale("log")
@@ -636,9 +613,11 @@ if tm:
     axes.flat[0].set_ylim(0.94, max(1.85, 1.06 * max_ratio))
     for row_ax in axes[:, 0]:
         row_ax.set_ylabel("centers / fewest found (lower is better)")
-    handles = [Line2D([], [], marker=AM_MARKERS[method], color=AM_COLORS[method],
-                      linestyle="none", markeredgecolor="black", markeredgewidth=0.5, label=canonical_name(method))
-               for method in (AM, AM_BIO)]
+    handles = []
+    for method in (AM, AM_BIO):
+        style = line_style_kwargs(method)
+        style["linestyle"] = "none"
+        handles.append(Line2D([], [], label=display_name(method), **style))
     fig.legend(handles=handles, ncol=2, loc="lower center", frameon=False, fontsize=8)
     fig.suptitle("Quality–runtime Pareto frontiers", fontsize=11.5, y=0.995)
     fig.tight_layout(rect=[0, 0.04, 1, 0.97])
@@ -724,13 +703,12 @@ if bio:
                 pts_miss.append(np.mean(misses))
                 keys_sorted.append(gk)
             pts_k, pts_rec, pts_rec_sd, pts_rad, pts_miss = map(np.array, (pts_k, pts_rec, pts_rec_sd, pts_rad, pts_miss))
-            ls = "--" if a == "uniform-sample" else "-"
             lw = 2.2 if a in ("centroid", "CLUSTERFUCKS-W", "uniform-sample") else 1.2
-            ax_rec.plot(pts_k, pts_rec, marker="o", ms=3.2, lw=lw, ls=ls, color=COLORS.get(a), label=canonical_name(a))
+            ax_rec.plot(pts_k, pts_rec, lw=lw, **line_style_kwargs(a), label=display_name(a))
             if a == "uniform-sample":
-                ax_rec.fill_between(pts_k, pts_rec - pts_rec_sd, pts_rec + pts_rec_sd, color=COLORS.get(a), alpha=0.14)
-            ax_rad.plot(pts_k, pts_rad, marker="o", ms=3.2, lw=lw, ls=ls, color=COLORS.get(a), label=canonical_name(a))
-            ax_miss.plot(pts_k, pts_miss, marker="o", ms=3.2, lw=lw, ls=ls, color=COLORS.get(a), label=canonical_name(a))
+                ax_rec.fill_between(pts_k, pts_rec - pts_rec_sd, pts_rec + pts_rec_sd, color=color(a), alpha=0.14)
+            ax_rad.plot(pts_k, pts_rad, lw=lw, **line_style_kwargs(a), label=display_name(a))
+            ax_miss.plot(pts_k, pts_miss, lw=lw, **line_style_kwargs(a), label=display_name(a))
 
             # Mark d = 0.06 directly on centroid and maxcov/farthest so the leftward shift is visible.
             if a in ("centroid", "CLUSTERFUCKS-W", "maxcov", "farthest") and a != "uniform-sample":
@@ -738,7 +716,7 @@ if bio:
                     for idx_k, gk in enumerate(keys_sorted):
                         if abs(gk - d_mark) < 1e-9:
                             ax_rec.scatter([pts_k[idx_k]], [pts_rec[idx_k]], s=75, facecolors="none",
-                                           edgecolors=COLORS.get(a), lw=1.6, zorder=6)
+                                           edgecolors=color(a), lw=1.6, zorder=6)
 
         ax_rec.axhline(ceil, color="black", ls=":", lw=1.1, label=f"all-train 1-NN ({ceil:.3f})")
         ax_rec.set_xscale("log")
@@ -758,7 +736,7 @@ if bio:
         ax_miss.set_title(f"{ds_name}: rare cell-type preservation")
 
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, ncol=4, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, 1.03), frameon=False)
+    fig.legend(*ordered_legend(handles, labels), ncol=4, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, 1.03), frameon=False)
     fig.suptitle("Single-cell geometric sketching: label transfer, covering radius, and rare population recall", fontsize=11.5, y=1.07)
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(OUT / "bio_sketching.png", dpi=160, bbox_inches="tight")
@@ -784,13 +762,13 @@ if bumap and Path("data/pbmc3k_umap_labels.csv").exists():
     tcol = {t: cmap(i) for i, t in enumerate(types_u)}
 
     panels = [
-        ("uniform-sample", "uniform-sample (k = 38)", False),
-        ("maxcov", "maxcov (d = 0.06)", True),
-        ("centroid", "centroid (d = 0.06)", True),
-        ("CLUSTERFUCKS-W", "CLUSTERFUCKS-W (d = 0.06)", True),
+        ("uniform-sample", "k = 38", False),
+        ("maxcov", "d = 0.06", True),
+        ("centroid", "d = 0.06", True),
+        ("CLUSTERFUCKS-W", "d = 0.06", True),
     ]
     fig, axes = plt.subplots(1, 4, figsize=(16.5, 4.5), sharex=True, sharey=True)
-    for ax, (alg_k, title, draw_circ) in zip(axes, panels):
+    for ax, (alg_k, setting, draw_circ) in zip(axes, panels):
         for t in types_u:
             mask = np.array([l == t for l in labs])
             sz = 12 if t in ("Megakaryocytes", "Dendritic cells") else 3
@@ -801,10 +779,10 @@ if bumap and Path("data/pbmc3k_umap_labels.csv").exists():
         if draw_circ:
             for x0, y0 in zip(cx, cy):
                 ax.add_patch(plt.Circle((x0, y0), 0.06, fill=False, lw=0.55, color="black", alpha=0.55))
-        ax.scatter(cx, cy, s=26, c="black", marker="x", lw=1.1, zorder=6)
+        ax.scatter(cx, cy, zorder=6, **scatter_style(alg_k))
         hit_types = len({r["celltype"] for r in crows})
         mega_hit = any(r["celltype"] == "Megakaryocytes" for r in crows)
-        ax.set_title(f"{title}\n{len(crows)} centers, {hit_types}/8 types (Mega: {'yes' if mega_hit else 'MISS'})", fontsize=8.5)
+        ax.set_title(f"{display_name(alg_k)} ({setting})\n{len(crows)} centers, {hit_types}/8 types (Mega: {'yes' if mega_hit else 'MISS'})", fontsize=8.5)
         ax.set_aspect("equal")
         ax.set_xticks([]); ax.set_yticks([])
         ax.grid(False)

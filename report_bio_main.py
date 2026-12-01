@@ -6,7 +6,8 @@ import shutil
 import numpy as np
 import pandas as pd
 
-from plot_bio_panel import COLORS, STYLES, plt
+from plot_bio_panel import plt
+from plot_labels import HOPPER_GONZALEZ, algorithm_order, display_name, line_style_kwargs
 from plot_bio_representatives import placements
 from report_bio_geometry import COHORTS
 
@@ -23,9 +24,6 @@ EXAMPLES = {
 ZERO = "CLUSTERFUCKS-AM (zero offset)"
 METHODS = ["CLUSTERFUCKS-L", "CLUSTERFUCKS-AM", "CLUSTERFUCKS-AM-bio", ZERO, "CLUSTERFUCKS-W",
            "centroid", "hopper", "farthest", "treehopper", "GeoSketch", "scValue", "uniform-sample", "maxcov"]
-PALETTE = {**COLORS, ZERO: "#222222", "farthest": "#7264a6", "scValue": "#d13d52",
-           "GeoSketch": "#a461b6", "uniform-sample": "#7a7a7a", "maxcov": "#99643a"}
-MARKERS = dict(zip(METHODS, ["o", "s", "^", "X", "D", "v", "o", "<", "P", ">", "*", "x", "h"]))
 MATCHED = {
     "macro_recall": "Macro recall (%)", "two_rarest_recall": "Two-rarest-type recall (%)",
     "under_1pct_recall": "Recall below 1% training abundance (%)",
@@ -33,8 +31,6 @@ MATCHED = {
 }
 PERCENT = {"macro_recall", "two_rarest_recall", "under_1pct_recall", "two_rarest_representation",
            "under_1pct_representation"}
-DISPLAY = {"hopper": "Hopper", "farthest": "Gonzalez", "treehopper": "Treehopper",
-           "maxcov": "Max Coverage", "uniform-sample": "Uniform sampling"}
 
 
 def cohort(embedding):
@@ -104,7 +100,19 @@ def tables(runs, setting, metrics, stem):
 def curves(fig, axes, panels, metric, ylabel, regime, ylimits=None):
     setting = "budget" if regime == "matched" else "d"
     xcol = "mean_centers" if regime == "radius" and metric == "macro_recall" else setting
-    combined = regime == "matched" and metric != "median_ms"
+    # A shared legend is valid only if the two series coincide in every panel.
+    combined = metric != "median_ms"
+    shared_points = 0
+    if combined:
+        for _, data in panels:
+            rows = data.loc[data[metric].notna()]
+            hopper = rows.loc[rows.algorithm.eq("hopper"), [xcol, metric]].sort_values(xcol)
+            gonzalez = rows.loc[rows.algorithm.eq("farthest"), [xcol, metric]].sort_values(xcol)
+            if not hopper.reset_index(drop=True).equals(gonzalez.reset_index(drop=True)):
+                combined = False
+                break
+            shared_points += len(hopper)
+        combined = combined and shared_points > 0
     handles = {}
     for ax, (title, data) in zip(axes, panels):
         for algorithm in METHODS:
@@ -113,10 +121,9 @@ def curves(fig, axes, panels, metric, ylabel, regime, ylimits=None):
             rows = data[data.algorithm.eq(algorithm) & data[metric].notna()].sort_values(setting)
             if rows.empty:
                 continue
-            label = "Hopper/Gonzalez" if combined and algorithm == "hopper" else DISPLAY.get(algorithm, algorithm)
+            label = HOPPER_GONZALEZ if combined and algorithm == "hopper" else display_name(algorithm)
             line, = ax.plot(rows[xcol], rows[metric] * (100 if metric in PERCENT else 1),
-                            label=label, color=PALETTE[algorithm], ls=STYLES.get(algorithm, "-"),
-                            marker=MARKERS[algorithm], ms=3.5, lw=1.15)
+                            label=label, lw=1.15, **line_style_kwargs(algorithm))
             handles.setdefault(algorithm, line)
         if not ax.lines:
             ax.text(.5, .5, "No eligible rare types", ha="center", va="center", transform=ax.transAxes)
@@ -136,7 +143,7 @@ def curves(fig, axes, panels, metric, ylabel, regime, ylimits=None):
         if ax.get_subplotspec().is_last_row():
             ax.set_xlabel(xlabel)
     fig.supylabel(ylabel, fontsize=10)
-    fig.legend(handles=[handles[m] for m in METHODS if m in handles], loc="outside lower center",
+    fig.legend(handles=[handles[m] for m in sorted(handles, key=algorithm_order)], loc="outside lower center",
                ncol=4, frameon=False, fontsize=8)
 
 
@@ -152,6 +159,7 @@ def figures(means, aggregate, regime, metrics):
         # Max Coverage has no Zheng68k result. Give the matched comparison its own support.
         groups = aggregate.query("metric == @metric and setting != 'overall'").copy()
         groups = groups.rename(columns={"mean": metric, "setting": setting})
+        groups[setting] = pd.to_numeric(groups[setting])
         scopes = ["available", "all_methods_common"] if regime == "matched" else ["available"]
         fig, axes = plt.subplots(len(scopes), 2, figsize=(8.6, 2.35*len(scopes)+1.1),
                                  sharey=True, squeeze=False, layout="constrained")

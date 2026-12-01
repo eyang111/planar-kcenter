@@ -1,6 +1,7 @@
 import csv
 from pathlib import Path
 import matplotlib.pyplot as plt
+from plot_labels import line_style_kwargs
 
 RESULTS_DIR = Path("results")
 PLOTS_DIR = RESULTS_DIR / "plots"
@@ -14,7 +15,6 @@ if not data:
 
 sizes = sorted({int(r["n"]) for r in data})
 algorithms = ["CLUSTERFUCKS-L", "CLUSTERFUCKS-M"]
-styles = {"CLUSTERFUCKS-L": ("o", "-"), "CLUSTERFUCKS-M": ("s", "--")}
 k = int(data[0]["k"])
 R = float(data[0]["R"])
 d = float(data[0]["d"])
@@ -37,8 +37,7 @@ for metric, ylabel, suffix in [
                 y = [v/k for v in y]
             if metric == "success_rate":
                 y = [100*v for v in y]
-            marker, line = styles[name]
-            ax.plot(x, y, marker=marker, linestyle=line, label=name)
+            ax.plot(x, y, label=name, **line_style_kwargs(name))
         if metric == "mean_clusters":
             ax.axhline(1, color="gray", linestyle=":", alpha=0.6, label="Target ratio = 1")
         if metric == "success_rate":

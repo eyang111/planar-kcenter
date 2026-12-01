@@ -1,4 +1,5 @@
 """Summarize ranking sensitivity from saved planar biological results."""
+from plot_labels import color, display_name, scatter_style
 from pathlib import Path
 
 import matplotlib
@@ -52,9 +53,7 @@ def tidy(table, **metadata):
 
 
 def labels(names):
-    display = {"hopper": "Hopper", "treehopper": "Treehopper", "farthest": "Gonzalez",
-               "maxcov": "Max Coverage", "uniform-sample": "Uniform sample"}
-    return [display.get(name, name) for name in names]
+    return [display_name(name) for name in names]
 
 
 def save(fig, name):
@@ -153,15 +152,16 @@ plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.righ
 methods = performance.query("panel == 'full16' and budget == 'overall' and metric == 'two_rarest_recall' and protocol == 'biological_mean'")
 order = methods.sort_values("rank").algorithm.tolist()
 y = np.arange(len(order))
-rng = np.random.default_rng(42)
 fig, axes = plt.subplots(1, 3, figsize=(11, 4.5), sharey=True, layout="constrained")
 for ax, metric in zip(axes, recalls):
     data = differences.query("panel == 'full16' and budget == 'overall' and unit == 'biological_dataset' and baseline == 'hopper' and metric == @metric")
     values = [data.loc[data.algorithm.eq(method), "difference"].to_numpy() for method in order]
     ax.boxplot(values, positions=y, orientation="horizontal", showfliers=False, widths=.48,
                medianprops={"color": "#174e78"}, boxprops={"color": "#6591ad"})
-    for row, val in enumerate(values):
-        ax.scatter(val, row + rng.uniform(-.16, .16, len(val)), s=9, color="#295f84", alpha=.55)
+    for row, (method, val) in enumerate(zip(order, values, strict=True)):
+        style = scatter_style(method)
+        style["s"] *= .38
+        ax.scatter(val, np.full(len(val), row), alpha=.65, **style)
     ax.axvline(0, color=".65", lw=.8, zorder=0)
     ax.set(title=metrics[metric], xlabel="Difference vs. Hopper (pp)")
 axes[0].set_yticks(y, labels(order))
@@ -188,8 +188,9 @@ fig, axes = plt.subplots(1, 3, figsize=(10, 4.7), sharey=True, layout="constrain
 for ax, metric in zip(axes, recalls):
     data = ranges.query("panel == 'full16' and budget == 'overall' and protocol == 'biological_mean' and omitted_unit == 'biological_dataset' and metric == @metric").set_index("algorithm").loc[order]
     reference = performance.query("panel == 'full16' and budget == 'overall' and protocol == 'biological_mean' and metric == @metric").set_index("algorithm").loc[order]
-    ax.hlines(y, data.min_rank, data.max_rank, color="#6194b3", lw=3)
-    ax.scatter(reference["rank"], y, color="#173f5a", s=19, zorder=2)
+    ax.hlines(y, data.min_rank, data.max_rank, color=[color(method) for method in order], lw=3)
+    for row, method in enumerate(order):
+        ax.scatter(reference.at[method, "rank"], row, zorder=2, **scatter_style(method))
     ax.set(title=metrics[metric], xlabel="Rank", xlim=(.5, 12.5), xticks=[1, 3, 6, 9, 12])
 axes[0].set_yticks(y, labels(order))
 axes[0].invert_yaxis()

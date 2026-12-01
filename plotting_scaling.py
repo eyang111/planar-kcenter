@@ -1,6 +1,6 @@
 import argparse
 import csv
-from plot_labels import AM_COLORS, AM_MARKERS
+from plot_labels import display_name, line_style_kwargs, ordered_legend, scatter_style
 from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
@@ -46,13 +46,6 @@ plots = [
 fig, axes = plt.subplots(2, 2, figsize=(11, 9))
 axes = axes.flatten()
 
-# Consistent colors across all four plots.
-colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
-algorithm_colors = {
-    name: AM_COLORS.get(name, colors[i % len(colors)])
-    for i, name in enumerate(names)
-}
-
 # First three plots.
 for ax, (suffix, ylabel, title) in zip(axes[:3], plots):
     for name in names:
@@ -67,12 +60,10 @@ for ax, (suffix, ylabel, title) in zip(axes[:3], plots):
         ax.plot(
             x,
             values,
-            marker=AM_MARKERS.get(name, "o"),
-            markersize=5,
+            **line_style_kwargs(name),
             linewidth=1.8,
             alpha=0.65,
-            color=algorithm_colors[name],
-            label=name,
+            label=display_name(name),
         )
 
     if suffix == "mean_clusters":
@@ -145,9 +136,7 @@ for name, runtime, clusters in points:
     ax.scatter(
         runtime,
         clusters,
-        s=55,
-        color=algorithm_colors[name],
-        marker=AM_MARKERS.get(name, "o"),
+        **scatter_style(name),
         alpha=0.9,
         zorder=4,
     )
@@ -185,8 +174,7 @@ handles.append(
 labels.append("Pareto-optimal")
 
 fig.legend(
-    handles,
-    labels,
+    *ordered_legend(handles, labels),
     loc="lower center",
     bbox_to_anchor=(0.5, 0.01),
     ncol=4,

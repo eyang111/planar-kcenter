@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 from pathlib import Path
+from plot_labels import algorithm_order, display_name, scatter_style
 from report_bio_multiobjective import DIRECTIONS, OBJECTIVES, costs, nondominated
 from report_bio_cf_rates import FAMILY
 
@@ -78,7 +79,7 @@ matrix = matrix[list(OBJECTIVES)]
 fig, ax = plt.subplots(figsize=(9, 5.1), layout="constrained")
 ax.imshow(matrix, cmap="Blues", vmin=0, vmax=24, aspect="auto")
 ax.set_xticks(range(len(OBJECTIVES)), SHORT_LABELS)
-ax.set_yticks(range(len(matrix)), matrix.index)
+ax.set_yticks(range(len(matrix)), [display_name(method) for method in matrix.index])
 ax.set_title("Selected eight · frontier membership across 24 settings")
 for (i, j), count in np.ndenumerate(matrix.to_numpy()):
     ax.text(j, i, f"{count}/24", ha="center", va="center", color="white" if count > 15 else "black", fontsize=8)
@@ -86,7 +87,7 @@ for suffix in ["png", "pdf"]:
     fig.savefig(out/f"selected_frontier_membership.{suffix}", dpi=190)
 plt.close(fig)
 
-from report_bio_main import COHORTS, METHODS, PANEL, PALETTE, MARKERS, DISPLAY, curves
+from report_bio_main import COHORTS, METHODS, PANEL, curves
 from report_bio_main import save as save_panel
 
 saved = m.query("panel == 'selected8'")
@@ -107,14 +108,14 @@ for budget in [32, 64, 128]:
             if method not in rows.index:
                 continue
             row = rows.loc[method]
-            artist = ax.scatter(row.median_ms, row.hausdorff_distance, marker=MARKERS[method],
-                                color=PALETTE[method], s=19, label=DISPLAY.get(method, method))
+            artist = ax.scatter(row.median_ms, row.hausdorff_distance, label=display_name(method),
+                                **scatter_style(method))
             handles.setdefault(method, artist)
         ax.set(title=COHORTS[dataset], xscale="log")
         if ax.get_subplotspec().is_last_row():
             ax.set_xlabel("Construction runtime (ms)")
     fig.supylabel("Hausdorff distance")
     fig.suptitle(f"Selected adaptive panel · $k={budget}$")
-    fig.legend(handles=[handles[m] for m in METHODS if m in handles], loc="outside lower center",
+    fig.legend(handles=[handles[m] for m in sorted(handles, key=algorithm_order)], loc="outside lower center",
                ncol=4, fontsize=8, frameon=False)
     save_panel(fig, f"selected_hausdorff_runtime_k{budget}")
