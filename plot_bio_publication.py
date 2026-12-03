@@ -150,7 +150,7 @@ def paper_row(layout):
     return fig
 
 
-def paper_curves(data, metrics, x, name, number):
+def paper_curves(data, metrics, x, name, number, *, output=OUT):
     methods = figure_methods(number, data.algorithm.unique())
     # Reserve matching space in both figures, including when the method lists grow.
     width, height = CURVE_LAYOUT["figsize"]
@@ -179,7 +179,7 @@ def paper_curves(data, metrics, x, name, number):
         panel_title(ax, i, "", fontsize=PAPER_FONT)
     legend(fig, axes[0], columns=columns, loc="upper center",
            bbox_to_anchor=(.5, move_up(CURVE_LAYOUT["legend_top"])), **PAPER_LEGEND_SPACING)
-    save(fig, name, paper=True)
+    save(fig, name, output, paper=True)
 
 
 def metric_grid(data, metrics, x, name):
@@ -236,7 +236,7 @@ def pareto_panel(ax, rows, pair, methods, *, marker_scale=1):
     ax.set_axisbelow(True)
 
 
-def aggregate_pareto(means):
+def aggregate_pareto(means, *, name="optimized_pareto_aggregate", output=OUT):
     methods = figure_methods(3, means.algorithm.unique())
     overall = means.groupby("algorithm")[list(PRIMARY)].mean().loc[methods]
 
@@ -253,7 +253,7 @@ def aggregate_pareto(means):
         ax.tick_params(labelsize=PAPER_FONT)
         panel_title(ax, i, "", fontsize=PAPER_FONT)
     legend(fig, axes[0], columns=PAPER_ALGORITHM_LEGEND_COLUMNS, **PAPER_LEGEND_SPACING)
-    save(fig, "optimized_pareto_aggregate", paper=True)
+    save(fig, name, output, paper=True)
 
 
 def pareto_by_budget(means, methods):

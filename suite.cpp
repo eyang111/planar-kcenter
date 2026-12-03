@@ -1089,7 +1089,8 @@ BioSketch adaptiveRadiusSketch(const vector<Point>& points, const Algo& run, con
 }
 
 void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
-                  bool replayRadiusSearch, bool compareWrappers, bool adaptiveRadii = false) {
+                  bool replayRadiusSearch, bool compareWrappers, bool adaptiveRadii = false,
+                  bool compareAdaptive = false) {
     const auto& panel = cfg.at("bio_panel");
     const auto datasets = panel.at("datasets").get<vector<string>>();
     auto methods = replayRadiusSearch ? vector<string>{AM, AM_BIO, "hopper", "treehopper"}
@@ -1112,6 +1113,7 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
     filesystem::create_directories(output);
     string filename = replayRadiusSearch ? "am_replay_k128.csv" : "am_comparison_runs.csv";
     if (compareWrappers) filename = "wrapper_runs.csv";
+    if (compareAdaptive) filename = "adaptive_comparison_runs.csv";
     ofstream out(output / filename);
     ofstream diagnostics;
     if (amDiagnostics) diagnostics = openAmDiagnostics(output);
@@ -1120,8 +1122,8 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
     out << setprecision(17)
         << "dataset,split,algorithm,regime,d,budget,k,native_k,chosen_d,hausdorff_distance,"
            "macro_recall,accuracy,median_ms,runtimes_ms,representative_indices";
+    if (compareWrappers || compareAdaptive) out << ",stage";
     if (compareWrappers) {
-        out << ",stage";
         profiles.open(output / "wrapper_profiles.csv");
         profiles.exceptions(ios::failbit | ios::badbit);
         profiles << setprecision(17)
@@ -1153,7 +1155,8 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                 const bool gonzalez = name == "farthest" && panel.value("native_gonzalez", false);
                 const bool native = !replayRadiusSearch && (name == "hopper" || name == "treehopper" || gonzalez);
                 auto construct = [&](double radius, int budget, WrapperStage stage,
-                                     WrapperProfile* profile = nullptr) -> BioSketch {
+                                     WrapperProfile* profile = nullptr,
+                                     bool useAdaptive = false) -> BioSketch {
                     if (!budget) {
                         auto centers = atRadius(radius);
                         int count = (int)centers.size();
@@ -1170,7 +1173,7 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                         return {treehopperK(sample.train, budget, cfg.value("treehopper_parts", 8),
                                             algRng).centers, budget, 0};
                     }
-                    if (adaptiveRadii)
+                    if (adaptiveRadii || useAdaptive)
                         return adaptiveRadiusSketch(sample.train, run, name, seedSuffix, budget,
                                                     bisectSteps, context);
                     return radiusSketch(sample.train, run, name, seedSuffix, budgetRadii, budget,
@@ -1178,8 +1181,8 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                 };
 
                 auto measure = [&](double radius, int budget, WrapperStage stage,
-                                   const BioSketch* expected = nullptr) {
-                    auto sketch = construct(radius, budget, stage);
+                                   const BioSketch* expected = nullptr, bool useAdaptive = false) {
+                    auto sketch = construct(radius, budget, stage, nullptr, useAdaptive);
                     if (expected && (sketch.centers != expected->centers ||
                                      sketch.chosenRadius != expected->chosenRadius ||
                                      sketch.nativeCount != expected->nativeCount))
@@ -1187,7 +1190,7 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                     vector<double> times;
                     for (int repeat = 0; repeat < repeats; ++repeat) {
                         auto start = chrono::steady_clock::now();
-                        auto repeated = construct(radius, budget, stage);
+                        auto repeated = construct(radius, budget, stage, nullptr, useAdaptive);
                         times.push_back(ms(start));
                         if (repeated.centers != sketch.centers)
                             throw runtime_error(name + " chose different centers on a timing repeat");
@@ -1234,6 +1237,8 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                         out << (i ? "|" : "") << original[i];
                     if (compareWrappers)
                         out << ',' << (native ? "native" : wrapperStages[(int)stage]);
+                    if (compareAdaptive)
+                        out << ',' << (native ? "native" : useAdaptive ? "adaptive" : "optimized");
                     out << '\n';
 
                     if (compareWrappers && !native &&
@@ -1262,7 +1267,14 @@ void modeBioPanel(const filesystem::path& input, const filesystem::path& output,
                     return sketch;
                 };
 
-                if (compareWrappers) {
+                if (compareAdaptive) {
+                    for (int budget : budgets) {
+                        const bool adaptiveFirst = (split + i + budget / 32) % 2 != 0;
+                        measure(0, budget, WrapperStage::TopUp, nullptr, adaptiveFirst);
+                        if (!native)
+                            measure(0, budget, WrapperStage::TopUp, nullptr, !adaptiveFirst);
+                    }
+                } else if (compareWrappers) {
                     for (int budget : budgets) {
                         if (native) {
                             measure(0, budget, WrapperStage::Original);
@@ -1417,6 +1429,8 @@ int main(int argc, char** argv) {
         modeExtendedBioAm(posArgs[0], posArgs[1]);
     else if (mode == "bio-am-trace" && posArgs.size() == 2)
         modeAmTrace(posArgs[0], posArgs[1]);
+    else if (mode == "bio-adaptive-comparison" && posArgs.size() == 2)
+        modeBioPanel(posArgs[0], posArgs[1], false, false, false, true);
     else if (mode == "bio-panel" || mode == "bio-panel-replay" ||
              mode == "bio-wrapper" || mode == "bio-panel-adaptive") {
         string defaultOut = "results/bio_panel";
