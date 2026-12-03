@@ -44,7 +44,7 @@ Across all three budgets, our methods lead five of the six aggregate metrics. L 
 
 ![Figure 2. Controlled optimized benchmark.](results/bio_main/publication/optimized_matched_budget.png)
 
-**Figure 2. Controlled optimized benchmark.** (a) Held-out macro recall, (b) full-embedding Hausdorff distance, (c) construction time on a log scale, and (d) the fraction of the two rarest training types represented. Each point averages the five split measurements within each embedding, then weights the eight embeddings equally. Construction time averages the per-split medians. [Vector PDF](results/bio_main/publication/optimized_matched_budget.pdf)
+**Figure 2. Matched-budget sketching performance across eight biological embeddings.** (a) Held-out macro recall, (b) Hausdorff distance to the full embedding, (c) sketch construction time (log scale), and (d) fraction of the two rarest training cell types represented in the sketch. For each budget, we average over five train/test splits per embedding and weight all eight embeddings equally. Construction times are averaged using the median runtime of each split. [Vector PDF](results/bio_main/publication/optimized_matched_budget.pdf)
 
 The optimized wrapper can still rely substantially on Gonzalez top-up: CLUSTERFUCKS-AM-bio contributes an average of 19.500, 44.825, and 77.525 native representatives at the three budgets. These results evaluate the complete fixed-budget sketching pipeline, not just its native covering algorithm.
 

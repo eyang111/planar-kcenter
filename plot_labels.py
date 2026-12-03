@@ -163,28 +163,29 @@ def scatter_style(name):
     )
 
 
-def plot_algorithm(ax, x, y, name, **kwargs):
+def plot_algorithm(ax, x, y, name, *, marker_scale=1, **kwargs):
     """Plot an algorithm using its shared style, including beetle markers."""
     if is_beetle(name):
         options = dict(
             color=color(name),
-            size=BEETLE_SIZE,
+            size=BEETLE_SIZE * marker_scale,
             linestyle=line_style(name),
             label=display_name(name),
         )
         return plot_beetles(ax, x, y, **(options | kwargs))
 
     options = line_style_kwargs(name)
+    options["markersize"] *= marker_scale
     options["label"] = display_name(name)
     return ax.plot(x, y, **(options | kwargs))[0]
 
 
-def scatter_algorithm(ax, x, y, name, **kwargs):
+def scatter_algorithm(ax, x, y, name, *, marker_scale=1, **kwargs):
     """Scatter an algorithm using its shared style, including beetle markers."""
     if is_beetle(name):
         options = dict(
             color=color(name),
-            size=BEETLE_SIZE,
+            size=BEETLE_SIZE * marker_scale,
             label=display_name(name),
         )
 
@@ -199,6 +200,7 @@ def scatter_algorithm(ax, x, y, name, **kwargs):
         return scatter_beetles(ax, x, y, **(options | kwargs))
 
     options = scatter_style(name)
+    options["s"] *= marker_scale ** 2
     options["label"] = display_name(name)
     return ax.scatter(x, y, **(options | kwargs))
 

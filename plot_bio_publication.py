@@ -1,22 +1,26 @@
 """Render biological paper figures from saved measurements and sketches."""
 import argparse
 import json
+from math import ceil
 from pathlib import Path
+from shutil import copyfile
 from string import ascii_lowercase
 
 import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
+from matplotlib.ticker import LogLocator, StrMethodFormatter
 
 from plot_bio_panel import nondominated, plt
 from plot_labels import algorithm_legend, algorithm_order, color, display_name, marker, plot_algorithm, scatter_algorithm
-from report_bio_multiobjective import OBJECTIVES, SHORT_LABELS, costs, plot_membership, plot_tradeoffs
+from report_bio_multiobjective import DIRECTIONS, OBJECTIVES, SHORT_LABELS, costs, plot_membership, plot_tradeoffs
 from report_bio_cf_rates import plot_family_rates, plot_severity
 
 ROOT = Path("results")
 BIO = ROOT / "bio_main"
 OPT = BIO / "optimized_panel_comparison"
 OUT = BIO / "publication"
+PAPER_OUT = Path("paper_plots/bio")
 PANEL = {
     "cellbench5_umap": "CellBench",
     "scatlashcl_umap": "SCAtlasHCL",
@@ -33,6 +37,54 @@ LABELS = {"k": ("Centers", 1), "macro_recall": ("Macro recall (%)", 100),
           "rare_preservation": ("Two-rarest-type preservation (%)", 100),
           "accuracy": ("Accuracy (%)", 100), "gini": ("Gini coefficient", 1)}
 PRIMARY = ("macro_recall", "hausdorff_distance", "median_ms", "rare_preservation")
+# Paper figure configuration. Entries use the algorithm IDs from the saved CSVs.
+# A per-figure tuple replaces the default. Only saved methods for that figure are drawn.
+DEFAULT_ALGORITHMS = (
+    "CLUSTERFUCKS-AM", "CLUSTERFUCKS-AM-bio", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W",
+    "CLUSTERFUCKS-W-best4", "CLUSTERFUCKS-W11", "centroid", "centroid-best4",
+    "farthest", "hopper", "scValue", "treehopper",
+)
+MATCHED_PAPER_ALGORITHMS = ("CLUSTERFUCKS-AM-bio", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W", "centroid",
+                            "hopper", "treehopper", "scValue")
+FIGURE_ALGORITHMS = {
+    # 1: ("CLUSTERFUCKS-AM-bio", "CLUSTERFUCKS-W", "centroid", "hopper"),
+    # 1: MATCHED_PAPER_ALGORITHMS,
+    1: (
+        # "CLUSTERFUCKS-AM",
+        "CLUSTERFUCKS-AM-bio",
+        "CLUSTERFUCKS-L",
+        "CLUSTERFUCKS-W",
+        "centroid",
+        "farthest",
+        "hopper",
+    ),
+    2: MATCHED_PAPER_ALGORITHMS,
+    3: MATCHED_PAPER_ALGORITHMS,
+    8: ("CLUSTERFUCKS-W", "CLUSTERFUCKS-AM", "CLUSTERFUCKS-AM-bio"),
+}
+
+SCALING_FACTOR = 1.2
+# Figure sizes are (width, height) in inches. Box aspects are height / width.
+CURVE_LAYOUT = {
+    "figsize": (9.4 * SCALING_FACTOR, 2.6 * SCALING_FACTOR),
+    "panel_aspect": None,  # Fixed bounds below give corresponding panels identical sizes.
+    "width_ratios": (1, 1, 1, 1.08),
+    "subplots": dict(left=.064, right=.987, bottom=.285, top=.915, wspace=.44),
+    "legend_top": .108,
+}
+PARETO_LAYOUT = {"figsize": (9 * SCALING_FACTOR, 2.5 * SCALING_FACTOR), "panel_aspect": 1, "w_pad": .11, "h_pad": 0}
+PLACEMENT_LAYOUT = {"figsize": (8, 2.94), "panel_aspect": 1.04, "h_pad": .075}
+PAPER_SPACING = dict(w_pad=.065, wspace=.02)
+PAPER_FONT = 8
+PAPER_MARKER_SCALE = .88
+PLACEMENT_POINT_AREA = 2
+PLACEMENT_REP_AREA = 29
+PAPER_LEGEND_COLUMNS = 4
+PAPER_ALGORITHM_LEGEND_COLUMNS = 7
+PLACEMENT_LEGEND_COLUMNS = 3
+PAPER_LEGEND_SPACING = dict(labelspacing=.35, columnspacing=1.35, borderaxespad=.25)
+
+COMPACT_LABELS = dict(LABELS, rare_preservation=("Two rarest types (%)", 100))
 
 
 def selected(name):
@@ -44,26 +96,44 @@ def method_order(data):
     return sorted(data.algorithm.unique(), key=algorithm_order)
 
 
-def save(fig, name, output=OUT):
+def configured_algorithms(number):
+    configured = FIGURE_ALGORITHMS[number]
+    return DEFAULT_ALGORITHMS if configured is None else configured
+
+
+def figure_methods(number, available):
+    methods = set(available).intersection(configured_algorithms(number))
+    if not methods:
+        raise ValueError(f"Figure {number} has no available algorithms in its configured list")
+    return sorted(methods, key=algorithm_order)
+
+
+def save(fig, name, output=OUT, *, paper=False):
+    if paper:
+        PAPER_OUT.mkdir(parents=True, exist_ok=True)
     for suffix in ("png", "pdf"):
-        fig.savefig(output / f"{name}.{suffix}", dpi=350)
+        filename = f"{name}.{suffix}"
+        fig.savefig(output / filename, dpi=350)
+        if paper:
+            copyfile(output / filename, PAPER_OUT / filename)
     plt.close(fig)
 
 
-def legend(fig, ax):
+def legend(fig, ax, *, columns=PAPER_LEGEND_COLUMNS, loc="outside lower center", **kwargs):
     handles, labels = ax.get_legend_handles_labels()
-    algorithm_legend(fig, handles, labels, loc="outside lower center", ncol=4, frameon=False, fontsize=8)
+    algorithm_legend(fig, handles, labels, loc=loc, ncol=columns,
+                     frameon=False, fontsize=PAPER_FONT, **kwargs)
 
 
-def panel_title(ax, i, title):
-    ax.set_title(f"({ascii_lowercase[i]})  {title}", loc="left", fontsize=9)
+def panel_title(ax, i, title, *, fontsize=9):
+    ax.set_title(f"({ascii_lowercase[i]})  {title}".rstrip(), loc="left", fontsize=fontsize)
 
 
-def curves(ax, data, metric, x, methods):
+def curves(ax, data, metric, x, methods, *, marker_scale=1):
     ylabel, scale = LABELS[metric]
     for method in methods:
         rows = data.loc[data.algorithm.eq(method)].sort_values(x)
-        plot_algorithm(ax, rows[x], rows[metric] * scale, method, lw=1.2)
+        plot_algorithm(ax, rows[x], rows[metric] * scale, method, lw=1.2, marker_scale=marker_scale)
     ax.set_ylabel(ylabel)
     if x == "budget":
         ax.set_xticks(BUDGETS)
@@ -72,6 +142,44 @@ def curves(ax, data, metric, x, methods):
     if metric == "median_ms":
         ax.set_yscale("log")
     ax.grid(axis="y", alpha=.22)
+
+
+def paper_row(layout):
+    fig = plt.figure(figsize=layout["figsize"], layout="constrained")
+    fig.get_layout_engine().set(**PAPER_SPACING)
+    return fig
+
+
+def paper_curves(data, metrics, x, name, number):
+    methods = figure_methods(number, data.algorithm.unique())
+    # Reserve matching space in both figures, including when the method lists grow.
+    width, height = CURVE_LAYOUT["figsize"]
+    columns = PAPER_ALGORITHM_LEGEND_COLUMNS
+    rows = max(ceil(len(configured_algorithms(n)) / columns) for n in (1, 2))
+    extra_height = (rows - 1) * (PAPER_FONT / 72) * 1.4
+    full_height = height + extra_height
+
+    def move_up(y):
+        return (y * height + extra_height) / full_height
+
+    fig, axes = plt.subplots(1, 4, figsize=(width, full_height), sharex=True,
+                             width_ratios=CURVE_LAYOUT["width_ratios"], layout="none")
+    bounds = CURVE_LAYOUT["subplots"]
+    fig.subplots_adjust(**(bounds | dict(bottom=move_up(bounds["bottom"]), top=move_up(bounds["top"]))))
+    xlabel = "Sketch budget" if x == "budget" else "Input radius"
+    for i, (ax, metric) in enumerate(zip(axes, metrics, strict=True)):
+        curves(ax, data, metric, x, methods, marker_scale=PAPER_MARKER_SCALE)
+        ax.set_xlabel(xlabel, fontsize=PAPER_FONT)
+        ax.set_ylabel(COMPACT_LABELS[metric][0], fontsize=PAPER_FONT)
+        ax.set_box_aspect(CURVE_LAYOUT["panel_aspect"])
+        ax.tick_params(labelsize=PAPER_FONT)
+        if x == "d" and metric == "median_ms":
+            ax.yaxis.set_minor_locator(LogLocator(subs=(2, 3, 4, 6)))
+            ax.yaxis.set_minor_formatter(StrMethodFormatter("{x:g}"))
+        panel_title(ax, i, "", fontsize=PAPER_FONT)
+    legend(fig, axes[0], columns=columns, loc="upper center",
+           bbox_to_anchor=(.5, move_up(CURVE_LAYOUT["legend_top"])), **PAPER_LEGEND_SPACING)
+    save(fig, name, paper=True)
 
 
 def metric_grid(data, metrics, x, name):
@@ -111,7 +219,7 @@ PARETO_PAIRS = (
 )
 
 
-def pareto_panel(ax, rows, pair, methods):
+def pareto_panel(ax, rows, pair, methods, *, marker_scale=1):
     x, y = pair
     xlabel, xscale = LABELS[x]
     ylabel, yscale = LABELS[y]
@@ -120,7 +228,7 @@ def pareto_panel(ax, rows, pair, methods):
     for method in methods:
         row = rows.loc[method]
         scatter_algorithm(ax, row[x] * xscale, row[y] * yscale, method,
-                   zorder=4 if method in front.index else 3)
+                          marker_scale=marker_scale, zorder=4 if method in front.index else 3)
     if x == "median_ms":
         ax.set_xscale("log")
     ax.set(xlabel=xlabel, ylabel=ylabel)
@@ -128,19 +236,28 @@ def pareto_panel(ax, rows, pair, methods):
     ax.set_axisbelow(True)
 
 
-def pareto(means, methods, *, aggregate_only=False):
+def aggregate_pareto(means):
+    methods = figure_methods(3, means.algorithm.unique())
+    overall = means.groupby("algorithm")[list(PRIMARY)].mean().loc[methods]
+
+    fig = paper_row(PARETO_LAYOUT)
+    fig.get_layout_engine().set(w_pad=PARETO_LAYOUT["w_pad"])
+    axes = fig.subplots(1, 4)
+    for i, (ax, pair) in enumerate(zip(axes, PARETO_PAIRS, strict=True)):
+        pareto_panel(ax, overall, pair, methods, marker_scale=PAPER_MARKER_SCALE)
+        for setter, metric in zip((ax.set_xlabel, ax.set_ylabel), pair, strict=True):
+            label = COMPACT_LABELS[metric][0]
+            direction = "higher" if DIRECTIONS[metric] < 0 else "lower"
+            setter(f"{label}\n({direction} is better)", fontsize=PAPER_FONT)
+        ax.set_box_aspect(PARETO_LAYOUT["panel_aspect"])
+        ax.tick_params(labelsize=PAPER_FONT)
+        panel_title(ax, i, "", fontsize=PAPER_FONT)
+    legend(fig, axes[0], columns=PAPER_ALGORITHM_LEGEND_COLUMNS, **PAPER_LEGEND_SPACING)
+    save(fig, "optimized_pareto_aggregate", paper=True)
+
+
+def pareto_by_budget(means, methods):
     metrics = list(PRIMARY)
-    overall = means.groupby("algorithm")[metrics].mean()
-
-    fig, axes = plt.subplots(2, 2, figsize=(8.3, 6.1), layout="constrained")
-    for i, (ax, pair) in enumerate(zip(axes.flat, PARETO_PAIRS, strict=True)):
-        pareto_panel(ax, overall, pair, methods)
-        panel_title(ax, i, "")
-    legend(fig, axes[0, 0])
-    save(fig, "optimized_pareto_aggregate")
-    if aggregate_only:
-        return
-
     by_budget = means.groupby(["budget", "algorithm"])[metrics].mean()
 
     fig, axes = plt.subplots(3, 3, figsize=(9, 7.2), sharex="row", sharey="row",
@@ -225,10 +342,17 @@ def placements():
         ("scatlashcl_umap", 32, ("CLUSTERFUCKS-W", "CLUSTERFUCKS-AM-bio")),
         ("macparland_umap", 16, ("CLUSTERFUCKS-AM", "CLUSTERFUCKS-AM-bio")),
     ]
+    displayed = figure_methods(8, {method for _, _, methods in views for method in methods})
     runs = pd.read_csv(BIO / "placement_runs.csv")
     rng = np.random.default_rng(42)
-    fig, axes = plt.subplots(2, 2, figsize=(7.2, 6.8), layout="constrained")
+    fig = paper_row(PLACEMENT_LAYOUT)
+    fig.get_layout_engine().set(h_pad=PLACEMENT_LAYOUT["h_pad"])
+    groups = fig.subfigures(1, 2)
     for i, (dataset, k, methods) in enumerate(views):
+        group = groups[i]
+        if set(methods).intersection(displayed):
+            group.suptitle(f"{PANEL[dataset]}, $k={k}$", fontsize=PAPER_FONT)
+        axes = group.subplots(1, 2)
         data = pd.read_csv(Path("saved_inputs/bio") / f"{dataset}_labels.csv")
         points = data[["x", "y"]].to_numpy()
         np.testing.assert_allclose(points, np.loadtxt(Path("saved_inputs/bio") / f"{dataset}.csv", delimiter=","))
@@ -237,7 +361,10 @@ def placements():
         subset = runs.loc[runs.dataset.eq(dataset) & runs.budget.eq(k) & runs.split.eq(0)]
         order = rng.permutation(len(data))
         for j, method in enumerate(methods):
-            ax = axes[i, j]
+            ax = axes[j]
+            if method not in displayed:
+                ax.set_axis_off()
+                continue
             run, = list(subset.loc[subset.algorithm.eq(method)].itertuples())
             chosen = np.fromstring(run.representative_indices, sep="|", dtype=int)
             assert len(chosen) == k
@@ -246,15 +373,16 @@ def placements():
             colors = np.full(len(types), "#bfc8cd")
             colors[counts == 0] = "#e9e9e9"
             colors[rare] = ["#0072b2", "#d55e00"]
-            ax.scatter(*points[order].T, c=colors[labels[order]], s=2, lw=0, alpha=.7, rasterized=True)
+            ax.scatter(*points[order].T, c=colors[labels[order]], s=PLACEMENT_POINT_AREA, lw=0, alpha=.7)
             for start, end, linestyle in ((0, int(run.native_k), "-"), (int(run.native_k), k, "--")):
                 idx = chosen[start:end]
                 ax.scatter(*points[idx].T, c=colors[labels[idx]], edgecolor=color(method), marker=marker(method),
-                           s=29, linewidth=.65, linestyle=linestyle, zorder=3)
-            panel_title(ax, 2 * i + j, f"{PANEL[dataset]}, $k={k}$ · {method}")
-            ax.set(xlabel=f"{run.macro_recall:.1%} recall · {np.count_nonzero(counts)} types · "
-                          f"rarest counts {counts[rare[0]]}, {counts[rare[1]]}", aspect="equal",
-                   xticks=[], yticks=[])
+                           s=PLACEMENT_REP_AREA * PAPER_MARKER_SCALE ** 2, linewidth=.65, linestyle=linestyle, zorder=3)
+            panel_title(ax, 2 * i + j, method, fontsize=PAPER_FONT)
+            ax.set_xlabel(f"{run.macro_recall:.1%} recall · {np.count_nonzero(counts)} types\n"
+                          f"Rarest counts {counts[rare[0]]}, {counts[rare[1]]}", fontsize=PAPER_FONT)
+            ax.set_box_aspect(PLACEMENT_LAYOUT["panel_aspect"])
+            ax.set(aspect="equal", xticks=[], yticks=[])
             ax.spines[:].set_visible(False)
     handles = [Line2D([], [], marker=symbol, linestyle="", markerfacecolor=shade,
                       markeredgecolor=edge, label=label)
@@ -266,22 +394,12 @@ def placements():
                    (".", "#bfc8cd", "#bfc8cd", "Other represented type"),
                    (".", "#e9e9e9", "#e9e9e9", "Other omitted type"),
                ]]
-    fig.legend(handles=handles, loc="outside lower center", ncol=3, frameon=False, fontsize=8)
-    save(fig, "population_placement")
+    fig.legend(handles=handles, loc="outside lower center", ncol=PLACEMENT_LEGEND_COLUMNS,
+               frameon=False, fontsize=PAPER_FONT, **PAPER_LEGEND_SPACING)
+    save(fig, "population_placement", paper=True)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--aggregate-pareto-only", action="store_true")
-    args = parser.parse_args()
-    plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42, "axes.spines.top": False,
-                         "axes.spines.right": False})
-    OUT.mkdir(exist_ok=True)
-    means = selected("setting_means")
-    methods = method_order(means)
-    if args.aggregate_pareto_only:
-        pareto(means, methods, aggregate_only=True)
-        return
+def matched_aggregate(means, methods):
     expected = pd.MultiIndex.from_product([PANEL, BUDGETS, methods], names=["dataset", "budget", "algorithm"])
     observed = pd.MultiIndex.from_frame(means[["dataset", "budget", "algorithm"]])
     config = json.loads((OPT / "panel_config.json").read_text())
@@ -294,18 +412,49 @@ def main():
     keys = ["budget", "algorithm"]
     expected_means = means.groupby(keys)[metrics].mean().sort_index()
     pd.testing.assert_frame_equal(aggregate.set_index(keys)[metrics].sort_index(), expected_means)
+    return aggregate
 
+
+def fixed_radius():
     fixed = pd.read_csv(BIO / "fixed_embedding_means.csv")
     assert set(fixed.dataset) == set(PANEL) and set(fixed.d) == {.03, .06, .12}
     assert set(fixed.algorithm) == {"centroid", "hopper", "farthest", "CLUSTERFUCKS-AM",
                                     "CLUSTERFUCKS-AM-bio", "CLUSTERFUCKS-L", "CLUSTERFUCKS-W"}
     assert fixed.groupby(["d", "algorithm"]).dataset.nunique().eq(8).all()
-    metric_grid(fixed.groupby(["d", "algorithm"], as_index=False).mean(numeric_only=True),
-                ("k", "macro_recall", "median_ms", "hausdorff_distance"), "d", "fixed_radius")
-    metric_grid(aggregate, PRIMARY, "budget", "optimized_matched_budget")
+    aggregate = fixed.groupby(["d", "algorithm"], as_index=False).mean(numeric_only=True)
+    paper_curves(aggregate, ("k", "macro_recall", "median_ms", "hausdorff_distance"),
+                 "d", "fixed_radius", 1)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--aggregate-pareto-only", action="store_true")
+    mode.add_argument("--horizontal-only", action="store_true", help="Render Figures 1, 2, 3, and 8")
+    mode.add_argument("--figure", type=int, choices=FIGURE_ALGORITHMS, help="Render one paper figure")
+    args = parser.parse_args()
+    plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42, "axes.spines.top": False,
+                         "axes.spines.right": False})
+    OUT.mkdir(exist_ok=True)
+    figures = (args.figure,) if args.figure else (3,) if args.aggregate_pareto_only else (1, 2, 3, 8)
+    if 1 in figures:
+        fixed_radius()
+    if 2 in figures or 3 in figures:
+        means = selected("setting_means")
+        methods = method_order(means)
+    if 2 in figures:
+        aggregate = matched_aggregate(means, methods)
+        paper_curves(aggregate, PRIMARY, "budget", "optimized_matched_budget", 2)
+    if 3 in figures:
+        aggregate_pareto(means)
+    if 8 in figures:
+        placements()
+    if args.figure or args.aggregate_pareto_only or args.horizontal_only:
+        return
+
     metric_grid(aggregate, ("accuracy", "gini"), "budget", "optimized_secondary_metrics")
     embedding_grids(means, methods)
-    pareto(means, methods)
+    pareto_by_budget(means, methods)
     legacy_pareto(aggregate, methods)
     per_embedding_pareto(means, methods)
     plot_tradeoffs(means, methods, OPT, "selected_optimized_tradeoffs")
@@ -315,7 +464,6 @@ def main():
     plot_family_rates(rates, output=OPT, stem="selected_optimized_cf_rates")
     plot_severity(selected("severity_summary").assign(protocol="optimized"),
                   output=OPT, stem="selected_optimized_cf_severity")
-    placements()
 
 
 if __name__ == "__main__":

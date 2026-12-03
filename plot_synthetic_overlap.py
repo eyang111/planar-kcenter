@@ -2,10 +2,12 @@
 import argparse
 import json
 from pathlib import Path
+from string import ascii_lowercase
 
 import numpy as np
 import pandas as pd
 from matplotlib.colors import to_rgb
+from matplotlib.transforms import blended_transform_factory
 from scipy.spatial.distance import cdist
 
 from benchmark_synthetic_bio import LEVELS, POPULATIONS, RADII, RADIUS, SEEDS
@@ -16,8 +18,10 @@ from report_scatlashcl_sweep import save
 from report_synthetic_bio import W, method_label
 from plot_labels import color, marker
 
-EXAMPLES = {0: "Well-separated", 3: "Intermediate radius overlap", 4: "Strong overlap"}
+EXAMPLES = {0: "Well-separated", 3: "Disjoint but close", 4: "Overlapping"}
 DISPLAY_METHODS = (AM_BIO, W, "hopper")
+SHORT_METHOD_NAMES = {AM_BIO: "AM-bio", W: "W", "hopper": "Hopper"}
+LEGEND_SPACING = dict(labelspacing=.35, columnspacing=1.35, borderaxespad=.25)
 TYPE_COLORS = plt.cm.tab10(np.arange(POPULATIONS))
 SPACING = LEVELS["spacing"]
 
@@ -102,15 +106,23 @@ def set_view(ax, lower, upper):
 
 
 def plot_overlap(means, examples, output):
-    fig, axes = plt.subplots(4, 3, figsize=(10.3, 6.65), height_ratios=(2.3, 1, 1, 1),
-                             layout="constrained")
+    row_gap = .12  # Inches of additional space between the two rows.
+    row_heights = (2.56, 2.02)
+    base_height = sum(row_heights)
+    height = base_height + row_gap
+    fig = plt.figure(figsize=(10.3, height), layout="constrained")
+    base_hspace = fig.get_layout_engine().get()["hspace"]
+    hspace = (base_hspace * base_height + 2 * row_gap) / height
+    sweep, clouds = fig.subfigures(2, 1, height_ratios=row_heights, hspace=hspace)
+    sweep_axes = sweep.subplots(1, 3)
+    cloud_axes = clouds.subplots(1, 3)
     data = means[means.factor.isin(("reference", "spacing"))]
     panels = (
         (data[np.isclose(data.d, RADII[1])], "k", 1/POPULATIONS, "Fixed radius · $d=1.5R$", "Centers / populations"),
         (data[data.budget.eq(POPULATIONS)], "macro_recall", 100, "Matched budget · $k=m$", "Held-out macro recall (%)"),
         (data[data.budget.eq(POPULATIONS)], "hausdorff_distance", 1/RADIUS, "Matched budget · $k=m$", "Hausdorff distance / $R$"),
     )
-    for ax, (frame, metric, scale, title, label) in zip(axes[0], panels):
+    for i, (ax, (frame, metric, scale, title, label)) in enumerate(zip(sweep_axes, panels, strict=True)):
         for method in METHODS:
             values = frame[frame.algorithm.eq(method)].sort_values("level")
             x = np.asarray(SPACING)[values.level.to_numpy()]
@@ -120,26 +132,33 @@ def plot_overlap(means, examples, output):
                         label=method_label(method))
         ax.set(xlim=(6.28, 1.24), xticks=SPACING, xticklabels=[f"{x:g}" for x in SPACING],
                xlabel="Population spacing / $R$", ylabel=label, title=title)
+        ax.set_title(f"({ascii_lowercase[i]})", loc="left", fontsize=9)
         ax.grid(axis="y", alpha=0.2)
-    axes[0, 0].plot([6.19, 3.51], [1, 1], color="0.35", lw=0.9, ls=":", zorder=0)
-    axes[0, 0].annotate("Separated optimum", (4.8, 1), xytext=(4.8, 0.76),
-                        ha="center", va="center", fontsize=7, color="0.32")
-    for column, (level, title) in enumerate(EXAMPLES.items()):
+    sweep_axes[0].plot([6.19, 3.51], [1, 1], color="0.35", lw=0.9, ls=":", zorder=0)
+    for i, (ax, upper_ax, (level, title)) in enumerate(
+        zip(cloud_axes, sweep_axes, EXAMPLES.items(), strict=True), start=3
+    ):
         points, labels, _, sketches = examples[level]
         lower, upper = bounds(points)
-        for row, method in enumerate(DISPLAY_METHODS, start=1):
-            ax = axes[row, column]
+        ax.scatter(*points.T, c=TYPE_COLORS[labels], s=2.35, lw=0, alpha=0.50)
+        scores = []
+        for method in DISPLAY_METHODS:
             reps, recall, _, _, hd = sketches[method]
-            ax.scatter(*points.T, c=TYPE_COLORS[labels], s=1.8, lw=0, alpha=0.44)
+            label = SHORT_METHOD_NAMES[method]
             draw_centers(ax, points, reps, method)
-            set_view(ax, lower, upper)
-            ax.text(0.5, -0.10, f"Recall {100*recall.mean():.1f}%  ·  HD {hd/RADIUS:.2f}$R$",
-                    transform=ax.transAxes, ha="center", va="top", fontsize=7.5, color="0.22")
-            if row == 1:
-                ax.set_title(f"{title} · {SPACING[level]:g}$R$", fontsize=8.5, pad=5)
-    algorithm_legend(fig, *axes[0, 0].get_legend_handles_labels(), loc="outside lower center",
-               ncol=3, frameon=False, fontsize=8)
-    fig.suptitle("Error bars show ±1 SD across six cloud means", fontsize=8, color="0.3")
+            scores.append(f"{label}  {recall.mean():.1%} recall / {hd/RADIUS:.2f}$R$ HD")
+        ax.set(xlim=(lower[0], upper[0]), ylim=(lower[1], upper[1]), aspect="equal",
+               xticks=[], yticks=[])
+        ax.spines[:].set_visible(False)
+        ax.set_xlabel("\n".join(scores), fontsize=8, labelpad=7, linespacing=1.14)
+        ax.set_title(f"{title} (${SPACING[level]:g}R$)", fontsize=9, pad=8)
+        identifier = ax.annotate(f"({ascii_lowercase[i]})", (0, 1),
+                                 xycoords=blended_transform_factory(upper_ax.transAxes, ax.transAxes),
+                                 xytext=(0, 8), textcoords="offset points",
+                                 ha="left", va="baseline", fontsize=9, annotation_clip=False)
+        identifier.set_in_layout(False)
+    algorithm_legend(clouds, *sweep_axes[0].get_legend_handles_labels(), loc="outside lower center",
+                     ncol=len(METHODS), frameon=False, fontsize=8, **LEGEND_SPACING)
     save(fig, output, "overlap_covering_and_recall")
 
 
@@ -198,12 +217,16 @@ def main():
     parser.add_argument("inputs", type=Path, help="saved synthetic inputs exported by suite")
     parser.add_argument("--out", type=Path, default=Path("results/bio_synthetic"))
     parser.add_argument("--plots-only", action="store_true")
+    parser.add_argument("--overlap-only", action="store_true", help="Render only the population spacing figure")
     args = parser.parse_args()
     plt.rcParams.update({"font.size": 8.5, "pdf.fonttype": 42, "axes.spines.top": False,
                          "axes.spines.right": False, "axes.titleweight": "normal"})
-    examples = score_saved_sketches(read_csv(args.out / "runs.csv", float_precision="round_trip"), args.inputs, None if args.plots_only else args.out)
+    tables_out = None if args.plots_only or args.overlap_only else args.out
+    examples = score_saved_sketches(read_csv(args.out / "runs.csv", float_precision="round_trip"),
+                                    args.inputs, tables_out)
     plot_overlap(read_csv(args.out / "setting_means.csv"), examples, args.out)
-    plot_regions(examples[max(EXAMPLES)], args.out)
+    if not args.overlap_only:
+        plot_regions(examples[max(EXAMPLES)], args.out)
 
 
 if __name__ == "__main__":
