@@ -9,10 +9,14 @@ from string import ascii_lowercase
 import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
-from matplotlib.ticker import LogLocator, StrMethodFormatter
+from matplotlib.path import Path as MarkerPath
+from matplotlib.ticker import LogLocator, MaxNLocator, StrMethodFormatter
 
 from plot_bio_panel import nondominated, plt
-from plot_labels import algorithm_legend, algorithm_order, color, display_name, marker, plot_algorithm, scatter_algorithm
+from plot_labels import (
+    BEETLE_SIZE, algorithm_legend, algorithm_order, color, display_name, is_beetle,
+    marker, plot_algorithm, scatter_algorithm,
+)
 from report_bio_multiobjective import DIRECTIONS, OBJECTIVES, SHORT_LABELS, costs, plot_membership, plot_tradeoffs
 from report_bio_cf_rates import plot_family_rates, plot_severity
 
@@ -194,6 +198,67 @@ def metric_grid(data, metrics, x, name):
             ax.set_xlabel("Sketch budget" if x == "budget" else "Input radius")
     legend(fig, axes.flat[0])
     save(fig, name)
+
+
+def matched_budget_rows(data, *, leaves=False):
+    methods = sorted(MATCHED_PAPER_ALGORITHMS, key=algorithm_order)
+    budget_colors = ("#22AD91", "#F07867", "#9481F0")
+    offsets = np.array([-.30, 0, .30])
+    rows = np.arange(len(methods), dtype=float)
+    boundary = methods.index("hopper")
+    rows[boundary:] += .35
+    leaf = MarkerPath(
+        [(-.52, -.36), (-.35, .44), (.24, .10), (.57, .43),
+         (.37, -.27), (-.08, -.52), (-.52, -.36), (-.52, -.36)],
+        [MarkerPath.MOVETO, *([MarkerPath.CURVE4] * 6), MarkerPath.CLOSEPOLY],
+    )
+
+    fig, axes = plt.subplots(1, 4, figsize=(10.55, 4.05), sharey=True, layout="constrained")
+    fig.get_layout_engine().set(w_pad=.065)
+    for i, (ax, metric) in enumerate(zip(axes, PRIMARY, strict=True)):
+        label, scale = COMPACT_LABELS[metric]
+        if metric == "rare_preservation":
+            label = "Rare-type preservation (%)"
+        if metric == "median_ms":
+            label = "Runtime (ms)"
+            ax.set_xscale("log")
+        else:
+            ax.xaxis.set_major_locator(MaxNLocator(4))
+        direction = "higher" if DIRECTIONS[metric] < 0 else "lower"
+        panel_title(ax, i, f"{label}\n     ({direction} is better)", fontsize=9.5)
+        values = data.pivot(index="algorithm", columns="budget", values=metric).loc[methods, list(BUDGETS)]
+        for method, row in zip(methods, rows, strict=True):
+            x = values.loc[method].to_numpy() * scale
+            y = row + offsets
+            ax.plot(x, y, color="black", linestyle=":", lw=.75, zorder=2)
+            for value, position, shade in zip(x, y, budget_colors, strict=True):
+                if is_beetle(method):
+                    if leaves:
+                        ax.plot(value, position, marker=leaf, markersize=15, linestyle="none",
+                                markerfacecolor=shade, markeredgecolor="white", markeredgewidth=.45,
+                                zorder=3)
+                    scatter_algorithm(ax, value, position, method, color=color(method) if leaves else shade,
+                                      s=(BEETLE_SIZE+2)**2, zorder=4)
+                else:
+                    ax.scatter(value, position, marker=marker(method), color=shade,
+                               s=1.5 * (34 if marker(method) == "^" else (24 if marker(method) == "s" else 30)),
+                               edgecolors="#252525", linewidths=.45, zorder=3)
+        for separator in (boundary, methods.index("scValue")):
+            ax.axhline((rows[separator - 1] + rows[separator]) / 2, color=".86", lw=.65)
+        ax.grid(axis="x", color=".90", linewidth=.6)
+        ax.set_axisbelow(True)
+        ax.tick_params(axis="y", length=0, labelleft=i == 0, labelsize=9.5)
+        ax.tick_params(axis="x", labelsize=9)
+        ax.margins(x=.07)
+    axes[0].set_yticks(rows, [display_name(method).removeprefix("CLUSTERFUCKS-") for method in methods])
+    axes[0].set_ylim(rows[-1] + .58, -.58)
+    handles = [Line2D([], [], color=shade, marker="o", linestyle="none", markersize=5.5,
+                      markeredgecolor="#252525", markeredgewidth=.45, label=f"$k = {budget}$")
+               for budget, shade in zip(BUDGETS, budget_colors, strict=True)]
+    fig.legend(handles=handles, loc="outside upper center", ncol=len(BUDGETS),
+               frameon=False, fontsize=9.5, **PAPER_LEGEND_SPACING)
+    name = "optimized_matched_budget_rows_leaves" if leaves else "optimized_matched_budget_rows"
+    save(fig, name, paper=True)
 
 
 def embedding_grids(means, methods):
@@ -432,10 +497,17 @@ def main():
     mode.add_argument("--aggregate-pareto-only", action="store_true")
     mode.add_argument("--horizontal-only", action="store_true", help="Render Figures 1, 2, 3, and 8")
     mode.add_argument("--figure", type=int, choices=FIGURE_ALGORITHMS, help="Render one paper figure")
+    mode.add_argument("--matched-budget-rows", action="store_true", help="Render the row-based matched-budget alternative")
     args = parser.parse_args()
     plt.rcParams.update({"font.size": 9, "pdf.fonttype": 42, "axes.spines.top": False,
                          "axes.spines.right": False})
     OUT.mkdir(exist_ok=True)
+    if args.matched_budget_rows:
+        means = selected("setting_means")
+        aggregate = matched_aggregate(means, method_order(means))
+        matched_budget_rows(aggregate)
+        matched_budget_rows(aggregate, leaves=True)
+        return
     figures = (args.figure,) if args.figure else (3,) if args.aggregate_pareto_only else (1, 2, 3, 8)
     if 1 in figures:
         fixed_radius()

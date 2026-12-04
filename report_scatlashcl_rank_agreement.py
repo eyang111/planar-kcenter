@@ -1,5 +1,6 @@
 """Compare the geometry and recall rankings of the SCAtlasHCL adaptive sweep."""
 import argparse
+import json
 from itertools import combinations, product
 from pathlib import Path
 
@@ -12,9 +13,15 @@ from plot_labels import (
     PLANAR_COMPARISON_METHODS as METHODS,
     algorithm_legend, color, display_name, line_style, read_csv, scatter_algorithm,
 )
+from report_bio_scvalue import evaluate
 
 INPUT = Path("results/scatlashcl/adaptive_sweep_runs.csv")
 EMBEDDING = Path("saved_inputs/bio/scatlashcl_umap_labels.csv")
+PANEL_INPUT = EMBEDDING.with_name("scatlashcl_umap.json")
+EXTRA_SKETCHES = {
+    "scValue": Path("results/scatlashcl/scvalue_rank_sweep_sketches.csv"),
+    "treehopper": Path("results/scatlashcl/treehopper_rank_sweep_sketches.csv"),
+}
 OUTPUT = Path("results/scatlashcl")
 PAPER = Path("paper_plots/bio")
 STEM = "adaptive_rank_agreement"
@@ -22,6 +29,8 @@ MEAN_STEM = "scatlashcl_geometry_rank_agreement"
 BUDGETS = range(8, 43)
 METRICS = ["hausdorff_distance", "macro_recall"]
 RANKS = ["hausdorff_rank", "recall_rank"]
+# Algorithm IDs included in panels (b) and (c) of the three-panel figure.
+MEAN_FIGURE_METHODS = (*METHODS,)
 SHORT_NAMES = {"CLUSTERFUCKS-AM": "AM", "CLUSTERFUCKS-AM-bio": "AM-bio",
                "CLUSTERFUCKS-L": "L", "CLUSTERFUCKS-W": "W"}
 
@@ -39,6 +48,26 @@ def correlations(group):
         "spearman_rho": spearmanr(group[RANKS[0]], group[RANKS[1]]).statistic,
         "kendall_tau_b": kendalltau(group[RANKS[0]], group[RANKS[1]]).statistic,
     })
+
+
+def extra_method_metrics(method):
+    data = json.loads(PANEL_INPUT.read_text())
+    points, labels = (np.asarray(data[key]) for key in ("coordinates", "labels"))
+    sketches = read_csv(EXTRA_SKETCHES[method])
+    expected = set(product(BUDGETS, range(5)))
+    observed = list(sketches[["budget", "split"]].itertuples(index=False, name=None))
+    if (len(observed) != len(expected) or set(observed) != expected
+            or not sketches.algorithm.eq(method).all()
+            or ("status" in sketches and not sketches.status.eq("ok").all())):
+        raise ValueError(f"Expected one valid {method} sketch per budget and split")
+    scores = []
+    for row in sketches.itertuples():
+        selected = np.fromstring(row.representative_indices, dtype=int, sep="|")
+        if len(selected) != row.budget:
+            raise ValueError(f"Wrong {method} sketch size at k={row.budget}, split {row.split}")
+        hd, recall, *_ = evaluate(points, labels, data["train_indices"][row.split], selected)
+        scores.append((row.budget, method, hd, recall))
+    return pd.DataFrame(scores, columns=["budget", "algorithm", *METRICS])
 
 
 def native_pairs(runs):
@@ -124,15 +153,16 @@ def draw_mean_rank_figure(ranks, agreement):
     umap.spines[:].set_visible(False)
 
     mean_ranks = ranks.groupby("algorithm")[RANKS].mean()
-    endpoints = [.33, .67]
+    endpoints = [.38, .62]
     for method, row in mean_ranks.iterrows():
         y = row.to_numpy()
         slope.plot(endpoints, y, color=color(method), linestyle=line_style(method), lw=1.2)
         scatter_algorithm(slope, endpoints, y, method, marker_scale=.88, zorder=3)
     for column, endpoint, direction in zip(RANKS, endpoints, (-1, 1), strict=True):
         label_mean_ranks(slope, mean_ranks[column], endpoint, direction)
-    slope.set(xlim=(0, 1), ylim=(6.25, .75), yticks=range(1, 7),
-              ylabel="Mean rank (1 = best)", xticks=endpoints,
+    count = len(mean_ranks)
+    slope.set(xlim=(0, 1), ylim=(count + .25, .75), yticks=range(1, count + 1),
+              ylabel="Mean rank (1 = best)", xticks=[.32, .68],
               xticklabels=["Hausdorff distance", "Macro recall"])
     slope.grid(axis="y", alpha=.20)
     slope.set_axisbelow(True)
@@ -162,6 +192,13 @@ def main():
     observed = list(runs[keys].itertuples(index=False, name=None))
     if len(observed) != len(expected) or set(observed) != expected or runs[METRICS].isna().any().any():
         raise ValueError("Expected one record per budget, split, and algorithm with both metrics")
+    if args.mean_rank_figure_only:
+        methods = set(MEAN_FIGURE_METHODS)
+        if len(methods) < 2 or not methods.issubset({*METHODS, *EXTRA_SKETCHES}):
+            parser.error("MEAN_FIGURE_METHODS must include at least two available algorithm IDs")
+        extras = [extra_method_metrics(method) for method in EXTRA_SKETCHES if method in methods]
+        runs = pd.concat([runs, *extras], ignore_index=True)
+        runs = runs[runs.algorithm.isin(methods)]
     ranks = rankings(runs)
     agreement = pd.DataFrame({
         budget: correlations(group) for budget, group in ranks.groupby("budget")
