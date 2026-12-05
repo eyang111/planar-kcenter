@@ -25,11 +25,18 @@ unrestricted 2-for-1 local optimality).
   `CLUSTERFUCKS-L/M/M-p/AM/W/W11/W-best4`, and `centroid` (`centroid`,
   `centroid-g1`, `centroid-g2`, `centroid-best4`).
 - `paper_experiments.cpp`, `plot_paper_exp.py`: targeted experiments and publication
-  figures (`results/paper/*.csv`, `results/plots/{untouched_and_ls,kershner_packing,phase_and_hopper,crossover_and_selector,adversaries_and_attribution}.{png,pdf}`)
+  figures (`results/paper/*.csv`, `results/plots/{untouched_and_ls,kershner_packing,phase_and_hopper,crossover_and_selector,adversaries_and_attribution,exponential_disks_*}.{png,pdf}`)
   covering Kershner constants, cell-visit packing bounds, mutually exclusive phase
   profiling, Hopper bookkeeping overhead, strip-vs-grid crossover and frozen selector,
-  targeted adversaries, untouched TSPLIB validation, 2-for-1 local search LP/ILP gap
-  closure, top-up attribution, and rare-type margin thresholds.
+  targeted adversaries, untouched TSPLIB validation, 16-method 2-for-1 local-search controls
+  (`ls-controls`), $\rho$-slack phase diagrams and certified large-scale runs (`rho-planted`),
+  exponential-disk separation, top-up attribution, and rare-type margin thresholds.
+- `karger_bench_driver.cpp`, `run_karger_bench.py`, `plot_karger_bakeoff.py`,
+  `plot_hard_input_gallery.py`, `plot_ls_controls.py`, `plot_rho_planted.py`:
+  certified hard-input benchmark driver (810 instances across 7 families including
+  overlapping disks and double-star traps) and paper figure scripts for
+  `hard_input_gallery.{png,pdf}`, `ls_controls_and_3for2.{png,pdf}`,
+  `rho_planted_phase.{png,pdf}`, and `karger_hard_inputs_bakeoff.{png,pdf}`.
 - `highd.cpp`, `plot_highd.py`: 2D-to-50D generalization study (`centroid-pc`,
   `centroid-pc-best4`, `CLUSTERFUCKS-L-pc` vs `hopper` and `treehopper`) on real
   single-cell PCA (`pbmc3k_pca50`, `pbmc68k_pca10`) and synthetic $\mathbb{R}^D$ data.
@@ -43,13 +50,14 @@ unrestricted 2-for-1 local optimality).
 | `random` | random uncovered point |
 | `sampled20` | best of 20 random uncovered points |
 | `maxcov` | exact max coverage (grid + lazy heap; same centers as brute force) |
-| `maxcov-any` | max coverage allowing already-covered points (plain greedy set cover) |
+| `maxcov-any` (`greedySC`) | max coverage allowing already-covered points (plain greedy set cover) |
 | `farthest` | Gonzalez farthest-first until all points are within `d` (grid + lazy heap; same traversal as Hopper started at index 0) |
 | `hopper` | Hopper (DeMeo & Berger 2020): exact Gonzalez with metric triangle-inequality Voronoi pruning (timing comparison) |
 | `treehopper`, `treehopper32` | Treehopper (DeMeo & Berger 2020): PC-tree median splits into `P = 8` or `32` leaves + per-leaf farthest-first (timing and bio comparison) |
 | `CLUSTERFUCKS-L`, `CLUSTERFUCKS-M` | leftmost uncovered `p`, candidates within `delta` of `p + (d, 0)` (leftmost / max coverage) |
 | `CLUSTERFUCKS-M-p` | `CLUSTERFUCKS-M`, requiring the chosen center to cover `p` |
-| `CLUSTERFUCKS-AM` | adaptive `delta = 2d sqrt(log(n)/n)`, offset `2d/3` |
+| `CLUSTERFUCKS-AM` | adaptive `delta = 2d sqrt(log(n)/n)`, offset `d`, backward scan fallback within `d` of `p` |
+| `CLUSTERFUCKS-AM-bio` | adaptive `delta = 2d sqrt(log(n)/n)`, offset `2d/3`, direct fallback to `p` |
 | `CLUSTERFUCKS-W`, `CLUSTERFUCKS-W11` | `K = 63` or `11` half-disk targets in `B(p, d)`, left-weighted (`lambda = 8`) coverage over `2d` ball |
 | `CLUSTERFUCKS-W-best4` | `CLUSTERFUCKS-W` across 0/90/180/270-degree rotations, keeping the fewest centers |
 | `centroid` | leftmost uncovered `p`; center in `B(p, d)` closest to centroid of uncovered points within `1.5d` of `p` |
@@ -101,7 +109,19 @@ make plot-suite     # regenerate results/plots/*.png and results/summary.md
 make highd          # run 2D-to-50D PCA & synthetic high-D benchmark -> results/highd_*.csv
 make plot-highd     # regenerate results/plots/highd.png and highd.pdf
 make paper-exp      # run deep-dive experiments -> results/paper/*.csv
-make plot-paper-exp # regenerate the 5 publication figures in results/plots/
+make ls-controls    # run 16-method +LS controls (237 LP/ILP, 12 TSPLIB, peanut-tripod)
+make rho-planted    # run rho-slack phase diagram + certified n=100k/250k scaling
+make karger-bench   # run 810-instance certified hard-input benchmark (7 families)
+make plot-paper-exp # regenerate paper figures in results/plots/
+```
+
+To regenerate the main paper geometric figures directly from the saved CSVs:
+
+```bash
+.venv/bin/python plot_hard_input_gallery.py
+.venv/bin/python plot_ls_controls.py
+.venv/bin/python plot_rho_planted.py
+.venv/bin/python plot_karger_bakeoff.py
 ```
 
 Anna's hard benchmark and legacy targets also work:
@@ -115,7 +135,7 @@ make deltas      # delta sweep experiments
 make plot        # regenerate legacy plots
 ```
 
-See [RESULTS.md](RESULTS.md) for plots and summary numbers, and [results/summary.md](results/summary.md) for the full tables.
+See [RESULTS.md](RESULTS.md) for geometric experiment summaries, [BIO_RESULTS.md](BIO_RESULTS.md) for single-cell sketching results, and [results/summary.md](results/summary.md) for the full suite tables.
 
 ### Matched PBMC3k PCA variants
 
