@@ -159,3 +159,38 @@ plot-deltas:
 
 clean:
 	rm -rf $(BUILD_DIR)
+
+# Regenerate figures from saved inputs and results. These targets never build or run benchmarks.
+.PHONY: plots plots-geometric plots-bio plots-highd
+plots plots-geometric plots-bio plots-highd: export MPLBACKEND ?= Agg
+plots: plots-geometric plots-bio plots-highd
+
+plots-geometric: plot plot-deltas plot-paper-exp plot-exponential-disks-example
+	$(PYTHON) plotting_hard.py --results-dir "$(HARD_RESULTS)" --plots-only
+	$(PYTHON) plot_suite.py --plots-only
+	$(PYTHON) plot_paper_exp.py exponential-disks --plots-only
+
+plots-highd: plot-highd
+	$(PYTHON) report_highd_bio.py --paper-figures
+	$(PYTHON) report_highd_bio.py --supplementary-figure
+
+plots-bio:
+	$(PYTHON) report_am_offsets.py saved_inputs/bio --plots-only
+	$(PYTHON) report_am_offset_factorial.py --plots-only
+	$(PYTHON) report_bio_main.py --plots-only
+	$(PYTHON) plot_bio_publication.py
+	$(PYTHON) report_bio_selected_evidence.py --plots-only
+	$(PYTHON) report_bio_geometry.py saved_inputs/bio --plots-only
+	$(PYTHON) report_bio_geometry_followup.py --plots-only
+	$(PYTHON) plot_bio_representatives.py saved_inputs/bio --plots-only
+	$(PYTHON) report_scatlashcl_sweep.py --plots-only
+	$(PYTHON) report_synthetic_bio.py --plots-only
+	$(PYTHON) plot_synthetic_overlap.py saved_inputs/synthetic --plots-only
+	$(PYTHON) report_zero_am.py --plots-only
+	$(PYTHON) report_bio_ranking_robustness.py --plots-only
+	$(PYTHON) plot_bio_panel.py --doublet-qc
+	$(PYTHON) plot_bio_rare_embeddings.py saved_inputs/bio
+	$(PYTHON) report_bio_scvalue.py --out results/bio_panel/scvalue/rerun --saved-plots
+	$(PYTHON) report_bio_multiobjective.py --plots-only
+	$(PYTHON) report_bio_cf_rates.py --plot
+	$(PYTHON) report_bio_cf_rates.py --severity-plot

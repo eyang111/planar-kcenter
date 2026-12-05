@@ -296,9 +296,10 @@ Result shiftSweepR(const vector<Point>& pts, double d, double delta, bool maxCov
         while (covered[order[first]]) ++first;
         int p = order[first], center = p, best = -1;
         int candidates = 0;
+        vector<int> tracedCandidates, newlyCovered;
+        const Point q = {pts[p].x + offsetRatio * d, pts[p].y};
         {
             SweepTimer enumeration(trial.profile ? &trial.profile->enumerationMs : nullptr);
-            Point q = {pts[p].x + offsetRatio * d, pts[p].y};
             auto it = lower_bound(order.begin() + first, order.end(), q.x - delta,
                                   [&](int i, double x) { return pts[i].x < x; });
             const double right = q.x + delta;
@@ -308,6 +309,7 @@ Result shiftSweepR(const vector<Point>& pts, double d, double delta, bool maxCov
                 ++res.dists;
                 if (dist2(pts[i], q) > delta * delta) continue;
                 if (mustCoverP && dist2(pts[i], pts[p]) > d * d) continue;
+                if (trial.trace) tracedCandidates.push_back(i);
                 if (trial.diagnostics) ++candidates;
                 if (!maxCov) { center = i; break; }
                 int count = 0;
@@ -336,7 +338,13 @@ Result shiftSweepR(const vector<Point>& pts, double d, double delta, bool maxCov
         if (trial.budget && (int)res.centers.size() > trial.budget) break;
         SweepTimer marking(trial.profile ? &trial.profile->markingMs : nullptr);
         int before = left;
-        inStrip(pts, order, covered, center, d, res.dists, [&](int j) { covered[j] = 1; --left; });
+        inStrip(pts, order, covered, center, d, res.dists, [&](int j) {
+            covered[j] = 1;
+            --left;
+            if (trial.trace) newlyCovered.push_back(j);
+        });
+        if (trial.trace)
+            (*trial.trace)(p, q, delta, center, tracedCandidates.empty(), tracedCandidates, newlyCovered);
         if (auto* stats = trial.diagnostics) {
             ++stats->iterations;
             stats->candidates += candidates;
@@ -1278,12 +1286,17 @@ int CLUSTERFUCKS_M(const vector<Point>& points, double d, double delta, double o
 }
 
 Result clusterfucksAMR(const vector<Point>& points, double d, AMVariant variant, double c, SweepTrial trial) {
+    const bool geometric = variant == AMVariant::Geometric;
+    return clusterfucksAMOffsetR(points, d, geometric ? 1.0 : 2.0 / 3.0, geometric, c, trial);
+}
+
+Result clusterfucksAMOffsetR(const vector<Point>& points, double d, double offset,
+                            bool backwardFallback, double c, SweepTrial trial) {
     if (d <= 0 || c <= 0) throw invalid_argument("d and c must be positive");
     int n = (int)points.size();
     if (n == 0) return {};
     double delta = c * d * sqrt(log(n) / n);
-    const bool geometric = variant == AMVariant::Geometric;
-    return shiftSweepR(points, d, delta, true, false, geometric ? 1.0 : 2.0 / 3.0, trial, geometric);
+    return shiftSweepR(points, d, delta, true, false, offset, trial, backwardFallback);
 }
 
 int CLUSTERFUCKS_W(const vector<Point>& points, double d, int K, double lambda, int directions, WGrid backend) {

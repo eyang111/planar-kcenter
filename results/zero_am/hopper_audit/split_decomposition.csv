@@ -1,0 +1,721 @@
+dataset,split,budget,comparison,hopper_minus_comparator_pp,both_pp,only_hopper_pp,only_comparator_pp,neither_pp
+Enteroendocrine,0,32,CLUSTERFUCKS-AM (zero offset),52.5,27.500000000000004,25.0,0.0,0.0
+Enteroendocrine,0,32,CLUSTERFUCKS-AM-bio,-11.666666666666668,-11.666666666666668,0.0,0.0,0.0
+Enteroendocrine,0,32,CLUSTERFUCKS-L,-7.916666666666666,-7.916666666666666,0.0,0.0,0.0
+Enteroendocrine,0,64,CLUSTERFUCKS-AM (zero offset),-18.33333333333334,-18.33333333333334,0.0,0.0,0.0
+Enteroendocrine,0,64,CLUSTERFUCKS-AM-bio,-2.083333333333334,-2.083333333333334,0.0,0.0,0.0
+Enteroendocrine,0,64,CLUSTERFUCKS-L,22.499999999999996,22.499999999999996,0.0,0.0,0.0
+Enteroendocrine,0,128,CLUSTERFUCKS-AM (zero offset),-4.583333333333339,-4.583333333333339,0.0,0.0,0.0
+Enteroendocrine,0,128,CLUSTERFUCKS-AM-bio,-1.2500000000000009,-1.2500000000000009,0.0,0.0,0.0
+Enteroendocrine,0,128,CLUSTERFUCKS-L,-4.583333333333339,-4.583333333333339,0.0,0.0,0.0
+Enteroendocrine,1,32,CLUSTERFUCKS-AM (zero offset),-21.25,9.999999999999998,0.0,-31.25,0.0
+Enteroendocrine,1,32,CLUSTERFUCKS-AM-bio,-42.5,-4.999999999999999,0.0,-37.5,0.0
+Enteroendocrine,1,32,CLUSTERFUCKS-L,-30.41666666666667,17.5,0.0,-47.91666666666667,0.0
+Enteroendocrine,1,64,CLUSTERFUCKS-AM (zero offset),-20.0,-20.0,0.0,0.0,0.0
+Enteroendocrine,1,64,CLUSTERFUCKS-AM-bio,-7.083333333333333,-7.083333333333333,0.0,0.0,0.0
+Enteroendocrine,1,64,CLUSTERFUCKS-L,-12.916666666666663,-12.916666666666663,0.0,0.0,0.0
+Enteroendocrine,1,128,CLUSTERFUCKS-AM (zero offset),-3.749999999999998,-3.749999999999998,0.0,0.0,0.0
+Enteroendocrine,1,128,CLUSTERFUCKS-AM-bio,-7.499999999999996,-7.499999999999996,0.0,0.0,0.0
+Enteroendocrine,1,128,CLUSTERFUCKS-L,-18.333333333333332,-18.333333333333332,0.0,0.0,0.0
+Enteroendocrine,2,32,CLUSTERFUCKS-AM (zero offset),33.33333333333333,20.833333333333332,12.5,0.0,0.0
+Enteroendocrine,2,32,CLUSTERFUCKS-AM-bio,-10.83333333333334,-10.83333333333334,0.0,0.0,0.0
+Enteroendocrine,2,32,CLUSTERFUCKS-L,-15.416666666666668,-15.416666666666668,0.0,0.0,0.0
+Enteroendocrine,2,64,CLUSTERFUCKS-AM (zero offset),-0.8333333333333304,-0.8333333333333304,0.0,0.0,0.0
+Enteroendocrine,2,64,CLUSTERFUCKS-AM-bio,-16.249999999999996,-16.249999999999996,0.0,0.0,0.0
+Enteroendocrine,2,64,CLUSTERFUCKS-L,-16.249999999999996,-16.249999999999996,0.0,0.0,0.0
+Enteroendocrine,2,128,CLUSTERFUCKS-AM (zero offset),-38.333333333333336,-38.333333333333336,0.0,0.0,0.0
+Enteroendocrine,2,128,CLUSTERFUCKS-AM-bio,-26.25,-26.25,0.0,0.0,0.0
+Enteroendocrine,2,128,CLUSTERFUCKS-L,-25.41666666666667,-25.41666666666667,0.0,0.0,0.0
+Enteroendocrine,3,32,CLUSTERFUCKS-AM (zero offset),33.333333333333336,33.333333333333336,0.0,0.0,0.0
+Enteroendocrine,3,32,CLUSTERFUCKS-AM-bio,1.6666666666666665,1.6666666666666665,0.0,0.0,0.0
+Enteroendocrine,3,32,CLUSTERFUCKS-L,7.083333333333336,7.083333333333336,0.0,0.0,0.0
+Enteroendocrine,3,64,CLUSTERFUCKS-AM (zero offset),-8.333333333333332,-8.333333333333332,0.0,0.0,0.0
+Enteroendocrine,3,64,CLUSTERFUCKS-AM-bio,12.5,12.5,0.0,0.0,0.0
+Enteroendocrine,3,64,CLUSTERFUCKS-L,-9.999999999999998,-9.999999999999998,0.0,0.0,0.0
+Enteroendocrine,3,128,CLUSTERFUCKS-AM (zero offset),1.2500000000000009,1.2500000000000009,0.0,0.0,0.0
+Enteroendocrine,3,128,CLUSTERFUCKS-AM-bio,-11.666666666666664,-11.666666666666664,0.0,0.0,0.0
+Enteroendocrine,3,128,CLUSTERFUCKS-L,-15.000000000000005,-15.000000000000005,0.0,0.0,0.0
+Enteroendocrine,4,32,CLUSTERFUCKS-AM (zero offset),8.75,8.75,0.0,0.0,0.0
+Enteroendocrine,4,32,CLUSTERFUCKS-AM-bio,1.6666666666666679,1.6666666666666679,0.0,0.0,0.0
+Enteroendocrine,4,32,CLUSTERFUCKS-L,1.2500000000000009,1.2500000000000009,0.0,0.0,0.0
+Enteroendocrine,4,64,CLUSTERFUCKS-AM (zero offset),17.916666666666664,17.916666666666664,0.0,0.0,0.0
+Enteroendocrine,4,64,CLUSTERFUCKS-AM-bio,23.75,23.75,0.0,0.0,0.0
+Enteroendocrine,4,64,CLUSTERFUCKS-L,13.333333333333336,13.333333333333336,0.0,0.0,0.0
+Enteroendocrine,4,128,CLUSTERFUCKS-AM (zero offset),26.666666666666664,26.666666666666664,0.0,0.0,0.0
+Enteroendocrine,4,128,CLUSTERFUCKS-AM-bio,12.083333333333336,12.083333333333336,0.0,0.0,0.0
+Enteroendocrine,4,128,CLUSTERFUCKS-L,20.416666666666668,20.416666666666668,0.0,0.0,0.0
+cellbench5_umap,0,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,0,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,0,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,0,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,0,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,0,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,0,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,0,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,0,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,1,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,1,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,1,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,1,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,1,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,1,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,1,128,CLUSTERFUCKS-AM (zero offset),2.9661016949152517,2.9661016949152517,0.0,0.0,0.0
+cellbench5_umap,1,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,1,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,2,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,2,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,2,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,2,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,2,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,2,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,2,128,CLUSTERFUCKS-AM (zero offset),2.9661016949152517,2.9661016949152517,0.0,0.0,0.0
+cellbench5_umap,2,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,2,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,3,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,3,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,3,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,3,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,3,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,3,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,3,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,3,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,3,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,4,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,4,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,4,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,4,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,4,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,4,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,4,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,4,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+cellbench5_umap,4,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+endocrinogenesis_umap,0,32,CLUSTERFUCKS-AM (zero offset),-0.24630541871921086,-0.24630541871921086,0.0,0.0,0.0
+endocrinogenesis_umap,0,32,CLUSTERFUCKS-AM-bio,-0.12315270935960854,-0.12315270935960854,0.0,0.0,0.0
+endocrinogenesis_umap,0,32,CLUSTERFUCKS-L,30.78817733990148,30.78817733990148,0.0,0.0,0.0
+endocrinogenesis_umap,0,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+endocrinogenesis_umap,0,64,CLUSTERFUCKS-AM-bio,6.896551724137934,6.896551724137934,0.0,0.0,0.0
+endocrinogenesis_umap,0,64,CLUSTERFUCKS-L,-8.620689655172415,-8.620689655172415,0.0,0.0,0.0
+endocrinogenesis_umap,0,128,CLUSTERFUCKS-AM (zero offset),-3.448275862068967,-3.448275862068967,0.0,0.0,0.0
+endocrinogenesis_umap,0,128,CLUSTERFUCKS-AM-bio,1.7241379310344862,1.7241379310344862,0.0,0.0,0.0
+endocrinogenesis_umap,0,128,CLUSTERFUCKS-L,1.7241379310344862,1.7241379310344862,0.0,0.0,0.0
+endocrinogenesis_umap,1,32,CLUSTERFUCKS-AM (zero offset),-10.960591133004927,-10.960591133004927,0.0,0.0,0.0
+endocrinogenesis_umap,1,32,CLUSTERFUCKS-AM-bio,-14.285714285714285,-14.285714285714285,0.0,0.0,0.0
+endocrinogenesis_umap,1,32,CLUSTERFUCKS-L,16.625615763546797,16.625615763546797,0.0,0.0,0.0
+endocrinogenesis_umap,1,64,CLUSTERFUCKS-AM (zero offset),1.600985221674872,1.600985221674872,0.0,0.0,0.0
+endocrinogenesis_umap,1,64,CLUSTERFUCKS-AM-bio,-1.7241379310344862,-1.7241379310344862,0.0,0.0,0.0
+endocrinogenesis_umap,1,64,CLUSTERFUCKS-L,-6.896551724137934,-6.896551724137934,0.0,0.0,0.0
+endocrinogenesis_umap,1,128,CLUSTERFUCKS-AM (zero offset),-5.295566502463056,-5.295566502463056,0.0,0.0,0.0
+endocrinogenesis_umap,1,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+endocrinogenesis_umap,1,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+endocrinogenesis_umap,2,32,CLUSTERFUCKS-AM (zero offset),-10.467980295566504,-10.467980295566504,0.0,0.0,0.0
+endocrinogenesis_umap,2,32,CLUSTERFUCKS-AM-bio,-13.91625615763547,-13.91625615763547,0.0,0.0,0.0
+endocrinogenesis_umap,2,32,CLUSTERFUCKS-L,22.290640394088665,22.290640394088665,0.0,0.0,0.0
+endocrinogenesis_umap,2,64,CLUSTERFUCKS-AM (zero offset),12.06896551724138,12.06896551724138,0.0,0.0,0.0
+endocrinogenesis_umap,2,64,CLUSTERFUCKS-AM-bio,10.344827586206895,10.344827586206895,0.0,0.0,0.0
+endocrinogenesis_umap,2,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+endocrinogenesis_umap,2,128,CLUSTERFUCKS-AM (zero offset),-6.896551724137934,-6.896551724137934,0.0,0.0,0.0
+endocrinogenesis_umap,2,128,CLUSTERFUCKS-AM-bio,3.448275862068967,3.448275862068967,0.0,0.0,0.0
+endocrinogenesis_umap,2,128,CLUSTERFUCKS-L,1.7241379310344807,1.7241379310344807,0.0,0.0,0.0
+endocrinogenesis_umap,3,32,CLUSTERFUCKS-AM (zero offset),22.413793103448274,22.413793103448274,0.0,0.0,0.0
+endocrinogenesis_umap,3,32,CLUSTERFUCKS-AM-bio,12.315270935960593,12.315270935960593,0.0,0.0,0.0
+endocrinogenesis_umap,3,32,CLUSTERFUCKS-L,8.62068965517241,8.62068965517241,0.0,0.0,0.0
+endocrinogenesis_umap,3,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+endocrinogenesis_umap,3,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+endocrinogenesis_umap,3,64,CLUSTERFUCKS-L,-1.7241379310344807,-1.7241379310344807,0.0,0.0,0.0
+endocrinogenesis_umap,3,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+endocrinogenesis_umap,3,128,CLUSTERFUCKS-AM-bio,6.896551724137934,6.896551724137934,0.0,0.0,0.0
+endocrinogenesis_umap,3,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+endocrinogenesis_umap,4,32,CLUSTERFUCKS-AM (zero offset),-21.305418719211822,-21.305418719211822,0.0,0.0,0.0
+endocrinogenesis_umap,4,32,CLUSTERFUCKS-AM-bio,-23.029556650246306,-23.029556650246306,0.0,0.0,0.0
+endocrinogenesis_umap,4,32,CLUSTERFUCKS-L,-17.733990147783253,-17.733990147783253,0.0,0.0,0.0
+endocrinogenesis_umap,4,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+endocrinogenesis_umap,4,64,CLUSTERFUCKS-AM-bio,-1.7241379310344807,-1.7241379310344807,0.0,0.0,0.0
+endocrinogenesis_umap,4,64,CLUSTERFUCKS-L,-8.620689655172415,-8.620689655172415,0.0,0.0,0.0
+endocrinogenesis_umap,4,128,CLUSTERFUCKS-AM (zero offset),-1.7241379310344807,-1.7241379310344807,0.0,0.0,0.0
+endocrinogenesis_umap,4,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+endocrinogenesis_umap,4,128,CLUSTERFUCKS-L,-3.448275862068967,-3.448275862068967,0.0,0.0,0.0
+macparland_umap,0,32,CLUSTERFUCKS-AM (zero offset),-81.25,0.0,0.0,-81.25,0.0
+macparland_umap,0,32,CLUSTERFUCKS-AM-bio,-75.0,0.0,0.0,-75.0,0.0
+macparland_umap,0,32,CLUSTERFUCKS-L,-42.10526315789473,0.0,0.0,-42.10526315789473,0.0
+macparland_umap,0,64,CLUSTERFUCKS-AM (zero offset),-18.421052631578945,-18.421052631578945,0.0,0.0,0.0
+macparland_umap,0,64,CLUSTERFUCKS-AM-bio,-26.315789473684216,-26.315789473684216,0.0,0.0,0.0
+macparland_umap,0,64,CLUSTERFUCKS-L,-26.315789473684216,-26.315789473684216,0.0,0.0,0.0
+macparland_umap,0,128,CLUSTERFUCKS-AM (zero offset),-49.671052631578945,-18.42105263157895,0.0,-31.25,0.0
+macparland_umap,0,128,CLUSTERFUCKS-AM-bio,-18.42105263157895,-18.42105263157895,0.0,0.0,0.0
+macparland_umap,0,128,CLUSTERFUCKS-L,5.263157894736842,5.263157894736842,0.0,0.0,0.0
+macparland_umap,1,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+macparland_umap,1,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+macparland_umap,1,32,CLUSTERFUCKS-L,-37.5,0.0,0.0,-37.5,0.0
+macparland_umap,1,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+macparland_umap,1,64,CLUSTERFUCKS-AM-bio,-46.05263157894737,-21.052631578947366,0.0,-25.0,0.0
+macparland_umap,1,64,CLUSTERFUCKS-L,-33.55263157894737,-21.052631578947366,0.0,-12.5,0.0
+macparland_umap,1,128,CLUSTERFUCKS-AM (zero offset),-46.05263157894737,-21.052631578947366,0.0,-25.0,0.0
+macparland_umap,1,128,CLUSTERFUCKS-AM-bio,-52.30263157894737,-21.052631578947366,0.0,-31.25,0.0
+macparland_umap,1,128,CLUSTERFUCKS-L,-2.631578947368418,-2.631578947368418,0.0,0.0,0.0
+macparland_umap,2,32,CLUSTERFUCKS-AM (zero offset),12.5,0.0,12.5,0.0,0.0
+macparland_umap,2,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+macparland_umap,2,32,CLUSTERFUCKS-L,-18.75,-18.75,0.0,0.0,0.0
+macparland_umap,2,64,CLUSTERFUCKS-AM (zero offset),-3.2894736842105257,-15.789473684210526,12.5,0.0,0.0
+macparland_umap,2,64,CLUSTERFUCKS-AM-bio,-3.2894736842105257,-15.789473684210526,12.5,0.0,0.0
+macparland_umap,2,64,CLUSTERFUCKS-L,-28.289473684210527,-28.289473684210527,0.0,0.0,0.0
+macparland_umap,2,128,CLUSTERFUCKS-AM (zero offset),-28.289473684210527,-28.289473684210527,0.0,0.0,0.0
+macparland_umap,2,128,CLUSTERFUCKS-AM-bio,-9.539473684210526,-9.539473684210526,0.0,0.0,0.0
+macparland_umap,2,128,CLUSTERFUCKS-L,4.60526315789474,-7.89473684210526,12.5,0.0,0.0
+macparland_umap,3,32,CLUSTERFUCKS-AM (zero offset),37.5,0.0,37.5,0.0,0.0
+macparland_umap,3,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+macparland_umap,3,32,CLUSTERFUCKS-L,2.631578947368424,2.631578947368424,0.0,0.0,0.0
+macparland_umap,3,64,CLUSTERFUCKS-AM (zero offset),14.473684210526317,-10.526315789473683,25.0,0.0,0.0
+macparland_umap,3,64,CLUSTERFUCKS-AM-bio,3.9473684210526336,-21.052631578947366,25.0,0.0,0.0
+macparland_umap,3,64,CLUSTERFUCKS-L,-15.789473684210526,-15.789473684210526,0.0,0.0,0.0
+macparland_umap,3,128,CLUSTERFUCKS-AM (zero offset),-6.907894736842103,-6.907894736842103,0.0,0.0,0.0
+macparland_umap,3,128,CLUSTERFUCKS-AM-bio,12.828947368421055,12.828947368421055,0.0,0.0,0.0
+macparland_umap,3,128,CLUSTERFUCKS-L,12.828947368421055,12.828947368421055,0.0,0.0,0.0
+macparland_umap,4,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+macparland_umap,4,32,CLUSTERFUCKS-AM-bio,-43.75,0.0,0.0,-43.75,0.0
+macparland_umap,4,32,CLUSTERFUCKS-L,-37.5,0.0,0.0,-37.5,0.0
+macparland_umap,4,64,CLUSTERFUCKS-AM (zero offset),27.631578947368418,2.631578947368418,25.0,0.0,0.0
+macparland_umap,4,64,CLUSTERFUCKS-AM-bio,11.842105263157892,11.842105263157892,0.0,0.0,0.0
+macparland_umap,4,64,CLUSTERFUCKS-L,-0.657894736842108,-0.657894736842108,0.0,0.0,0.0
+macparland_umap,4,128,CLUSTERFUCKS-AM (zero offset),-13.157894736842108,-13.157894736842108,0.0,0.0,0.0
+macparland_umap,4,128,CLUSTERFUCKS-AM-bio,-13.157894736842108,-13.157894736842108,0.0,0.0,0.0
+macparland_umap,4,128,CLUSTERFUCKS-L,21.381578947368418,21.381578947368418,0.0,0.0,0.0
+marrow_umap,0,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,0,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,0,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+marrow_umap,0,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,0,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,0,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+marrow_umap,0,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,0,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,0,128,CLUSTERFUCKS-L,-25.0,0.0,0.0,-25.0,0.0
+marrow_umap,1,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,1,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,1,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+marrow_umap,1,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,1,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,1,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+marrow_umap,1,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,1,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,1,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+marrow_umap,2,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,2,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,2,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+marrow_umap,2,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,2,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,2,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+marrow_umap,2,128,CLUSTERFUCKS-AM (zero offset),-25.0,0.0,0.0,-25.0,0.0
+marrow_umap,2,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,2,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+marrow_umap,3,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,3,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,3,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+marrow_umap,3,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,3,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,3,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+marrow_umap,3,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,3,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,3,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+marrow_umap,4,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,4,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,4,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+marrow_umap,4,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,4,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,4,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+marrow_umap,4,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+marrow_umap,4,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+marrow_umap,4,128,CLUSTERFUCKS-L,-25.0,0.0,0.0,-25.0,0.0
+muraro_umap,0,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+muraro_umap,0,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+muraro_umap,0,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+muraro_umap,0,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+muraro_umap,0,64,CLUSTERFUCKS-AM-bio,-50.0,0.0,0.0,-50.0,0.0
+muraro_umap,0,64,CLUSTERFUCKS-L,-50.0,0.0,0.0,-50.0,0.0
+muraro_umap,0,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+muraro_umap,0,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+muraro_umap,0,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+muraro_umap,1,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+muraro_umap,1,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+muraro_umap,1,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+muraro_umap,1,64,CLUSTERFUCKS-AM (zero offset),-50.0,0.0,0.0,-50.0,0.0
+muraro_umap,1,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+muraro_umap,1,64,CLUSTERFUCKS-L,-50.0,0.0,0.0,-50.0,0.0
+muraro_umap,1,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+muraro_umap,1,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+muraro_umap,1,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+muraro_umap,2,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+muraro_umap,2,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+muraro_umap,2,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+muraro_umap,2,64,CLUSTERFUCKS-AM (zero offset),25.0,0.0,50.0,-25.0,0.0
+muraro_umap,2,64,CLUSTERFUCKS-AM-bio,25.0,0.0,50.0,-25.0,0.0
+muraro_umap,2,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+muraro_umap,2,128,CLUSTERFUCKS-AM (zero offset),-25.0,0.0,0.0,-25.0,0.0
+muraro_umap,2,128,CLUSTERFUCKS-AM-bio,-25.0,0.0,0.0,-25.0,0.0
+muraro_umap,2,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+muraro_umap,3,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+muraro_umap,3,32,CLUSTERFUCKS-AM-bio,-50.0,0.0,0.0,-50.0,0.0
+muraro_umap,3,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+muraro_umap,3,64,CLUSTERFUCKS-AM (zero offset),50.0,0.0,50.0,0.0,0.0
+muraro_umap,3,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+muraro_umap,3,64,CLUSTERFUCKS-L,50.0,0.0,50.0,0.0,0.0
+muraro_umap,3,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+muraro_umap,3,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+muraro_umap,3,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+muraro_umap,4,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+muraro_umap,4,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+muraro_umap,4,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+muraro_umap,4,64,CLUSTERFUCKS-AM (zero offset),50.0,0.0,50.0,0.0,0.0
+muraro_umap,4,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+muraro_umap,4,64,CLUSTERFUCKS-L,50.0,0.0,50.0,0.0,0.0
+muraro_umap,4,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+muraro_umap,4,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+muraro_umap,4,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+pbmc3k_tsne_paired,0,32,CLUSTERFUCKS-AM (zero offset),-39.58333333333333,-6.25,0.0,-33.33333333333333,0.0
+pbmc3k_tsne_paired,0,32,CLUSTERFUCKS-AM-bio,43.75,0.0,43.75,0.0,0.0
+pbmc3k_tsne_paired,0,32,CLUSTERFUCKS-L,10.416666666666671,0.0,43.75,-33.33333333333333,0.0
+pbmc3k_tsne_paired,0,64,CLUSTERFUCKS-AM (zero offset),43.75,0.0,43.75,0.0,0.0
+pbmc3k_tsne_paired,0,64,CLUSTERFUCKS-AM-bio,12.5,12.5,0.0,0.0,0.0
+pbmc3k_tsne_paired,0,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+pbmc3k_tsne_paired,0,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+pbmc3k_tsne_paired,0,128,CLUSTERFUCKS-AM-bio,12.5,12.5,0.0,0.0,0.0
+pbmc3k_tsne_paired,0,128,CLUSTERFUCKS-L,12.5,12.5,0.0,0.0,0.0
+pbmc3k_tsne_paired,1,32,CLUSTERFUCKS-AM (zero offset),4.166666666666671,0.0,37.5,-33.33333333333333,0.0
+pbmc3k_tsne_paired,1,32,CLUSTERFUCKS-AM-bio,37.5,0.0,37.5,0.0,0.0
+pbmc3k_tsne_paired,1,32,CLUSTERFUCKS-L,4.166666666666671,0.0,37.5,-33.33333333333333,0.0
+pbmc3k_tsne_paired,1,64,CLUSTERFUCKS-AM (zero offset),12.5,12.5,0.0,0.0,0.0
+pbmc3k_tsne_paired,1,64,CLUSTERFUCKS-AM-bio,18.75,18.75,0.0,0.0,0.0
+pbmc3k_tsne_paired,1,64,CLUSTERFUCKS-L,18.75,18.75,0.0,0.0,0.0
+pbmc3k_tsne_paired,1,128,CLUSTERFUCKS-AM (zero offset),6.25,6.25,0.0,0.0,0.0
+pbmc3k_tsne_paired,1,128,CLUSTERFUCKS-AM-bio,6.25,6.25,0.0,0.0,0.0
+pbmc3k_tsne_paired,1,128,CLUSTERFUCKS-L,12.5,12.5,0.0,0.0,0.0
+pbmc3k_tsne_paired,2,32,CLUSTERFUCKS-AM (zero offset),-6.25,43.75,0.0,-50.0,0.0
+pbmc3k_tsne_paired,2,32,CLUSTERFUCKS-AM-bio,43.75,0.0,43.75,0.0,0.0
+pbmc3k_tsne_paired,2,32,CLUSTERFUCKS-L,-6.25,0.0,43.75,-50.0,0.0
+pbmc3k_tsne_paired,2,64,CLUSTERFUCKS-AM (zero offset),6.25,6.25,0.0,0.0,0.0
+pbmc3k_tsne_paired,2,64,CLUSTERFUCKS-AM-bio,6.25,6.25,0.0,0.0,0.0
+pbmc3k_tsne_paired,2,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+pbmc3k_tsne_paired,2,128,CLUSTERFUCKS-AM (zero offset),-6.25,-6.25,0.0,0.0,0.0
+pbmc3k_tsne_paired,2,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+pbmc3k_tsne_paired,2,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+pbmc3k_tsne_paired,3,32,CLUSTERFUCKS-AM (zero offset),43.75,43.75,0.0,0.0,0.0
+pbmc3k_tsne_paired,3,32,CLUSTERFUCKS-AM-bio,93.75,0.0,93.75,0.0,0.0
+pbmc3k_tsne_paired,3,32,CLUSTERFUCKS-L,43.75,0.0,43.75,0.0,0.0
+pbmc3k_tsne_paired,3,64,CLUSTERFUCKS-AM (zero offset),6.25,6.25,0.0,0.0,0.0
+pbmc3k_tsne_paired,3,64,CLUSTERFUCKS-AM-bio,6.25,6.25,0.0,0.0,0.0
+pbmc3k_tsne_paired,3,64,CLUSTERFUCKS-L,12.5,12.5,0.0,0.0,0.0
+pbmc3k_tsne_paired,3,128,CLUSTERFUCKS-AM (zero offset),6.25,6.25,0.0,0.0,0.0
+pbmc3k_tsne_paired,3,128,CLUSTERFUCKS-AM-bio,6.25,6.25,0.0,0.0,0.0
+pbmc3k_tsne_paired,3,128,CLUSTERFUCKS-L,12.5,12.5,0.0,0.0,0.0
+pbmc3k_tsne_paired,4,32,CLUSTERFUCKS-AM (zero offset),-33.33333333333333,0.0,0.0,-33.33333333333333,0.0
+pbmc3k_tsne_paired,4,32,CLUSTERFUCKS-AM-bio,16.66666666666667,0.0,50.0,-33.33333333333333,0.0
+pbmc3k_tsne_paired,4,32,CLUSTERFUCKS-L,16.66666666666667,0.0,50.0,-33.33333333333333,0.0
+pbmc3k_tsne_paired,4,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+pbmc3k_tsne_paired,4,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+pbmc3k_tsne_paired,4,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+pbmc3k_tsne_paired,4,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+pbmc3k_tsne_paired,4,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+pbmc3k_tsne_paired,4,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,0,32,CLUSTERFUCKS-AM (zero offset),6.25,6.25,0.0,0.0,0.0
+pbmc3k_umap_paired,0,32,CLUSTERFUCKS-AM-bio,-18.75,-18.75,0.0,0.0,0.0
+pbmc3k_umap_paired,0,32,CLUSTERFUCKS-L,-18.75,-18.75,0.0,0.0,0.0
+pbmc3k_umap_paired,0,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,0,64,CLUSTERFUCKS-AM-bio,-6.25,-6.25,0.0,0.0,0.0
+pbmc3k_umap_paired,0,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,0,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,0,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,0,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,1,32,CLUSTERFUCKS-AM (zero offset),6.25,6.25,0.0,0.0,0.0
+pbmc3k_umap_paired,1,32,CLUSTERFUCKS-AM-bio,-6.25,-6.25,0.0,0.0,0.0
+pbmc3k_umap_paired,1,32,CLUSTERFUCKS-L,-12.5,-12.5,0.0,0.0,0.0
+pbmc3k_umap_paired,1,64,CLUSTERFUCKS-AM (zero offset),6.25,6.25,0.0,0.0,0.0
+pbmc3k_umap_paired,1,64,CLUSTERFUCKS-AM-bio,-6.25,-6.25,0.0,0.0,0.0
+pbmc3k_umap_paired,1,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,1,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,1,128,CLUSTERFUCKS-AM-bio,6.25,6.25,0.0,0.0,0.0
+pbmc3k_umap_paired,1,128,CLUSTERFUCKS-L,6.25,6.25,0.0,0.0,0.0
+pbmc3k_umap_paired,2,32,CLUSTERFUCKS-AM (zero offset),-43.75,0.0,0.0,-43.75,0.0
+pbmc3k_umap_paired,2,32,CLUSTERFUCKS-AM-bio,-43.75,0.0,0.0,-43.75,0.0
+pbmc3k_umap_paired,2,32,CLUSTERFUCKS-L,-37.5,0.0,0.0,-37.5,0.0
+pbmc3k_umap_paired,2,64,CLUSTERFUCKS-AM (zero offset),-37.5,-37.5,0.0,0.0,0.0
+pbmc3k_umap_paired,2,64,CLUSTERFUCKS-AM-bio,-31.25,-31.25,0.0,0.0,0.0
+pbmc3k_umap_paired,2,64,CLUSTERFUCKS-L,-37.5,-37.5,0.0,0.0,0.0
+pbmc3k_umap_paired,2,128,CLUSTERFUCKS-AM (zero offset),-37.5,-37.5,0.0,0.0,0.0
+pbmc3k_umap_paired,2,128,CLUSTERFUCKS-AM-bio,-31.25,-31.25,0.0,0.0,0.0
+pbmc3k_umap_paired,2,128,CLUSTERFUCKS-L,-31.25,-31.25,0.0,0.0,0.0
+pbmc3k_umap_paired,3,32,CLUSTERFUCKS-AM (zero offset),6.25,6.25,0.0,0.0,0.0
+pbmc3k_umap_paired,3,32,CLUSTERFUCKS-AM-bio,-12.5,-12.5,0.0,0.0,0.0
+pbmc3k_umap_paired,3,32,CLUSTERFUCKS-L,-12.5,-12.5,0.0,0.0,0.0
+pbmc3k_umap_paired,3,64,CLUSTERFUCKS-AM (zero offset),12.5,12.5,0.0,0.0,0.0
+pbmc3k_umap_paired,3,64,CLUSTERFUCKS-AM-bio,6.25,6.25,0.0,0.0,0.0
+pbmc3k_umap_paired,3,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,3,128,CLUSTERFUCKS-AM (zero offset),12.5,12.5,0.0,0.0,0.0
+pbmc3k_umap_paired,3,128,CLUSTERFUCKS-AM-bio,6.25,6.25,0.0,0.0,0.0
+pbmc3k_umap_paired,3,128,CLUSTERFUCKS-L,6.25,6.25,0.0,0.0,0.0
+pbmc3k_umap_paired,4,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,4,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,4,32,CLUSTERFUCKS-L,-12.5,-12.5,0.0,0.0,0.0
+pbmc3k_umap_paired,4,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,4,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,4,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,4,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,4,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+pbmc3k_umap_paired,4,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_5cl_umap,0,32,CLUSTERFUCKS-AM (zero offset),6.25,6.25,0.0,0.0,0.0
+sc_celseq2_5cl_umap,0,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_5cl_umap,0,32,CLUSTERFUCKS-L,6.25,6.25,0.0,0.0,0.0
+sc_celseq2_5cl_umap,0,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_5cl_umap,0,64,CLUSTERFUCKS-AM-bio,4.166666666666669,4.166666666666669,0.0,0.0,0.0
+sc_celseq2_5cl_umap,0,64,CLUSTERFUCKS-L,4.166666666666669,4.166666666666669,0.0,0.0,0.0
+sc_celseq2_5cl_umap,0,128,CLUSTERFUCKS-AM (zero offset),2.083333333333337,2.083333333333337,0.0,0.0,0.0
+sc_celseq2_5cl_umap,0,128,CLUSTERFUCKS-AM-bio,4.166666666666669,4.166666666666669,0.0,0.0,0.0
+sc_celseq2_5cl_umap,0,128,CLUSTERFUCKS-L,4.166666666666669,4.166666666666669,0.0,0.0,0.0
+sc_celseq2_5cl_umap,1,32,CLUSTERFUCKS-AM (zero offset),4.166666666666669,4.166666666666669,0.0,0.0,0.0
+sc_celseq2_5cl_umap,1,32,CLUSTERFUCKS-AM-bio,2.0833333333333313,2.0833333333333313,0.0,0.0,0.0
+sc_celseq2_5cl_umap,1,32,CLUSTERFUCKS-L,4.166666666666669,4.166666666666669,0.0,0.0,0.0
+sc_celseq2_5cl_umap,1,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_5cl_umap,1,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_5cl_umap,1,64,CLUSTERFUCKS-L,4.166666666666669,4.166666666666669,0.0,0.0,0.0
+sc_celseq2_5cl_umap,1,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_5cl_umap,1,128,CLUSTERFUCKS-AM-bio,4.166666666666669,4.166666666666669,0.0,0.0,0.0
+sc_celseq2_5cl_umap,1,128,CLUSTERFUCKS-L,4.166666666666669,4.166666666666669,0.0,0.0,0.0
+sc_celseq2_5cl_umap,2,32,CLUSTERFUCKS-AM (zero offset),2.083333333333337,2.083333333333337,0.0,0.0,0.0
+sc_celseq2_5cl_umap,2,32,CLUSTERFUCKS-AM-bio,-2.0833333333333313,-2.0833333333333313,0.0,0.0,0.0
+sc_celseq2_5cl_umap,2,32,CLUSTERFUCKS-L,-0.16025641025640947,-0.16025641025640947,0.0,0.0,0.0
+sc_celseq2_5cl_umap,2,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_5cl_umap,2,64,CLUSTERFUCKS-AM-bio,2.0833333333333313,2.0833333333333313,0.0,0.0,0.0
+sc_celseq2_5cl_umap,2,64,CLUSTERFUCKS-L,2.0833333333333313,2.0833333333333313,0.0,0.0,0.0
+sc_celseq2_5cl_umap,2,128,CLUSTERFUCKS-AM (zero offset),2.0833333333333313,2.0833333333333313,0.0,0.0,0.0
+sc_celseq2_5cl_umap,2,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_5cl_umap,2,128,CLUSTERFUCKS-L,2.0833333333333313,2.0833333333333313,0.0,0.0,0.0
+sc_celseq2_5cl_umap,3,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_5cl_umap,3,32,CLUSTERFUCKS-AM-bio,2.243589743589747,2.243589743589747,0.0,0.0,0.0
+sc_celseq2_5cl_umap,3,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_5cl_umap,3,64,CLUSTERFUCKS-AM (zero offset),-2.0833333333333313,-2.0833333333333313,0.0,0.0,0.0
+sc_celseq2_5cl_umap,3,64,CLUSTERFUCKS-AM-bio,-2.0833333333333313,-2.0833333333333313,0.0,0.0,0.0
+sc_celseq2_5cl_umap,3,64,CLUSTERFUCKS-L,4.166666666666669,4.166666666666669,0.0,0.0,0.0
+sc_celseq2_5cl_umap,3,128,CLUSTERFUCKS-AM (zero offset),2.0833333333333313,2.0833333333333313,0.0,0.0,0.0
+sc_celseq2_5cl_umap,3,128,CLUSTERFUCKS-AM-bio,2.0833333333333313,2.0833333333333313,0.0,0.0,0.0
+sc_celseq2_5cl_umap,3,128,CLUSTERFUCKS-L,4.166666666666669,4.166666666666669,0.0,0.0,0.0
+sc_celseq2_5cl_umap,4,32,CLUSTERFUCKS-AM (zero offset),0.16025641025640947,0.16025641025640947,0.0,0.0,0.0
+sc_celseq2_5cl_umap,4,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_5cl_umap,4,32,CLUSTERFUCKS-L,4.326923076923078,4.326923076923078,0.0,0.0,0.0
+sc_celseq2_5cl_umap,4,64,CLUSTERFUCKS-AM (zero offset),-4.006410256410253,-4.006410256410253,0.0,0.0,0.0
+sc_celseq2_5cl_umap,4,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_5cl_umap,4,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_5cl_umap,4,128,CLUSTERFUCKS-AM (zero offset),-4.166666666666669,-4.166666666666669,0.0,0.0,0.0
+sc_celseq2_5cl_umap,4,128,CLUSTERFUCKS-AM-bio,-4.166666666666669,-4.166666666666669,0.0,0.0,0.0
+sc_celseq2_5cl_umap,4,128,CLUSTERFUCKS-L,-2.083333333333337,-2.083333333333337,0.0,0.0,0.0
+sc_celseq2_umap,0,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,0,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,0,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,0,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,0,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,0,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,0,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,0,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,0,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,1,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,1,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,1,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,1,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,1,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,1,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,1,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,1,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,1,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,2,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,2,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,2,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,2,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,2,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,2,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,2,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,2,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,2,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,3,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,3,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,3,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,3,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,3,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,3,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,3,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,3,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,3,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,4,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,4,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,4,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,4,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,4,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,4,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,4,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,4,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+sc_celseq2_umap,4,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,0,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,0,32,CLUSTERFUCKS-AM-bio,46.96969696969697,0.0,46.96969696969697,0.0,0.0
+scatlashcl_umap,0,32,CLUSTERFUCKS-L,46.96969696969697,0.0,46.96969696969697,0.0,0.0
+scatlashcl_umap,0,64,CLUSTERFUCKS-AM (zero offset),1.5151515151515138,1.5151515151515138,0.0,0.0,0.0
+scatlashcl_umap,0,64,CLUSTERFUCKS-AM-bio,1.5151515151515138,1.5151515151515138,0.0,0.0,0.0
+scatlashcl_umap,0,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,0,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,0,128,CLUSTERFUCKS-AM-bio,-1.5151515151515138,-1.5151515151515138,0.0,0.0,0.0
+scatlashcl_umap,0,128,CLUSTERFUCKS-L,-1.5151515151515138,-1.5151515151515138,0.0,0.0,0.0
+scatlashcl_umap,1,32,CLUSTERFUCKS-AM (zero offset),-96.96969696969697,-46.96969696969697,0.0,-50.0,0.0
+scatlashcl_umap,1,32,CLUSTERFUCKS-AM-bio,-48.484848484848484,0.0,1.5151515151515151,-50.0,0.0
+scatlashcl_umap,1,32,CLUSTERFUCKS-L,-48.484848484848484,0.0,1.5151515151515151,-50.0,0.0
+scatlashcl_umap,1,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,1,64,CLUSTERFUCKS-AM-bio,1.5151515151515138,1.5151515151515138,0.0,0.0,0.0
+scatlashcl_umap,1,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,1,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,1,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,1,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,2,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,2,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,2,32,CLUSTERFUCKS-L,48.484848484848484,0.0,48.484848484848484,0.0,0.0
+scatlashcl_umap,2,64,CLUSTERFUCKS-AM (zero offset),-1.5151515151515138,-1.5151515151515138,0.0,0.0,0.0
+scatlashcl_umap,2,64,CLUSTERFUCKS-AM-bio,-1.5151515151515138,-1.5151515151515138,0.0,0.0,0.0
+scatlashcl_umap,2,64,CLUSTERFUCKS-L,-1.5151515151515138,-1.5151515151515138,0.0,0.0,0.0
+scatlashcl_umap,2,128,CLUSTERFUCKS-AM (zero offset),-1.5151515151515138,-1.5151515151515138,0.0,0.0,0.0
+scatlashcl_umap,2,128,CLUSTERFUCKS-AM-bio,-1.5151515151515138,-1.5151515151515138,0.0,0.0,0.0
+scatlashcl_umap,2,128,CLUSTERFUCKS-L,-1.5151515151515138,-1.5151515151515138,0.0,0.0,0.0
+scatlashcl_umap,3,32,CLUSTERFUCKS-AM (zero offset),-45.45454545454545,0.0,0.0,-45.45454545454545,0.0
+scatlashcl_umap,3,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,3,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,3,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,3,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,3,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,3,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,3,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,3,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,4,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,4,32,CLUSTERFUCKS-AM-bio,50.0,0.0,50.0,0.0,0.0
+scatlashcl_umap,4,32,CLUSTERFUCKS-L,50.0,0.0,50.0,0.0,0.0
+scatlashcl_umap,4,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,4,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,4,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,4,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,4,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+scatlashcl_umap,4,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,0,32,CLUSTERFUCKS-AM (zero offset),25.0,0.0,25.0,0.0,0.0
+scgpt_pancreas_umap,0,32,CLUSTERFUCKS-AM-bio,25.0,0.0,25.0,0.0,0.0
+scgpt_pancreas_umap,0,32,CLUSTERFUCKS-L,25.0,0.0,25.0,0.0,0.0
+scgpt_pancreas_umap,0,64,CLUSTERFUCKS-AM (zero offset),25.0,25.0,0.0,0.0,0.0
+scgpt_pancreas_umap,0,64,CLUSTERFUCKS-AM-bio,25.0,25.0,0.0,0.0,0.0
+scgpt_pancreas_umap,0,64,CLUSTERFUCKS-L,25.0,25.0,0.0,0.0,0.0
+scgpt_pancreas_umap,0,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,0,128,CLUSTERFUCKS-AM-bio,50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,0,128,CLUSTERFUCKS-L,50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,1,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,1,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,1,32,CLUSTERFUCKS-L,-50.0,0.0,0.0,-50.0,0.0
+scgpt_pancreas_umap,1,64,CLUSTERFUCKS-AM (zero offset),100.0,50.0,50.0,0.0,0.0
+scgpt_pancreas_umap,1,64,CLUSTERFUCKS-AM-bio,100.0,50.0,50.0,0.0,0.0
+scgpt_pancreas_umap,1,64,CLUSTERFUCKS-L,50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,1,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,1,128,CLUSTERFUCKS-AM-bio,50.0,50.0,0.0,0.0,0.0
+scgpt_pancreas_umap,1,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,2,32,CLUSTERFUCKS-AM (zero offset),50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,2,32,CLUSTERFUCKS-AM-bio,50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,2,32,CLUSTERFUCKS-L,50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,2,64,CLUSTERFUCKS-AM (zero offset),50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,2,64,CLUSTERFUCKS-AM-bio,50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,2,64,CLUSTERFUCKS-L,25.0,-25.0,50.0,0.0,0.0
+scgpt_pancreas_umap,2,128,CLUSTERFUCKS-AM (zero offset),25.0,0.0,25.0,0.0,0.0
+scgpt_pancreas_umap,2,128,CLUSTERFUCKS-AM-bio,25.0,0.0,25.0,0.0,0.0
+scgpt_pancreas_umap,2,128,CLUSTERFUCKS-L,50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,3,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,3,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,3,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,3,64,CLUSTERFUCKS-AM (zero offset),50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,3,64,CLUSTERFUCKS-AM-bio,75.0,0.0,75.0,0.0,0.0
+scgpt_pancreas_umap,3,64,CLUSTERFUCKS-L,75.0,0.0,75.0,0.0,0.0
+scgpt_pancreas_umap,3,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,3,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,3,128,CLUSTERFUCKS-L,50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,4,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,4,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,4,32,CLUSTERFUCKS-L,-25.0,0.0,0.0,-25.0,0.0
+scgpt_pancreas_umap,4,64,CLUSTERFUCKS-AM (zero offset),25.0,0.0,50.0,-25.0,0.0
+scgpt_pancreas_umap,4,64,CLUSTERFUCKS-AM-bio,50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,4,64,CLUSTERFUCKS-L,50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,4,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+scgpt_pancreas_umap,4,128,CLUSTERFUCKS-AM-bio,50.0,0.0,50.0,0.0,0.0
+scgpt_pancreas_umap,4,128,CLUSTERFUCKS-L,50.0,0.0,50.0,0.0,0.0
+zheng68k_tsne_paired,0,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zheng68k_tsne_paired,0,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zheng68k_tsne_paired,0,32,CLUSTERFUCKS-L,-23.571428571428573,0.0,0.0,-23.571428571428573,0.0
+zheng68k_tsne_paired,0,64,CLUSTERFUCKS-AM (zero offset),-11.607142857142858,0.0,0.0,-11.607142857142858,0.0
+zheng68k_tsne_paired,0,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zheng68k_tsne_paired,0,64,CLUSTERFUCKS-L,-26.785714285714285,0.0,0.0,-26.785714285714285,0.0
+zheng68k_tsne_paired,0,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zheng68k_tsne_paired,0,128,CLUSTERFUCKS-AM-bio,-10.714285714285715,-10.714285714285715,0.0,0.0,0.0
+zheng68k_tsne_paired,0,128,CLUSTERFUCKS-L,-18.214285714285715,-10.714285714285715,0.0,-7.5,0.0
+zheng68k_tsne_paired,1,32,CLUSTERFUCKS-AM (zero offset),10.0,0.0,10.0,0.0,0.0
+zheng68k_tsne_paired,1,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zheng68k_tsne_paired,1,32,CLUSTERFUCKS-L,-1.6071428571428577,0.0,10.0,-11.607142857142858,0.0
+zheng68k_tsne_paired,1,64,CLUSTERFUCKS-AM (zero offset),10.0,0.0,10.0,0.0,0.0
+zheng68k_tsne_paired,1,64,CLUSTERFUCKS-AM-bio,-17.67857142857143,-27.67857142857143,10.0,0.0,0.0
+zheng68k_tsne_paired,1,64,CLUSTERFUCKS-L,-27.67857142857143,-27.67857142857143,0.0,0.0,0.0
+zheng68k_tsne_paired,1,128,CLUSTERFUCKS-AM (zero offset),7.5,0.0,7.5,0.0,0.0
+zheng68k_tsne_paired,1,128,CLUSTERFUCKS-AM-bio,7.5,7.5,0.0,0.0,0.0
+zheng68k_tsne_paired,1,128,CLUSTERFUCKS-L,7.5,0.0,7.5,0.0,0.0
+zheng68k_tsne_paired,2,32,CLUSTERFUCKS-AM (zero offset),0.8928571428571428,0.0,0.8928571428571428,0.0,0.0
+zheng68k_tsne_paired,2,32,CLUSTERFUCKS-AM-bio,0.8928571428571428,0.0,0.8928571428571428,0.0,0.0
+zheng68k_tsne_paired,2,32,CLUSTERFUCKS-L,-16.071428571428573,-16.071428571428573,0.0,0.0,0.0
+zheng68k_tsne_paired,2,64,CLUSTERFUCKS-AM (zero offset),22.32142857142857,22.32142857142857,0.0,0.0,0.0
+zheng68k_tsne_paired,2,64,CLUSTERFUCKS-AM-bio,25.89285714285714,25.89285714285714,0.0,0.0,0.0
+zheng68k_tsne_paired,2,64,CLUSTERFUCKS-L,14.285714285714285,14.285714285714285,0.0,0.0,0.0
+zheng68k_tsne_paired,2,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zheng68k_tsne_paired,2,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zheng68k_tsne_paired,2,128,CLUSTERFUCKS-L,0.8928571428571397,0.8928571428571397,0.0,0.0,0.0
+zheng68k_tsne_paired,3,32,CLUSTERFUCKS-AM (zero offset),33.035714285714285,0.0,33.035714285714285,0.0,0.0
+zheng68k_tsne_paired,3,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zheng68k_tsne_paired,3,32,CLUSTERFUCKS-L,23.214285714285715,23.214285714285715,0.0,0.0,0.0
+zheng68k_tsne_paired,3,64,CLUSTERFUCKS-AM (zero offset),-7.142857142857145,-7.142857142857145,0.0,0.0,0.0
+zheng68k_tsne_paired,3,64,CLUSTERFUCKS-AM-bio,33.035714285714285,0.0,33.035714285714285,0.0,0.0
+zheng68k_tsne_paired,3,64,CLUSTERFUCKS-L,-12.5,0.0,0.0,-12.5,0.0
+zheng68k_tsne_paired,3,128,CLUSTERFUCKS-AM (zero offset),-9.82142857142857,-9.82142857142857,0.0,0.0,0.0
+zheng68k_tsne_paired,3,128,CLUSTERFUCKS-AM-bio,-7.142857142857145,-7.142857142857145,0.0,0.0,0.0
+zheng68k_tsne_paired,3,128,CLUSTERFUCKS-L,-12.142857142857146,-7.142857142857145,0.0,-5.0,0.0
+zheng68k_tsne_paired,4,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zheng68k_tsne_paired,4,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zheng68k_tsne_paired,4,32,CLUSTERFUCKS-L,-10.714285714285714,0.0,0.0,-10.714285714285714,0.0
+zheng68k_tsne_paired,4,64,CLUSTERFUCKS-AM (zero offset),16.25,18.75,0.0,-2.5,0.0
+zheng68k_tsne_paired,4,64,CLUSTERFUCKS-AM-bio,-3.57142857142857,-3.57142857142857,0.0,0.0,0.0
+zheng68k_tsne_paired,4,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zheng68k_tsne_paired,4,128,CLUSTERFUCKS-AM (zero offset),-6.25,-6.25,0.0,0.0,0.0
+zheng68k_tsne_paired,4,128,CLUSTERFUCKS-AM-bio,-11.07142857142857,-11.07142857142857,0.0,0.0,0.0
+zheng68k_tsne_paired,4,128,CLUSTERFUCKS-L,-6.25,-6.25,0.0,0.0,0.0
+zheng68k_umap_paired,0,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zheng68k_umap_paired,0,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zheng68k_umap_paired,0,32,CLUSTERFUCKS-L,4.464285714285715,4.464285714285715,0.0,0.0,0.0
+zheng68k_umap_paired,0,64,CLUSTERFUCKS-AM (zero offset),-10.714285714285715,-10.714285714285715,0.0,0.0,0.0
+zheng68k_umap_paired,0,64,CLUSTERFUCKS-AM-bio,-7.142857142857145,-7.142857142857145,0.0,0.0,0.0
+zheng68k_umap_paired,0,64,CLUSTERFUCKS-L,4.464285714285715,4.464285714285715,0.0,0.0,0.0
+zheng68k_umap_paired,0,128,CLUSTERFUCKS-AM (zero offset),0.8928571428571452,0.8928571428571452,0.0,0.0,0.0
+zheng68k_umap_paired,0,128,CLUSTERFUCKS-AM-bio,-8.92857142857143,3.57142857142857,0.0,-12.5,0.0
+zheng68k_umap_paired,0,128,CLUSTERFUCKS-L,15.17857142857143,15.17857142857143,0.0,0.0,0.0
+zheng68k_umap_paired,1,32,CLUSTERFUCKS-AM (zero offset),3.92857142857143,-3.57142857142857,7.5,0.0,0.0
+zheng68k_umap_paired,1,32,CLUSTERFUCKS-AM-bio,3.92857142857143,-3.57142857142857,7.5,0.0,0.0
+zheng68k_umap_paired,1,32,CLUSTERFUCKS-L,7.5,0.0,7.5,0.0,0.0
+zheng68k_umap_paired,1,64,CLUSTERFUCKS-AM (zero offset),11.07142857142857,3.57142857142857,7.5,0.0,0.0
+zheng68k_umap_paired,1,64,CLUSTERFUCKS-AM-bio,7.5,0.0,7.5,0.0,0.0
+zheng68k_umap_paired,1,64,CLUSTERFUCKS-L,14.642857142857139,7.14285714285714,7.5,0.0,0.0
+zheng68k_umap_paired,1,128,CLUSTERFUCKS-AM (zero offset),8.392857142857146,0.8928571428571452,7.5,0.0,0.0
+zheng68k_umap_paired,1,128,CLUSTERFUCKS-AM-bio,8.035714285714285,8.035714285714285,0.0,0.0,0.0
+zheng68k_umap_paired,1,128,CLUSTERFUCKS-L,8.035714285714285,8.035714285714285,0.0,0.0,0.0
+zheng68k_umap_paired,2,32,CLUSTERFUCKS-AM (zero offset),-1.785714285714285,-1.785714285714285,0.0,0.0,0.0
+zheng68k_umap_paired,2,32,CLUSTERFUCKS-AM-bio,-1.785714285714285,-1.785714285714285,0.0,0.0,0.0
+zheng68k_umap_paired,2,32,CLUSTERFUCKS-L,-11.607142857142861,-11.607142857142861,0.0,0.0,0.0
+zheng68k_umap_paired,2,64,CLUSTERFUCKS-AM (zero offset),1.785714285714285,1.785714285714285,0.0,0.0,0.0
+zheng68k_umap_paired,2,64,CLUSTERFUCKS-AM-bio,-0.7142857142857151,1.785714285714285,0.0,-2.5,0.0
+zheng68k_umap_paired,2,64,CLUSTERFUCKS-L,1.785714285714285,1.785714285714285,0.0,0.0,0.0
+zheng68k_umap_paired,2,128,CLUSTERFUCKS-AM (zero offset),-11.607142857142861,-11.607142857142861,0.0,0.0,0.0
+zheng68k_umap_paired,2,128,CLUSTERFUCKS-AM-bio,-8.035714285714285,-8.035714285714285,0.0,0.0,0.0
+zheng68k_umap_paired,2,128,CLUSTERFUCKS-L,-8.214285714285715,1.785714285714285,0.0,-10.0,0.0
+zheng68k_umap_paired,3,32,CLUSTERFUCKS-AM (zero offset),-2.67857142857143,-2.67857142857143,0.0,0.0,0.0
+zheng68k_umap_paired,3,32,CLUSTERFUCKS-AM-bio,-2.67857142857143,-2.67857142857143,0.0,0.0,0.0
+zheng68k_umap_paired,3,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zheng68k_umap_paired,3,64,CLUSTERFUCKS-AM (zero offset),4.464285714285715,4.464285714285715,0.0,0.0,0.0
+zheng68k_umap_paired,3,64,CLUSTERFUCKS-AM-bio,4.642857142857145,7.142857142857145,0.0,-2.5,0.0
+zheng68k_umap_paired,3,64,CLUSTERFUCKS-L,7.142857142857145,7.142857142857145,0.0,0.0,0.0
+zheng68k_umap_paired,3,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zheng68k_umap_paired,3,128,CLUSTERFUCKS-AM-bio,-4.821428571428569,2.67857142857143,0.0,-7.5,0.0
+zheng68k_umap_paired,3,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zheng68k_umap_paired,4,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zheng68k_umap_paired,4,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zheng68k_umap_paired,4,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zheng68k_umap_paired,4,64,CLUSTERFUCKS-AM (zero offset),3.57142857142857,3.57142857142857,0.0,0.0,0.0
+zheng68k_umap_paired,4,64,CLUSTERFUCKS-AM-bio,3.57142857142857,3.57142857142857,0.0,0.0,0.0
+zheng68k_umap_paired,4,64,CLUSTERFUCKS-L,3.57142857142857,3.57142857142857,0.0,0.0,0.0
+zheng68k_umap_paired,4,128,CLUSTERFUCKS-AM (zero offset),3.5714285714285756,3.5714285714285756,0.0,0.0,0.0
+zheng68k_umap_paired,4,128,CLUSTERFUCKS-AM-bio,8.92857142857143,8.92857142857143,0.0,0.0,0.0
+zheng68k_umap_paired,4,128,CLUSTERFUCKS-L,8.92857142857143,8.92857142857143,0.0,0.0,0.0
+zhengmix4uneq_umap,0,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,0,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,0,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,0,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,0,64,CLUSTERFUCKS-AM-bio,6.0,6.0,0.0,0.0,0.0
+zhengmix4uneq_umap,0,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,0,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,0,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,0,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,1,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,1,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,1,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,1,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,1,64,CLUSTERFUCKS-AM-bio,7.250000000000001,7.250000000000001,0.0,0.0,0.0
+zhengmix4uneq_umap,1,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,1,128,CLUSTERFUCKS-AM (zero offset),-3.9999999999999982,-3.9999999999999982,0.0,0.0,0.0
+zhengmix4uneq_umap,1,128,CLUSTERFUCKS-AM-bio,-3.9999999999999982,-3.9999999999999982,0.0,0.0,0.0
+zhengmix4uneq_umap,1,128,CLUSTERFUCKS-L,-3.9999999999999982,-3.9999999999999982,0.0,0.0,0.0
+zhengmix4uneq_umap,2,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,2,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,2,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,2,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,2,64,CLUSTERFUCKS-AM-bio,7.000000000000001,7.000000000000001,0.0,0.0,0.0
+zhengmix4uneq_umap,2,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,2,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,2,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,2,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,3,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,3,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,3,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,3,64,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,3,64,CLUSTERFUCKS-AM-bio,-0.5000000000000004,-0.5000000000000004,0.0,0.0,0.0
+zhengmix4uneq_umap,3,64,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,3,128,CLUSTERFUCKS-AM (zero offset),2.500000000000002,2.500000000000002,0.0,0.0,0.0
+zhengmix4uneq_umap,3,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,3,128,CLUSTERFUCKS-L,2.9999999999999973,2.9999999999999973,0.0,0.0,0.0
+zhengmix4uneq_umap,4,32,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,4,32,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,4,32,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,4,64,CLUSTERFUCKS-AM (zero offset),-0.5000000000000004,-0.5000000000000004,0.0,0.0,0.0
+zhengmix4uneq_umap,4,64,CLUSTERFUCKS-AM-bio,-0.5000000000000004,-0.5000000000000004,0.0,0.0,0.0
+zhengmix4uneq_umap,4,64,CLUSTERFUCKS-L,-0.5000000000000004,-0.5000000000000004,0.0,0.0,0.0
+zhengmix4uneq_umap,4,128,CLUSTERFUCKS-AM (zero offset),0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,4,128,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zhengmix4uneq_umap,4,128,CLUSTERFUCKS-L,0.0,0.0,0.0,0.0,0.0
+zhengmix8uneq_umap,0,32,CLUSTERFUCKS-AM (zero offset),26.041666666666668,0.0,26.041666666666668,0.0,0.0
+zhengmix8uneq_umap,0,32,CLUSTERFUCKS-AM-bio,1.0416666666666685,1.0416666666666685,0.0,0.0,0.0
+zhengmix8uneq_umap,0,32,CLUSTERFUCKS-L,26.041666666666668,0.0,26.041666666666668,0.0,0.0
+zhengmix8uneq_umap,0,64,CLUSTERFUCKS-AM (zero offset),-3.125,-3.125,0.0,0.0,0.0
+zhengmix8uneq_umap,0,64,CLUSTERFUCKS-AM-bio,3.125,3.125,0.0,0.0,0.0
+zhengmix8uneq_umap,0,64,CLUSTERFUCKS-L,10.416666666666666,10.416666666666666,0.0,0.0,0.0
+zhengmix8uneq_umap,0,128,CLUSTERFUCKS-AM (zero offset),6.25,6.25,0.0,0.0,0.0
+zhengmix8uneq_umap,0,128,CLUSTERFUCKS-AM-bio,-25.000000000000004,-25.000000000000004,0.0,0.0,0.0
+zhengmix8uneq_umap,0,128,CLUSTERFUCKS-L,-10.416666666666668,-10.416666666666668,0.0,0.0,0.0
+zhengmix8uneq_umap,1,32,CLUSTERFUCKS-AM (zero offset),10.416666666666666,10.416666666666666,0.0,0.0,0.0
+zhengmix8uneq_umap,1,32,CLUSTERFUCKS-AM-bio,12.5,12.5,0.0,0.0,0.0
+zhengmix8uneq_umap,1,32,CLUSTERFUCKS-L,25.0,25.0,0.0,0.0,0.0
+zhengmix8uneq_umap,1,64,CLUSTERFUCKS-AM (zero offset),13.541666666666668,13.541666666666668,0.0,0.0,0.0
+zhengmix8uneq_umap,1,64,CLUSTERFUCKS-AM-bio,0.0,0.0,0.0,0.0,0.0
+zhengmix8uneq_umap,1,64,CLUSTERFUCKS-L,19.791666666666668,19.791666666666668,0.0,0.0,0.0
+zhengmix8uneq_umap,1,128,CLUSTERFUCKS-AM (zero offset),23.958333333333332,23.958333333333332,0.0,0.0,0.0
+zhengmix8uneq_umap,1,128,CLUSTERFUCKS-AM-bio,8.333333333333332,8.333333333333332,0.0,0.0,0.0
+zhengmix8uneq_umap,1,128,CLUSTERFUCKS-L,8.333333333333332,8.333333333333332,0.0,0.0,0.0
+zhengmix8uneq_umap,2,32,CLUSTERFUCKS-AM (zero offset),31.25,0.0,31.25,0.0,0.0
+zhengmix8uneq_umap,2,32,CLUSTERFUCKS-AM-bio,31.25,0.0,31.25,0.0,0.0
+zhengmix8uneq_umap,2,32,CLUSTERFUCKS-L,10.416666666666666,10.416666666666666,0.0,0.0,0.0
+zhengmix8uneq_umap,2,64,CLUSTERFUCKS-AM (zero offset),14.583333333333334,14.583333333333334,0.0,0.0,0.0
+zhengmix8uneq_umap,2,64,CLUSTERFUCKS-AM-bio,-1.0416666666666685,-1.0416666666666685,0.0,0.0,0.0
+zhengmix8uneq_umap,2,64,CLUSTERFUCKS-L,20.833333333333332,20.833333333333332,0.0,0.0,0.0
+zhengmix8uneq_umap,2,128,CLUSTERFUCKS-AM (zero offset),8.333333333333332,8.333333333333332,0.0,0.0,0.0
+zhengmix8uneq_umap,2,128,CLUSTERFUCKS-AM-bio,-1.0416666666666685,-1.0416666666666685,0.0,0.0,0.0
+zhengmix8uneq_umap,2,128,CLUSTERFUCKS-L,-5.2083333333333375,-5.2083333333333375,0.0,0.0,0.0
+zhengmix8uneq_umap,3,32,CLUSTERFUCKS-AM (zero offset),39.58333333333333,0.0,39.58333333333333,0.0,0.0
+zhengmix8uneq_umap,3,32,CLUSTERFUCKS-AM-bio,18.749999999999996,18.749999999999996,0.0,0.0,0.0
+zhengmix8uneq_umap,3,32,CLUSTERFUCKS-L,39.58333333333333,0.0,39.58333333333333,0.0,0.0
+zhengmix8uneq_umap,3,64,CLUSTERFUCKS-AM (zero offset),4.1666666666666625,4.1666666666666625,0.0,0.0,0.0
+zhengmix8uneq_umap,3,64,CLUSTERFUCKS-AM-bio,6.25,6.25,0.0,0.0,0.0
+zhengmix8uneq_umap,3,64,CLUSTERFUCKS-L,14.583333333333332,14.583333333333332,0.0,0.0,0.0
+zhengmix8uneq_umap,3,128,CLUSTERFUCKS-AM (zero offset),2.083333333333337,2.083333333333337,0.0,0.0,0.0
+zhengmix8uneq_umap,3,128,CLUSTERFUCKS-AM-bio,2.083333333333337,2.083333333333337,0.0,0.0,0.0
+zhengmix8uneq_umap,3,128,CLUSTERFUCKS-L,4.166666666666669,4.166666666666669,0.0,0.0,0.0
+zhengmix8uneq_umap,4,32,CLUSTERFUCKS-AM (zero offset),5.208333333333334,0.0,5.208333333333334,0.0,0.0
+zhengmix8uneq_umap,4,32,CLUSTERFUCKS-AM-bio,5.208333333333334,0.0,5.208333333333334,0.0,0.0
+zhengmix8uneq_umap,4,32,CLUSTERFUCKS-L,5.208333333333334,0.0,5.208333333333334,0.0,0.0
+zhengmix8uneq_umap,4,64,CLUSTERFUCKS-AM (zero offset),-18.75,-18.75,0.0,0.0,0.0
+zhengmix8uneq_umap,4,64,CLUSTERFUCKS-AM-bio,-6.250000000000002,-6.250000000000002,0.0,0.0,0.0
+zhengmix8uneq_umap,4,64,CLUSTERFUCKS-L,-18.75,-18.75,0.0,0.0,0.0
+zhengmix8uneq_umap,4,128,CLUSTERFUCKS-AM (zero offset),2.083333333333337,2.083333333333337,0.0,0.0,0.0
+zhengmix8uneq_umap,4,128,CLUSTERFUCKS-AM-bio,-2.0833333333333313,-2.0833333333333313,0.0,0.0,0.0
+zhengmix8uneq_umap,4,128,CLUSTERFUCKS-L,5.208333333333334,5.208333333333334,0.0,0.0,0.0

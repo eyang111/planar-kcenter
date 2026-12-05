@@ -1,0 +1,6 @@
+protocol,reproduced_rows,median_runtime_ratio_new_to_saved
+coarse,2160,1.0083806734705245
+adaptive,2160,1.003997889210467
+wrapper,5280,0.9860853537967096
+small-coarse,720,0.9816565699296921
+scValue,200,0.9576401186472272

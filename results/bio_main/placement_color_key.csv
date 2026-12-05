@@ -1,0 +1,89 @@
+dataset,celltype,color
+scatlashcl_umap,786-O,#3f3e9c
+scatlashcl_umap,A-253,#424bb5
+scatlashcl_umap,A549,#455ccf
+scatlashcl_umap,BT-474,#4669e0
+scatlashcl_umap,BT-549,#4778f0
+scatlashcl_umap,Caco-2,#4685fa
+scatlashcl_umap,COLO 205,#4294ff
+scatlashcl_umap,HNSCCUM-03T,#3ba0fd
+scatlashcl_umap,DLD-1,#31aff5
+scatlashcl_umap,FaDu,#28bceb
+scatlashcl_umap,Hap1,#1fc9dd
+scatlashcl_umap,HCC1937,#1ad4d0
+scatlashcl_umap,HCT 116,#18dec0
+scatlashcl_umap,HCT-15,#1ce6b4
+scatlashcl_umap,HCT-8,#27eea4
+scatlashcl_umap,HeLa,#35f394
+scatlashcl_umap,Hep G2,#4af880
+scatlashcl_umap,HK-2,#5dfc6f
+scatlashcl_umap,Hs 578T,#75fe5c
+scatlashcl_umap,HT-29,#88ff4e
+scatlashcl_umap,Huh7,#9cfe40
+scatlashcl_umap,HNSCCUM-02T,#a9fb39
+scatlashcl_umap,K-562,#b9f635
+scatlashcl_umap,LoVo,#c6f034
+scatlashcl_umap,LS 174T,#d4e735
+scatlashcl_umap,MCF7,#dfdf37
+scatlashcl_umap,MDA-MB-231,#ebd339
+scatlashcl_umap,MDA-MB-361,#f2c93a
+scatlashcl_umap,MDA-MB-453,#f9bc39
+scatlashcl_umap,MDA-MB-468,#fcb136
+scatlashcl_umap,RKO,#fea130
+scatlashcl_umap,RPE-1,#fe932a
+scatlashcl_umap,RPMI 8226,#fb8122
+scatlashcl_umap,SCC-4,#f8721c
+scatlashcl_umap,SF268,#f26014
+scatlashcl_umap,SF295,#ec530f
+scatlashcl_umap,SK-BR-3,#e4450a
+scatlashcl_umap,SNB75,#dc3b07
+scatlashcl_umap,SW480,#d02f05
+scatlashcl_umap,SW620,#c52603
+scatlashcl_umap,T-47D,#b71d02
+scatlashcl_umap,ZR-75-1,#a91601
+muraro_umap,pancreatic A cell,#3f3e9c
+muraro_umap,endothelial cell,#4680f6
+muraro_umap,pancreatic D cell,#27bee9
+muraro_umap,type B pancreatic cell,#22ebaa
+muraro_umap,pancreatic endocrine cell,#79fe59
+muraro_umap,pancreatic ductal cell,#c3f134
+muraro_umap,pancreatic acinar cell,#f5c53a
+muraro_umap,pancreatic PP cell,#fc8423
+muraro_umap,mesenchymal cell,#e14109
+muraro_umap,pancreatic epsilon cell,#a91601
+macparland_umap,Central_venous_LSECs,#3f3e9c
+macparland_umap,Cholangiocytes,#455ed3
+macparland_umap,Non-inflammatory_Macrophage,#467df4
+macparland_umap,alpha-beta_T_Cells,#4099ff
+macparland_umap,Inflammatory_Macrophage,#2cb7f0
+macparland_umap,NK-like_Cells,#1ad2d2
+macparland_umap,gamma-delta_T_Cells_1,#1ce6b4
+macparland_umap,Hepatocyte_5,#38f491
+macparland_umap,Portal_endothelial_Cells,#65fd69
+macparland_umap,gamma-delta_T_Cells_2,#92ff47
+macparland_umap,Periportal_LSECs,#b1f936
+macparland_umap,Hepatocyte_6,#d0ea34
+macparland_umap,Mature_B_Cells,#e9d539
+macparland_umap,Hepatic_Stellate_Cells,#f9bc39
+macparland_umap,Plasma_Cells,#fe9e2f
+macparland_umap,Erythroid_Cells,#fa7b1f
+macparland_umap,Hepatocyte_2,#ef5811
+macparland_umap,Hepatocyte_3,#df3f08
+macparland_umap,Hepatocyte_1,#c82803
+macparland_umap,Hepatocyte_4,#a91601
+pbmc3k_umap_paired,CD4 T cells,#3f3e9c
+pbmc3k_umap_paired,B cells,#4391fe
+pbmc3k_umap_paired,CD14+ Monocytes,#18dbc5
+pbmc3k_umap_paired,NK cells,#69fd66
+pbmc3k_umap_paired,CD8 T cells,#cdec34
+pbmc3k_umap_paired,FCGR3A+ Monocytes,#fdac34
+pbmc3k_umap_paired,Dendritic cells,#eb500e
+pbmc3k_umap_paired,Megakaryocytes,#a91601
+pbmc3k_tsne_paired,CD4 T cells,#3f3e9c
+pbmc3k_tsne_paired,B cells,#4391fe
+pbmc3k_tsne_paired,CD14+ Monocytes,#18dbc5
+pbmc3k_tsne_paired,NK cells,#69fd66
+pbmc3k_tsne_paired,CD8 T cells,#cdec34
+pbmc3k_tsne_paired,FCGR3A+ Monocytes,#fdac34
+pbmc3k_tsne_paired,Dendritic cells,#eb500e
+pbmc3k_tsne_paired,Megakaryocytes,#a91601

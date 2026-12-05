@@ -9,7 +9,10 @@ pbmc68k_tsne: 10x Genomics' t-SNE of the fresh 68k PBMC dataset (40,000 cells
 zheng68k_tsne: Zheng et al. (2017) 68,579-cell PBMC t-SNE + 11 annotated cell types
   (10XGenomics/single-cell-3prime-paper), used as a held-out biological benchmark.
 """
+import argparse
 import csv, io, tarfile, urllib.request
+import json
+import math
 from pathlib import Path
 
 DATA = Path("data")
@@ -77,7 +80,56 @@ def zheng68k():
             f.write(f"{x},{y}\n")
             w.writerow([bc, x, y, lab])
 
+def scatlashcl(response=None):
+    endpoint = "https://db.cngb.org/stomics/api/explore/api/data"
+    if response is None:
+        query = {
+            "id": "CCLA_all_scRNA",
+            "embedding": [{"name": "X_umap", "dimensions": 2}],
+            "values": {"measures": [], "dimensions": ["Cell lines"]},
+        }
+        request = urllib.request.Request(endpoint, json.dumps(query).encode(),
+                                         {"Content-Type": "application/json"})
+        with urllib.request.urlopen(request, timeout=60) as source:
+            response = json.load(source)
+
+    embedding, = response["embeddings"]
+    if embedding["name"] != "X_umap":
+        raise ValueError("Expected the published SCAtlasHCL UMAP")
+    x = embedding["coordinates"]["X_umap_1"]
+    y = embedding["coordinates"]["X_umap_2"]
+    annotation = response["values"]["Cell lines"]
+    codes = annotation["values"]
+    categories = annotation["categories"]
+    replicates = {"Caco-2_2": "Caco-2", "MDA-MB-231_2": "MDA-MB-231", "SCC-4_2": "SCC-4"}
+    if not len(x) == len(y) == len(codes) == 23089:
+        raise ValueError("Expected 23,089 aligned SCAtlasHCL rows")
+    if any(not 0 <= code < len(categories) for code in codes):
+        raise ValueError("Missing or invalid cell-line code")
+    labels = [replicates.get(categories[code], categories[code]) for code in codes]
+    if len(set(labels)) != 42 or any(not label or "," in label for label in labels):
+        raise ValueError("Expected 42 cell lines after merging replicate labels")
+    if not all(math.isfinite(value) for value in (*x, *y)):
+        raise ValueError("Nonfinite SCAtlasHCL coordinates")
+
+    # The public response has no barcode column. Preserve its order and identify rows by index.
+    with ((DATA / "scatlashcl_umap.csv").open("w", newline="") as geometry,
+          (DATA / "scatlashcl_umap_labels.csv").open("w", newline="") as biology):
+        points, labeled = csv.writer(geometry), csv.writer(biology)
+        labeled.writerow(["barcode", "x", "y", "celltype"])
+        for i, (px, py, label) in enumerate(zip(x, y, labels, strict=True)):
+            points.writerow([px, py])
+            labeled.writerow([f"SCAtlasHCL-{i+1:05d}", px, py, label])
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scatlashcl", nargs="?", const="", metavar="PORTAL_JSON",
+                        help="fetch the published SCAtlasHCL UMAP, or use a saved portal response")
+    args = parser.parse_args()
+    if args.scatlashcl is not None:
+        scatlashcl(json.loads(Path(args.scatlashcl).read_text()) if args.scatlashcl else None)
+        raise SystemExit(0)
     for name in ("usa13509", "pla85900", "brd14051", "d15112", "d18512", "rl11849"):
         tsplib(name)
     pbmc3k()

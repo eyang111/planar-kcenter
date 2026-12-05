@@ -1,0 +1,4 @@
+protocol,sketches,ordered_sketch_matches,distinct_full_budget_and_native,macro_recall_matches,hausdorff_matches,per_type_rows,per_type_matches
+coarse,120,120,120,120,120,1320,1320
+adaptive,120,120,120,120,120,1320,1320
+optimized,120,120,120,120,120,1320,1320

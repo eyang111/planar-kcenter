@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include <random>
 #include <vector>
 
@@ -45,6 +46,9 @@ struct SweepTrial {
     int budget = 0;  // Zero means finish the cover.
     bool reuseBuffers = false;
     SweepDiagnostics* diagnostics = nullptr;
+    using Trace = std::function<void(int, Point, double, int, bool, const std::vector<int>&,
+                                     const std::vector<int>&)>;
+    const Trace* trace = nullptr;
 };
 
 // Random numbers built only from raw mt19937 output, so a seed gives the same
@@ -98,6 +102,8 @@ Result shiftSweepGridLR(const std::vector<Point>& pts, double d, double delta, d
 enum class AMVariant { Geometric, Biological };
 Result clusterfucksAMR(const std::vector<Point>& pts, double d, AMVariant variant = AMVariant::Geometric,
                       double c = 2.0, SweepTrial trial = {});
+Result clusterfucksAMOffsetR(const std::vector<Point>& pts, double d, double offset,
+                            bool backwardFallback, double c = 2.0, SweepTrial trial = {});
 
 // Sweep-centroid: p = leftmost uncovered point, mu = centroid of uncovered
 // points within gather*d of p; center = uncovered point within d of p closest

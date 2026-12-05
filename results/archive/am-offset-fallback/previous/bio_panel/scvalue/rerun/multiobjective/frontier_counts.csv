@@ -1,0 +1,7 @@
+protocol,algorithm,hausdorff_runtime,recall_runtime,hausdorff_recall,primary_three,gini_runtime,rare_runtime,all_six
+adaptive,CLUSTERFUCKS-AM,6,7,4,12,5,4,20
+coarse,CLUSTERFUCKS-AM,3,10,10,13,8,4,20
+optimized,CLUSTERFUCKS-AM,3,11,10,13,8,4,20
+adaptive,CLUSTERFUCKS-AM-d,1,5,4,6,4,3,14
+coarse,CLUSTERFUCKS-AM-d,6,4,6,9,6,4,19
+optimized,CLUSTERFUCKS-AM-d,6,4,6,9,6,4,19

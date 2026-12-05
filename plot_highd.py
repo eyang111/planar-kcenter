@@ -5,38 +5,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from plot_labels import algorithm_legend, plot_algorithm
+from plot_labels import color, display_name, line_style_kwargs
 
 PLOTS = Path("results/plots")
 PLOTS.mkdir(parents=True, exist_ok=True)
-
-COLORS = {
-    "hopper": "#365784",
-    "treehopper": "#637935",
-    "random": "#8c8c8c",
-    "uniform-sample": "#bbbbbb",
-    "CLUSTERFUCKS-L-pc": "#d97706",
-    "centroid-pc": "#0f766e",
-    "centroid-pc-best4": "#06b6d4",
-}
-MARKERS = {
-    "hopper": "s",
-    "treehopper": "^",
-    "random": "x",
-    "uniform-sample": "v",
-    "CLUSTERFUCKS-L-pc": "D",
-    "centroid-pc": "o",
-    "centroid-pc-best4": "P",
-}
-LABELS = {
-    "hopper": "Hopper (Gonzalez)",
-    "treehopper": "Treehopper (P=8)",
-    "random": "Random greedy",
-    "uniform-sample": "Uniform sample",
-    "CLUSTERFUCKS-L-pc": "CLUSTERFUCKS-L-pc",
-    "centroid-pc": "centroid-pc",
-    "centroid-pc-best4": "centroid-pc-best4",
-}
-
 
 def main():
     fd = pd.read_csv("results/highd_fixed_d.csv")
@@ -50,9 +23,8 @@ def main():
     algs_a = ["treehopper", "hopper", "CLUSTERFUCKS-L-pc", "random", "centroid-pc", "centroid-pc-best4"]
     for alg in algs_a:
         g = sub[sub.algorithm == alg].groupby("D")["ratio_to_hopper"].mean()
-        ax.plot(g.index, g.values, marker=MARKERS[alg], color=COLORS[alg],
-                linewidth=2.0, markersize=5.5, label=LABELS[alg])
-    ax.axhline(1.0, color="#365784", linestyle=":", linewidth=1.0, alpha=0.6)
+        plot_algorithm(ax, g.index, g.values, alg, linewidth=2.0, label=display_name(alg))
+    ax.axhline(1.0, color=color("Hopper"), linestyle=":", linewidth=1.0, alpha=0.6)
     ax.set_xscale("log")
     ax.set_xticks([2, 5, 10, 20, 30, 50], ["2", "5", "10", "20", "30", "50"])
     ax.minorticks_off()
@@ -65,18 +37,20 @@ def main():
     # Panel B: Synthetic D-D geometry (centroid-pc vs Hopper across 3 distributions)
     ax = axes[0, 1]
     styles_syn = [
-        ("clustered", "-", "o", "#0f766e", "clustered (20 Gaussians): centroid-pc"),
-        ("uniform", "--", "s", "#0284c7", "uniform [0,1]^D: centroid-pc"),
-        ("manifold", "-.", "^", "#7c3aed", "3D manifold in R^D: centroid-pc"),
+        ("clustered", "-", "clustered (20 Gaussians): centroid-pc"),
+        ("uniform", "--", "uniform [0,1]^D: centroid-pc"),
+        ("manifold", "-.", "3D manifold in R^D: centroid-pc"),
     ]
-    for shape, ls, mk, col, lbl in styles_syn:
+    for shape, ls, lbl in styles_syn:
         g = fd[(fd.dataset == shape) & (fd.algorithm == "centroid-pc")].groupby("D")["ratio_to_hopper"].mean()
-        ax.plot(g.index, g.values, linestyle=ls, marker=mk, color=col, linewidth=2.1, markersize=6, label=lbl)
+        style = line_style_kwargs("centroid-pc")
+        style["linestyle"] = ls  # Distinguish datasets within this algorithm.
+        ax.plot(g.index, g.values, linewidth=2.1, label=lbl, **style)
     # Also show CLUSTERFUCKS-L-pc on manifold & clustered for contrast
     g_lm = fd[(fd.dataset == "manifold") & (fd.algorithm == "CLUSTERFUCKS-L-pc")].groupby("D")["ratio_to_hopper"].mean()
-    ax.plot(g_lm.index, g_lm.values, linestyle=":", marker="D", color="#d97706", linewidth=1.8, markersize=5,
+    plot_algorithm(ax, g_lm.index, g_lm.values, "CLUSTERFUCKS-L-pc", linewidth=1.8,
             label="3D manifold in R^D: CLUSTERFUCKS-L-pc")
-    ax.axhline(1.0, color="#365784", linestyle=":", linewidth=1.2, alpha=0.8, label="Hopper (= 1.0)")
+    ax.axhline(1.0, color=color("Hopper"), linestyle=":", linewidth=1.2, alpha=0.8, label="Hopper (= 1.0)")
     ax.set_xscale("log")
     ax.set_xticks([2, 5, 10, 20, 50], ["2", "5", "10", "20", "50"])
     ax.minorticks_off()
@@ -92,8 +66,7 @@ def main():
     sub_u = fd[fd.dataset == "uniform"]
     for alg in ["hopper", "treehopper", "CLUSTERFUCKS-L-pc", "centroid-pc", "centroid-pc-best4"]:
         g = sub_u[sub_u.algorithm == alg].groupby("D")["median_ms"].mean()
-        ax.plot(g.index, g.values, marker=MARKERS[alg], color=COLORS[alg],
-                linewidth=2.0, markersize=5.5, label=LABELS[alg])
+        plot_algorithm(ax, g.index, g.values, alg, linewidth=2.0, label=display_name(alg))
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xticks([2, 5, 10, 20, 50], ["2", "5", "10", "20", "50"])
@@ -110,8 +83,7 @@ def main():
     ax.plot(ceil.index, ceil.values, color="#333333", linestyle="--", linewidth=1.4, label="Full-train 1-NN ceiling")
     for alg in ["hopper", "treehopper", "CLUSTERFUCKS-L-pc", "centroid-pc", "centroid-pc-best4", "uniform-sample"]:
         g = sub_b[sub_b.algorithm == alg].groupby("D")["macro_recall"].mean()
-        ax.plot(g.index, g.values, marker=MARKERS[alg], color=COLORS[alg],
-                linewidth=2.0, markersize=5.5, label=LABELS[alg])
+        plot_algorithm(ax, g.index, g.values, alg, linewidth=2.0, label=display_name(alg))
     ax.set_xscale("log")
     ax.set_xticks([2, 5, 10, 20, 50], ["2", "5", "10", "20", "50"])
     ax.minorticks_off()
@@ -120,11 +92,11 @@ def main():
     ax.set_title("D. PBMC 3k PCA label transfer (k = 64, 10 splits)", fontsize=10.5)
     ax.set_ylim(0.55, 0.96)
     ax.grid(alpha=0.25)
-    ax.legend(fontsize=7.6, loc="lower center", ncol=2, framealpha=0.92)
+    algorithm_legend(ax, *ax.get_legend_handles_labels(), fontsize=7.6, loc="lower center", ncol=2, framealpha=0.92)
 
     # Shared legend for Panels A & C at top
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="outside upper center", ncol=6, fontsize=8.3, frameon=False)
+    algorithm_legend(fig, handles, labels, loc="outside upper center", ncol=6, fontsize=8.3, frameon=False)
 
     for ext in ("png", "pdf"):
         fig.savefig(PLOTS / f"highd.{ext}", dpi=170)

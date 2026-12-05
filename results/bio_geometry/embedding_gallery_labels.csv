@@ -1,0 +1,190 @@
+dataset,number,celltype,color,cells
+cellbench5_umap,1,HCC827,#1f77b4,588
+cellbench5_umap,2,H838,#aec7e8,876
+cellbench5_umap,3,H1975,#ff7f0e,440
+cellbench5_umap,4,H2228,#ffbb78,758
+cellbench5_umap,5,A549,#2ca02c,1256
+pbmc3k_umap_paired,1,CD4 T cells,#1f77b4,1144
+pbmc3k_umap_paired,2,B cells,#aec7e8,342
+pbmc3k_umap_paired,3,CD14+ Monocytes,#ff7f0e,480
+pbmc3k_umap_paired,4,NK cells,#ffbb78,154
+pbmc3k_umap_paired,5,CD8 T cells,#2ca02c,316
+pbmc3k_umap_paired,6,FCGR3A+ Monocytes,#98df8a,150
+pbmc3k_umap_paired,7,Dendritic cells,#d62728,37
+pbmc3k_umap_paired,8,Megakaryocytes,#ff9896,15
+pbmc3k_tsne_paired,1,CD4 T cells,#1f77b4,1144
+pbmc3k_tsne_paired,2,B cells,#aec7e8,342
+pbmc3k_tsne_paired,3,CD14+ Monocytes,#ff7f0e,480
+pbmc3k_tsne_paired,4,NK cells,#ffbb78,154
+pbmc3k_tsne_paired,5,CD8 T cells,#2ca02c,316
+pbmc3k_tsne_paired,6,FCGR3A+ Monocytes,#98df8a,150
+pbmc3k_tsne_paired,7,Dendritic cells,#d62728,37
+pbmc3k_tsne_paired,8,Megakaryocytes,#ff9896,15
+zheng68k_umap_paired,1,CD8+ Cytotoxic T,#1f77b4,20773
+zheng68k_umap_paired,2,CD8+/CD45RA+ Naive Cytotoxic,#aec7e8,16666
+zheng68k_umap_paired,3,CD4+/CD45RO+ Memory,#ff7f0e,3061
+zheng68k_umap_paired,4,CD19+ B,#ffbb78,5908
+zheng68k_umap_paired,5,CD4+/CD25 T Reg,#2ca02c,6187
+zheng68k_umap_paired,6,CD56+ NK,#98df8a,8776
+zheng68k_umap_paired,7,CD4+ T Helper2,#d62728,97
+zheng68k_umap_paired,8,CD4+/CD45RA+/CD25- Naive T,#ff9896,1873
+zheng68k_umap_paired,9,CD34+,#9467bd,277
+zheng68k_umap_paired,10,Dendritic,#c5b0d5,2099
+zheng68k_umap_paired,11,CD14+ Monocyte,#8c564b,2862
+zheng68k_tsne_paired,1,CD8+ Cytotoxic T,#1f77b4,20773
+zheng68k_tsne_paired,2,CD8+/CD45RA+ Naive Cytotoxic,#aec7e8,16666
+zheng68k_tsne_paired,3,CD4+/CD45RO+ Memory,#ff7f0e,3061
+zheng68k_tsne_paired,4,CD19+ B,#ffbb78,5908
+zheng68k_tsne_paired,5,CD4+/CD25 T Reg,#2ca02c,6187
+zheng68k_tsne_paired,6,CD56+ NK,#98df8a,8776
+zheng68k_tsne_paired,7,CD4+ T Helper2,#d62728,97
+zheng68k_tsne_paired,8,CD4+/CD45RA+/CD25- Naive T,#ff9896,1873
+zheng68k_tsne_paired,9,CD34+,#9467bd,277
+zheng68k_tsne_paired,10,Dendritic,#c5b0d5,2099
+zheng68k_tsne_paired,11,CD14+ Monocyte,#8c564b,2862
+muraro_umap,1,pancreatic A cell,#1f77b4,812
+muraro_umap,2,endothelial cell,#aec7e8,21
+muraro_umap,3,pancreatic D cell,#ff7f0e,193
+muraro_umap,4,type B pancreatic cell,#ffbb78,448
+muraro_umap,5,pancreatic endocrine cell,#2ca02c,8
+muraro_umap,6,pancreatic ductal cell,#98df8a,246
+muraro_umap,7,pancreatic acinar cell,#d62728,219
+muraro_umap,8,pancreatic PP cell,#ff9896,98
+muraro_umap,9,mesenchymal cell,#9467bd,78
+muraro_umap,10,pancreatic epsilon cell,#c5b0d5,3
+marrow_umap,1,erythroid progenitor cell,#3f3e9c,850
+marrow_umap,2,T cell,#4456c7,98
+marrow_umap,3,neutrophil,#4771e9,8258
+marrow_umap,4,macrophage,#4687fb,357
+marrow_umap,5,myeloid dendritic cell,#3d9efe,107
+marrow_umap,6,hematopoietic precursor cell,#2cb7f0,1720
+marrow_umap,7,natural killer cell,#1ecbda,845
+marrow_umap,8,B cell,#18dec0,1679
+marrow_umap,9,monocyte,#22ebaa,1578
+marrow_umap,10,common myeloid progenitor,#3cf58e,388
+marrow_umap,11,classical monocyte,#61fc6c,231
+marrow_umap,12,intermediate monocyte,#84ff51,224
+marrow_umap,13,"""CD4-positive, alpha-beta T cell""",#a1fd3d,2673
+marrow_umap,14,"""CD8-positive, alpha-beta T cell""",#bcf534,2295
+marrow_umap,15,erythrocyte,#d2e935,429
+marrow_umap,16,plasma cell,#e7d739,1073
+marrow_umap,17,hematopoietic stem cell,#f5c53a,530
+marrow_umap,18,mature NK T cell,#fcb136,64
+marrow_umap,19,plasmacytoid dendritic cell,#fe962b,9
+marrow_umap,20,basophil,#fa7b1f,23
+marrow_umap,21,non-classical monocyte,#f15d13,53
+marrow_umap,22,granulocyte,#e5470b,474
+marrow_umap,23,regulatory T cell,#d63506,14
+marrow_umap,24,fibroblast,#c12302,7
+marrow_umap,25,endothelial cell,#a91601,2
+Enteroendocrine,1,EnteroendocrineUn 1,#1f77b4,375
+Enteroendocrine,2,Enterochromaffin,#aec7e8,780
+Enteroendocrine,3,NEUROG3high,#ff7f0e,120
+Enteroendocrine,4,L Cells,#ffbb78,271
+Enteroendocrine,5,I Cells,#2ca02c,276
+Enteroendocrine,6,EnteroendocrineUn,#98df8a,1229
+Enteroendocrine,7,Mo Cells,#d62728,202
+Enteroendocrine,8,D Cells,#ff9896,151
+Enteroendocrine,9,K Cells,#9467bd,149
+Enteroendocrine,10,S Cells,#c5b0d5,100
+scatlashcl_umap,1,786-O,#3f3e9c,896
+scatlashcl_umap,2,A-253,#424bb5,274
+scatlashcl_umap,3,A549,#455ccf,1451
+scatlashcl_umap,4,BT-474,#4669e0,752
+scatlashcl_umap,5,BT-549,#4778f0,327
+scatlashcl_umap,6,Caco-2,#4685fa,822
+scatlashcl_umap,7,COLO 205,#4294ff,355
+scatlashcl_umap,8,HNSCCUM-03T,#3ba0fd,311
+scatlashcl_umap,9,DLD-1,#31aff5,289
+scatlashcl_umap,10,FaDu,#28bceb,696
+scatlashcl_umap,11,Hap1,#1fc9dd,308
+scatlashcl_umap,12,HCC1937,#1ad4d0,385
+scatlashcl_umap,13,HCT 116,#18dec0,543
+scatlashcl_umap,14,HCT-15,#1ce6b4,947
+scatlashcl_umap,15,HCT-8,#27eea4,207
+scatlashcl_umap,16,HeLa,#35f394,787
+scatlashcl_umap,17,Hep G2,#4af880,1115
+scatlashcl_umap,18,HK-2,#5dfc6f,164
+scatlashcl_umap,19,Hs 578T,#75fe5c,496
+scatlashcl_umap,20,HT-29,#88ff4e,679
+scatlashcl_umap,21,Huh7,#9cfe40,462
+scatlashcl_umap,22,HNSCCUM-02T,#a9fb39,715
+scatlashcl_umap,23,K-562,#b9f635,725
+scatlashcl_umap,24,LoVo,#c6f034,424
+scatlashcl_umap,25,LS 174T,#d4e735,530
+scatlashcl_umap,26,MCF7,#dfdf37,409
+scatlashcl_umap,27,MDA-MB-231,#ebd339,805
+scatlashcl_umap,28,MDA-MB-361,#f2c93a,228
+scatlashcl_umap,29,MDA-MB-453,#f9bc39,396
+scatlashcl_umap,30,MDA-MB-468,#fcb136,885
+scatlashcl_umap,31,RKO,#fea130,560
+scatlashcl_umap,32,RPE-1,#fe932a,693
+scatlashcl_umap,33,RPMI 8226,#fb8122,638
+scatlashcl_umap,34,SCC-4,#f8721c,676
+scatlashcl_umap,35,SF268,#f26014,414
+scatlashcl_umap,36,SF295,#ec530f,229
+scatlashcl_umap,37,SK-BR-3,#e4450a,297
+scatlashcl_umap,38,SNB75,#dc3b07,542
+scatlashcl_umap,39,SW480,#d02f05,793
+scatlashcl_umap,40,SW620,#c52603,381
+scatlashcl_umap,41,T-47D,#b71d02,262
+scatlashcl_umap,42,ZR-75-1,#a91601,221
+macparland_umap,1,Central_venous_LSECs,#1f77b4,306
+macparland_umap,2,Cholangiocytes,#aec7e8,119
+macparland_umap,3,Non-inflammatory_Macrophage,#ff7f0e,379
+macparland_umap,4,alpha-beta_T_Cells,#ffbb78,961
+macparland_umap,5,Inflammatory_Macrophage,#2ca02c,813
+macparland_umap,6,NK-like_Cells,#98df8a,488
+macparland_umap,7,gamma-delta_T_Cells_1,#d62728,464
+macparland_umap,8,Hepatocyte_5,#ff9896,202
+macparland_umap,9,Portal_endothelial_Cells,#9467bd,211
+macparland_umap,10,gamma-delta_T_Cells_2,#c5b0d5,105
+macparland_umap,11,Periportal_LSECs,#8c564b,327
+macparland_umap,12,Hepatocyte_6,#c49c94,152
+macparland_umap,13,Mature_B_Cells,#e377c2,129
+macparland_umap,14,Hepatic_Stellate_Cells,#f7b6d2,37
+macparland_umap,15,Plasma_Cells,#7f7f7f,511
+macparland_umap,16,Erythroid_Cells,#c7c7c7,93
+macparland_umap,17,Hepatocyte_2,#bcbd22,909
+macparland_umap,18,Hepatocyte_3,#dbdb8d,629
+macparland_umap,19,Hepatocyte_1,#17becf,1006
+macparland_umap,20,Hepatocyte_4,#9edae5,603
+scgpt_pancreas_umap,1,beta,#1f77b4,1006
+scgpt_pancreas_umap,2,PSC,#aec7e8,73
+scgpt_pancreas_umap,3,ductal,#ff7f0e,414
+scgpt_pancreas_umap,4,alpha,#ffbb78,2011
+scgpt_pancreas_umap,5,acinar,#2ca02c,209
+scgpt_pancreas_umap,6,delta,#98df8a,188
+scgpt_pancreas_umap,7,PP,#d62728,282
+scgpt_pancreas_umap,8,MHC class II,#ff9896,5
+scgpt_pancreas_umap,9,endothelial,#9467bd,16
+scgpt_pancreas_umap,10,epsilon,#c5b0d5,7
+scgpt_pancreas_umap,11,mast,#8c564b,7
+sc_celseq2_umap,1,H1975,#1f77b4,112
+sc_celseq2_umap,2,H2228,#aec7e8,81
+sc_celseq2_umap,3,HCC827,#ff7f0e,81
+sc_celseq2_5cl_umap,1,H838,#1f77b4,195
+sc_celseq2_5cl_umap,2,H1975,#aec7e8,128
+sc_celseq2_5cl_umap,3,A549,#ff7f0e,321
+sc_celseq2_5cl_umap,4,H2228,#ffbb78,132
+sc_celseq2_5cl_umap,5,HCC827,#2ca02c,119
+zhengmix4uneq_umap,1,b.cells,#1f77b4,1000
+zhengmix4uneq_umap,2,naive.cytotoxic,#aec7e8,500
+zhengmix4uneq_umap,3,cd14.monocytes,#ff7f0e,2000
+zhengmix4uneq_umap,4,regulatory.t,#ffbb78,2998
+zhengmix8uneq_umap,1,b_cells,#1f77b4,472
+zhengmix8uneq_umap,2,naive_cytotoxic,#aec7e8,240
+zhengmix8uneq_umap,3,cd14_monocytes,#ff7f0e,951
+zhengmix8uneq_umap,4,regulatory_t,#ffbb78,1480
+zhengmix8uneq_umap,5,cd4_t_helper,#2ca02c,497
+zhengmix8uneq_umap,6,cd56_nk,#98df8a,239
+zhengmix8uneq_umap,7,memory_t,#d62728,985
+zhengmix8uneq_umap,8,naive_t,#ff9896,1486
+endocrinogenesis_umap,1,Pre-endocrine,#1f77b4,592
+endocrinogenesis_umap,2,Ductal,#aec7e8,916
+endocrinogenesis_umap,3,Alpha,#ff7f0e,481
+endocrinogenesis_umap,4,Ngn3 high EP,#ffbb78,642
+endocrinogenesis_umap,5,Delta,#2ca02c,70
+endocrinogenesis_umap,6,Beta,#98df8a,591
+endocrinogenesis_umap,7,Ngn3 low EP,#d62728,262
+endocrinogenesis_umap,8,Epsilon,#ff9896,142

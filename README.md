@@ -61,8 +61,39 @@ Random numbers use only raw `mt19937` output, so a seed produces identical data 
 
 ## Running
 
+Use Python 3.14.7. From this checkout, create the local environment:
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+The requirements pin the package versions used for the saved figures. If your configured
+index lacks a pin, use `--index-url https://pypi.org/simple` or
+`--no-index --find-links PATH` for a wheelhouse.
+
+Rebuild figures from the saved CSVs and archived plotting inputs:
+
+```sh
+make plots
+make plots-geometric
+make plots-bio
+make plots-highd
+```
+
+These targets only render figures. They default to `.venv/bin/python` and accept
+`PYTHON=/path/to/python`. No external datasets or C++ builds are required for plotting.
+[saved_inputs](saved_inputs/) contains the exact exported coordinates, labels, train
+splits, and placement point clouds used by the renderers. It also stores the raw
+offset-pilot timing cache used by the zero-offset report. Verify the inputs and saved
+measurements with `shasum -a 256 -c saved_inputs/SHA256SUMS` and
+`shasum -a 256 -c saved_inputs/results.sha256` from the repository root.
+
+To run new experiments, use a C++17 compiler and the nlohmann/json headers
+(`brew install nlohmann-json` on macOS). The commands below can write new measurements.
+Use a separate output directory or checkout when you want to keep the saved results.
+
 ```bash
-python3 -m venv .venv && .venv/bin/pip install numpy scipy pandas matplotlib anndata
 make data           # download core datasets + 4 untouched TSPLIB sets (brd14051, d15112, d18512, rl11849) into data/
 make suite          # run every suite mode -> results/*.csv
 make lp             # LP / ILP lower bounds for n <= 3000 -> results/lp.csv
@@ -129,6 +160,110 @@ writes under `results/bio_panel/adaptive`). Plotting regenerates the panel figur
 PDF, plus the AM paired summaries. To repeat the historical 128-center radius-search comparison
 for AM, Hopper, and Treehopper, run `./build/suite bio-panel-replay data` before plotting. The
 saved historical measurements and doublet-QC figures are kept.
+
+### SCAtlasHCL cohort
+
+The authors' [RNA viewer](https://db.cngb.org/cdcp/scatlashcl/sc_rna) serves the
+published UMAP and cell-line annotations from [Zhu et al. (2023)](https://doi.org/10.1038/s41467-023-43991-9).
+The importer preserves the portal's coordinates and row order, assigns row IDs,
+and merges the three duplicate-run labels. It writes the two input CSVs to
+`data/`. The [processed RNA-seq accession](https://ngdc.cncb.ac.cn/omix/release/OMIX005191)
+is separate from the raw accessions CNP0004330 and PRJCA021248.
+
+```sh
+python fetch_data.py --scatlashcl
+make build/suite
+python benchmark_scatlashcl.py --work-dir /tmp/scatlashcl-benchmark --scvalue-source /tmp/scvalue
+```
+
+Use the pinned scValue checkout described below. The cohort driver runs the
+existing fixed-radius suite and optimized-coarse and adaptive biological wrappers,
+with native Hopper, Treehopper, and uniform sampling controls. The results are
+saved in `results/scatlashcl/` and reported separately from the eight-embedding panel.
+Pass a saved viewer response to `fetch_data.py --scatlashcl PORTAL_JSON` for offline import.
+
+## Expanded planar biological panel
+
+The expanded comparisons use the original eight embeddings, SCAtlasHCL, and seven
+additional embeddings. The original aggregates are still under `results/bio_panel/`.
+`CLUSTERFUCKS-AM-bio` is the canonical result label. The suite and plot readers
+accept the previous spelling, and CLUSTERFUCKS-AM-bio keeps its historical seed keys.
+
+[Dataset sources, label fields, and input hashes](results/bio_geometry/sources.csv)
+record the exact inputs. Set `SOURCE` to a local directory with the MacParland GEO
+files named `macparland_counts.csv.gz` and `macparland_labels.tsv.gz`, the scGPT
+query as `scgpt_test.h5ad`, and scVelo's pancreas file as `endocrinogenesis.h5ad`.
+Set `BIO_DATA` to a directory with the original nine labeled input files.
+For new PCA runs, supply the original Scanpy PBMC3k `pbmc3k.h5ad` and, for
+PBMC68k, the Zheng counts archive. The pinned scValue source checkout is needed
+only for new scValue runs. Keep downloaded raw data locally under
+`data/external/` and pass the paths explicitly to the relevant experiment commands.
+
+
+```sh
+make build/suite
+python prepare_bio_geometry_inputs.py "$SOURCE" "$BIO_DATA" published
+python prepare_bio_geometry_inputs.py "$SOURCE" "$BIO_DATA" macparland
+python prepare_bio_geometry_inputs.py "$SOURCE" "$BIO_DATA" zenodo --fetch-zenodo
+python benchmark_bio_geometry.py "$BIO_DATA" /tmp/bio-new \
+    macparland_umap scgpt_pancreas_umap sc_celseq2_umap sc_celseq2_5cl_umap \
+    zhengmix4uneq_umap zhengmix8uneq_umap endocrinogenesis_umap
+```
+
+The Zenodo importer caches only one published representation and the needed
+annotation fields per file. `benchmark_bio_geometry.py` accepts `--gonzalez-only`
+for missing fixed-radius baselines on the original cohorts, or `--budgets` for a
+matched-only sweep. It reuses the raw runs in its work directory when their input
+hashes and settings match. To regenerate the geometry and figures, export a
+combined directory of normalized input JSONs with `suite bio-panel-inputs`
+using the cohort list from the manifest, then run:
+
+```sh
+python bio_geometry.py "$EXPORTED_INPUTS" results/bio_geometry
+python report_bio_geometry.py "$EXPORTED_INPUTS"
+```
+
+The last command uses the saved combined run CSV. Pass the new-run and Gonzalez
+work directories and optional `--fine PATH [PATH ...]` to rebuild that CSV from
+the individual timing batches.
+
+The added local UMAPs were generated with umap-learn 0.6.0, scikit-learn 1.9.1,
+and NumPy 2.5.5.
+
+### Geometry follow-up and controlled biological benchmarks
+
+The real-data follow-up and compact SCAtlasHCL figure read the saved CSVs.
+
+```sh
+python report_bio_geometry_followup.py
+python report_scatlashcl_sweep.py --compact-only
+```
+
+The synthetic benchmark generates labeled clouds, then calls the existing
+`bio-panel-adaptive` driver for fixed-radius and adaptive matched-budget runs.
+It uses a common coordinate frame, eight populations, cloud seeds 701–706,
+and three existing panel splits per cloud. All parameter levels are in
+`benchmark_synthetic_bio.py` and the input hashes are in
+`results/bio_synthetic/design.csv`.
+
+```sh
+make build/suite
+python benchmark_synthetic_bio.py --work /tmp/bio-synthetic-controlled
+python report_synthetic_bio.py
+```
+
+With the same configuration and input hashes, the benchmark command reuses
+the raw suite runs in the work directory and verifies the saved representatives
+and scores. The reporting command reads the saved `results/bio_synthetic/runs.csv`.
+It averages the repeated splits within each seed before computing setting means
+and seed variability. The example panels use seed 701, split 0, and the strongest
+level of each perturbation alongside the reference.
+
+To redraw the spacing-only figure and inspect the saved classifications, use the archived synthetic inputs.
+
+```sh
+python plot_synthetic_overlap.py saved_inputs/synthetic --plots-only
+```
 
 ### Exact fixed-budget wrapper benchmark
 
@@ -217,4 +352,73 @@ preservation is the fraction of the two least abundant types that appear in
 the sketch for each embedding. The older runs without representative IDs
 cannot be rescored. The whole-dataset embeddings make label transfer
 transductive. This planar adaptation tests one part of the paper's
-high-dimensional benchmark. [Figures and findings](RESULTS.md#label-informed-scvalue-baseline)
+high-dimensional benchmark. [Figures and findings](BIO_RESULTS_OLD.md#label-informed-scvalue-baseline)
+
+### Real-data recall decomposition and representative placements
+
+Replay the saved sketches using the normalized input exports and the labeled
+CSVs for the paired UMAP and t-SNE views.
+
+```sh
+python report_bio_recall_decomposition.py "$EXPORTED_INPUTS" "$BIO_DATA"
+python plot_bio_representatives.py "$EXPORTED_INPUTS"
+```
+
+The replay checks each input export against the published benchmark hash.
+The plotting command saves split-zero plates and five-split summaries under
+`results/bio_geometry/recall_decomposition/`.
+
+### AM offset and fallback ablation
+
+Use the same planar input exports and labeled CSVs as the recall decomposition.
+The command runs the three-cohort ablation and replays complete native covers
+from the selected radius. Matching inputs and configurations reuse the cached
+suite runs in the work directory.
+
+```sh
+make build/suite
+python report_am_offsets.py "$EXPORTED_INPUTS" "$BIO_DATA" --work /tmp/am-offset-ablation
+```
+
+To complete the factorial from the saved pilot and its iteration traces, use
+a separate cache directory. The command benchmarks only the missing backward
+configurations and writes the combined analysis under `results/am_offset_factorial`.
+
+```sh
+python report_am_offset_factorial.py "$EXPORTED_INPUTS" "$BIO_DATA" --work /tmp/am-offset-factorial
+```
+
+### Zero-offset AM rare-type comparison
+
+This comparison uses the 16 saved normalized planar embeddings and the common
+budgets 32, 64, and 128. Prepare the external selectors in the Python environment
+with `pip install geosketch==1.3` and the official scValue checkout used by the
+planar panel. Run the timing stages sequentially.
+
+```sh
+make build/suite
+python report_zero_am.py "$EXPORTED_INPUTS" "$BIO_DATA" --work /tmp/zero-am-work --phase scvalue --scvalue-source /tmp/scvalue-official
+python report_zero_am.py "$EXPORTED_INPUTS" "$BIO_DATA" --work /tmp/zero-am-work --phase cpp
+python report_zero_am.py "$EXPORTED_INPUTS" "$BIO_DATA" --work /tmp/zero-am-work --phase score
+```
+
+The C++ phase reuses the saved adaptive sketches and the common-budget
+zero-offset pilot sketches. Pass `--offset-work` if the pilot's raw timing cache
+lives outside the saved offset-pilot timing cache in `saved_inputs/am-offset-timings/`. The score phase writes split-level
+metrics, population scores, availability, equal-embedding summaries, paired
+decompositions, and the PNG and PDF under `results/zero_am/`.
+
+### Reproduce the paper's biological panel
+
+See [BIO_RESULTS.md](BIO_RESULTS.md) for the selected eight embeddings, the
+separate 16-embedding benchmark, and the figures. Build the paper tables and
+curves from the saved CSVs, and use the normalized input exports described
+above to regenerate the split-0 placement figures:
+
+```sh
+python report_bio_main.py --inputs "$EXPORTED_INPUTS"
+```
+
+Run without `--inputs` to regenerate only the benchmark tables and curves.
+The command reads the saved representative indices and trace artifacts. It
+writes to `results/bio_main/`.

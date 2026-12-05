@@ -1,0 +1,24 @@
+/Users/mac/Desktop/fall_2026/6.5210/Algorithms-Project/am_offset_experiments.py:28: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/Users/mac/Desktop/fall_2026/6.5210/Algorithms-Project/am_offset_experiments.py:28: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+results/suite.csv: +732 rows
+/Users/mac/Desktop/fall_2026/6.5210/Algorithms-Project/am_offset_experiments.py:28: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/Users/mac/Desktop/fall_2026/6.5210/Algorithms-Project/am_offset_experiments.py:28: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+results/bio_panel/am_comparison_runs.csv: +240 rows
+/Users/mac/Desktop/fall_2026/6.5210/Algorithms-Project/am_offset_experiments.py:28: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/Users/mac/Desktop/fall_2026/6.5210/Algorithms-Project/am_offset_experiments.py:28: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+results/bio_panel/scvalue/rerun/am_comparison_runs.csv: +240 rows
+results/am_left_diagnostics.csv: +1944 rows
+/Users/mac/Desktop/fall_2026/6.5210/Algorithms-Project/am_offset_experiments.py:28: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+/Users/mac/Desktop/fall_2026/6.5210/Algorithms-Project/am_offset_experiments.py:28: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+results/bio_panel/scvalue/rerun/per_type.csv: +3240 rows
+/Users/mac/Desktop/fall_2026/6.5210/Algorithms-Project/am_offset_experiments.py:28: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  return pd.read_csv(path, float_precision="round_trip")
+results/bio_panel/scvalue/rerun/evaluated_runs.csv: +240 rows

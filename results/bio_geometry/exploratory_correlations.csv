@@ -1,0 +1,7 @@
+predictor,response,spearman_rho,embeddings
+separated_one_center,am_gonzalez_center_reduction,0.1960392117639214,16
+overlap_macro,w_gonzalez_center_reduction,-0.18529411764705883,16
+mean_purity,am_bio_hopper_pp,-0.09705882352941177,16
+overlap_macro,am_bio_am_pp,0.06764705882352941,16
+mean_purity,am_bio_w_pp,-0.2058823529411765,16
+overlap_macro,mean_hausdorff_recall_rho,0.06428571428571428,15

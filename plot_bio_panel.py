@@ -9,7 +9,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from plot_labels import AM, AM_BIO, AM_COLORS, AM_MARKERS
+from plot_labels import algorithm_legend, errorbar_algorithm, plot_algorithm
+from plot_labels import canonical_name, read_csv, AM, AM_BIO, algorithm_order, display_name
 
 BASELINES = ("hopper", "treehopper")
 TITLES = {
@@ -22,13 +23,6 @@ TITLES = {
     "marrow_umap": "Tabula Sapiens bone marrow",
     "Enteroendocrine": "Enteroendocrine",
 }
-COLORS = {
-    "centroid": "#148184", "centroid-best4": "#4caba9", "CLUSTERFUCKS-L": "#957328",
-    **AM_COLORS, "CLUSTERFUCKS-W": "#bf452b", "CLUSTERFUCKS-W11": "#df8b34",
-    "CLUSTERFUCKS-W-best4": "#984279", "hopper": "#365784", "treehopper": "#637935",
-}
-STYLES = {"centroid-best4": "--", "CLUSTERFUCKS-L": ":", "CLUSTERFUCKS-W11": ":",
-          "CLUSTERFUCKS-W-best4": "--", AM_BIO: "-."}
 
 
 def validate(runs, panel):
@@ -68,10 +62,9 @@ def pareto(group, quality):
 
 
 def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
-           frontier=False, reference=None, colors=None, shared_labels=False, markers=None,
+           frontier=False, reference=None, shared_labels=False,
            formats=("png", "pdf"), percentage_axis=False):
     fig, axes = plt.subplots(4, 2, figsize=(10.6, 12.1), layout="constrained")
-    palette = COLORS if colors is None else colors
     legend = {}
     for dataset, ax in zip(panel["datasets"], axes.flat, strict=True):
         rows = data[data.dataset == dataset]
@@ -84,12 +77,9 @@ def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
             legend.setdefault("Full-training 1-NN", line)
         for method in panel["algorithms"]:
             values = rows[rows.algorithm == method]
-            marker = markers[method] if markers else AM_MARKERS.get(method, "o")
-            artist, = ax.plot(values[x], values[y], marker=marker, markersize=6 if markers else 4,
-                              markeredgecolor="#202020" if markers else None, markeredgewidth=0.65,
-                              linestyle="none" if frontier else STYLES.get(method, "-"),
-                              color=palette[method])
-            legend.setdefault(method, artist)
+            options = {"linestyle": "none"} if frontier else {}
+            artist = plot_algorithm(ax, values[x], values[y], method, **options)
+            legend.setdefault(display_name(method), artist)
         if frontier:
             points = pareto(rows, y)
             ax.plot(points[x], points[y], color="0.55", linewidth=0.9, zorder=1)
@@ -108,9 +98,9 @@ def figure(data, panel, output, filename, x, y, xlabel, ylabel, title,
         legend_columns = 4 if len(legend) > 9 else 3
         fig.supxlabel(xlabel, y=0.065 if legend_columns == 4 else 0.057)
         fig.supylabel(ylabel)
-        fig.legend(legend.values(), legend.keys(), loc="lower center", ncol=legend_columns, fontsize=8)
+        algorithm_legend(fig, legend.values(), legend.keys(), loc="lower center", ncol=legend_columns, fontsize=8)
     else:
-        fig.legend(legend.values(), legend.keys(), loc="outside lower center", ncol=3, fontsize=8)
+        algorithm_legend(fig, legend.values(), legend.keys(), loc="outside lower center", ncol=3, fontsize=8)
     fig.suptitle(title)
     for suffix in formats:
         fig.savefig(output / f"{filename}.{suffix}", dpi=165)
@@ -207,8 +197,8 @@ def summarize(runs, fixed, matched, output, repeats):
     historical_runs = output / "hausdorff_runtime_runs.csv"
     historical_summary = output / "hausdorff_runtime_summary.csv"
     if historical_runs.exists() and historical_summary.exists():
-        old = pd.read_csv(historical_runs)
-        old_summary = pd.read_csv(historical_summary)
+        old = read_csv(historical_runs)
+        old_summary = read_csv(historical_summary)
         old_count = old_summary.loc[old_summary.algorithm == AM, "pareto_dominates_hopper"].sum()
         fresh = runs[(runs.budget == 128) & ~runs.algorithm.isin(BASELINES)]
         check = fresh.merge(old, on=["dataset", "split", "algorithm", "k"],
@@ -224,7 +214,7 @@ def summarize(runs, fixed, matched, output, repeats):
                   "baseline protocol changed, so the dominance counts are protocol-specific.", ""]
     replay_path = output / "am_replay_k128.csv"
     if replay_path.exists():
-        replay = pd.read_csv(replay_path)
+        replay = read_csv(replay_path)
         replay_means = replay.groupby(["dataset", "algorithm", "budget"], as_index=False)[
             ["median_ms", "hausdorff_distance", "macro_recall", "accuracy"]].mean()
         replay_comparison = compare(replay_means, keys)
@@ -232,7 +222,7 @@ def summarize(runs, fixed, matched, output, repeats):
             lines.append(f"Replaying the old radius-search protocol with repeated timings yielded "
                          f"{rows.dominates.sum()}/{len(rows)} panels dominated versus {baseline}.")
         if historical_runs.exists():
-            check = replay.merge(pd.read_csv(historical_runs),
+            check = replay.merge(read_csv(historical_runs),
                                  on=["dataset", "split", "algorithm", "k"],
                                  suffixes=("", "_old"), validate="one_to_one")
             equal = check.representative_indices.eq(check.representative_indices_old)
@@ -241,12 +231,70 @@ def summarize(runs, fixed, matched, output, repeats):
     (output / "am_summary.md").write_text("\n".join(lines))
 
 
+def plot_doublet_qc(results, output):
+    runs = read_csv(results / "bio_metrics.csv")
+    names = {dataset.removesuffix("_paired") + "_doublet_qc": dataset for dataset in TITLES}
+    runs["dataset"] = runs.dataset.map(names)
+    if runs.dataset.isna().any():
+        raise ValueError("Unknown doublet-QC embedding")
+    datasets = [dataset for dataset in TITLES if dataset in set(runs.dataset)]
+    methods = sorted(set(runs.query("regime == 'radius'").algorithm), key=algorithm_order)
+    reference = runs.query("regime == 'reference'").groupby("dataset").macro_recall.mean()
+    plots = (
+        ("radius", "k", "macro_recall", "Fixed-radius label transfer",
+         "Mean centers (radius sweep)", "Mean macro recall", "fixed_radius"),
+        ("radius", "d", "k", "Center count at fixed input radius · mean ± split SD",
+         "Input covering radius $d$", "Mean center count", "centers_vs_input_radius"),
+        ("matched-k", "budget", "macro_recall", "Matched-size label transfer · farthest-first top-up",
+         "Matched center budget $k$", "Mean macro recall", "matched_k"),
+        ("matched-k", "budget", "training_radius", "Achieved training radius after farthest-first top-up · mean ± split SD",
+         "Matched center budget $k$", "Mean achieved training radius", "achieved_radius_vs_budget"),
+    )
+    for regime, x, y, title, xlabel, ylabel, filename in plots:
+        shape = (4, 2) if regime == "radius" else (3, 3)
+        size = (11, 10.6) if regime == "radius" else (16.5, 7.95)
+        fig, axes = plt.subplots(*shape, figsize=size, layout="constrained")
+        legend = {}
+        for dataset, ax in zip(datasets, axes.flat):
+            rows = runs.loc[runs.dataset.eq(dataset) & runs.regime.eq(regime)]
+            setting = "d" if regime == "radius" else "budget"
+            splits = rows.split.nunique()
+            for method in methods:
+                group = rows.loc[rows.algorithm.eq(method)].groupby(setting)
+                if y == "macro_recall":
+                    artist = plot_algorithm(ax, group[x].mean(), group[y].mean(), method)
+                else:
+                    artist = errorbar_algorithm(ax, group[x].mean(), group[y].mean(), method,
+                                                yerr=group[y].std(), capsize=2)
+                legend.setdefault(display_name(method), artist)
+            if y == "macro_recall":
+                artist = ax.axhline(reference[dataset], color=".5", linestyle=":", linewidth=1)
+                legend.setdefault("Full-training 1-NN", artist)
+            ax.set(title=f"{TITLES[dataset]}\n{splits} splits", xlabel=xlabel, ylabel=ylabel, xscale="log")
+            if x == "budget":
+                ax.set_xticks([32, 64, 128], ["32", "64", "128"])
+                ax.minorticks_off()
+            ax.grid(alpha=.2)
+        for ax in axes.flat[len(datasets):]:
+            ax.set_visible(False)
+        fig.suptitle(f"{title}\nAll five cohorts screened for doublets before re-embedding")
+        algorithm_legend(fig, legend.values(), legend.keys(),
+                   loc="outside lower center", ncol=3, fontsize=8)
+        fig.savefig(output / f"{filename}_qc.png", dpi=165)
+        plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path, nargs="?", default=Path("results/bio_panel"))
-    output = parser.parse_args().results
+    parser.add_argument("--doublet-qc", action="store_true", help="Render the saved doublet-QC panel")
+    args = parser.parse_args()
+    output = args.results
+    if args.doublet_qc:
+        plot_doublet_qc(output.with_name("bio_panel_doublet_qc"), output)
+        return
     panel = json.loads(Path("config.json").read_text())["suite"]["bio_panel"]
-    runs = pd.read_csv(output / "am_comparison_runs.csv")
+    runs = read_csv(output / "am_comparison_runs.csv")
     validate(runs, panel)
     metrics = ["k", "hausdorff_distance", "macro_recall", "accuracy", "median_ms"]
     fixed = runs[runs.regime == "radius"].groupby(["dataset", "algorithm", "d"])[metrics].mean().reset_index()
@@ -254,7 +302,7 @@ def main():
 
     reference = None
     if (output / "bio_metrics.csv").exists():
-        saved = pd.read_csv(output / "bio_metrics.csv")
+        saved = read_csv(output / "bio_metrics.csv")
         reference = saved[saved.algorithm == "all-train-1nn"].groupby("dataset").macro_recall.mean()
     figure(fixed, panel, output, "fixed_radius", "k", "macro_recall",
            "Mean center count", "Mean macro recall", "Fixed-radius label transfer", reference=reference)

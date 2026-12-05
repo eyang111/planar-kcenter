@@ -1,0 +1,9 @@
+embedding,title,biological_dataset
+cellbench5_umap,CellBench five-line,cellbench5_umap
+scatlashcl_umap,SCAtlasHCL,scatlashcl_umap
+muraro_umap,Muraro pancreas,muraro_umap
+macparland_umap,MacParland liver,macparland_umap
+pbmc3k_umap_paired,PBMC3k · UMAP,PBMC3k
+pbmc3k_tsne_paired,PBMC3k · t-SNE,PBMC3k
+zheng68k_tsne_paired,Zheng68k · t-SNE,zheng68k_tsne_paired
+marrow_umap,Tabula Sapiens bone marrow,marrow_umap
