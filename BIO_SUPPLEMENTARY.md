@@ -1,6 +1,6 @@
 # Biological sketching supplement
 
-[Main biological results](BIO_RESULTS_NEW.md). The original eight-embedding protocol and its results are preserved in [BIO_RESULTS_OLD.md](BIO_RESULTS_OLD.md).
+[Main biological results](BIO_RESULTS.md). The original eight-embedding protocol and its results are preserved in [BIO_RESULTS_OLD.md](BIO_RESULTS_OLD.md).
 
 ## Initial biological examples
 
@@ -18,7 +18,7 @@ The selected panel replaces Enteroendocrine and Zheng68k UMAP with SCAtlasHCL an
 
 [Controlled panel configuration](results/bio_main/optimized_panel_comparison/panel_config.json) · [Runs](results/bio_main/optimized_panel_comparison/runs.csv) · [Historical verification](results/bio_main/optimized_panel_comparison/historical_verification.csv) · [Added scValue verification](results/bio_main/optimized_panel_comparison/added_scvalue_verification.csv) · [Paired results across panels](results/bio_main/optimized_panel_comparison/pairwise_summary.csv)
 
-Hopper is a particularly interesting baseline because it was designed specifically for geometric sketching of single-cell data. In a recent benchmark of seven sketching methods across 16 single-cell datasets, Hopper ranked first in Hausdorff distance, with an average rank of 1.3 (Huang et al., 2025). [Huang et al., Table 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC12165832/)
+Across seven methods and 16 datasets, Treehopper ranked first in Hausdorff distance, with a mean rank of 1.3. Huang et al. label the partitioned method Hopper in Table 4. Our benchmark reports exact farthest-first Hopper and Treehopper separately. [Huang et al., Table 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC12165832/#bbaf279-T4)
 
 In conclusion, not only did the baselines get clusterfucked, but so did the state of the art.
 

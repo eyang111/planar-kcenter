@@ -352,7 +352,7 @@ preservation is the fraction of the two least abundant types that appear in
 the sketch for each embedding. The older runs without representative IDs
 cannot be rescored. The whole-dataset embeddings make label transfer
 transductive. This planar adaptation tests one part of the paper's
-high-dimensional benchmark. [Figures and findings](BIO_RESULTS.md#label-informed-scvalue-baseline)
+high-dimensional benchmark. [Figures and findings](BIO_RESULTS_OLD.md#label-informed-scvalue-baseline)
 
 ### Real-data recall decomposition and representative placements
 
