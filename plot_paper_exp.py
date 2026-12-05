@@ -662,6 +662,7 @@ def plot_adversaries_and_attribution():
 
 
 EXPONENTIAL_METHODS = (AM, AM_BIO, "CLUSTERFUCKS-W", "centroid", "Hopper", "Gonzalez")
+COMPACT_BEETLE_SCALE = 0.89
 
 
 def plot_exponential_disk_example():
@@ -702,7 +703,39 @@ def plot_exponential_disk_example():
     save_fig(fig, "exponential_disks_example")
 
 
-def plot_exponential_disks(*, counts_only=False, write_summary=True):
+def plot_exponential_series(ax, panel, key, combined, *, marker_scale=1, beetle_scale=1):
+    for method in EXPONENTIAL_METHODS:
+        if combined and method == "Gonzalez":
+            continue
+        series = panel[panel.algorithm.eq(method)].sort_values(key)
+        label = HOPPER_GONZALEZ if combined and method == "Hopper" else display_name(method)
+        plot_algorithm(ax, series[key], series.mean_centers_per_disk, method,
+                       label=label, marker_scale=beetle_scale if method == "Hopper" else marker_scale)
+    ax.axhline(1, color="0.65", linewidth=0.7)
+    ax.grid(axis="y")
+
+
+def exponential_bound(ax, panel, m, *, sample_size=False):
+    threshold = np.sqrt(2)
+    style = dict(color=color("Gonzalez"), linestyle="--", linewidth=0.9,
+                 label="Asymptotic lower bound")
+    if sample_size:
+        ax.axhline(panel.proposed_bound.iloc[0] / m, **style)
+        return
+    ax.axvline(threshold, color="0.65", linewidth=0.8, linestyle=":")
+    left, right = panel.d_ratio.min(), panel.d_ratio.max()
+    ax.hlines([(4 * m - 3) / m, (2 * m - 1) / m], [left, threshold],
+              [threshold, right], **style)
+
+
+def exponential_methods_coincide(summary):
+    keys = ["m", "R", "d_ratio", "points_per_disk"]
+    hopper = summary.loc[summary.algorithm.eq("Hopper")].set_index(keys).mean_centers_per_disk
+    gonzalez = summary.loc[summary.algorithm.eq("Gonzalez")].set_index(keys).mean_centers_per_disk
+    return not hopper.empty and hopper.sort_index().equals(gonzalez.sort_index())
+
+
+def plot_exponential_disks(*, counts_only=False, write_summary=True, sample_size_ratio=1.20):
     runs = read_csv(PAPER / "exponential_disks.csv")
     runs["centers_per_disk"] = runs.centers / runs.m
     runs["hit_opt"] = runs.centers.eq(runs.m).where(runs.opt_certified.eq(1))
@@ -714,15 +747,13 @@ def plot_exponential_disks(*, counts_only=False, write_summary=True):
                     proposed_bound=("proposed_bound", "first"), bound_fraction=("meets_bound", "mean")))
     summary["optimum_fraction_all_trials"] = (
         summary.optimum_fraction_certified.fillna(0) * summary.certified_trials / summary.trials)
+    if not np.isclose(summary.d_ratio, sample_size_ratio).any():
+        raise ValueError(f"No saved runs at d/R = {sample_size_ratio:g}")
     if write_summary:
         summary.to_csv(PAPER / "exponential_disks_summary.csv", index=False)
 
-    keys = ["m", "R", "d_ratio", "points_per_disk"]
-    hopper = summary.loc[summary.algorithm.eq("Hopper")].set_index(keys).mean_centers_per_disk
-    gonzalez = summary.loc[summary.algorithm.eq("Gonzalez")].set_index(keys).mean_centers_per_disk
-    combined = not hopper.empty and hopper.sort_index().equals(gonzalez.sort_index())
+    combined = exponential_methods_coincide(summary)
 
-    sample_size_ratio = 1.2
     sample_sizes = sorted(summary.points_per_disk.unique())
     radius_sweep_size = sample_sizes[-1]
     fig, axes = plt.subplots(2, 3, figsize=(11, 6.3), layout="constrained", sharey="row")
@@ -734,27 +765,17 @@ def plot_exponential_disks(*, counts_only=False, write_summary=True):
         )):
             ax = axes[row, column]
             panel = by_disk_count[mask]
-            for method in EXPONENTIAL_METHODS:
-                if combined and method == "Gonzalez":
-                    continue
-                series = panel[panel.algorithm.eq(method)].sort_values(key)
-                label = HOPPER_GONZALEZ if combined and method == "Hopper" else display_name(method)
-                plot_algorithm(ax, series[key], series.mean_centers_per_disk, method, label=label)
-            ax.axhline(1, color="0.65", linewidth=0.7)
-            ax.grid(axis="y")
+            plot_exponential_series(ax, panel, key, combined)
             setting = f"d/R = {sample_size_ratio:.2f}" if row == 0 else f"{radius_sweep_size:,} points per disk"
             ax.set_title(f"m = {m} · {setting}",
                          fontweight="normal")
             if row == 0:
+                exponential_bound(ax, panel, m, sample_size=True)
                 ax.set_xscale("log")
                 ax.set_xticks(sample_sizes, [f"{size:,}" for size in sample_sizes])
                 ax.set_xlabel("Points per disk")
             else:
-                threshold = np.sqrt(2)
-                ax.axvline(threshold, color="0.65", linewidth=0.8, linestyle=":")
-                left, right = panel.d_ratio.min(), panel.d_ratio.max()
-                ax.hlines([(4 * m - 3) / m, (2 * m - 1) / m], [left, threshold], [threshold, right],
-                          color=color("Gonzalez"), linestyle="--", linewidth=0.9, label="Proposed bound")
+                exponential_bound(ax, panel, m)
                 ax.set_xlabel("d/R")
     axes[0, 0].set_ylabel("Mean center count / m")
     axes[1, 0].set_ylabel("Mean center count / m")
@@ -786,17 +807,118 @@ def plot_exponential_disks(*, counts_only=False, write_summary=True):
     save_fig(fig, "exponential_disks_bound_violations")
 
 
+def plot_exponential_construction(ax, example, m, zoom_disk=2):
+    disks = example.groupby("disk")[["disk_x", "R"]].first()
+    disk_x, radius = disks.loc[zoom_disk]
+    ax.set_axis_off()
+    overview = ax.inset_axes([0, 0.82, 1, 0.15])
+    # The first four disk centers are identical across the saved constructions.
+    shown = disks.head(min(m, 4))
+    for disk, (x, r) in shown.iterrows():
+        overview.add_patch(Circle((x, 0), r, linewidth=0.8,
+                                  facecolor="#334155" if disk == zoom_disk else "#cbd5e1",
+                                  edgecolor="#334155"))
+    right = shown.disk_x.iloc[-1]
+    if m > len(shown):
+        overview.text(right + 4 * radius, 0, "⋯", ha="center", va="center", color="#334155")
+        right += 6 * radius
+    overview.set(xlim=(-2 * radius, right + 2 * radius),
+                 ylim=(-1.6 * radius, 1.6 * radius), aspect="equal")
+    overview.set_axis_off()
+
+    points = example[example.disk.eq(zoom_disk)]
+    zoom = ax.inset_axes([0, -0.005, 1, 0.705])
+    zoom.set_title(f"Disk {zoom_disk + 1} detail",
+                   fontsize=8, fontweight="normal", pad=2)
+    zoom.scatter(points.x - disk_x, points.y, s=1, color="#94a3b8", alpha=0.18,
+                 linewidths=0, rasterized=True)
+    zoom.add_patch(Circle((0, 0), radius, fill=False, edgecolor="#64748b", linewidth=0.7))
+    # Match the shared Hopper / Gonzalez legend glyph in the sweep panels.
+    for order, method in (("gonzalez_order", "Hopper"), ("am_order", AM), ("am_bio_order", AM_BIO)):
+        representatives = points[points[order].gt(0)]
+        scatter_algorithm(zoom, representatives.x - disk_x, representatives.y, method,
+                          marker_scale=COMPACT_BEETLE_SCALE if method == "Hopper" else 0.85, zorder=3)
+    limit = 1.13 * radius
+    zoom.set(xlim=(-limit, limit), ylim=(-limit, limit), aspect="equal")
+    zoom.set_axis_off()
+
+
+def plot_exponential_disks_compact(*, m=10, sample_size_ratios=(1.20, 1.30), radius_sweep_size=20_000):
+    summary = read_csv(PAPER / "exponential_disks_summary.csv")
+    example = read_csv(PAPER / "exponential_disks_example.csv")
+    combined = exponential_methods_coincide(summary)
+    by_disk_count = summary[summary.m.eq(m)]
+    radius = by_disk_count[by_disk_count.points_per_disk.eq(radius_sweep_size)]
+    if radius.empty:
+        raise ValueError(f"No saved radius sweep for m = {m} at {radius_sweep_size:,} points per disk")
+    samples = []
+    for ratio in sample_size_ratios:
+        sample = by_disk_count[np.isclose(by_disk_count.d_ratio, ratio)]
+        if sample.empty:
+            raise ValueError(f"No saved sample-size sweep for m = {m} at d/R = {ratio:g}")
+        samples.append((sample.d_ratio.iloc[0], sample))
+
+    # Use the same vertical scale across layouts and selected sample-size ratios.
+    largest = max(by_disk_count.mean_centers_per_disk.max(), by_disk_count.proposed_bound.max() / m)
+    for ratio, sample in samples:
+        for columns in (2, 3):
+            fig, axes = plt.subplots(1, columns, figsize=(6.5 if columns == 2 else 8.2, 2.75),
+                                     layout="constrained",
+                                     gridspec_kw={"width_ratios": [1, 1] if columns == 2 else [0.76, 1, 1]})
+            sample_ax, radius_ax = axes[-2:]
+            if columns == 3:
+                axes[0].set_title(f"(a) Construction ($m={m}$)")
+                plot_exponential_construction(axes[0], example, m)
+
+            plot_exponential_series(sample_ax, sample, "points_per_disk", combined,
+                                    marker_scale=0.73, beetle_scale=COMPACT_BEETLE_SCALE)
+            exponential_bound(sample_ax, sample, m, sample_size=True)
+            sample_ax.set_xscale("log")
+            sizes = sorted(sample.points_per_disk.unique())
+            sample_ax.set_xticks(sizes, [f"{size:,}" for size in sizes])
+            sample_letter, radius_letter = ("a", "b") if columns == 2 else ("b", "c")
+            sample_ax.set(title=f"({sample_letter}) $d/R = {ratio:.2f}$ ($m={m}$)",
+                          xlabel="Points per disk", ylabel="Mean centers per disk")
+
+            radius_ax.sharey(sample_ax)
+            plot_exponential_series(radius_ax, radius, "d_ratio", combined,
+                                    marker_scale=0.73, beetle_scale=COMPACT_BEETLE_SCALE)
+            exponential_bound(radius_ax, radius, m)
+            radius_ax.set(title=f"({radius_letter}) {radius_sweep_size:,} points per disk ($m={m}$)",
+                          xlabel="$d/R$")
+            radius_ax.tick_params(labelleft=False)
+            sample_ax.set_ylim(0.88, largest + 0.15)
+            for ax in (sample_ax, radius_ax):
+                ax.tick_params(labelsize=8)
+            algorithm_legend(fig, *sample_ax.get_legend_handles_labels(), loc="outside upper center",
+                             ncols=3, fontsize=8, frameon=False, columnspacing=1.4)
+            save_fig(fig, f"exponential_disks_m{m}_dr{ratio:.2f}_1x{columns}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("experiment", nargs="?", choices=["exponential-disks", "exponential-disks-example"])
+    parser.add_argument("experiment", nargs="?",
+                        choices=["exponential-disks", "exponential-disks-example", "exponential-disks-compact"])
     parser.add_argument("--plots-only", action="store_true")
+    parser.add_argument("--sample-size-ratio", type=float, action="append",
+                        help="Fixed d/R for the sample-size sweep. Repeat for compact figures.")
+    parser.add_argument("--disk-count", type=int, default=10, help="Disk count for the compact sweep panels.")
+    parser.add_argument("--radius-sweep-size", type=int, default=20_000,
+                        help="Points per disk for the compact radius sweep.")
     args = parser.parse_args()
     experiment = args.experiment
     if experiment == "exponential-disks-example":
         plot_exponential_disk_example()
         return
     if experiment == "exponential-disks":
-        plot_exponential_disks(write_summary=not args.plots_only)
+        ratios = args.sample_size_ratio or [1.20]
+        if len(ratios) != 1:
+            parser.error("exponential-disks accepts one --sample-size-ratio")
+        plot_exponential_disks(write_summary=not args.plots_only, sample_size_ratio=ratios[0])
+        return
+    if experiment == "exponential-disks-compact":
+        plot_exponential_disks_compact(m=args.disk_count, sample_size_ratios=args.sample_size_ratio or (1.20, 1.30),
+                                       radius_sweep_size=args.radius_sweep_size)
         return
     plot_untouched_and_ls()
     plot_kershner_and_packing()
