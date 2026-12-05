@@ -1,0 +1,23 @@
+# Compiled C++ executables
+/build/
+*.o
+*.out
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# VS Code local settings
+.vscode/
+
+# Python environment and regenerable dumps
+.venv/
+data/*.csv
+results/datasets/
+results/placements/*_points.csv
+
+# Local copies of external experiment datasets
+/data/external/

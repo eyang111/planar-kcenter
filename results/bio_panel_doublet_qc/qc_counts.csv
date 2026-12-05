@@ -1,0 +1,6 @@
+cohort,cells_as_supplied,scrublet_calls,author_calls,removed_union,retained
+cellbench5,3918,60,96,96,3822
+marrow,23981,97,0,97,23884
+muraro,2126,10,0,10,2116
+pbmc3k,2638,37,0,37,2601
+zheng68k,68579,359,0,359,68220

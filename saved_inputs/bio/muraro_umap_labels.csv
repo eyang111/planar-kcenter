@@ -1,0 +1,2127 @@
+barcode,x,y,celltype
+D28.1_1,6.295973,-8.006128,pancreatic A cell
+D28.1_2,-0.99675506,12.695668,endothelial cell
+D28.1_3,4.126001,18.222536,pancreatic D cell
+D28.1_4,16.143795,3.943129,type B pancreatic cell
+D28.1_5,1.9050422,6.593733,pancreatic endocrine cell
+D28.1_13,4.2144427,6.3788056,pancreatic ductal cell
+D28.1_15,6.317797,-6.9203286,pancreatic A cell
+D28.1_17,6.7650557,-8.635024,pancreatic A cell
+D28.1_26,-1.0599447,12.730065,endothelial cell
+D28.1_29,6.3051734,-7.2100086,pancreatic A cell
+D28.1_30,6.518041,-6.889997,pancreatic A cell
+D28.1_37,-5.1308737,-5.1579485,pancreatic acinar cell
+D28.1_38,-5.191156,-5.446799,pancreatic acinar cell
+D28.1_39,7.659799,-8.032012,pancreatic A cell
+D28.1_40,6.4489074,-8.816834,pancreatic A cell
+D28.1_41,6.933674,-5.974273,pancreatic A cell
+D28.1_43,15.548242,7.6609154,type B pancreatic cell
+D28.1_49,3.521097,5.569122,type B pancreatic cell
+D28.1_50,-4.912308,-5.277408,pancreatic acinar cell
+D28.1_51,5.4926944,-7.7702456,pancreatic A cell
+D28.1_52,3.758204,5.673757,pancreatic ductal cell
+D28.1_55,-5.937733,-5.2302465,pancreatic acinar cell
+D28.1_61,2.8618052,18.144636,pancreatic D cell
+D28.1_62,-4.9509087,-5.2963243,pancreatic acinar cell
+D28.1_63,6.3438168,-8.711134,pancreatic A cell
+D28.1_65,16.228996,4.3544817,type B pancreatic cell
+D28.1_66,3.6520195,5.7098117,pancreatic ductal cell
+D28.1_67,-5.8570595,-5.23282,pancreatic acinar cell
+D28.1_68,-4.628414,-5.322096,pancreatic acinar cell
+D28.1_73,-5.7339215,-4.82552,pancreatic acinar cell
+D28.1_74,6.538211,-5.989016,pancreatic A cell
+D28.1_75,5.599245,-7.293628,pancreatic A cell
+D28.1_76,12.136433,14.560622,pancreatic PP cell
+D28.1_77,2.5768957,6.0002384,pancreatic ductal cell
+D28.1_80,2.1640806,5.855639,pancreatic ductal cell
+D28.1_85,12.734201,12.791983,pancreatic PP cell
+D28.1_86,-6.286853,-4.5442348,pancreatic acinar cell
+D28.1_87,-3.834595,-6.5556183,pancreatic acinar cell
+D28.1_88,6.1700196,-7.484444,pancreatic A cell
+D28.1_89,4.399669,18.140362,pancreatic D cell
+D28.1_90,3.8277695,5.840068,pancreatic ductal cell
+D28.1_91,2.506229,5.218148,pancreatic ductal cell
+D28.2_1,-5.25675,-5.702115,pancreatic acinar cell
+D28.2_2,6.016741,-6.96863,pancreatic A cell
+D28.2_4,-4.443966,-5.417255,pancreatic acinar cell
+D28.2_5,6.6495743,-7.22314,pancreatic A cell
+D28.2_13,1.9944544,6.875376,pancreatic ductal cell
+D28.2_15,-4.198991,-5.261826,pancreatic acinar cell
+D28.2_16,3.876077,5.766097,pancreatic ductal cell
+D28.2_17,3.96581,5.729739,pancreatic ductal cell
+D28.2_18,-3.8494587,-6.740148,pancreatic acinar cell
+D28.2_26,3.8846498,5.6700773,pancreatic ductal cell
+D28.2_28,6.6874504,-7.279936,pancreatic A cell
+D28.2_29,3.8946025,5.8733273,pancreatic ductal cell
+D28.2_37,6.4175534,-6.0413227,pancreatic A cell
+D28.2_38,16.068665,4.0844913,type B pancreatic cell
+D28.2_39,-4.0258846,-6.257392,pancreatic acinar cell
+D28.2_40,3.764179,5.975976,pancreatic ductal cell
+D28.2_41,-3.464295,13.122538,mesenchymal cell
+D28.2_42,-4.2803526,-5.9167356,pancreatic acinar cell
+D28.2_43,6.6791596,-8.724999,pancreatic A cell
+D28.2_49,-6.1418185,-4.9508758,pancreatic acinar cell
+D28.2_51,5.9253325,-7.0205417,pancreatic A cell
+D28.2_52,6.6882334,-8.023518,pancreatic A cell
+D28.2_53,-5.959068,-4.759088,pancreatic acinar cell
+D28.2_61,-4.0006785,-5.4845414,pancreatic acinar cell
+D28.2_63,12.839785,12.923918,pancreatic PP cell
+D28.2_64,2.0523033,6.7227635,pancreatic ductal cell
+D28.2_65,6.767209,-8.583061,pancreatic A cell
+D28.2_66,-0.51312816,11.2656975,pancreatic ductal cell
+D28.2_68,7.692343,-8.185606,pancreatic A cell
+D28.2_73,16.12763,4.1854286,type B pancreatic cell
+D28.2_74,-5.201433,-5.2362185,pancreatic acinar cell
+D28.2_75,-5.585735,-4.59871,pancreatic acinar cell
+D28.2_76,-0.98906857,12.662891,endothelial cell
+D28.2_78,-6.2406797,-4.7516165,type B pancreatic cell
+D28.2_79,-0.3599474,11.074289,pancreatic ductal cell
+D28.2_85,6.8981156,-8.334323,pancreatic A cell
+D28.2_86,-4.1170535,-6.2609396,pancreatic acinar cell
+D28.2_87,-5.5442247,-5.3047385,pancreatic acinar cell
+D28.2_89,-4.148522,-6.0186634,pancreatic acinar cell
+D28.2_90,7.278068,-6.0236545,pancreatic A cell
+D28.2_91,12.531374,12.753943,pancreatic PP cell
+D28.3_3,6.784228,-8.371827,pancreatic A cell
+D28.3_4,-5.9986677,-4.8830733,pancreatic acinar cell
+D28.3_5,5.707647,-7.309703,pancreatic A cell
+D28.3_6,16.401556,4.8295326,type B pancreatic cell
+D28.3_7,6.705431,-7.080794,pancreatic A cell
+D28.3_8,6.775094,-6.9282603,pancreatic A cell
+D28.3_13,6.9019074,-6.8620844,pancreatic A cell
+D28.3_14,12.8011875,13.036327,pancreatic PP cell
+D28.3_15,5.9278374,-7.826743,pancreatic A cell
+D28.3_16,3.0654511,18.132607,pancreatic D cell
+D28.3_17,-0.4768089,11.209537,pancreatic ductal cell
+D28.3_18,12.453657,13.237749,pancreatic PP cell
+D28.3_25,-4.066322,-5.4724197,pancreatic acinar cell
+D28.3_26,-5.252547,-5.432642,pancreatic acinar cell
+D28.3_27,15.371851,4.387389,type B pancreatic cell
+D28.3_28,-5.678453,-5.3872237,pancreatic acinar cell
+D28.3_29,3.7922037,5.974399,pancreatic ductal cell
+D28.3_30,16.094717,4.5857663,type B pancreatic cell
+D28.3_31,-3.6826863,-7.0787544,pancreatic acinar cell
+D28.3_37,15.455408,4.555296,type B pancreatic cell
+D28.3_38,6.7165203,-8.39511,pancreatic A cell
+D28.3_40,-5.115934,-5.11994,pancreatic acinar cell
+D28.3_41,14.989616,3.5030582,type B pancreatic cell
+D28.3_42,6.7329855,-6.768348,pancreatic A cell
+D28.3_43,-1.1319389,12.545311,endothelial cell
+D28.3_44,-4.406482,-5.7668686,pancreatic acinar cell
+D28.3_49,3.5559204,5.892122,pancreatic ductal cell
+D28.3_50,-4.9481516,-5.7827034,pancreatic acinar cell
+D28.3_51,-5.1558924,-5.3161445,pancreatic acinar cell
+D28.3_52,-5.41926,-5.1253934,pancreatic acinar cell
+D28.3_53,2.053565,6.3814907,pancreatic ductal cell
+D28.3_54,3.9965339,5.95758,pancreatic ductal cell
+D28.3_55,6.681673,-8.539298,pancreatic A cell
+D28.3_61,4.1590056,18.421057,pancreatic D cell
+D28.3_62,-5.398758,-4.2919793,pancreatic acinar cell
+D28.3_63,1.9207447,6.838474,pancreatic ductal cell
+D28.3_64,5.957147,-7.316162,pancreatic A cell
+D28.3_65,-4.65849,-5.29711,pancreatic acinar cell
+D28.3_68,6.205986,-7.524918,pancreatic A cell
+D28.3_69,6.439235,-6.2802835,pancreatic A cell
+D28.3_73,3.6105657,5.6542444,pancreatic ductal cell
+D28.3_75,-4.8652496,-5.340434,pancreatic acinar cell
+D28.3_76,6.891581,-6.557554,pancreatic A cell
+D28.3_77,-3.9987776,-6.4863057,pancreatic acinar cell
+D28.3_78,4.0404563,17.948315,pancreatic D cell
+D28.3_79,6.620027,-6.987513,pancreatic A cell
+D28.3_85,-4.1301703,-5.2460747,pancreatic acinar cell
+D28.3_86,4.2777147,6.4277506,pancreatic ductal cell
+D28.3_88,-0.33872902,11.11577,pancreatic ductal cell
+D28.3_89,15.467993,3.480975,pancreatic A cell
+D28.3_90,-3.9684672,-6.280211,pancreatic acinar cell
+D28.3_91,-4.112767,-5.401562,pancreatic acinar cell
+D28.3_92,6.8405623,-6.570369,pancreatic A cell
+D28.4_1,-0.30328655,11.100213,pancreatic ductal cell
+D28.4_3,4.28211,17.282267,pancreatic D cell
+D28.4_4,-5.5130377,-5.2295637,pancreatic acinar cell
+D28.4_13,6.247839,-7.208148,pancreatic A cell
+D28.4_14,-2.9551904,13.004282,pancreatic ductal cell
+D28.4_15,6.934276,-8.375635,pancreatic A cell
+D28.4_17,-4.723161,-5.3839293,pancreatic acinar cell
+D28.4_22,4.2992086,6.315331,pancreatic ductal cell
+D28.4_26,12.801012,12.927406,pancreatic PP cell
+D28.4_27,6.825397,-8.598728,pancreatic A cell
+D28.4_28,-6.094888,-4.3182907,pancreatic ductal cell
+D28.4_29,6.700496,-7.0293436,pancreatic A cell
+D28.4_30,6.8425455,-8.576469,pancreatic A cell
+D28.4_31,16.127558,4.617762,type B pancreatic cell
+D28.4_37,6.538754,-7.291092,pancreatic A cell
+D28.4_38,12.728617,12.834598,pancreatic PP cell
+D28.4_39,6.7184157,-7.9920564,pancreatic A cell
+D28.4_40,-5.525047,-4.3279037,pancreatic ductal cell
+D28.4_41,6.6781473,-8.572815,pancreatic A cell
+D28.4_43,3.9826155,6.398087,pancreatic ductal cell
+D28.4_49,-5.5927663,-5.417091,pancreatic acinar cell
+D28.4_50,2.2868383,6.1401854,pancreatic ductal cell
+D28.4_51,-4.290368,-5.236569,pancreatic acinar cell
+D28.4_52,2.066605,6.629245,pancreatic ductal cell
+D28.4_53,-5.676954,-5.3099623,pancreatic acinar cell
+D28.4_54,-5.583293,-5.4788966,pancreatic acinar cell
+D28.4_55,4.2542415,5.9289513,pancreatic ductal cell
+D28.4_56,6.8088293,-6.5027056,pancreatic A cell
+D28.4_61,-5.6442757,-5.3948264,pancreatic acinar cell
+D28.4_62,6.4787054,-7.223055,pancreatic A cell
+D28.4_63,-3.6246467,-7.0022206,pancreatic acinar cell
+D28.4_65,6.6558013,-8.418171,pancreatic A cell
+D28.4_67,-4.503534,-4.9263296,pancreatic acinar cell
+D28.4_73,1.9849647,6.7651,pancreatic ductal cell
+D28.4_74,4.137308,5.801241,pancreatic ductal cell
+D28.4_75,-6.1127353,-4.6941743,pancreatic ductal cell
+D28.4_76,6.710719,-6.6714873,pancreatic A cell
+D28.4_77,15.937223,4.6712384,type B pancreatic cell
+D28.4_78,3.2636936,5.3633265,pancreatic ductal cell
+D28.4_85,-3.7986782,-6.610539,pancreatic acinar cell
+D28.4_86,-4.323713,-6.0334754,pancreatic acinar cell
+D28.4_87,6.331803,-8.743119,pancreatic A cell
+D28.4_88,14.44426,3.3599985,pancreatic A cell
+D28.4_89,-5.8169603,-5.1133857,pancreatic acinar cell
+D28.4_90,12.912754,12.8824005,pancreatic PP cell
+D28.4_91,3.854354,5.9446664,pancreatic ductal cell
+D29.1_1,8.959771,-5.766818,pancreatic A cell
+D29.1_2,-1.0317681,12.696982,endothelial cell
+D29.1_3,4.0654116,18.745842,pancreatic D cell
+D29.1_4,8.982275,-7.7581363,pancreatic A cell
+D29.1_6,8.919733,-7.009811,pancreatic A cell
+D29.1_7,8.703468,-7.8144994,pancreatic A cell
+D29.1_8,13.886458,4.703739,pancreatic D cell
+D29.1_11,9.491786,-5.317246,pancreatic A cell
+D29.1_12,12.180374,14.129222,pancreatic PP cell
+D29.1_13,9.545998,-6.719836,pancreatic A cell
+D29.1_15,12.232536,14.2412405,pancreatic PP cell
+D29.1_16,3.2474124,17.546967,pancreatic D cell
+D29.1_17,8.683051,-8.007221,pancreatic A cell
+D29.1_18,8.60127,-7.928885,pancreatic A cell
+D29.1_19,9.2229805,-7.1111073,pancreatic A cell
+D29.1_20,9.335248,-6.2635922,pancreatic A cell
+D29.1_21,14.1490135,5.1259985,type B pancreatic cell
+D29.1_24,13.623099,5.788418,type B pancreatic cell
+D29.1_26,8.672491,-7.873862,pancreatic A cell
+D29.1_27,9.415269,-5.02202,pancreatic A cell
+D29.1_29,9.305782,-7.5957212,pancreatic A cell
+D29.1_30,12.1930485,14.251166,pancreatic PP cell
+D29.1_32,9.645033,-5.0805626,pancreatic A cell
+D29.1_33,3.7728825,18.806602,pancreatic D cell
+D29.1_34,9.537677,-5.9630413,pancreatic A cell
+D29.1_35,12.296218,13.535656,pancreatic PP cell
+D29.1_36,14.74706,6.814621,type B pancreatic cell
+D29.1_37,9.674826,-4.827436,pancreatic A cell
+D29.1_38,8.679676,-7.77737,pancreatic A cell
+D29.1_39,14.581036,6.1443744,type B pancreatic cell
+D29.1_40,13.743308,4.633269,type B pancreatic cell
+D29.1_41,9.795548,-6.6043334,pancreatic A cell
+D29.1_42,4.2274404,18.626862,pancreatic D cell
+D29.1_44,9.0967,-6.446053,pancreatic A cell
+D29.1_45,4.597924,18.788576,pancreatic D cell
+D29.1_46,9.688024,-6.625858,pancreatic A cell
+D29.1_47,9.968836,-5.4266553,pancreatic A cell
+D29.1_48,13.8013115,5.5363436,type B pancreatic cell
+D29.1_49,3.608423,18.540602,pancreatic D cell
+D29.1_50,9.568311,-4.7677135,pancreatic A cell
+D29.1_51,9.585459,-6.737794,pancreatic A cell
+D29.1_52,13.980272,5.062476,type B pancreatic cell
+D29.1_53,14.307233,5.50377,type B pancreatic cell
+D29.1_54,2.8973167,5.8620486,pancreatic ductal cell
+D29.1_55,10.085083,-4.8432937,pancreatic A cell
+D29.1_56,3.3252397,18.592735,pancreatic D cell
+D29.1_57,4.0131645,18.470951,pancreatic D cell
+D29.1_58,12.217553,13.194177,pancreatic PP cell
+D29.1_59,9.40928,-5.058858,pancreatic A cell
+D29.1_60,7.8338823,-4.81857,pancreatic A cell
+D29.1_61,-2.8177526,13.141513,mesenchymal cell
+D29.1_62,9.37498,-7.0474854,pancreatic A cell
+D29.1_65,2.7048297,5.5684395,pancreatic ductal cell
+D29.1_66,12.270464,13.528132,pancreatic PP cell
+D29.1_67,12.377501,13.343034,pancreatic PP cell
+D29.1_68,-3.7683687,-6.59521,pancreatic acinar cell
+D29.1_69,9.987791,-4.9043274,pancreatic A cell
+D29.1_70,13.831224,5.3198175,type B pancreatic cell
+D29.1_71,12.17727,13.769151,pancreatic PP cell
+D29.1_72,12.370047,13.354364,pancreatic PP cell
+D29.1_73,12.279618,13.520141,pancreatic PP cell
+D29.1_74,4.7772255,18.658985,pancreatic D cell
+D29.1_75,13.680993,5.593179,type B pancreatic cell
+D29.1_76,8.971968,-6.371243,pancreatic A cell
+D29.1_77,13.499191,5.3886423,type B pancreatic cell
+D29.1_78,14.284277,4.657281,type B pancreatic cell
+D29.1_79,13.879709,5.023189,type B pancreatic cell
+D29.1_80,9.888009,-5.6211925,pancreatic A cell
+D29.1_81,13.771005,5.510323,type B pancreatic cell
+D29.1_82,13.691633,5.8578286,type B pancreatic cell
+D29.1_83,4.568863,18.688393,pancreatic D cell
+D29.1_84,13.6761465,5.725771,type B pancreatic cell
+D29.1_86,12.139994,13.446502,pancreatic PP cell
+D29.1_87,9.354234,-7.0547986,pancreatic A cell
+D29.1_88,13.733683,4.85011,type B pancreatic cell
+D29.1_89,8.982675,-6.047549,pancreatic A cell
+D29.1_90,12.194459,13.247409,pancreatic PP cell
+D29.1_92,13.890348,5.444806,type B pancreatic cell
+D29.1_93,3.4416397,18.196365,pancreatic D cell
+D29.1_94,13.385204,4.457914,type B pancreatic cell
+D29.2_1,-2.8396952,13.24358,mesenchymal cell
+D29.2_3,7.5640616,-4.9144907,pancreatic A cell
+D29.2_4,3.0148504,17.965973,pancreatic D cell
+D29.2_5,13.706991,4.2185607,type B pancreatic cell
+D29.2_6,9.291716,-5.779399,pancreatic A cell
+D29.2_7,2.3035414,5.364554,pancreatic ductal cell
+D29.2_8,9.693731,-5.688066,pancreatic A cell
+D29.2_9,4.63584,18.731356,pancreatic D cell
+D29.2_10,3.7004683,18.479218,pancreatic D cell
+D29.2_11,13.705511,5.6931133,type B pancreatic cell
+D29.2_12,2.1432545,6.0008483,pancreatic ductal cell
+D29.2_13,9.378979,-6.9678216,pancreatic A cell
+D29.2_15,9.349825,-6.7607346,pancreatic A cell
+D29.2_16,4.1938515,17.720787,pancreatic D cell
+D29.2_18,14.376531,4.3708076,type B pancreatic cell
+D29.2_19,12.361256,13.455615,pancreatic PP cell
+D29.2_20,14.28593,4.6097307,type B pancreatic cell
+D29.2_22,9.534655,-5.556506,pancreatic A cell
+D29.2_24,13.380646,5.0865865,type B pancreatic cell
+D29.2_25,9.539605,-5.9035616,pancreatic A cell
+D29.2_26,14.055078,5.236357,type B pancreatic cell
+D29.2_27,14.188838,4.5811167,type B pancreatic cell
+D29.2_28,9.383337,-5.4483604,pancreatic A cell
+D29.2_30,13.978533,5.2456203,type B pancreatic cell
+D29.2_31,8.648366,-8.081715,pancreatic A cell
+D29.2_33,8.844607,-5.7503867,pancreatic A cell
+D29.2_34,3.5528586,18.602139,pancreatic D cell
+D29.2_35,8.625278,-7.977241,pancreatic A cell
+D29.2_37,9.112172,-5.7780786,pancreatic A cell
+D29.2_38,9.115488,-6.64602,pancreatic A cell
+D29.2_39,9.291208,-5.0670304,pancreatic A cell
+D29.2_41,9.509309,-5.2678623,pancreatic A cell
+D29.2_42,12.355659,13.522026,pancreatic PP cell
+D29.2_43,12.266797,13.624302,pancreatic PP cell
+D29.2_45,9.392907,-5.591138,pancreatic A cell
+D29.2_46,3.366659,18.689747,pancreatic D cell
+D29.2_47,12.206173,13.824691,pancreatic PP cell
+D29.2_48,9.631243,-5.5782676,pancreatic A cell
+D29.2_49,-0.26442182,11.167403,pancreatic ductal cell
+D29.2_50,13.972385,4.491399,type B pancreatic cell
+D29.2_51,9.535538,-6.423632,pancreatic A cell
+D29.2_52,9.259353,-6.744008,pancreatic A cell
+D29.2_53,14.138762,5.4690104,type B pancreatic cell
+D29.2_54,15.363364,7.5688357,pancreatic ductal cell
+D29.2_56,14.193092,5.563287,type B pancreatic cell
+D29.2_57,2.2266948,5.282031,pancreatic ductal cell
+D29.2_58,12.30999,13.169597,pancreatic PP cell
+D29.2_59,12.454585,13.244288,pancreatic PP cell
+D29.2_60,13.94563,6.1515985,type B pancreatic cell
+D29.2_61,2.7968698,6.1541276,pancreatic ductal cell
+D29.2_62,14.877128,4.3016233,type B pancreatic cell
+D29.2_63,2.3200793,5.1771183,pancreatic ductal cell
+D29.2_64,12.286295,13.451379,pancreatic PP cell
+D29.2_65,2.322497,5.853344,pancreatic ductal cell
+D29.2_66,14.467105,4.3396006,type B pancreatic cell
+D29.2_67,9.296794,-6.3217854,pancreatic A cell
+D29.2_68,12.254014,13.164819,pancreatic PP cell
+D29.2_69,9.4999075,-5.3551006,pancreatic A cell
+D29.2_70,14.345827,4.8836164,type B pancreatic cell
+D29.2_71,9.656085,-6.0304117,pancreatic A cell
+D29.2_72,14.106687,6.431953,type B pancreatic cell
+D29.2_74,8.778775,-6.600186,pancreatic A cell
+D29.2_75,9.406612,-6.575074,pancreatic A cell
+D29.2_76,9.742602,-5.6674757,pancreatic A cell
+D29.2_78,12.400236,13.285774,pancreatic PP cell
+D29.2_79,13.60809,5.367999,type B pancreatic cell
+D29.2_80,14.485213,4.8523917,type B pancreatic cell
+D29.2_81,14.42687,5.201795,type B pancreatic cell
+D29.2_82,4.360059,18.732538,pancreatic D cell
+D29.2_84,8.748523,-5.1573105,pancreatic A cell
+D29.2_87,12.188269,13.337878,pancreatic PP cell
+D29.2_88,2.2095335,6.4812665,pancreatic ductal cell
+D29.2_89,13.980405,4.853965,type B pancreatic cell
+D29.2_90,9.476337,-6.034572,pancreatic A cell
+D29.2_91,9.332383,-5.733093,pancreatic A cell
+D29.2_92,12.287356,14.205075,pancreatic PP cell
+D29.2_93,9.45774,-5.7857156,pancreatic A cell
+D29.2_94,8.504794,-7.8088474,pancreatic A cell
+D29.3_1,12.183247,14.407119,pancreatic PP cell
+D29.3_3,8.631198,-8.04722,pancreatic A cell
+D29.3_5,14.081942,6.0091815,type B pancreatic cell
+D29.3_6,-3.9156673,-6.8255944,pancreatic acinar cell
+D29.3_7,13.608063,4.3108044,type B pancreatic cell
+D29.3_8,3.254623,18.736612,pancreatic D cell
+D29.3_9,3.8222558,18.654757,pancreatic D cell
+D29.3_11,3.7333674,18.721329,pancreatic D cell
+D29.3_12,3.023774,6.316141,type B pancreatic cell
+D29.3_13,4.4664264,18.382168,pancreatic D cell
+D29.3_15,12.085801,13.5886965,pancreatic PP cell
+D29.3_16,12.352313,13.725499,pancreatic PP cell
+D29.3_17,2.4122677,5.4878736,pancreatic ductal cell
+D29.3_18,9.191998,-5.614483,pancreatic A cell
+D29.3_21,13.779952,5.122939,type B pancreatic cell
+D29.3_22,8.998134,-7.4868937,pancreatic A cell
+D29.3_23,14.294228,5.89001,type B pancreatic cell
+D29.3_24,14.281421,4.7740273,type B pancreatic cell
+D29.3_25,8.635321,-7.9904194,pancreatic A cell
+D29.3_28,13.440437,5.323581,type B pancreatic cell
+D29.3_29,9.328129,-5.8621936,pancreatic A cell
+D29.3_30,9.407634,-6.5094233,pancreatic A cell
+D29.3_31,9.14373,-7.0310225,pancreatic A cell
+D29.3_32,12.1452465,14.014617,pancreatic PP cell
+D29.3_33,9.88265,-5.1322923,pancreatic A cell
+D29.3_34,9.366148,-5.6529574,pancreatic A cell
+D29.3_36,14.926041,7.1283197,type B pancreatic cell
+D29.3_37,14.283827,5.512639,type B pancreatic cell
+D29.3_38,9.572822,-4.8501897,pancreatic A cell
+D29.3_39,13.941186,4.2769327,type B pancreatic cell
+D29.3_40,9.238681,-5.6684623,pancreatic A cell
+D29.3_42,9.41906,-5.561305,pancreatic A cell
+D29.3_43,3.3751042,18.820568,pancreatic D cell
+D29.3_44,12.117557,13.820726,pancreatic PP cell
+D29.3_45,3.440591,18.375057,pancreatic D cell
+D29.3_47,9.643596,-5.1397405,pancreatic A cell
+D29.3_48,14.214922,6.529948,type B pancreatic cell
+D29.3_49,9.723939,-4.887637,pancreatic A cell
+D29.3_50,2.0522552,6.6825995,pancreatic endocrine cell
+D29.3_51,13.833847,5.3106184,type B pancreatic cell
+D29.3_52,14.069745,5.2139854,type B pancreatic cell
+D29.3_53,8.924566,-8.14758,pancreatic A cell
+D29.3_54,9.364773,-6.637257,pancreatic A cell
+D29.3_56,9.472796,-6.295474,pancreatic A cell
+D29.3_57,4.703113,18.807775,pancreatic D cell
+D29.3_58,4.443076,18.631739,pancreatic D cell
+D29.3_59,13.757318,4.1906095,type B pancreatic cell
+D29.3_60,9.494737,-7.654506,pancreatic A cell
+D29.3_61,14.3779955,5.409439,type B pancreatic cell
+D29.3_64,14.0942745,5.674259,type B pancreatic cell
+D29.3_66,9.663481,-5.1409297,pancreatic A cell
+D29.3_68,14.46446,4.8169374,type B pancreatic cell
+D29.3_69,3.922049,18.554354,pancreatic D cell
+D29.3_71,12.158978,13.5574,pancreatic PP cell
+D29.3_72,9.745198,-5.6035633,pancreatic A cell
+D29.3_73,-2.781852,13.17301,mesenchymal cell
+D29.3_74,9.345284,-5.8288784,pancreatic A cell
+D29.3_76,8.793782,-7.713902,pancreatic A cell
+D29.3_77,9.831303,-5.086301,pancreatic A cell
+D29.3_78,14.39744,4.933313,type B pancreatic cell
+D29.3_79,9.175637,-6.555103,pancreatic A cell
+D29.3_81,9.391011,-5.8576117,pancreatic A cell
+D29.3_82,4.027349,18.740984,pancreatic D cell
+D29.3_83,15.288187,7.2529454,type B pancreatic cell
+D29.3_84,8.862347,-7.4776754,pancreatic A cell
+D29.3_85,3.4090633,18.675661,pancreatic D cell
+D29.3_86,14.218727,5.552429,type B pancreatic cell
+D29.3_87,13.699948,4.5534635,type B pancreatic cell
+D29.3_92,9.21699,-5.902056,pancreatic A cell
+D29.3_93,9.292897,-6.0382977,pancreatic A cell
+D29.3_94,13.655664,5.8094015,type B pancreatic cell
+D29.4_2,8.918942,-8.099575,pancreatic A cell
+D29.4_3,12.544987,13.553161,pancreatic PP cell
+D29.4_4,12.242009,13.622305,pancreatic PP cell
+D29.4_5,8.92995,-7.513482,pancreatic A cell
+D29.4_6,12.39214,13.617338,pancreatic PP cell
+D29.4_8,-2.8667765,13.322902,mesenchymal cell
+D29.4_9,9.077914,-7.6213045,pancreatic A cell
+D29.4_12,8.759715,-5.47525,pancreatic A cell
+D29.4_13,9.4130745,-6.8375683,pancreatic A cell
+D29.4_15,9.532396,-6.956677,pancreatic A cell
+D29.4_16,8.947588,-7.2793927,pancreatic A cell
+D29.4_17,4.293972,18.756508,pancreatic D cell
+D29.4_18,9.211072,-7.3382344,pancreatic A cell
+D29.4_19,14.226854,6.4825954,type B pancreatic cell
+D29.4_20,12.170077,14.460712,pancreatic PP cell
+D29.4_22,9.02957,-7.7560153,pancreatic A cell
+D29.4_23,14.31189,6.5887566,type B pancreatic cell
+D29.4_25,6.733188,-4.9543223,pancreatic A cell
+D29.4_26,8.732869,-8.048624,pancreatic A cell
+D29.4_27,13.926806,5.377859,type B pancreatic cell
+D29.4_28,9.248467,-7.194552,pancreatic A cell
+D29.4_29,9.5663185,-6.506647,pancreatic A cell
+D29.4_30,8.808139,-7.8061247,pancreatic A cell
+D29.4_31,13.857228,5.3675203,type B pancreatic cell
+D29.4_33,9.061482,-7.536612,pancreatic A cell
+D29.4_34,9.173986,-6.9352255,pancreatic A cell
+D29.4_35,7.7115417,-6.1143146,pancreatic A cell
+D29.4_38,9.119607,-7.164175,pancreatic A cell
+D29.4_39,13.6709585,5.4536386,type B pancreatic cell
+D29.4_41,4.295048,18.928223,pancreatic D cell
+D29.4_42,13.949366,6.2183757,type B pancreatic cell
+D29.4_43,2.9250832,18.201149,pancreatic D cell
+D29.4_44,14.000152,5.6536813,type B pancreatic cell
+D29.4_45,2.5843246,5.557165,pancreatic ductal cell
+D29.4_46,9.837845,-4.860507,pancreatic A cell
+D29.4_47,1.9317338,6.7692475,pancreatic ductal cell
+D29.4_48,12.03912,13.430497,pancreatic PP cell
+D29.4_49,9.862202,-5.318241,pancreatic A cell
+D29.4_50,8.677216,-5.6177697,pancreatic A cell
+D29.4_51,9.455781,-6.150615,pancreatic A cell
+D29.4_52,13.779299,5.6541204,type B pancreatic cell
+D29.4_53,9.02664,-6.515416,pancreatic A cell
+D29.4_55,9.539777,-6.335809,pancreatic A cell
+D29.4_56,8.901663,-8.000209,pancreatic A cell
+D29.4_57,9.141318,-6.898896,pancreatic A cell
+D29.4_58,8.942869,-7.335433,pancreatic A cell
+D29.4_59,14.197563,4.4359016,type B pancreatic cell
+D29.4_60,9.094748,-6.3049636,pancreatic A cell
+D29.4_61,9.080291,-6.703623,pancreatic A cell
+D29.4_62,9.760396,-4.7391176,pancreatic A cell
+D29.4_63,14.617576,4.9831142,type B pancreatic cell
+D29.4_64,4.024614,18.83875,pancreatic D cell
+D29.4_65,9.465976,-7.2798815,pancreatic A cell
+D29.4_66,8.686752,-5.4564404,pancreatic A cell
+D29.4_67,14.178533,6.5073204,type B pancreatic cell
+D29.4_68,9.448393,-6.8733215,pancreatic A cell
+D29.4_70,9.058841,-6.2368813,pancreatic A cell
+D29.4_72,8.777483,-8.060492,pancreatic A cell
+D29.4_73,14.86683,5.0334353,type B pancreatic cell
+D29.4_74,9.291385,-6.8784513,pancreatic A cell
+D29.4_75,9.717946,-6.6824827,pancreatic A cell
+D29.4_77,9.040469,-7.4407477,pancreatic A cell
+D29.4_79,14.244161,6.39541,type B pancreatic cell
+D29.4_80,9.851224,-5.5470943,pancreatic A cell
+D29.4_81,4.2721357,19.024553,pancreatic D cell
+D29.4_82,-2.9410667,13.256067,mesenchymal cell
+D29.4_83,3.8225522,18.889015,pancreatic D cell
+D29.4_84,7.8622823,-5.722358,pancreatic epsilon cell
+D29.4_85,9.492788,-6.645661,pancreatic A cell
+D29.4_86,12.408631,13.570993,pancreatic PP cell
+D29.4_88,13.875827,5.6089516,type B pancreatic cell
+D29.4_90,3.806453,18.549963,pancreatic D cell
+D29.4_92,14.088143,5.524197,type B pancreatic cell
+D29.4_93,9.792409,-5.3241186,pancreatic A cell
+D29.4_94,14.440784,4.634113,type B pancreatic cell
+D29.5_3,10.1167,-6.5654407,pancreatic A cell
+D29.5_6,12.204818,13.407259,pancreatic PP cell
+D29.5_7,9.009825,-8.000155,pancreatic A cell
+D29.5_8,10.333623,-6.7930393,pancreatic A cell
+D29.5_10,13.9363165,5.2469935,type B pancreatic cell
+D29.5_11,10.257779,-6.036554,pancreatic A cell
+D29.5_12,13.569918,5.32538,type B pancreatic cell
+D29.5_14,13.518378,4.843351,type B pancreatic cell
+D29.5_17,10.304492,-5.905673,pancreatic A cell
+D29.5_18,9.947282,-6.8199763,pancreatic A cell
+D29.5_19,9.801889,-4.916889,pancreatic A cell
+D29.5_20,14.16572,6.415911,type B pancreatic cell
+D29.5_21,14.01688,6.394672,type B pancreatic cell
+D29.5_22,13.905548,6.339451,type B pancreatic cell
+D29.5_23,13.9566555,4.6663055,type B pancreatic cell
+D29.5_24,9.491627,-7.393141,pancreatic A cell
+D29.5_30,14.144638,4.3669376,type B pancreatic cell
+D29.5_31,9.884335,-6.8024373,pancreatic A cell
+D29.5_32,4.0524025,17.846008,pancreatic D cell
+D29.5_33,10.028562,-6.7344756,pancreatic A cell
+D29.5_34,13.738819,6.175081,type B pancreatic cell
+D29.5_35,9.906607,-6.219051,pancreatic A cell
+D29.5_36,4.024498,18.141336,pancreatic D cell
+D29.5_37,13.282261,5.022364,type B pancreatic cell
+D29.5_39,9.932339,-6.170793,pancreatic A cell
+D29.5_40,13.89524,5.600112,type B pancreatic cell
+D29.5_43,10.139993,-4.849692,type B pancreatic cell
+D29.5_44,9.311814,-7.684749,pancreatic A cell
+D29.5_46,9.666448,-6.5566225,pancreatic A cell
+D29.5_47,4.0266767,19.143187,pancreatic D cell
+D29.5_48,14.14343,4.5127606,type B pancreatic cell
+D29.5_49,9.784692,-4.7932205,pancreatic A cell
+D29.5_51,12.219173,13.939278,pancreatic PP cell
+D29.5_52,13.898114,5.056385,type B pancreatic cell
+D29.5_53,13.855978,5.956647,type B pancreatic cell
+D29.5_54,10.100983,-6.4469995,pancreatic A cell
+D29.5_55,13.93582,6.0495033,type B pancreatic cell
+D29.5_56,10.161866,-4.860384,pancreatic A cell
+D29.5_57,10.27505,-5.443107,pancreatic A cell
+D29.5_58,13.592175,5.4139547,type B pancreatic cell
+D29.5_59,10.166624,-6.274139,pancreatic A cell
+D29.5_60,14.30749,4.2872543,type B pancreatic cell
+D29.5_61,13.407378,4.715826,type B pancreatic cell
+D29.5_62,14.193151,4.6896114,type B pancreatic cell
+D29.5_63,14.035983,6.4968348,type B pancreatic cell
+D29.5_64,2.3345037,5.0761433,pancreatic ductal cell
+D29.5_65,10.121961,-5.494296,pancreatic A cell
+D29.5_66,3.8103898,19.111223,pancreatic D cell
+D29.5_67,7.55021,-7.7637796,pancreatic A cell
+D29.5_68,10.013831,-5.7356067,pancreatic A cell
+D29.5_69,13.826232,5.0506883,type B pancreatic cell
+D29.5_70,13.744528,5.625871,type B pancreatic cell
+D29.5_71,10.352276,-6.5364904,pancreatic A cell
+D29.5_73,-3.9590178,-6.6968894,pancreatic acinar cell
+D29.5_75,9.622562,-7.391029,pancreatic A cell
+D29.5_76,4.43979,18.944796,pancreatic D cell
+D29.5_77,2.9679608,18.453012,pancreatic D cell
+D29.5_78,-3.7632911,-7.1768622,pancreatic endocrine cell
+D29.5_79,12.16632,14.082019,pancreatic PP cell
+D29.5_82,9.747181,-4.7819467,pancreatic A cell
+D29.5_83,3.0796902,18.335218,pancreatic D cell
+D29.5_86,13.943931,4.6840243,type B pancreatic cell
+D29.5_87,10.134299,-5.3363104,pancreatic A cell
+D29.5_89,2.4135683,5.0864363,pancreatic ductal cell
+D29.5_91,13.901634,5.5588384,type B pancreatic cell
+D29.5_92,9.738803,-6.751001,pancreatic A cell
+D29.6_1,9.529164,-7.578081,pancreatic A cell
+D29.6_3,13.708691,4.873436,type B pancreatic cell
+D29.6_4,12.00435,13.617082,pancreatic PP cell
+D29.6_6,12.199387,14.024373,pancreatic PP cell
+D29.6_8,10.002494,-6.071678,pancreatic A cell
+D29.6_9,12.24031,14.305472,pancreatic PP cell
+D29.6_10,3.3446772,18.833805,pancreatic D cell
+D29.6_11,12.178545,14.481823,pancreatic PP cell
+D29.6_16,13.669882,4.4046745,type B pancreatic cell
+D29.6_17,9.674398,-7.2453613,pancreatic A cell
+D29.6_19,10.276587,-6.156629,pancreatic A cell
+D29.6_21,9.91215,-5.0222974,pancreatic A cell
+D29.6_22,4.0866923,19.150782,pancreatic D cell
+D29.6_24,10.089262,-5.240859,pancreatic A cell
+D29.6_26,9.57388,-7.5228972,pancreatic A cell
+D29.6_27,10.011019,-7.150941,pancreatic A cell
+D29.6_28,13.834564,5.833368,type B pancreatic cell
+D29.6_29,9.874084,-7.378249,pancreatic A cell
+D29.6_30,3.9934795,17.88476,pancreatic D cell
+D29.6_32,13.577244,4.8016024,type B pancreatic cell
+D29.6_33,12.183751,14.052037,pancreatic PP cell
+D29.6_34,10.184134,-4.877519,pancreatic A cell
+D29.6_38,9.316464,-7.330244,pancreatic A cell
+D29.6_39,13.8391905,4.5121894,type B pancreatic cell
+D29.6_40,9.773653,-7.417784,pancreatic A cell
+D29.6_41,10.178791,-6.3206534,pancreatic A cell
+D29.6_42,15.04038,7.210336,pancreatic A cell
+D29.6_43,14.091822,4.447358,type B pancreatic cell
+D29.6_44,3.3823712,18.84792,pancreatic D cell
+D29.6_46,4.251193,19.136538,pancreatic D cell
+D29.6_48,10.186574,-5.4914937,pancreatic A cell
+D29.6_50,13.94475,5.1906238,type B pancreatic cell
+D29.6_51,9.946702,-7.297767,pancreatic A cell
+D29.6_52,9.18016,-7.847734,pancreatic A cell
+D29.6_53,9.545046,-7.5837507,pancreatic A cell
+D29.6_54,10.304071,-5.8256307,pancreatic A cell
+D29.6_55,12.232064,14.320282,pancreatic PP cell
+D29.6_56,13.875302,5.225085,type B pancreatic cell
+D29.6_57,10.247053,-6.6402826,pancreatic A cell
+D29.6_58,10.156507,-7.097378,pancreatic A cell
+D29.6_59,13.576022,5.2058973,type B pancreatic cell
+D29.6_60,10.038936,-5.3382773,pancreatic A cell
+D29.6_62,13.626998,4.69111,type B pancreatic cell
+D29.6_63,3.8482814,18.700518,pancreatic D cell
+D29.6_64,10.196838,-4.9093733,pancreatic A cell
+D29.6_65,9.874327,-7.004921,pancreatic A cell
+D29.6_66,4.5620303,17.63279,pancreatic D cell
+D29.6_67,13.578946,5.3515882,type B pancreatic cell
+D29.6_69,9.757615,-6.8142066,pancreatic A cell
+D29.6_70,14.061017,4.9543033,type B pancreatic cell
+D29.6_72,13.735737,5.629793,type B pancreatic cell
+D29.6_77,13.924912,4.560884,type B pancreatic cell
+D29.6_78,10.201063,-5.048104,pancreatic A cell
+D29.6_79,13.714724,5.0082273,type B pancreatic cell
+D29.6_80,13.550244,5.3260694,type B pancreatic cell
+D29.6_82,9.736102,-6.624302,pancreatic A cell
+D29.6_84,10.349529,-6.200337,pancreatic A cell
+D29.6_86,9.2981415,-7.7542996,pancreatic A cell
+D29.6_87,4.1320624,19.020319,pancreatic D cell
+D29.6_88,12.16602,14.410213,pancreatic PP cell
+D29.6_89,10.128352,-5.299159,pancreatic A cell
+D29.6_90,9.534228,-7.681787,pancreatic A cell
+D29.6_91,9.725085,-7.21243,pancreatic A cell
+D29.6_94,9.278318,-7.808095,pancreatic A cell
+D29.7_1,9.907535,-4.950934,pancreatic A cell
+D29.7_2,13.546179,5.3114743,type B pancreatic cell
+D29.7_3,13.788199,4.414454,type B pancreatic cell
+D29.7_4,4.460856,18.886076,pancreatic D cell
+D29.7_5,-3.9795036,-6.7572975,pancreatic acinar cell
+D29.7_6,10.078174,-6.561841,pancreatic A cell
+D29.7_8,12.180237,14.293846,pancreatic PP cell
+D29.7_12,13.990034,4.7798886,type B pancreatic cell
+D29.7_14,13.712541,5.5422177,type B pancreatic cell
+D29.7_17,14.081174,4.967567,type B pancreatic cell
+D29.7_18,-0.9778571,12.760549,endothelial cell
+D29.7_19,4.0367723,19.198622,pancreatic D cell
+D29.7_20,2.9026372,6.1125836,pancreatic ductal cell
+D29.7_21,3.85681,18.914705,pancreatic D cell
+D29.7_23,12.556977,12.974529,pancreatic endocrine cell
+D29.7_25,9.694592,-7.14231,pancreatic A cell
+D29.7_28,3.8206432,18.488686,pancreatic D cell
+D29.7_30,12.304142,13.5937,pancreatic PP cell
+D29.7_31,13.37343,4.6579485,type B pancreatic cell
+D29.7_32,8.82611,-8.057547,pancreatic A cell
+D29.7_33,8.835306,-7.91378,pancreatic A cell
+D29.7_34,12.156694,13.710344,pancreatic PP cell
+D29.7_35,12.453172,13.7038145,pancreatic PP cell
+D29.7_36,12.289198,14.060232,pancreatic PP cell
+D29.7_37,14.120729,5.750424,type B pancreatic cell
+D29.7_38,9.521619,-7.524609,pancreatic A cell
+D29.7_39,13.512359,5.302428,type B pancreatic cell
+D29.7_40,12.190609,14.070501,pancreatic PP cell
+D29.7_41,14.14527,4.338647,type B pancreatic cell
+D29.7_42,13.413729,5.4786873,type B pancreatic cell
+D29.7_43,9.816687,-6.091989,pancreatic A cell
+D29.7_44,9.5914345,-6.774272,pancreatic A cell
+D29.7_45,13.487202,4.6022935,type B pancreatic cell
+D29.7_46,9.28175,-7.15713,pancreatic A cell
+D29.7_47,9.830827,-6.536244,pancreatic A cell
+D29.7_48,14.204696,4.7318554,type B pancreatic cell
+D29.7_49,-5.3833284,-5.6977696,pancreatic acinar cell
+D29.7_50,10.004479,-5.556311,pancreatic A cell
+D29.7_51,9.445937,-5.950457,pancreatic A cell
+D29.7_52,13.671864,4.250216,type B pancreatic cell
+D29.7_54,4.4635587,19.015696,pancreatic D cell
+D29.7_55,9.040593,-7.740259,pancreatic A cell
+D29.7_56,10.17878,-4.787949,pancreatic A cell
+D29.7_57,10.176901,-5.4380856,pancreatic A cell
+D29.7_58,14.025009,6.3418045,type B pancreatic cell
+D29.7_59,8.985026,-7.9072056,pancreatic A cell
+D29.7_60,12.217131,13.716257,pancreatic PP cell
+D29.7_61,12.378953,13.436539,pancreatic PP cell
+D29.7_62,15.329813,7.683727,pancreatic ductal cell
+D29.7_63,4.057547,19.15026,pancreatic D cell
+D29.7_64,9.360032,-5.2869925,pancreatic A cell
+D29.7_65,8.729083,-6.0623455,pancreatic A cell
+D29.7_68,13.877127,6.039428,type B pancreatic cell
+D29.7_69,14.199064,4.621763,type B pancreatic cell
+D29.7_70,9.925447,-4.8828216,pancreatic A cell
+D29.7_71,7.9800963,-5.619179,pancreatic epsilon cell
+D29.7_72,9.647138,-5.075876,pancreatic A cell
+D29.7_73,9.051969,-5.585804,pancreatic A cell
+D29.7_74,14.000463,6.1731515,type B pancreatic cell
+D29.7_75,13.675827,4.4190125,type B pancreatic cell
+D29.7_76,10.044791,-5.7327085,pancreatic A cell
+D29.7_77,12.446511,13.963416,pancreatic PP cell
+D29.7_78,2.9307954,18.49026,pancreatic D cell
+D29.7_79,3.7581792,18.741417,pancreatic D cell
+D29.7_80,9.756038,-6.132749,pancreatic A cell
+D29.7_81,4.7058845,18.791103,pancreatic D cell
+D29.7_82,9.977939,-5.7609987,pancreatic A cell
+D29.7_84,9.564294,-6.545043,pancreatic A cell
+D29.7_85,9.724118,-5.659747,pancreatic A cell
+D29.7_86,14.099537,4.94112,type B pancreatic cell
+D29.7_87,14.018781,6.4164753,type B pancreatic cell
+D29.7_89,12.184832,14.486443,type B pancreatic cell
+D29.7_90,9.439032,-7.6294966,pancreatic A cell
+D29.7_92,9.56427,-6.887655,pancreatic A cell
+D29.7_93,12.051036,13.624672,pancreatic PP cell
+D29.7_94,12.081999,13.468544,pancreatic PP cell
+D29.8_2,10.295902,-6.6704025,pancreatic A cell
+D29.8_4,-3.4867601,13.3916645,mesenchymal cell
+D29.8_7,9.99831,-5.9734507,pancreatic A cell
+D29.8_8,13.46537,5.0963464,type B pancreatic cell
+D29.8_10,3.8418217,18.507244,pancreatic D cell
+D29.8_11,13.681523,4.6422544,type B pancreatic cell
+D29.8_12,13.841204,6.331679,type B pancreatic cell
+D29.8_13,4.055508,18.975458,pancreatic D cell
+D29.8_14,9.631043,-7.569757,pancreatic A cell
+D29.8_15,9.443455,-7.941566,pancreatic D cell
+D29.8_18,10.341815,-6.6610875,pancreatic A cell
+D29.8_19,12.212137,14.268468,pancreatic PP cell
+D29.8_20,9.619801,-7.615981,pancreatic A cell
+D29.8_23,13.845672,6.1965737,type B pancreatic cell
+D29.8_24,8.9196005,-8.032181,pancreatic A cell
+D29.8_25,7.081287,-7.499237,pancreatic A cell
+D29.8_27,10.151676,-6.7265644,pancreatic A cell
+D29.8_29,9.911522,-6.440193,pancreatic A cell
+D29.8_30,9.660095,-7.719496,pancreatic A cell
+D29.8_32,10.179774,-6.050388,pancreatic A cell
+D29.8_33,10.199752,-6.2864337,pancreatic A cell
+D29.8_34,13.608197,4.8654804,type B pancreatic cell
+D29.8_35,9.042764,-8.14405,pancreatic A cell
+D29.8_37,9.32238,-7.786784,pancreatic A cell
+D29.8_39,9.875682,-7.010458,pancreatic A cell
+D29.8_40,9.718314,-7.2479286,pancreatic A cell
+D29.8_43,12.21329,14.412844,pancreatic PP cell
+D29.8_45,9.511882,-7.738633,pancreatic A cell
+D29.8_46,3.442256,18.940908,pancreatic D cell
+D29.8_48,12.271288,14.273806,pancreatic PP cell
+D29.8_49,13.680125,4.150709,type B pancreatic cell
+D29.8_50,13.562793,5.435274,type B pancreatic cell
+D29.8_51,10.149184,-5.4557066,pancreatic A cell
+D29.8_52,-2.6024888,12.942701,type B pancreatic cell
+D29.8_54,4.2189918,19.164013,pancreatic D cell
+D29.8_55,9.954686,-7.208429,pancreatic A cell
+D29.8_56,10.225312,-6.291697,pancreatic A cell
+D29.8_59,9.765111,-7.3443713,pancreatic A cell
+D29.8_60,9.850528,-5.0643697,pancreatic A cell
+D29.8_62,3.0977333,18.195156,pancreatic D cell
+D29.8_63,2.4545362,5.162419,pancreatic ductal cell
+D29.8_64,10.242786,-5.732197,pancreatic A cell
+D29.8_65,10.214237,-5.6609716,pancreatic A cell
+D29.8_66,9.940606,-6.842993,pancreatic A cell
+D29.8_67,-0.2531718,11.159548,type B pancreatic cell
+D29.8_68,3.3720434,18.854294,pancreatic D cell
+D29.8_72,3.0638278,18.607496,pancreatic D cell
+D29.8_73,4.213792,19.061363,pancreatic D cell
+D29.8_74,13.857761,4.504669,type B pancreatic cell
+D29.8_75,2.7211506,5.6769176,pancreatic ductal cell
+D29.8_76,9.842969,-6.866229,pancreatic A cell
+D29.8_77,10.153944,-5.7334204,pancreatic A cell
+D29.8_79,3.046256,18.650875,pancreatic D cell
+D29.8_80,4.017696,19.124321,pancreatic D cell
+D29.8_81,3.753519,19.070599,pancreatic D cell
+D29.8_82,10.30205,-5.063419,pancreatic A cell
+D29.8_83,3.1112173,18.528376,pancreatic D cell
+D29.8_84,10.018637,-6.546299,pancreatic A cell
+D29.8_86,8.00361,-4.8944807,type B pancreatic cell
+D29.8_87,13.716536,4.874108,type B pancreatic cell
+D29.8_88,2.5675209,5.209806,pancreatic ductal cell
+D29.8_90,13.350668,5.21505,type B pancreatic cell
+D29.8_91,13.465912,5.649346,type B pancreatic cell
+D29.8_94,13.713062,5.122742,type B pancreatic cell
+D31.1_1,16.306326,5.5846334,type B pancreatic cell
+D31.1_2,6.932046,-5.885993,pancreatic A cell
+D31.1_4,7.2256107,-6.470225,pancreatic A cell
+D31.1_5,-5.783641,-5.2749343,pancreatic acinar cell
+D31.1_6,3.519808,18.10982,pancreatic D cell
+D31.1_7,-5.014813,-5.186732,pancreatic acinar cell
+D31.1_8,5.918179,-5.0943227,pancreatic A cell
+D31.1_9,-6.141582,-4.9315147,pancreatic acinar cell
+D31.1_10,15.526924,7.7618294,type B pancreatic cell
+D31.1_11,-6.1341186,-4.6153994,type B pancreatic cell
+D31.1_12,3.2928214,6.3502836,pancreatic ductal cell
+D31.1_14,16.519485,5.4024653,type B pancreatic cell
+D31.1_15,4.208535,17.503252,pancreatic D cell
+D31.1_16,1.9931922,6.2005997,pancreatic ductal cell
+D31.1_17,6.84854,-5.353271,pancreatic A cell
+D31.1_19,-4.167103,-5.123398,pancreatic acinar cell
+D31.1_20,16.45233,5.73907,type B pancreatic cell
+D31.1_21,-5.2048745,-5.5451827,pancreatic acinar cell
+D31.1_22,-4.4577675,-5.119694,pancreatic acinar cell
+D31.1_23,-3.1011913,13.212481,mesenchymal cell
+D31.1_24,6.1315293,-7.652051,pancreatic A cell
+D31.1_25,-5.335987,-5.4438167,pancreatic acinar cell
+D31.1_26,15.884099,5.8230553,type B pancreatic cell
+D31.1_27,-4.462354,-6.247451,pancreatic acinar cell
+D31.1_28,15.544433,7.1841383,type B pancreatic cell
+D31.1_29,15.769507,7.014317,type B pancreatic cell
+D31.1_31,6.925042,-8.313621,pancreatic A cell
+D31.1_32,6.887165,-5.9946156,pancreatic A cell
+D31.1_33,3.6860888,18.09063,pancreatic D cell
+D31.1_34,15.807665,7.082037,type B pancreatic cell
+D31.1_35,6.7916474,-6.8878517,pancreatic A cell
+D31.1_36,-3.4198384,13.25866,mesenchymal cell
+D31.1_38,15.888226,4.764839,type B pancreatic cell
+D31.1_39,15.368314,7.6012025,pancreatic ductal cell
+D31.1_40,6.0831046,-8.990165,pancreatic A cell
+D31.1_41,-0.93369734,12.60018,endothelial cell
+D31.1_42,6.580474,-7.7349935,pancreatic A cell
+D31.1_43,7.4547973,-7.7547417,pancreatic A cell
+D31.1_44,-4.2062545,-5.373792,pancreatic acinar cell
+D31.1_45,-4.127696,-5.7098165,pancreatic acinar cell
+D31.1_46,6.6604924,-4.6953306,pancreatic A cell
+D31.1_47,16.282053,5.8952713,type B pancreatic cell
+D31.1_48,-5.499583,-5.0945063,pancreatic acinar cell
+D31.1_49,6.345774,-6.722876,pancreatic A cell
+D31.1_50,2.1343086,6.1915493,pancreatic ductal cell
+D31.1_51,-6.21264,-5.032239,pancreatic acinar cell
+D31.1_52,6.3133206,-8.165314,pancreatic A cell
+D31.1_53,16.234396,5.850033,type B pancreatic cell
+D31.1_54,16.112213,4.850617,type B pancreatic cell
+D31.1_55,2.2838488,5.190295,pancreatic ductal cell
+D31.1_56,15.381583,7.63053,type B pancreatic cell
+D31.1_58,-3.892316,-6.4228578,pancreatic acinar cell
+D31.1_59,6.569841,-5.4405537,pancreatic A cell
+D31.1_60,6.0805674,-5.083772,pancreatic A cell
+D31.1_61,6.1793103,-7.9160185,pancreatic A cell
+D31.1_62,2.7091427,5.7051525,pancreatic ductal cell
+D31.1_63,16.234533,6.385837,type B pancreatic cell
+D31.1_64,6.104789,-5.098436,pancreatic A cell
+D31.1_65,12.511636,12.711113,pancreatic PP cell
+D31.1_66,6.764216,-4.807038,pancreatic A cell
+D31.1_67,6.2725487,-5.0036287,pancreatic A cell
+D31.1_68,15.805973,4.7276163,type B pancreatic cell
+D31.1_69,7.043041,-6.081114,pancreatic A cell
+D31.1_70,-3.672678,-6.9150057,pancreatic acinar cell
+D31.1_72,2.1198475,6.502324,pancreatic ductal cell
+D31.1_73,16.083057,5.668568,type B pancreatic cell
+D31.1_74,15.418897,7.6002793,type B pancreatic cell
+D31.1_75,7.1076508,-5.4038806,pancreatic A cell
+D31.1_76,2.7167628,5.1690197,pancreatic ductal cell
+D31.1_77,3.7309928,5.4935026,pancreatic ductal cell
+D31.1_78,6.642371,-6.490301,pancreatic A cell
+D31.1_79,12.402187,12.790342,pancreatic PP cell
+D31.1_80,12.764707,12.924638,type B pancreatic cell
+D31.1_81,12.40617,13.003582,pancreatic PP cell
+D31.1_82,2.7646065,5.84228,pancreatic ductal cell
+D31.1_83,2.2370484,6.696089,pancreatic ductal cell
+D31.1_84,2.298546,6.5577517,pancreatic ductal cell
+D31.1_85,6.2037816,-6.346599,pancreatic A cell
+D31.1_86,16.554365,5.7991376,type B pancreatic cell
+D31.1_87,7.0938516,-5.217312,pancreatic A cell
+D31.1_88,-3.8340127,-6.2991214,pancreatic acinar cell
+D31.1_89,6.1229477,-4.985908,pancreatic A cell
+D31.1_90,3.5580578,6.1673446,pancreatic ductal cell
+D31.1_91,6.2695975,-8.452673,pancreatic A cell
+D31.1_92,6.341275,-7.251341,pancreatic A cell
+D31.1_93,3.2596269,6.174144,pancreatic ductal cell
+D31.2_1,15.772252,6.915678,type B pancreatic cell
+D31.2_2,6.766094,-4.833429,pancreatic A cell
+D31.2_3,15.580182,7.4946365,type B pancreatic cell
+D31.2_4,-2.7135506,12.840864,pancreatic ductal cell
+D31.2_5,3.8767962,18.090185,pancreatic D cell
+D31.2_6,-4.5386887,-5.1624184,pancreatic acinar cell
+D31.2_7,4.9830823,-7.0120597,pancreatic A cell
+D31.2_9,6.268195,-4.96877,pancreatic A cell
+D31.2_10,2.1167734,5.4016137,pancreatic ductal cell
+D31.2_11,6.482179,-7.210001,pancreatic A cell
+D31.2_12,4.1439347,17.69248,pancreatic D cell
+D31.2_13,5.6802406,-6.884338,pancreatic A cell
+D31.2_14,6.7229652,-7.674586,pancreatic A cell
+D31.2_15,-3.8212461,-6.8604293,pancreatic acinar cell
+D31.2_17,3.114393,5.4350424,pancreatic ductal cell
+D31.2_18,-3.6406946,-6.990253,pancreatic acinar cell
+D31.2_19,-3.5484838,12.931847,mesenchymal cell
+D31.2_20,2.5848072,6.1253557,pancreatic ductal cell
+D31.2_21,4.31135,6.58157,pancreatic ductal cell
+D31.2_22,6.193135,-8.265151,pancreatic A cell
+D31.2_23,15.858522,6.9567995,type B pancreatic cell
+D31.2_24,-3.3809013,13.223008,mesenchymal cell
+D31.2_26,-3.6307898,-7.1673965,pancreatic acinar cell
+D31.2_27,15.805004,4.2160125,type B pancreatic cell
+D31.2_28,15.696031,7.1221337,type B pancreatic cell
+D31.2_29,3.5552177,17.861593,pancreatic D cell
+D31.2_30,-4.1122684,-5.536346,pancreatic acinar cell
+D31.2_31,7.2332,-6.4266205,pancreatic A cell
+D31.2_32,6.7899175,-5.726563,pancreatic A cell
+D31.2_33,5.889899,-7.42079,pancreatic A cell
+D31.2_34,16.903063,5.8134036,type B pancreatic cell
+D31.2_35,3.0875084,5.5163355,pancreatic ductal cell
+D31.2_36,3.4455037,17.49905,pancreatic D cell
+D31.2_37,2.2603304,6.0563326,pancreatic ductal cell
+D31.2_38,-4.819844,-4.8207207,pancreatic acinar cell
+D31.2_39,6.6225424,-7.007161,pancreatic A cell
+D31.2_40,2.3838336,6.352202,pancreatic ductal cell
+D31.2_41,3.7112036,5.576533,pancreatic ductal cell
+D31.2_43,15.869255,4.467508,type B pancreatic cell
+D31.2_44,6.6204467,-7.0433865,pancreatic A cell
+D31.2_45,6.0110946,-6.1252494,pancreatic A cell
+D31.2_46,15.698722,4.5476713,type B pancreatic cell
+D31.2_47,15.652175,7.369991,type B pancreatic cell
+D31.2_48,15.924532,6.1847625,type B pancreatic cell
+D31.2_49,15.413497,7.215025,type B pancreatic cell
+D31.2_50,7.337613,-5.4571133,pancreatic A cell
+D31.2_52,16.169365,4.4353294,type B pancreatic cell
+D31.2_53,-4.4953403,-4.6566443,pancreatic acinar cell
+D31.2_54,2.347431,5.9261227,pancreatic ductal cell
+D31.2_55,12.35401,12.700244,pancreatic PP cell
+D31.2_56,6.392041,-4.784175,pancreatic A cell
+D31.2_57,6.422084,-8.205824,pancreatic A cell
+D31.2_58,16.316576,6.0909715,type B pancreatic cell
+D31.2_59,4.3345804,6.3918085,pancreatic ductal cell
+D31.2_60,12.861714,12.891097,pancreatic PP cell
+D31.2_61,-4.9293427,-5.4972243,pancreatic acinar cell
+D31.2_62,2.6654987,5.798199,pancreatic endocrine cell
+D31.2_63,7.0463924,-5.6508904,pancreatic A cell
+D31.2_64,6.728176,-5.6314816,pancreatic A cell
+D31.2_65,15.699608,7.2878737,type B pancreatic cell
+D31.2_66,16.53296,5.5435705,type B pancreatic cell
+D31.2_67,6.685588,-7.0135417,pancreatic A cell
+D31.2_68,2.833709,5.3407335,pancreatic ductal cell
+D31.2_69,-4.241668,-5.400511,pancreatic acinar cell
+D31.2_70,4.598673,17.858301,pancreatic D cell
+D31.2_71,16.030462,6.793235,type B pancreatic cell
+D31.2_72,15.700721,7.426908,type B pancreatic cell
+D31.2_73,2.270641,5.2203712,pancreatic ductal cell
+D31.2_74,6.524124,-7.852518,pancreatic A cell
+D31.2_75,-3.989282,-6.1043196,pancreatic acinar cell
+D31.2_76,3.5712893,6.253806,pancreatic ductal cell
+D31.2_77,2.477481,6.4431176,pancreatic ductal cell
+D31.2_78,2.8712833,5.170947,pancreatic ductal cell
+D31.2_79,3.510315,17.569613,pancreatic D cell
+D31.2_80,-3.1144435,13.206037,mesenchymal cell
+D31.2_81,6.380795,-7.6919346,pancreatic A cell
+D31.2_82,6.698734,-5.2302456,pancreatic A cell
+D31.2_83,-3.780217,-7.2710776,pancreatic acinar cell
+D31.2_84,2.5586576,6.5598416,pancreatic ductal cell
+D31.2_85,-2.9594028,13.094077,mesenchymal cell
+D31.2_86,-3.683873,-7.2373877,pancreatic acinar cell
+D31.2_87,-6.1671677,-4.585008,pancreatic ductal cell
+D31.2_89,6.960073,-5.568143,pancreatic A cell
+D31.2_91,-3.393633,13.113411,mesenchymal cell
+D31.2_92,16.053146,5.2137885,type B pancreatic cell
+D31.2_93,7.421057,-7.6086893,pancreatic A cell
+D31.2_94,3.6121402,6.45734,pancreatic ductal cell
+D31.3_1,-5.9676714,-5.131434,pancreatic acinar cell
+D31.3_2,5.7357345,-7.3181396,pancreatic A cell
+D31.3_3,7.2832427,-6.1884837,pancreatic A cell
+D31.3_4,16.07604,6.500079,type B pancreatic cell
+D31.3_5,5.142795,-7.2545805,pancreatic A cell
+D31.3_10,15.513953,7.7271547,type B pancreatic cell
+D31.3_12,2.3868124,5.8452954,pancreatic ductal cell
+D31.3_13,6.8603873,-6.5847507,pancreatic A cell
+D31.3_14,-5.8043175,-4.9755416,pancreatic acinar cell
+D31.3_15,-3.223252,13.422374,mesenchymal cell
+D31.3_16,4.169597,18.006414,pancreatic D cell
+D31.3_17,16.078947,6.517241,type B pancreatic cell
+D31.3_18,5.749706,-7.8606787,pancreatic A cell
+D31.3_19,5.9730473,-7.096761,pancreatic A cell
+D31.3_21,2.403637,5.212403,pancreatic ductal cell
+D31.3_22,14.604676,3.5875359,type B pancreatic cell
+D31.3_23,-6.210878,-4.854962,pancreatic acinar cell
+D31.3_24,4.757233,-7.977556,pancreatic A cell
+D31.3_25,-5.7949076,-5.4564033,pancreatic ductal cell
+D31.3_26,-4.135306,-5.0402813,pancreatic acinar cell
+D31.3_27,6.06932,-6.967628,pancreatic A cell
+D31.3_28,6.165289,-7.551853,pancreatic A cell
+D31.3_29,6.0076547,-5.4102306,pancreatic A cell
+D31.3_30,12.675393,12.774803,pancreatic PP cell
+D31.3_31,15.670484,5.3781934,type B pancreatic cell
+D31.3_32,6.5499353,-8.003909,pancreatic A cell
+D31.3_33,16.462292,6.148767,type B pancreatic cell
+D31.3_35,5.932764,-8.870153,pancreatic A cell
+D31.3_36,-3.8525321,-5.260803,pancreatic acinar cell
+D31.3_37,2.5072067,5.5108933,pancreatic ductal cell
+D31.3_38,6.1999717,-8.834198,pancreatic A cell
+D31.3_39,7.1408134,-6.6849337,pancreatic A cell
+D31.3_40,-5.1792502,-5.684773,pancreatic acinar cell
+D31.3_41,3.6485517,17.490742,pancreatic D cell
+D31.3_42,4.475686,17.604527,pancreatic D cell
+D31.3_43,15.507151,4.7954903,type B pancreatic cell
+D31.3_45,6.2061086,-8.43381,pancreatic A cell
+D31.3_46,6.5492506,-4.8317327,pancreatic A cell
+D31.3_47,-6.0488386,-5.1010456,pancreatic ductal cell
+D31.3_48,-4.476873,-4.938768,pancreatic acinar cell
+D31.3_50,16.353664,4.4456897,type B pancreatic cell
+D31.3_52,6.7812724,-7.2557373,pancreatic A cell
+D31.3_53,-4.408087,-5.351318,pancreatic acinar cell
+D31.3_54,12.787339,13.195655,type B pancreatic cell
+D31.3_55,6.7108226,-6.559314,pancreatic A cell
+D31.3_56,12.352511,12.663754,pancreatic PP cell
+D31.3_57,6.901237,-5.595738,pancreatic A cell
+D31.3_59,-3.3537211,13.604148,mesenchymal cell
+D31.3_60,-3.713368,-6.2819114,pancreatic acinar cell
+D31.3_61,12.8994465,12.897338,pancreatic PP cell
+D31.3_62,4.3371615,17.566402,pancreatic D cell
+D31.3_63,-5.495425,-5.363721,pancreatic acinar cell
+D31.3_64,-3.7975578,-5.9215035,pancreatic acinar cell
+D31.3_65,3.9222677,6.6232595,pancreatic ductal cell
+D31.3_66,16.62105,5.7182884,type B pancreatic cell
+D31.3_67,4.4457474,17.665173,pancreatic D cell
+D31.3_68,16.010244,5.2830853,type B pancreatic cell
+D31.3_69,-4.055524,-5.8510113,pancreatic acinar cell
+D31.3_70,6.8962474,-7.7712884,pancreatic A cell
+D31.3_71,-1.0568371,12.640143,endothelial cell
+D31.3_72,12.57903,12.710686,pancreatic PP cell
+D31.3_73,-3.6633308,-5.8759456,pancreatic acinar cell
+D31.3_75,16.772871,5.7448025,type B pancreatic cell
+D31.3_76,6.1595936,-5.5288587,pancreatic A cell
+D31.3_77,12.648959,12.6698065,pancreatic PP cell
+D31.3_78,-6.2393827,-4.731286,pancreatic acinar cell
+D31.3_79,7.3768067,-7.127194,pancreatic A cell
+D31.3_80,15.377079,7.698666,pancreatic ductal cell
+D31.3_81,3.6424026,6.519849,pancreatic ductal cell
+D31.3_82,3.4593582,5.34768,pancreatic ductal cell
+D31.3_83,16.558418,5.440279,type B pancreatic cell
+D31.3_84,6.8146725,-6.0098615,pancreatic A cell
+D31.3_85,6.4981856,-6.404033,pancreatic A cell
+D31.3_86,-4.192151,-5.555738,pancreatic acinar cell
+D31.3_87,16.632679,6.0557294,type B pancreatic cell
+D31.3_88,4.450629,17.47725,pancreatic D cell
+D31.3_89,-4.604789,-4.9889436,pancreatic acinar cell
+D31.3_90,5.536601,-7.241822,pancreatic A cell
+D31.3_91,7.1085906,-6.86398,pancreatic A cell
+D31.3_92,15.666476,7.382965,type B pancreatic cell
+D31.3_94,5.834446,-6.3440533,pancreatic A cell
+D31.4_1,6.9101057,-6.3296485,pancreatic A cell
+D31.4_2,3.7741172,17.992943,pancreatic D cell
+D31.4_4,12.649936,13.125267,pancreatic PP cell
+D31.4_5,6.2483563,-5.0657606,pancreatic A cell
+D31.4_6,7.070032,-7.6137514,pancreatic A cell
+D31.4_7,5.910273,-8.043889,pancreatic A cell
+D31.4_8,3.1068616,17.949942,pancreatic D cell
+D31.4_9,-4.333568,-5.8945537,pancreatic acinar cell
+D31.4_10,16.108017,5.302194,type B pancreatic cell
+D31.4_11,7.062407,-7.119702,pancreatic A cell
+D31.4_13,-3.869385,-5.17033,pancreatic acinar cell
+D31.4_14,-4.104406,-6.548004,pancreatic acinar cell
+D31.4_15,12.469517,12.793576,pancreatic PP cell
+D31.4_16,-2.7617936,13.074936,mesenchymal cell
+D31.4_17,15.902659,4.4990005,type B pancreatic cell
+D31.4_18,6.7602153,-7.377357,pancreatic A cell
+D31.4_19,15.863665,5.1195807,type B pancreatic cell
+D31.4_20,6.319169,-7.2431865,pancreatic A cell
+D31.4_21,16.848658,5.926126,type B pancreatic cell
+D31.4_22,7.129452,-6.8112965,pancreatic A cell
+D31.4_23,6.324969,-7.834118,pancreatic A cell
+D31.4_24,6.719853,-6.947032,pancreatic A cell
+D31.4_25,16.354378,5.1984854,type B pancreatic cell
+D31.4_26,6.242253,-8.732649,pancreatic A cell
+D31.4_27,6.2795267,-8.200416,pancreatic A cell
+D31.4_28,4.3484087,17.54156,pancreatic D cell
+D31.4_29,5.7480235,-6.901936,pancreatic A cell
+D31.4_30,7.1877193,-7.014165,pancreatic A cell
+D31.4_31,7.0905495,-6.9238815,pancreatic A cell
+D31.4_32,6.2831745,-7.7058325,pancreatic A cell
+D31.4_33,3.7868667,6.1333203,pancreatic ductal cell
+D31.4_34,16.803059,5.563141,type B pancreatic cell
+D31.4_35,3.9595714,6.2574406,pancreatic ductal cell
+D31.4_36,-6.0215273,-5.0297117,pancreatic acinar cell
+D31.4_37,12.686,13.096025,pancreatic PP cell
+D31.4_38,2.2267523,5.631403,pancreatic ductal cell
+D31.4_39,15.665938,7.1896596,type B pancreatic cell
+D31.4_40,12.668663,13.268828,pancreatic PP cell
+D31.4_41,-3.7369704,-6.1078134,pancreatic acinar cell
+D31.4_42,6.9609094,-7.0063467,pancreatic A cell
+D31.4_43,-3.7261202,-7.145209,pancreatic acinar cell
+D31.4_44,15.519545,7.7223244,type B pancreatic cell
+D31.4_45,16.180159,5.6508107,type B pancreatic cell
+D31.4_46,4.2218504,17.527431,pancreatic D cell
+D31.4_47,6.83187,-6.9831333,pancreatic A cell
+D31.4_48,-5.2513924,-5.530911,pancreatic acinar cell
+D31.4_49,16.548433,5.98427,type B pancreatic cell
+D31.4_50,6.6117845,-6.454972,pancreatic A cell
+D31.4_51,15.462488,7.5620427,type B pancreatic cell
+D31.4_52,7.3260593,-6.7707834,pancreatic A cell
+D31.4_53,6.8692446,-4.836172,pancreatic A cell
+D31.4_54,6.7246814,-5.71835,pancreatic A cell
+D31.4_55,-5.3072515,-4.967132,pancreatic acinar cell
+D31.4_56,2.795534,6.366458,pancreatic ductal cell
+D31.4_57,3.7560697,6.5063605,pancreatic ductal cell
+D31.4_58,16.30061,5.924206,type B pancreatic cell
+D31.4_59,6.4308968,-7.1598043,pancreatic A cell
+D31.4_60,3.2973216,17.36473,pancreatic D cell
+D31.4_61,6.877886,-6.1093445,pancreatic A cell
+D31.4_62,3.9435976,18.188948,pancreatic D cell
+D31.4_63,16.159883,5.497784,type B pancreatic cell
+D31.4_64,16.308424,5.7172875,type B pancreatic cell
+D31.4_65,15.918191,6.8841815,type B pancreatic cell
+D31.4_66,16.21135,5.0638833,type B pancreatic cell
+D31.4_67,-2.8018618,13.148454,mesenchymal cell
+D31.4_68,2.0882344,6.0329227,pancreatic ductal cell
+D31.4_69,2.286681,6.3145523,pancreatic ductal cell
+D31.4_70,-5.2663903,-5.43561,pancreatic acinar cell
+D31.4_71,3.7963839,6.4935546,pancreatic ductal cell
+D31.4_72,-3.9094906,-6.619369,pancreatic acinar cell
+D31.4_73,2.7067025,5.247584,pancreatic ductal cell
+D31.4_74,16.167286,5.3141046,pancreatic D cell
+D31.4_75,16.179392,5.7846875,type B pancreatic cell
+D31.4_76,2.2392986,5.7592273,pancreatic ductal cell
+D31.4_77,2.3656821,5.2271256,pancreatic ductal cell
+D31.4_78,4.1059437,17.376245,pancreatic D cell
+D31.4_79,-3.7078898,-7.2131467,pancreatic endocrine cell
+D31.4_80,6.5182796,-5.229845,pancreatic A cell
+D31.4_81,7.549741,-8.022978,pancreatic A cell
+D31.4_82,15.5961895,7.5058484,type B pancreatic cell
+D31.4_83,16.645107,5.8803024,type B pancreatic cell
+D31.4_84,5.838793,-8.334042,pancreatic A cell
+D31.4_85,16.61385,5.925492,type B pancreatic cell
+D31.4_87,6.273588,-7.3894997,pancreatic A cell
+D31.4_89,6.3714886,-5.500863,pancreatic A cell
+D31.4_90,-5.9534526,-4.785311,pancreatic ductal cell
+D31.4_91,-3.7927525,-6.271803,pancreatic acinar cell
+D31.4_92,15.944793,5.0926495,type B pancreatic cell
+D31.4_93,-3.8567588,-5.7186956,pancreatic acinar cell
+D31.4_94,15.71832,7.2971106,type B pancreatic cell
+D31.5_1,-4.3353257,-5.3784885,pancreatic acinar cell
+D31.5_2,7.4366207,-7.56115,pancreatic A cell
+D31.5_3,15.999703,5.2052016,type B pancreatic cell
+D31.5_4,-5.1141343,-5.4137745,pancreatic acinar cell
+D31.5_5,15.830681,4.317018,type B pancreatic cell
+D31.5_8,7.1018744,-7.1055264,pancreatic A cell
+D31.5_9,16.320251,5.652099,type B pancreatic cell
+D31.5_10,6.300736,-7.4539475,pancreatic A cell
+D31.5_11,7.3226137,-7.426866,pancreatic A cell
+D31.5_12,5.8065786,-8.132697,pancreatic A cell
+D31.5_13,3.7073138,6.3999677,pancreatic ductal cell
+D31.5_14,4.3068,6.60196,pancreatic ductal cell
+D31.5_15,16.098787,5.756927,type B pancreatic cell
+D31.5_16,-4.128913,-5.652939,pancreatic acinar cell
+D31.5_17,5.7981677,-5.3324537,pancreatic A cell
+D31.5_18,4.5941744,17.951454,pancreatic D cell
+D31.5_19,2.0348952,6.639068,pancreatic ductal cell
+D31.5_20,6.728836,-7.3958387,pancreatic A cell
+D31.5_21,7.264631,-5.006934,pancreatic A cell
+D31.5_22,15.927664,5.602846,type B pancreatic cell
+D31.5_23,15.543628,6.0985146,pancreatic D cell
+D31.5_24,6.698986,-7.5764318,pancreatic A cell
+D31.5_25,5.7997837,-8.649806,pancreatic A cell
+D31.5_26,15.919281,5.1612883,type B pancreatic cell
+D31.5_27,16.526796,5.088557,type B pancreatic cell
+D31.5_29,16.387436,5.59832,type B pancreatic cell
+D31.5_30,16.009892,6.8464875,type B pancreatic cell
+D31.5_32,15.986457,5.3738446,type B pancreatic cell
+D31.5_33,6.3974233,-8.303176,pancreatic A cell
+D31.5_34,-3.694377,-6.829901,pancreatic acinar cell
+D31.5_35,6.556616,-6.482717,pancreatic A cell
+D31.5_36,6.345951,-6.795923,pancreatic A cell
+D31.5_37,2.1539211,5.582544,pancreatic ductal cell
+D31.5_38,16.408909,5.6920347,type B pancreatic cell
+D31.5_39,-4.051843,-5.6550727,pancreatic acinar cell
+D31.5_41,2.0768876,6.2774043,pancreatic ductal cell
+D31.5_42,3.7787514,17.718174,pancreatic D cell
+D31.5_44,6.537771,-4.681724,pancreatic A cell
+D31.5_45,-5.816339,-5.2975416,pancreatic acinar cell
+D31.5_46,3.571882,17.19075,pancreatic D cell
+D31.5_47,-2.5830045,12.868243,pancreatic ductal cell
+D31.5_48,-3.684756,-6.420783,pancreatic acinar cell
+D31.5_49,7.0612197,-5.4954,pancreatic A cell
+D31.5_50,6.420764,-7.3793297,pancreatic A cell
+D31.5_51,3.702898,6.119987,pancreatic ductal cell
+D31.5_52,15.82574,5.3416715,type B pancreatic cell
+D31.5_53,7.186949,-5.5392294,pancreatic A cell
+D31.5_54,7.268112,-6.408464,pancreatic A cell
+D31.5_55,3.972117,17.709831,pancreatic D cell
+D31.5_56,7.3939586,-7.4307632,pancreatic A cell
+D31.5_57,-3.7000315,-7.1520824,pancreatic acinar cell
+D31.5_58,6.901206,-5.282092,pancreatic A cell
+D31.5_59,6.4214325,-6.681297,pancreatic A cell
+D31.5_60,-4.482608,-5.812563,pancreatic acinar cell
+D31.5_61,16.215302,5.7452583,type B pancreatic cell
+D31.5_62,6.3437586,-5.4936223,pancreatic A cell
+D31.5_63,6.8701243,-7.454431,pancreatic A cell
+D31.5_64,2.2423534,6.4323072,pancreatic ductal cell
+D31.5_65,3.6734815,6.542569,pancreatic ductal cell
+D31.5_66,7.329352,-5.193716,pancreatic A cell
+D31.5_67,6.5595174,-4.8525367,pancreatic A cell
+D31.5_68,6.9094343,-7.2533903,pancreatic A cell
+D31.5_69,-6.2295394,-4.7011194,pancreatic acinar cell
+D31.5_70,-3.873523,-6.065153,pancreatic acinar cell
+D31.5_71,3.3223367,17.549267,pancreatic D cell
+D31.5_72,-0.3913746,11.095671,pancreatic ductal cell
+D31.5_73,4.1046267,6.596919,pancreatic ductal cell
+D31.5_74,16.37927,6.020271,type B pancreatic cell
+D31.5_75,-6.1071396,-4.576802,pancreatic acinar cell
+D31.5_76,6.8579807,-6.781947,pancreatic A cell
+D31.5_77,-3.626809,12.995517,mesenchymal cell
+D31.5_78,-3.505745,13.157132,mesenchymal cell
+D31.5_79,-3.724299,-7.3003335,pancreatic acinar cell
+D31.5_80,15.885001,7.204207,type B pancreatic cell
+D31.5_81,2.34608,6.1996326,pancreatic ductal cell
+D31.5_82,-3.0372596,13.39758,mesenchymal cell
+D31.5_83,-3.6992383,13.276585,mesenchymal cell
+D31.5_84,3.3317668,17.345577,pancreatic D cell
+D31.5_85,15.835053,5.6052194,type B pancreatic cell
+D31.5_86,6.202332,-7.35054,pancreatic A cell
+D31.5_87,6.488123,-4.68955,pancreatic A cell
+D31.5_88,6.191137,-8.588674,pancreatic A cell
+D31.5_89,-4.5942383,-5.1024127,pancreatic acinar cell
+D31.5_90,6.718542,-6.4284,pancreatic A cell
+D31.5_91,3.8190808,5.969835,pancreatic ductal cell
+D31.5_92,-4.9889803,-4.9080644,pancreatic acinar cell
+D31.5_93,7.3569746,-7.4698277,pancreatic A cell
+D31.5_94,16.129337,6.581051,type B pancreatic cell
+D31.6_1,-3.5840857,13.3343,mesenchymal cell
+D31.6_2,6.8867126,-7.978031,pancreatic A cell
+D31.6_4,2.3439977,6.4633336,pancreatic ductal cell
+D31.6_5,12.649457,13.095659,pancreatic PP cell
+D31.6_6,-1.0339863,12.634749,endothelial cell
+D31.6_7,16.030277,5.2091928,type B pancreatic cell
+D31.6_9,-4.662208,-4.6605206,pancreatic acinar cell
+D31.6_10,7.1812277,-5.4005327,pancreatic A cell
+D31.6_11,-5.211722,-5.2146044,pancreatic acinar cell
+D31.6_12,3.1934156,17.481209,pancreatic D cell
+D31.6_13,-3.990815,-5.065439,pancreatic acinar cell
+D31.6_15,16.191397,5.829984,type B pancreatic cell
+D31.6_16,16.259205,5.280093,type B pancreatic cell
+D31.6_18,6.015744,-5.0765586,pancreatic A cell
+D31.6_19,16.747465,5.8274803,type B pancreatic cell
+D31.6_20,15.829293,5.301486,type B pancreatic cell
+D31.6_21,-3.6279693,-6.6925282,pancreatic acinar cell
+D31.6_22,16.552671,5.805986,type B pancreatic cell
+D31.6_23,-2.5001302,12.819575,pancreatic ductal cell
+D31.6_24,-4.8217564,-4.910773,pancreatic acinar cell
+D31.6_25,7.677988,-5.5453844,pancreatic epsilon cell
+D31.6_27,3.5989497,6.1164927,pancreatic ductal cell
+D31.6_28,3.7366166,5.8620954,pancreatic ductal cell
+D31.6_29,-5.5523114,-5.307767,pancreatic acinar cell
+D31.6_30,6.085056,-7.944131,pancreatic A cell
+D31.6_31,16.28116,5.215158,type B pancreatic cell
+D31.6_32,12.791432,13.100428,pancreatic PP cell
+D31.6_33,-5.2519107,-4.9278455,pancreatic acinar cell
+D31.6_34,3.7385151,6.1934376,pancreatic ductal cell
+D31.6_35,5.8562202,-8.944542,pancreatic A cell
+D31.6_36,5.843115,-8.605098,pancreatic A cell
+D31.6_37,2.542718,5.950318,pancreatic ductal cell
+D31.6_38,4.736234,18.328154,pancreatic D cell
+D31.6_39,-3.5904899,-5.988435,pancreatic acinar cell
+D31.6_40,-3.8080716,-5.3399863,pancreatic acinar cell
+D31.6_41,2.4607882,5.763446,pancreatic ductal cell
+D31.6_42,15.598548,7.479263,type B pancreatic cell
+D31.6_43,-4.527435,-4.5245667,pancreatic acinar cell
+D31.6_44,3.2183342,5.290959,pancreatic ductal cell
+D31.6_45,7.2939863,-5.4362655,pancreatic A cell
+D31.6_46,3.1104858,18.017675,pancreatic D cell
+D31.6_47,16.479559,6.176266,type B pancreatic cell
+D31.6_48,6.3100204,-5.044601,pancreatic A cell
+D31.6_49,16.483974,4.934114,type B pancreatic cell
+D31.6_50,2.7641804,5.3200455,pancreatic ductal cell
+D31.6_51,2.4954374,5.503791,pancreatic ductal cell
+D31.6_52,-3.8558192,-6.947361,pancreatic acinar cell
+D31.6_53,-5.0592885,-4.7779202,pancreatic acinar cell
+D31.6_54,7.1132717,-7.0750737,pancreatic A cell
+D31.6_55,5.8987803,-6.708956,pancreatic A cell
+D31.6_56,6.1569476,-6.7083516,pancreatic A cell
+D31.6_57,-0.291861,11.114192,pancreatic ductal cell
+D31.6_58,16.645279,5.832746,type B pancreatic cell
+D31.6_59,7.5248713,-7.55565,pancreatic A cell
+D31.6_60,15.580042,5.213416,type B pancreatic cell
+D31.6_61,-4.020051,-5.569963,pancreatic acinar cell
+D31.6_62,-5.6396966,-5.5347476,pancreatic acinar cell
+D31.6_63,5.945962,-8.718914,pancreatic A cell
+D31.6_64,7.455866,-7.5675387,pancreatic A cell
+D31.6_65,16.820833,5.804295,type B pancreatic cell
+D31.6_66,-3.859488,-6.160555,pancreatic acinar cell
+D31.6_67,15.968602,4.3815207,type B pancreatic cell
+D31.6_68,2.441325,6.09724,pancreatic ductal cell
+D31.6_69,-4.042552,-5.6537857,pancreatic acinar cell
+D31.6_70,-1.0786179,12.625202,endothelial cell
+D31.6_71,12.744952,12.935531,type B pancreatic cell
+D31.6_72,2.4865584,5.578868,pancreatic ductal cell
+D31.6_73,-1.0139154,12.679641,endothelial cell
+D31.6_74,6.791835,-6.2472553,pancreatic A cell
+D31.6_75,-3.8805633,-5.0430746,pancreatic acinar cell
+D31.6_76,16.416746,5.914171,type B pancreatic cell
+D31.6_77,6.4363055,-7.4630127,pancreatic A cell
+D31.6_79,2.0339944,6.776365,pancreatic ductal cell
+D31.6_80,15.921771,6.8945775,type B pancreatic cell
+D31.6_81,-5.691901,-4.772549,pancreatic acinar cell
+D31.6_82,3.5502157,6.1118345,pancreatic ductal cell
+D31.6_83,6.0871468,-8.75643,pancreatic A cell
+D31.6_84,-3.510848,13.375914,mesenchymal cell
+D31.6_85,16.155293,6.216882,type B pancreatic cell
+D31.6_86,-5.2317433,-5.5587435,pancreatic acinar cell
+D31.6_87,16.189049,4.854577,type B pancreatic cell
+D31.6_88,5.78225,-8.849063,pancreatic A cell
+D31.6_89,6.9315085,-6.7911415,pancreatic A cell
+D31.6_90,6.3953567,-6.6678166,pancreatic A cell
+D31.6_91,6.503176,-7.657709,pancreatic A cell
+D31.6_92,16.484886,5.5713296,type B pancreatic cell
+D31.6_93,3.4225256,6.207547,pancreatic ductal cell
+D31.6_94,6.987282,-6.5143294,pancreatic A cell
+D31.7_1,16.597702,5.662041,type B pancreatic cell
+D31.7_2,5.364088,-7.472257,pancreatic A cell
+D31.7_3,16.746311,5.685459,type B pancreatic cell
+D31.7_4,-0.94969344,12.7609005,endothelial cell
+D31.7_6,5.7438173,-5.205006,pancreatic A cell
+D31.7_8,6.7065673,-6.550913,pancreatic A cell
+D31.7_9,-4.8080072,-5.2199674,pancreatic acinar cell
+D31.7_10,2.1584191,6.7336903,type B pancreatic cell
+D31.7_11,-3.860986,-5.443056,pancreatic acinar cell
+D31.7_14,6.175204,-7.740088,pancreatic A cell
+D31.7_15,12.437367,13.090444,pancreatic PP cell
+D31.7_16,2.4424546,5.4743967,pancreatic ductal cell
+D31.7_17,6.659589,-7.841417,pancreatic A cell
+D31.7_18,2.047589,6.182242,pancreatic ductal cell
+D31.7_19,6.64686,-6.266951,pancreatic A cell
+D31.7_20,-2.6751218,12.877995,type B pancreatic cell
+D31.7_21,-3.5532389,-7.0807114,pancreatic acinar cell
+D31.7_22,16.680008,5.7771754,type B pancreatic cell
+D31.7_23,4.413157,6.472788,pancreatic ductal cell
+D31.7_25,6.1719384,-7.201684,pancreatic A cell
+D31.7_26,1.9984772,6.257243,pancreatic ductal cell
+D31.7_28,6.8992777,-6.338452,pancreatic A cell
+D31.7_29,2.1701531,6.5116096,pancreatic ductal cell
+D31.7_30,7.001463,-6.6803055,pancreatic A cell
+D31.7_32,-0.9770623,12.716626,endothelial cell
+D31.7_33,6.1896067,-5.7794366,pancreatic A cell
+D31.7_34,15.371718,7.4921956,type B pancreatic cell
+D31.7_35,6.155848,-8.420856,pancreatic A cell
+D31.7_36,6.270737,-5.6175585,pancreatic A cell
+D31.7_37,7.041714,-6.7166395,pancreatic A cell
+D31.7_38,-4.2742987,-5.595884,pancreatic acinar cell
+D31.7_39,15.769565,4.1369424,type B pancreatic cell
+D31.7_40,15.460871,7.4366074,type B pancreatic cell
+D31.7_41,5.7740746,-8.6991205,pancreatic A cell
+D31.7_42,2.8019044,6.010666,pancreatic endocrine cell
+D31.7_43,-0.26197904,11.086635,pancreatic ductal cell
+D31.7_44,6.524168,-6.3213825,pancreatic A cell
+D31.7_45,16.730371,5.6698747,type B pancreatic cell
+D31.7_46,15.422336,4.2940373,type B pancreatic cell
+D31.7_47,16.414593,5.6211925,type B pancreatic cell
+D31.7_48,-3.0862718,13.043836,mesenchymal cell
+D31.7_49,5.793812,-8.672015,pancreatic A cell
+D31.7_50,6.557962,-5.6098,pancreatic A cell
+D31.7_51,6.6532607,-6.0474586,pancreatic A cell
+D31.7_53,15.963066,4.9575877,type B pancreatic cell
+D31.7_54,7.30329,-5.476524,pancreatic A cell
+D31.7_55,16.132235,6.2693834,type B pancreatic cell
+D31.7_56,2.5649574,5.2536345,pancreatic ductal cell
+D31.7_57,3.5755894,5.9332576,pancreatic ductal cell
+D31.7_58,-5.857607,-5.3432026,type B pancreatic cell
+D31.7_59,16.268612,5.7424197,type B pancreatic cell
+D31.7_60,16.041838,6.7723255,type B pancreatic cell
+D31.7_61,6.4783354,-5.168717,pancreatic A cell
+D31.7_62,6.557896,-4.9941444,pancreatic A cell
+D31.7_63,-3.9547195,-5.4874654,pancreatic acinar cell
+D31.7_64,6.380116,-8.20701,pancreatic A cell
+D31.7_65,6.547055,-5.107137,pancreatic A cell
+D31.7_66,3.9403234,17.967485,pancreatic D cell
+D31.7_67,16.496647,6.046905,type B pancreatic cell
+D31.7_68,7.0634785,-8.090738,pancreatic A cell
+D31.7_69,16.832464,5.9957438,type B pancreatic cell
+D31.7_70,-4.4228845,-5.649718,pancreatic acinar cell
+D31.7_71,6.186585,-6.33011,pancreatic A cell
+D31.7_72,16.351503,6.1144743,type B pancreatic cell
+D31.7_73,3.7759848,6.1706567,pancreatic ductal cell
+D31.7_74,15.777634,4.723475,type B pancreatic cell
+D31.7_75,7.381067,-7.5907497,pancreatic A cell
+D31.7_76,15.668535,4.3178277,type B pancreatic cell
+D31.7_77,-4.023942,-5.5295334,pancreatic acinar cell
+D31.7_79,12.854952,12.700141,type B pancreatic cell
+D31.7_80,7.038103,-5.845149,pancreatic A cell
+D31.7_81,4.1632853,17.824678,pancreatic D cell
+D31.7_84,15.4319105,4.7555118,type B pancreatic cell
+D31.7_85,16.354467,6.205083,type B pancreatic cell
+D31.7_87,16.087141,4.75528,type B pancreatic cell
+D31.7_89,2.6844912,5.481743,pancreatic ductal cell
+D31.7_91,16.625711,5.884493,type B pancreatic cell
+D31.7_92,12.301286,12.733646,pancreatic PP cell
+D31.7_93,6.188271,-5.0199113,pancreatic A cell
+D31.7_94,16.867615,5.8666697,type B pancreatic cell
+D31.8_1,4.0944624,17.862556,pancreatic D cell
+D31.8_2,6.956248,-5.624971,pancreatic A cell
+D31.8_3,16.062887,5.339989,type B pancreatic cell
+D31.8_4,-4.967032,-4.7210774,pancreatic acinar cell
+D31.8_5,7.218415,-4.7344823,pancreatic A cell
+D31.8_6,5.8434925,-5.0326843,pancreatic A cell
+D31.8_7,-4.749985,-5.8408732,pancreatic acinar cell
+D31.8_8,16.849998,5.6503096,type B pancreatic cell
+D31.8_9,5.846838,-8.74825,pancreatic A cell
+D31.8_10,12.609676,13.232313,pancreatic PP cell
+D31.8_11,-4.7045307,-4.818327,pancreatic acinar cell
+D31.8_12,5.800381,-6.4734316,pancreatic A cell
+D31.8_13,15.454267,7.761246,type B pancreatic cell
+D31.8_14,5.852496,-8.844461,pancreatic A cell
+D31.8_15,12.681104,12.901417,pancreatic PP cell
+D31.8_17,4.4490533,17.44121,pancreatic D cell
+D31.8_18,-3.4814248,13.482068,mesenchymal cell
+D31.8_19,2.0714467,6.3992968,pancreatic ductal cell
+D31.8_20,2.489741,6.4934273,pancreatic ductal cell
+D31.8_21,16.02672,5.261118,type B pancreatic cell
+D31.8_23,3.2963338,5.6522226,pancreatic ductal cell
+D31.8_24,6.3777165,-4.7157555,pancreatic A cell
+D31.8_25,13.023277,12.778045,type B pancreatic cell
+D31.8_26,12.487543,12.728329,pancreatic PP cell
+D31.8_27,-4.5708528,-5.159216,pancreatic acinar cell
+D31.8_28,4.632428,17.700245,pancreatic D cell
+D31.8_29,15.300092,7.776174,type B pancreatic cell
+D31.8_30,2.1348352,6.369069,pancreatic ductal cell
+D31.8_31,15.937182,4.957201,type B pancreatic cell
+D31.8_33,5.701199,-8.918664,pancreatic A cell
+D31.8_34,4.0250854,18.05521,pancreatic D cell
+D31.8_36,12.347381,12.758191,pancreatic PP cell
+D31.8_37,3.9022226,6.553623,pancreatic ductal cell
+D31.8_38,7.05875,-5.836092,pancreatic A cell
+D31.8_39,-1.0417732,12.677906,endothelial cell
+D31.8_40,-4.292333,-5.1968293,pancreatic acinar cell
+D31.8_41,16.15735,5.0717945,type B pancreatic cell
+D31.8_42,3.4630508,17.107994,pancreatic D cell
+D31.8_43,16.542244,6.15278,type B pancreatic cell
+D31.8_44,5.563981,-7.5610313,pancreatic A cell
+D31.8_45,3.851887,6.5572014,pancreatic ductal cell
+D31.8_46,6.1502094,-7.2063212,pancreatic A cell
+D31.8_47,-3.71989,13.366603,endothelial cell
+D31.8_48,15.992566,4.3221974,type B pancreatic cell
+D31.8_49,16.088932,5.9872336,type B pancreatic cell
+D31.8_50,15.451605,7.6716743,type B pancreatic cell
+D31.8_52,6.826472,-5.3919187,pancreatic A cell
+D31.8_53,-4.18254,-5.331704,pancreatic acinar cell
+D31.8_56,-3.560571,13.554756,mesenchymal cell
+D31.8_57,7.2389936,-6.743218,pancreatic A cell
+D31.8_58,3.326083,6.3382,pancreatic ductal cell
+D31.8_60,16.263819,5.3423295,type B pancreatic cell
+D31.8_61,7.23218,-6.7964673,pancreatic A cell
+D31.8_62,6.4039173,-5.101615,pancreatic A cell
+D31.8_63,-5.767784,-5.0246396,pancreatic acinar cell
+D31.8_64,16.340963,6.2419796,type B pancreatic cell
+D31.8_65,5.580474,-7.92598,pancreatic A cell
+D31.8_66,3.8597102,17.323053,pancreatic D cell
+D31.8_67,12.678141,12.973434,pancreatic PP cell
+D31.8_69,4.5210924,18.158699,pancreatic D cell
+D31.8_70,12.263707,12.664523,pancreatic PP cell
+D31.8_71,3.6467018,17.552505,pancreatic D cell
+D31.8_73,15.612808,7.503728,type B pancreatic cell
+D31.8_74,15.547836,7.715962,type B pancreatic cell
+D31.8_75,2.3720655,5.768643,pancreatic ductal cell
+D31.8_76,4.1651917,17.44815,pancreatic D cell
+D31.8_77,3.325089,5.414419,pancreatic ductal cell
+D31.8_78,16.141954,5.8139963,type B pancreatic cell
+D31.8_80,3.259488,5.21247,pancreatic ductal cell
+D31.8_81,-5.5421405,-5.2478285,pancreatic acinar cell
+D31.8_82,4.933326,-7.655783,pancreatic A cell
+D31.8_83,16.164976,6.470557,type B pancreatic cell
+D31.8_84,16.687534,6.0706077,type B pancreatic cell
+D31.8_85,2.8349116,5.921912,pancreatic ductal cell
+D31.8_86,7.135419,-5.243848,pancreatic A cell
+D31.8_87,12.3984375,12.848958,pancreatic PP cell
+D31.8_88,15.774004,4.8257346,type B pancreatic cell
+D31.8_89,-4.833288,-4.6982613,pancreatic acinar cell
+D31.8_90,2.0983505,6.2288623,pancreatic ductal cell
+D31.8_91,-6.212448,-4.8187346,pancreatic acinar cell
+D31.8_92,-3.1594286,13.050284,mesenchymal cell
+D31.8_93,5.9816504,-6.73489,pancreatic A cell
+D31.8_94,2.3564088,6.0183687,pancreatic ductal cell
+D30.1_1,-5.018905,-4.508679,pancreatic acinar cell
+D30.1_4,15.069181,3.0350885,pancreatic A cell
+D30.1_5,2.9181185,18.144882,pancreatic D cell
+D30.1_6,3.348662,17.608963,pancreatic D cell
+D30.1_7,5.5495763,-7.7655897,pancreatic A cell
+D30.1_9,4.794088,-6.287309,pancreatic A cell
+D30.1_10,5.0875597,-7.524883,pancreatic A cell
+D30.1_13,3.9171507,6.319125,pancreatic ductal cell
+D30.1_14,16.623838,4.880545,type B pancreatic cell
+D30.1_15,5.3036513,-7.77006,pancreatic A cell
+D30.1_16,5.250494,-7.497388,pancreatic A cell
+D30.1_17,5.068858,-8.152033,pancreatic A cell
+D30.1_19,-5.2320547,-4.6474767,pancreatic acinar cell
+D30.1_20,3.7155895,17.246237,pancreatic D cell
+D30.1_21,4.8163166,-8.0365715,pancreatic A cell
+D30.1_22,-4.220583,-5.6385326,pancreatic acinar cell
+D30.1_23,5.540055,-7.4535217,pancreatic A cell
+D30.1_24,5.725908,-6.9871874,pancreatic A cell
+D30.1_25,-3.5865989,12.775862,mesenchymal cell
+D30.1_26,16.576895,4.9947605,type B pancreatic cell
+D30.1_27,5.203348,-7.7632785,pancreatic A cell
+D30.1_28,4.9143558,-8.225302,pancreatic A cell
+D30.1_29,-5.8016424,-4.806498,pancreatic acinar cell
+D30.1_30,-5.7187138,-4.964238,pancreatic acinar cell
+D30.1_31,3.9155357,5.526249,pancreatic ductal cell
+D30.1_33,16.94437,5.0686646,type B pancreatic cell
+D30.1_35,5.174623,-8.567542,pancreatic A cell
+D30.1_36,-6.217838,-4.337184,pancreatic ductal cell
+D30.1_37,5.3062277,-8.688121,pancreatic A cell
+D30.1_38,5.3038707,-8.500502,pancreatic A cell
+D30.1_39,17.0176,4.5426173,type B pancreatic cell
+D30.1_40,4.8252974,-7.455159,pancreatic A cell
+D30.1_41,15.455484,3.3373947,pancreatic A cell
+D30.1_42,3.9976554,6.1277456,pancreatic ductal cell
+D30.1_43,3.6740375,6.2116346,pancreatic ductal cell
+D30.1_44,-1.0705805,12.6213045,endothelial cell
+D30.1_45,16.52853,4.842252,type B pancreatic cell
+D30.1_46,3.5439153,6.19512,pancreatic ductal cell
+D30.1_47,7.019877,-6.059412,pancreatic A cell
+D30.1_49,6.1521115,-8.501526,pancreatic A cell
+D30.1_51,16.645021,4.6647797,type B pancreatic cell
+D30.1_52,14.964431,3.0325465,pancreatic A cell
+D30.1_53,16.89085,5.4730387,type B pancreatic cell
+D30.1_54,5.2424088,-8.491216,pancreatic A cell
+D30.1_55,-5.2487316,-4.339738,pancreatic acinar cell
+D30.1_56,5.5750523,-6.484903,pancreatic A cell
+D30.1_57,16.845161,4.532903,type B pancreatic cell
+D30.1_58,5.19518,-6.6541424,pancreatic A cell
+D30.1_59,5.6548085,-8.189063,pancreatic A cell
+D30.1_60,5.0308323,-7.1000214,pancreatic A cell
+D30.1_61,-3.9723601,-4.7966375,pancreatic acinar cell
+D30.1_63,-6.049918,-4.423281,pancreatic acinar cell
+D30.1_64,13.613572,2.7429254,pancreatic A cell
+D30.1_65,17.002333,4.8227034,type B pancreatic cell
+D30.1_66,13.703237,2.8875878,pancreatic A cell
+D30.1_67,16.633755,4.6282253,type B pancreatic cell
+D30.1_69,4.6501913,17.504177,pancreatic D cell
+D30.1_70,-3.3874195,13.51142,mesenchymal cell
+D30.1_71,5.351086,-7.9261084,pancreatic A cell
+D30.1_72,-4.2281265,-5.1477733,pancreatic acinar cell
+D30.1_73,5.09302,-7.825428,pancreatic A cell
+D30.1_74,15.568974,3.9158187,type B pancreatic cell
+D30.1_75,6.521348,-5.3555274,pancreatic A cell
+D30.1_77,-1.0966411,12.697043,endothelial cell
+D30.1_78,3.674897,5.5779424,pancreatic ductal cell
+D30.1_79,-3.7767656,13.131979,pancreatic endocrine cell
+D30.1_81,7.1644907,-5.6400933,pancreatic A cell
+D30.1_82,5.354891,-7.758508,pancreatic A cell
+D30.1_83,3.732266,17.35489,pancreatic D cell
+D30.1_84,5.2947507,-7.642099,pancreatic A cell
+D30.1_85,16.967318,4.54559,type B pancreatic cell
+D30.1_86,5.831545,-5.7722783,pancreatic A cell
+D30.1_87,7.1303377,-5.359015,pancreatic A cell
+D30.1_88,4.2176986,6.041641,pancreatic ductal cell
+D30.1_89,16.675238,4.5624933,type B pancreatic cell
+D30.1_90,4.756069,-8.092672,pancreatic A cell
+D30.1_91,-4.0325603,-4.7839055,pancreatic acinar cell
+D30.1_93,17.10221,4.4765334,type B pancreatic cell
+D30.1_94,16.613419,4.2350497,type B pancreatic cell
+D30.2_1,-4.174729,-5.0568447,pancreatic acinar cell
+D30.2_2,6.308269,-6.5981445,pancreatic A cell
+D30.2_3,4.513416,17.371508,pancreatic D cell
+D30.2_4,4.314195,6.065647,pancreatic ductal cell
+D30.2_5,14.820066,2.7422295,pancreatic A cell
+D30.2_6,-3.329328,13.441662,mesenchymal cell
+D30.2_7,16.532509,4.1175823,type B pancreatic cell
+D30.2_8,12.38168,12.812579,pancreatic PP cell
+D30.2_9,3.4198604,5.312206,pancreatic ductal cell
+D30.2_10,5.802528,-8.412226,pancreatic A cell
+D30.2_11,-5.502203,-4.2700925,pancreatic acinar cell
+D30.2_12,6.985918,-7.5514507,pancreatic A cell
+D30.2_13,6.033323,-4.950967,pancreatic A cell
+D30.2_14,5.701479,-7.735518,pancreatic A cell
+D30.2_15,4.8273845,-7.631254,pancreatic A cell
+D30.2_16,6.1163177,-6.068202,pancreatic A cell
+D30.2_17,-6.1497216,-4.649614,pancreatic acinar cell
+D30.2_18,5.185124,-8.648239,pancreatic A cell
+D30.2_19,5.475182,-7.136572,pancreatic A cell
+D30.2_20,4.623104,18.201262,pancreatic D cell
+D30.2_21,5.278664,-6.7935996,pancreatic A cell
+D30.2_22,3.049618,18.100534,pancreatic D cell
+D30.2_23,5.304626,-6.073585,pancreatic A cell
+D30.2_24,5.5044312,-7.861178,pancreatic A cell
+D30.2_25,4.769235,-7.1395793,pancreatic A cell
+D30.2_26,3.338995,17.798803,pancreatic D cell
+D30.2_27,-3.6841986,-6.0631895,pancreatic acinar cell
+D30.2_28,5.3520913,-6.5184236,pancreatic A cell
+D30.2_29,-3.409362,13.112523,mesenchymal cell
+D30.2_30,16.311066,4.224931,type B pancreatic cell
+D30.2_31,12.972327,12.8614235,type B pancreatic cell
+D30.2_32,16.40689,4.3657455,type B pancreatic cell
+D30.2_33,15.636974,3.8526645,type B pancreatic cell
+D30.2_34,5.2083354,-8.666033,pancreatic A cell
+D30.2_35,4.2517166,5.9459476,pancreatic ductal cell
+D30.2_37,5.379922,-6.6142607,pancreatic A cell
+D30.2_38,-0.34120023,11.120957,pancreatic ductal cell
+D30.2_39,3.6425066,17.218943,pancreatic D cell
+D30.2_40,4.4940863,5.2815204,pancreatic A cell
+D30.2_41,-3.5982842,-5.8914714,pancreatic acinar cell
+D30.2_42,-6.0697246,-4.442962,pancreatic acinar cell
+D30.2_43,-4.398666,-4.6570525,pancreatic acinar cell
+D30.2_44,16.54997,4.569628,type B pancreatic cell
+D30.2_45,-5.921212,-4.90862,pancreatic acinar cell
+D30.2_46,16.79923,4.9133472,type B pancreatic cell
+D30.2_47,6.094822,-6.523838,pancreatic A cell
+D30.2_48,16.352331,3.9889889,type B pancreatic cell
+D30.2_49,3.7908015,17.172024,pancreatic D cell
+D30.2_50,2.2317445,6.439343,pancreatic ductal cell
+D30.2_51,-4.162236,-4.9291153,pancreatic acinar cell
+D30.2_52,3.1078131,17.875235,pancreatic D cell
+D30.2_53,-5.426507,-4.1977725,pancreatic acinar cell
+D30.2_54,4.51937,17.544102,pancreatic D cell
+D30.2_55,14.234431,3.512741,type B pancreatic cell
+D30.2_56,-4.044173,-4.8462515,pancreatic acinar cell
+D30.2_57,16.682993,4.273567,type B pancreatic cell
+D30.2_58,3.043042,5.5568447,pancreatic ductal cell
+D30.2_59,-3.833219,13.214053,mesenchymal cell
+D30.2_60,-5.322449,-5.3704405,pancreatic acinar cell
+D30.2_61,16.249443,3.7908082,type B pancreatic cell
+D30.2_62,6.3139133,-6.9054904,pancreatic A cell
+D30.2_65,5.3634896,-8.4489765,pancreatic A cell
+D30.2_67,7.7995667,-4.824471,pancreatic A cell
+D30.2_68,5.121113,-8.275142,pancreatic A cell
+D30.2_70,6.0883784,-7.743163,pancreatic A cell
+D30.2_71,15.811936,3.5808177,type B pancreatic cell
+D30.2_72,5.668348,-5.4066257,pancreatic A cell
+D30.2_73,5.990477,-7.238924,pancreatic A cell
+D30.2_74,3.8820908,17.336409,pancreatic D cell
+D30.2_75,13.585541,2.8082774,pancreatic A cell
+D30.2_76,-6.038117,-5.0041704,pancreatic acinar cell
+D30.2_77,-3.4784842,13.4682255,mesenchymal cell
+D30.2_78,6.178187,-5.968328,pancreatic A cell
+D30.2_79,-0.32379156,11.12365,pancreatic ductal cell
+D30.2_80,5.4564753,-8.314895,pancreatic A cell
+D30.2_81,5.2785063,-6.9257717,pancreatic A cell
+D30.2_82,3.5294688,17.290127,pancreatic D cell
+D30.2_83,15.071558,3.1329098,pancreatic A cell
+D30.2_84,3.3257172,5.7059054,pancreatic ductal cell
+D30.2_85,6.573346,-5.777796,pancreatic A cell
+D30.2_86,5.702027,-6.1893787,pancreatic A cell
+D30.2_87,16.321472,4.215649,type B pancreatic cell
+D30.2_88,5.7752094,-8.415813,pancreatic A cell
+D30.2_89,2.7810485,18.241383,pancreatic D cell
+D30.2_90,15.970628,4.2453947,type B pancreatic cell
+D30.2_91,4.769317,-7.7778783,pancreatic A cell
+D30.2_92,-3.7229137,13.123419,mesenchymal cell
+D30.2_93,-3.3932905,13.5082855,mesenchymal cell
+D30.2_94,6.0030365,-8.398584,pancreatic A cell
+D30.3_1,5.264402,-8.419222,pancreatic A cell
+D30.3_2,-5.977912,-4.5701995,pancreatic acinar cell
+D30.3_3,17.050835,5.1779056,type B pancreatic cell
+D30.3_4,7.408355,-5.2859693,pancreatic A cell
+D30.3_5,4.7735696,-8.008082,pancreatic A cell
+D30.3_6,-3.7970812,13.033801,mesenchymal cell
+D30.3_7,-3.4438455,13.45889,mesenchymal cell
+D30.3_8,4.242791,6.2310305,pancreatic ductal cell
+D30.3_9,17.024668,4.595004,type B pancreatic cell
+D30.3_10,16.501703,3.9276373,type B pancreatic cell
+D30.3_11,6.2458835,-8.375906,pancreatic A cell
+D30.3_12,4.6554193,5.3873796,pancreatic A cell
+D30.3_13,16.853853,4.708853,type B pancreatic cell
+D30.3_14,16.65511,6.28704,type B pancreatic cell
+D30.3_15,12.376334,13.025726,pancreatic PP cell
+D30.3_16,7.1595664,-5.470072,pancreatic A cell
+D30.3_17,3.8539288,6.089049,pancreatic ductal cell
+D30.3_18,3.8821993,18.424067,pancreatic D cell
+D30.3_19,5.31894,-8.063103,pancreatic A cell
+D30.3_20,6.3953595,-5.89598,pancreatic A cell
+D30.3_21,12.401718,13.127452,pancreatic PP cell
+D30.3_22,4.5928288,18.44772,pancreatic D cell
+D30.3_23,4.3482323,17.400837,pancreatic D cell
+D30.3_24,13.938604,3.0584836,pancreatic A cell
+D30.3_25,5.6800313,-6.3369555,pancreatic A cell
+D30.3_26,4.9477835,-7.229628,pancreatic A cell
+D30.3_27,5.4966145,-8.624775,pancreatic A cell
+D30.3_28,5.013657,-7.9051585,pancreatic A cell
+D30.3_29,5.5618434,-8.5290165,pancreatic A cell
+D30.3_30,5.4420094,-8.373841,pancreatic A cell
+D30.3_31,5.1426845,-7.039527,pancreatic A cell
+D30.3_32,4.0532236,5.848469,pancreatic ductal cell
+D30.3_33,5.3739533,-7.6662054,pancreatic A cell
+D30.3_34,5.5868998,-8.387363,pancreatic A cell
+D30.3_35,4.9162827,-7.900976,pancreatic A cell
+D30.3_36,16.187265,4.3745337,type B pancreatic cell
+D30.3_37,5.4379907,-7.77225,pancreatic A cell
+D30.3_38,16.841837,4.6614437,type B pancreatic cell
+D30.3_39,-3.2847993,13.321269,mesenchymal cell
+D30.3_40,5.4387,-9.007944,pancreatic A cell
+D30.3_41,5.353138,-7.3691053,pancreatic A cell
+D30.3_42,5.335513,-7.88826,pancreatic A cell
+D30.3_43,3.5637376,17.662407,pancreatic D cell
+D30.3_44,5.46651,-8.136846,pancreatic A cell
+D30.3_45,-4.3447347,-4.5803146,pancreatic acinar cell
+D30.3_46,7.278572,-5.598937,pancreatic A cell
+D30.3_47,5.5506477,-6.5056243,pancreatic A cell
+D30.3_48,5.550163,-7.662461,pancreatic A cell
+D30.3_49,4.1183004,6.129108,pancreatic ductal cell
+D30.3_50,5.548137,-6.2921596,pancreatic A cell
+D30.3_51,16.805262,4.4952474,type B pancreatic cell
+D30.3_52,16.995874,4.4218726,type B pancreatic cell
+D30.3_53,14.372713,3.5835595,type B pancreatic cell
+D30.3_54,14.141365,3.569034,type B pancreatic cell
+D30.3_55,17.10639,4.743167,type B pancreatic cell
+D30.3_56,4.691239,5.424577,pancreatic A cell
+D30.3_57,14.99507,2.980697,pancreatic A cell
+D30.3_58,17.048018,4.6169615,type B pancreatic cell
+D30.3_59,-3.3143113,13.472956,mesenchymal cell
+D30.3_60,5.1293874,-7.038354,pancreatic A cell
+D30.3_61,-3.5290983,13.374723,mesenchymal cell
+D30.3_62,14.0882,3.563503,pancreatic D cell
+D30.3_63,-3.7838445,-6.0259275,pancreatic acinar cell
+D30.3_64,5.8180604,-6.0943265,pancreatic A cell
+D30.3_65,4.996703,-6.9692307,pancreatic A cell
+D30.3_67,16.953382,4.684884,type B pancreatic cell
+D30.3_68,5.7037263,-8.133743,pancreatic A cell
+D30.3_69,4.246777,17.371574,pancreatic D cell
+D30.3_70,5.5922728,-8.081193,pancreatic A cell
+D30.3_71,16.88598,4.348107,type B pancreatic cell
+D30.3_72,-3.6672914,13.248046,mesenchymal cell
+D30.3_73,14.868254,2.9043481,pancreatic A cell
+D30.3_74,5.4812217,-7.519277,pancreatic A cell
+D30.3_75,3.2468803,17.512915,pancreatic D cell
+D30.3_76,4.7575555,18.456873,pancreatic D cell
+D30.3_77,16.792114,4.1417885,type B pancreatic cell
+D30.3_78,16.383577,4.0131364,type B pancreatic cell
+D30.3_79,7.5065455,-5.4679,pancreatic A cell
+D30.3_80,6.0410113,-5.8193088,pancreatic A cell
+D30.3_81,17.12629,4.861425,type B pancreatic cell
+D30.3_82,3.23403,18.157024,pancreatic D cell
+D30.3_84,-0.2893276,11.124826,pancreatic ductal cell
+D30.3_86,5.67105,-6.5135965,pancreatic A cell
+D30.3_87,4.747693,18.549208,pancreatic D cell
+D30.3_88,5.3702836,-7.6016645,pancreatic A cell
+D30.3_89,16.28208,6.5252876,type B pancreatic cell
+D30.3_90,4.187515,6.3683615,pancreatic ductal cell
+D30.3_91,-5.3208575,-4.269485,pancreatic acinar cell
+D30.3_92,5.4879975,-8.559437,pancreatic A cell
+D30.3_93,5.585956,-7.668597,pancreatic A cell
+D30.3_94,-1.0777373,12.600871,endothelial cell
+D30.4_1,16.64138,4.079568,type B pancreatic cell
+D30.4_2,15.582325,7.253276,type B pancreatic cell
+D30.4_3,4.8020873,-7.603181,pancreatic A cell
+D30.4_5,4.67072,18.257313,pancreatic D cell
+D30.4_6,5.011621,-7.202354,pancreatic A cell
+D30.4_7,4.201851,5.9448104,pancreatic ductal cell
+D30.4_8,15.748996,4.110041,type B pancreatic cell
+D30.4_9,15.753071,7.0674014,type B pancreatic cell
+D30.4_10,-3.2887301,12.922641,mesenchymal cell
+D30.4_11,5.725998,-5.6996613,pancreatic A cell
+D30.4_12,6.3499837,-7.0763993,pancreatic A cell
+D30.4_13,3.9321132,5.4414544,pancreatic ductal cell
+D30.4_14,4.420609,17.881918,pancreatic D cell
+D30.4_15,16.585308,4.031576,type B pancreatic cell
+D30.4_16,4.5712547,5.6477785,pancreatic A cell
+D30.4_17,4.2473793,17.946657,pancreatic D cell
+D30.4_18,-4.7987165,-4.44698,pancreatic acinar cell
+D30.4_19,5.4550757,-5.7358985,pancreatic A cell
+D30.4_20,6.8734775,-5.6260657,pancreatic A cell
+D30.4_21,5.6262507,-6.1498976,pancreatic A cell
+D30.4_22,2.934431,17.946053,pancreatic D cell
+D30.4_23,-6.182768,-4.6724987,pancreatic A cell
+D30.4_24,5.335519,-7.875105,pancreatic A cell
+D30.4_25,4.9307604,-7.8222356,pancreatic A cell
+D30.4_26,3.5644755,18.019331,pancreatic D cell
+D30.4_27,2.022715,6.6213818,pancreatic ductal cell
+D30.4_28,3.446284,17.649935,pancreatic D cell
+D30.4_29,5.716569,-8.7099085,pancreatic A cell
+D30.4_30,-4.008338,13.07076,mesenchymal cell
+D30.4_31,4.396359,6.4057164,pancreatic ductal cell
+D30.4_32,13.825425,3.0118632,pancreatic A cell
+D30.4_33,16.706013,4.3360457,type B pancreatic cell
+D30.4_34,15.734424,7.279156,type B pancreatic cell
+D30.4_35,-3.6734254,13.072562,mesenchymal cell
+D30.4_36,5.1491237,-8.09309,pancreatic A cell
+D30.4_37,5.6782603,-5.6333294,pancreatic A cell
+D30.4_38,3.2829306,5.5061026,pancreatic ductal cell
+D30.4_39,5.3371873,-6.231673,pancreatic A cell
+D30.4_40,14.811922,2.843192,pancreatic A cell
+D30.4_41,5.846908,-6.7868266,pancreatic A cell
+D30.4_42,2.936555,5.3847065,pancreatic ductal cell
+D30.4_43,6.2163377,-5.941396,pancreatic A cell
+D30.4_44,3.776493,5.413772,pancreatic ductal cell
+D30.4_46,4.587314,5.7424216,pancreatic A cell
+D30.4_47,5.4940343,-7.365319,pancreatic A cell
+D30.4_48,16.55059,4.158808,type B pancreatic cell
+D30.4_49,5.890344,-5.109301,pancreatic A cell
+D30.4_50,5.8218765,-5.394433,pancreatic A cell
+D30.4_51,6.708952,-4.598568,pancreatic A cell
+D30.4_52,5.510232,-5.5237074,pancreatic A cell
+D30.4_53,4.1325607,6.3605957,pancreatic ductal cell
+D30.4_54,7.139896,-6.228948,pancreatic A cell
+D30.4_55,-3.4628646,13.100477,mesenchymal cell
+D30.4_58,2.6589541,5.6080017,pancreatic ductal cell
+D30.4_59,4.0676603,17.395512,pancreatic D cell
+D30.4_60,4.9371724,-6.8217487,pancreatic A cell
+D30.4_61,16.09436,3.656702,pancreatic A cell
+D30.4_62,-5.511627,-4.2990446,pancreatic acinar cell
+D30.4_63,14.911221,2.8708687,pancreatic A cell
+D30.4_64,-3.557747,13.118328,mesenchymal cell
+D30.4_65,4.064589,6.7001595,pancreatic ductal cell
+D30.4_66,13.682313,2.8682535,pancreatic A cell
+D30.4_67,16.241604,6.0355783,type B pancreatic cell
+D30.4_68,6.017665,-7.722718,pancreatic A cell
+D30.4_69,4.9853535,-7.432787,pancreatic A cell
+D30.4_71,16.514973,4.2873106,type B pancreatic cell
+D30.4_73,5.2688084,-6.6624694,pancreatic A cell
+D30.4_74,4.94703,-7.3275223,pancreatic A cell
+D30.4_75,6.052507,-6.400005,pancreatic A cell
+D30.4_76,16.816687,5.1268415,type B pancreatic cell
+D30.4_77,5.30451,-7.3468995,pancreatic A cell
+D30.4_78,-3.69658,13.326741,mesenchymal cell
+D30.4_79,16.131233,4.2204556,type B pancreatic cell
+D30.4_80,2.8326116,18.000721,pancreatic D cell
+D30.4_81,-3.7342658,-7.202103,pancreatic acinar cell
+D30.4_82,-4.9651494,-5.7761564,pancreatic acinar cell
+D30.4_83,16.886322,5.7332244,type B pancreatic cell
+D30.4_85,4.8669906,-7.3795667,pancreatic A cell
+D30.4_86,6.041522,-5.850516,pancreatic A cell
+D30.4_87,5.4692273,-5.7332735,pancreatic A cell
+D30.4_88,5.236964,-8.347679,pancreatic A cell
+D30.4_90,16.089216,3.8496993,type B pancreatic cell
+D30.4_91,4.4878125,6.6109533,pancreatic ductal cell
+D30.4_92,3.0009217,5.427959,pancreatic ductal cell
+D30.4_93,2.776755,5.113491,pancreatic ductal cell
+D30.4_94,6.5852885,-5.043428,pancreatic A cell
+D30.5_3,-3.9828205,12.9210005,mesenchymal cell
+D30.5_4,-3.864498,12.960457,mesenchymal cell
+D30.5_5,3.37634,6.425045,pancreatic ductal cell
+D30.5_7,16.546488,4.2267513,type B pancreatic cell
+D30.5_8,5.1759634,-7.105673,pancreatic A cell
+D30.5_9,2.0830827,5.8974605,pancreatic ductal cell
+D30.5_10,5.0399947,-6.865308,pancreatic A cell
+D30.5_11,3.5991602,17.151089,pancreatic D cell
+D30.5_12,2.9853504,18.01697,pancreatic D cell
+D30.5_13,4.878205,-6.789177,pancreatic A cell
+D30.5_14,5.1397057,-8.602727,pancreatic A cell
+D30.5_15,-3.259497,13.120989,mesenchymal cell
+D30.5_17,3.8004172,17.222084,pancreatic D cell
+D30.5_18,3.2333882,17.44925,pancreatic D cell
+D30.5_20,6.7508926,-5.8148756,pancreatic A cell
+D30.5_21,16.58525,4.9933267,type B pancreatic cell
+D30.5_22,3.3668923,17.27895,pancreatic D cell
+D30.5_23,5.6878977,-7.174133,pancreatic A cell
+D30.5_24,5.6566906,-8.722786,pancreatic A cell
+D30.5_26,4.8325753,-7.3461347,pancreatic A cell
+D30.5_27,5.5948815,-6.7762623,pancreatic A cell
+D30.5_28,4.541075,-7.1062717,pancreatic A cell
+D30.5_29,-3.0806675,13.1689,mesenchymal cell
+D30.5_31,3.2477548,5.531991,pancreatic ductal cell
+D30.5_32,16.889458,5.5070367,type B pancreatic cell
+D30.5_33,5.0571904,-8.064737,pancreatic A cell
+D30.5_34,2.721374,5.119293,pancreatic ductal cell
+D30.5_35,4.636165,17.80742,pancreatic D cell
+D30.5_36,-6.1403913,-4.6614866,pancreatic acinar cell
+D30.5_37,4.94809,-6.372439,pancreatic A cell
+D30.5_38,4.410722,5.8096633,pancreatic ductal cell
+D30.5_39,4.9688306,-8.228945,pancreatic A cell
+D30.5_40,16.084915,5.222569,type B pancreatic cell
+D30.5_41,-0.24196823,11.064232,pancreatic ductal cell
+D30.5_42,4.211325,6.004824,pancreatic ductal cell
+D30.5_43,4.818542,-6.338319,pancreatic A cell
+D30.5_44,4.0170045,6.4808383,pancreatic ductal cell
+D30.5_45,-4.858097,-4.474959,pancreatic acinar cell
+D30.5_46,2.514958,6.1144934,pancreatic ductal cell
+D30.5_48,5.0896535,-7.237829,pancreatic A cell
+D30.5_49,16.789886,4.7590485,type B pancreatic cell
+D30.5_50,4.164583,6.5592155,pancreatic ductal cell
+D30.5_51,5.0532823,-8.488519,pancreatic A cell
+D30.5_53,5.652444,-6.573795,pancreatic A cell
+D30.5_54,5.413061,-6.8246756,pancreatic A cell
+D30.5_55,4.6834726,-7.042888,pancreatic A cell
+D30.5_56,16.716082,4.6726193,type B pancreatic cell
+D30.5_57,15.917729,4.144824,type B pancreatic cell
+D30.5_58,4.252839,6.6609216,pancreatic ductal cell
+D30.5_59,-3.2908943,13.291529,mesenchymal cell
+D30.5_61,4.3273873,6.074486,pancreatic ductal cell
+D30.5_62,6.952251,-5.1436973,pancreatic A cell
+D30.5_63,5.0837564,-6.6089373,pancreatic A cell
+D30.5_64,2.8888202,5.08918,pancreatic ductal cell
+D30.5_65,5.430511,-8.817235,pancreatic A cell
+D30.5_66,4.9820685,-5.9008026,pancreatic A cell
+D30.5_67,4.9139743,-7.948303,pancreatic A cell
+D30.5_69,16.521946,4.3520007,type B pancreatic cell
+D30.5_70,4.7974534,-6.4836807,pancreatic A cell
+D30.5_71,5.621918,-5.5560036,pancreatic A cell
+D30.5_72,-3.7268047,13.194092,mesenchymal cell
+D30.5_73,5.0715504,-6.525658,pancreatic A cell
+D30.5_74,12.175004,12.898067,pancreatic PP cell
+D30.5_75,5.259869,-7.5243983,pancreatic A cell
+D30.5_76,3.7333465,18.016827,pancreatic D cell
+D30.5_78,4.4112005,6.0123677,pancreatic ductal cell
+D30.5_79,-5.981355,-4.458613,pancreatic acinar cell
+D30.5_80,-3.844055,12.943434,mesenchymal cell
+D30.5_81,4.375152,6.0855675,pancreatic ductal cell
+D30.5_82,3.325915,17.342049,pancreatic D cell
+D30.5_83,5.000254,-8.391284,pancreatic A cell
+D30.5_84,5.0540247,-5.8277717,pancreatic A cell
+D30.5_85,3.5442717,17.955357,pancreatic D cell
+D30.5_88,5.4055142,-7.2630286,pancreatic A cell
+D30.5_89,-3.6331692,-6.4383297,pancreatic acinar cell
+D30.5_90,-3.7752604,13.16572,mesenchymal cell
+D30.5_91,3.702109,18.151367,pancreatic D cell
+D30.5_92,4.947371,-7.327101,pancreatic A cell
+D30.5_93,5.7105074,-7.101405,pancreatic A cell
+D30.5_94,5.519438,-7.0727925,pancreatic A cell
+D30.6_1,5.0750685,-7.5664983,pancreatic A cell
+D30.6_2,5.2532115,-8.060186,pancreatic A cell
+D30.6_3,-3.5416348,12.8840065,mesenchymal cell
+D30.6_4,6.9448056,-5.36018,pancreatic A cell
+D30.6_5,-5.5669556,-4.5120792,pancreatic acinar cell
+D30.6_6,3.4708133,17.866713,pancreatic D cell
+D30.6_7,6.0897264,-8.167966,pancreatic A cell
+D30.6_9,5.174006,-8.754092,pancreatic A cell
+D30.6_10,-3.8127656,13.068281,mesenchymal cell
+D30.6_11,16.280142,4.178964,type B pancreatic cell
+D30.6_12,2.552652,6.2603016,pancreatic ductal cell
+D30.6_13,3.1740074,17.616518,pancreatic D cell
+D30.6_14,16.467487,4.6332917,type B pancreatic cell
+D30.6_15,16.883602,5.168591,type B pancreatic cell
+D30.6_16,5.618869,-6.432832,pancreatic A cell
+D30.6_17,-3.0570037,13.210614,mesenchymal cell
+D30.6_18,15.887709,3.9229915,type B pancreatic cell
+D30.6_19,5.1040807,-7.566386,pancreatic A cell
+D30.6_20,3.1081018,5.8543305,pancreatic ductal cell
+D30.6_21,16.54316,4.726818,type B pancreatic cell
+D30.6_22,7.112929,-4.747978,pancreatic A cell
+D30.6_23,-3.1961854,13.344772,mesenchymal cell
+D30.6_24,5.5240636,-8.94191,pancreatic A cell
+D30.6_25,3.8724344,5.6211457,pancreatic ductal cell
+D30.6_26,4.778098,-6.770341,pancreatic A cell
+D30.6_27,-3.841315,13.295764,mesenchymal cell
+D30.6_28,-2.6962872,13.10094,mesenchymal cell
+D30.6_30,6.323526,-5.572275,pancreatic A cell
+D30.6_31,5.510929,-6.970062,pancreatic A cell
+D30.6_32,5.1397953,-5.660736,pancreatic A cell
+D30.6_33,5.3042283,-5.4642377,pancreatic A cell
+D30.6_34,4.3835726,6.470339,pancreatic ductal cell
+D30.6_35,4.0281267,17.308489,pancreatic D cell
+D30.6_36,5.6326776,-6.6837573,pancreatic A cell
+D30.6_37,-5.566608,-4.274001,pancreatic acinar cell
+D30.6_38,16.811682,5.341029,type B pancreatic cell
+D30.6_39,5.1040087,-6.949233,pancreatic A cell
+D30.6_40,-4.0087748,-5.137714,pancreatic acinar cell
+D30.6_41,4.950197,-8.534453,pancreatic A cell
+D30.6_42,5.2033057,-5.967315,pancreatic A cell
+D30.6_44,-4.6132946,-5.3838167,pancreatic acinar cell
+D30.6_45,4.8124976,-6.7059064,pancreatic A cell
+D30.6_46,5.439961,-6.541886,pancreatic A cell
+D30.6_47,15.952273,3.991409,type B pancreatic cell
+D30.6_48,2.6795373,5.556247,pancreatic ductal cell
+D30.6_49,3.4193788,17.262959,pancreatic D cell
+D30.6_50,5.270988,-8.706492,pancreatic A cell
+D30.6_51,4.6520267,-7.1072683,pancreatic A cell
+D30.6_52,3.4234743,5.958327,pancreatic ductal cell
+D30.6_53,3.4426205,17.716425,pancreatic D cell
+D30.6_54,15.697513,4.064733,type B pancreatic cell
+D30.6_55,4.8855042,-7.193689,pancreatic A cell
+D30.6_56,16.41705,5.211075,type B pancreatic cell
+D30.6_57,3.734997,5.939156,pancreatic ductal cell
+D30.6_58,3.9265049,18.229399,pancreatic D cell
+D30.6_59,16.501669,5.3179526,type B pancreatic cell
+D30.6_60,16.248333,4.877914,type B pancreatic cell
+D30.6_61,2.482272,5.5376177,pancreatic ductal cell
+D30.6_62,6.060189,-5.765269,pancreatic A cell
+D30.6_63,5.3419156,-8.877339,pancreatic A cell
+D30.6_64,4.318278,5.8653393,pancreatic ductal cell
+D30.6_65,4.7922087,-8.077494,pancreatic A cell
+D30.6_66,6.533938,-5.675624,pancreatic A cell
+D30.6_67,7.179466,-5.343811,pancreatic A cell
+D30.6_68,16.710556,6.3053517,type B pancreatic cell
+D30.6_69,4.4314547,6.319801,pancreatic ductal cell
+D30.6_70,7.079849,-5.6677237,pancreatic A cell
+D30.6_71,5.4015055,-8.404666,pancreatic A cell
+D30.6_72,4.941921,-6.063721,pancreatic A cell
+D30.6_74,5.34113,-6.12158,pancreatic A cell
+D30.6_75,7.262404,-5.414943,pancreatic A cell
+D30.6_76,16.586014,5.071846,type B pancreatic cell
+D30.6_77,3.562615,5.851192,pancreatic ductal cell
+D30.6_78,3.1663136,5.360056,pancreatic ductal cell
+D30.6_79,16.766747,6.111197,type B pancreatic cell
+D30.6_80,-6.044744,-4.5050125,pancreatic acinar cell
+D30.6_81,6.2647877,-5.9295487,pancreatic A cell
+D30.6_82,6.348283,-5.7360454,pancreatic A cell
+D30.6_83,15.914683,4.46002,type B pancreatic cell
+D30.6_84,-3.2463863,12.960936,mesenchymal cell
+D30.6_85,5.081251,-7.521589,pancreatic A cell
+D30.6_86,3.3154483,5.2578297,pancreatic ductal cell
+D30.6_87,5.5458956,-6.750145,pancreatic A cell
+D30.6_88,5.5792704,-7.394057,pancreatic A cell
+D30.6_89,5.9247823,-5.6612,pancreatic A cell
+D30.6_90,12.270139,12.789956,pancreatic PP cell
+D30.6_91,5.6463995,-8.548918,pancreatic A cell
+D30.6_92,3.5307386,17.240211,pancreatic D cell
+D30.6_93,-3.9120154,13.152894,mesenchymal cell
+D30.6_94,16.452559,4.7254696,type B pancreatic cell
+D30.7_1,-4.871649,-5.3178296,pancreatic acinar cell
+D30.7_2,5.2042522,-7.51891,pancreatic A cell
+D30.7_3,16.154987,4.6076593,type B pancreatic cell
+D30.7_4,15.685469,3.9837277,type B pancreatic cell
+D30.7_5,5.8732495,-7.88205,pancreatic A cell
+D30.7_6,5.492513,-8.473723,pancreatic A cell
+D30.7_7,4.027703,18.127655,pancreatic D cell
+D30.7_8,7.635876,-4.7932005,pancreatic A cell
+D30.7_9,6.5488048,-5.437672,pancreatic A cell
+D30.7_10,5.127211,-8.355062,pancreatic A cell
+D30.7_11,-4.07436,-4.866577,pancreatic acinar cell
+D30.7_12,4.7626824,-7.741329,pancreatic A cell
+D30.7_13,3.8708217,17.223263,pancreatic D cell
+D30.7_14,5.726337,-6.6646953,pancreatic A cell
+D30.7_15,2.468757,5.1803784,pancreatic ductal cell
+D30.7_16,6.47516,-4.9307446,pancreatic A cell
+D30.7_17,2.0562618,6.1937823,pancreatic ductal cell
+D30.7_18,5.790506,-5.5502024,pancreatic A cell
+D30.7_20,-3.8988173,-5.2488723,pancreatic acinar cell
+D30.7_21,15.861898,4.0773034,type B pancreatic cell
+D30.7_22,16.3964,4.633997,type B pancreatic cell
+D30.7_23,4.580929,17.434309,pancreatic D cell
+D30.7_24,-5.7430573,-5.2324986,pancreatic acinar cell
+D30.7_25,5.0884113,-8.666788,pancreatic A cell
+D30.7_26,6.06801,-8.67776,pancreatic A cell
+D30.7_28,-4.3418083,-5.0142508,pancreatic acinar cell
+D30.7_29,3.430708,18.11728,pancreatic D cell
+D30.7_30,-3.64563,13.024711,mesenchymal cell
+D30.7_31,3.5939777,17.805702,pancreatic D cell
+D30.7_32,4.6089826,18.231533,pancreatic D cell
+D30.7_33,-3.9566336,13.084408,mesenchymal cell
+D30.7_35,4.154648,6.396706,pancreatic ductal cell
+D30.7_36,5.6172643,-8.619138,pancreatic A cell
+D30.7_38,-3.3803499,12.866483,mesenchymal cell
+D30.7_39,-5.8943653,-4.340944,pancreatic acinar cell
+D30.7_40,5.510048,-8.85005,pancreatic A cell
+D30.7_41,5.421658,-5.6365833,pancreatic A cell
+D30.7_42,6.8599186,-5.3990707,pancreatic A cell
+D30.7_43,5.44548,-6.7098765,pancreatic A cell
+D30.7_44,15.674247,4.1072464,type B pancreatic cell
+D30.7_45,4.8213396,-6.337152,pancreatic A cell
+D30.7_46,3.3835008,5.935501,pancreatic ductal cell
+D30.7_47,6.309246,-5.5137787,pancreatic A cell
+D30.7_48,15.983402,3.8296685,type B pancreatic cell
+D30.7_49,5.3883557,-7.0812287,pancreatic A cell
+D30.7_51,4.4371247,6.5642157,pancreatic ductal cell
+D30.7_52,4.928473,-7.0455976,pancreatic A cell
+D30.7_53,4.5062237,17.440678,pancreatic D cell
+D30.7_54,16.414707,4.1402335,type B pancreatic cell
+D30.7_55,3.4163182,18.213566,pancreatic D cell
+D30.7_56,16.770489,4.9772086,type B pancreatic cell
+D30.7_57,5.5635066,-6.210205,pancreatic A cell
+D30.7_60,5.075815,-8.390999,pancreatic A cell
+D30.7_61,5.888141,-8.5294895,pancreatic A cell
+D30.7_62,16.734894,5.006045,type B pancreatic cell
+D30.7_63,15.853278,7.139837,type B pancreatic cell
+D30.7_64,5.900797,-6.800026,pancreatic A cell
+D30.7_65,5.370506,-6.514826,pancreatic A cell
+D30.7_66,6.201506,-5.4371314,pancreatic A cell
+D30.7_67,6.004585,-8.53195,pancreatic A cell
+D30.7_68,5.6384544,-6.6719275,pancreatic A cell
+D30.7_70,16.24709,5.099176,type B pancreatic cell
+D30.7_71,5.081618,-8.606796,pancreatic A cell
+D30.7_72,-2.9245613,13.376089,mesenchymal cell
+D30.7_73,7.057999,-5.508382,pancreatic A cell
+D30.7_74,3.6541584,5.2672496,pancreatic ductal cell
+D30.7_75,5.78005,-7.0354443,pancreatic A cell
+D30.7_76,15.60858,4.1417646,type B pancreatic cell
+D30.7_77,5.7511005,-8.854038,pancreatic A cell
+D30.7_78,6.438696,-6.0876727,pancreatic A cell
+D30.7_79,15.742751,4.0502286,type B pancreatic cell
+D30.7_80,16.423712,4.937197,type B pancreatic cell
+D30.7_81,-2.9373484,13.312483,mesenchymal cell
+D30.7_82,15.254632,4.990029,type B pancreatic cell
+D30.7_83,3.0342445,5.484827,pancreatic ductal cell
+D30.7_84,-2.6320543,12.86218,pancreatic ductal cell
+D30.7_85,4.0466976,6.028588,pancreatic ductal cell
+D30.7_86,-3.8352985,12.984535,mesenchymal cell
+D30.7_87,7.0810595,-6.3713536,pancreatic A cell
+D30.7_88,-0.2798219,11.134193,pancreatic ductal cell
+D30.7_89,3.6660182,18.000013,pancreatic D cell
+D30.7_90,-0.88707316,12.520145,endothelial cell
+D30.7_91,-5.7493653,-5.37051,pancreatic acinar cell
+D30.7_92,5.851931,-6.9926543,pancreatic A cell
+D30.7_93,5.720192,-6.7277236,pancreatic A cell
+D30.7_94,16.46587,4.415233,type B pancreatic cell
+D30.8_1,5.9946284,-7.0349736,pancreatic A cell
+D30.8_2,5.859833,-6.1718,pancreatic A cell
+D30.8_3,3.3220859,17.21767,pancreatic D cell
+D30.8_4,4.4985023,6.166972,pancreatic ductal cell
+D30.8_5,4.907002,-7.2150736,pancreatic A cell
+D30.8_6,15.728912,4.9769964,type B pancreatic cell
+D30.8_7,5.0272017,-6.501421,pancreatic A cell
+D30.8_8,4.477472,6.2407055,pancreatic ductal cell
+D30.8_9,4.6235948,18.2035,pancreatic D cell
+D30.8_10,5.3712273,-6.738728,pancreatic A cell
+D30.8_11,5.098896,-6.896326,pancreatic A cell
+D30.8_12,16.046696,3.9561718,type B pancreatic cell
+D30.8_13,4.5992904,-7.16254,pancreatic A cell
+D30.8_14,15.810574,4.161305,type B pancreatic cell
+D30.8_15,-2.998403,13.205889,mesenchymal cell
+D30.8_16,3.0970457,5.140632,type B pancreatic cell
+D30.8_17,15.902449,4.3207107,type B pancreatic cell
+D30.8_18,-2.9899678,12.873882,mesenchymal cell
+D30.8_19,5.0829926,-6.400652,pancreatic A cell
+D30.8_20,4.691717,-7.245149,pancreatic A cell
+D30.8_21,-0.60576457,11.249078,pancreatic ductal cell
+D30.8_22,3.3600345,5.8307505,type B pancreatic cell
+D30.8_23,5.732048,-8.712752,pancreatic A cell
+D30.8_25,-3.9610107,12.948223,mesenchymal cell
+D30.8_26,6.49823,-5.946246,pancreatic A cell
+D30.8_27,16.26511,4.5857997,type B pancreatic cell
+D30.8_28,5.4812355,-6.6789365,pancreatic A cell
+D30.8_29,4.003948,5.5083194,pancreatic ductal cell
+D30.8_31,4.9093494,-7.887634,pancreatic A cell
+D30.8_32,4.1439123,18.028662,pancreatic D cell
+D30.8_33,-5.1904726,-4.314728,pancreatic acinar cell
+D30.8_34,-1.0101744,12.714003,endothelial cell
+D30.8_35,15.857739,4.768147,type B pancreatic cell
+D30.8_36,-3.688662,-6.15983,pancreatic acinar cell
+D30.8_37,-5.9784513,-4.4556704,pancreatic acinar cell
+D30.8_38,3.412765,5.8486495,pancreatic ductal cell
+D30.8_39,6.536228,-5.73305,pancreatic A cell
+D30.8_40,3.7304833,18.05142,pancreatic D cell
+D30.8_43,5.632508,-5.895406,pancreatic A cell
+D30.8_44,4.823839,-6.2936,pancreatic A cell
+D30.8_45,16.226086,4.122454,type B pancreatic cell
+D30.8_46,15.719991,4.440849,type B pancreatic cell
+D30.8_47,6.012345,-6.637627,pancreatic A cell
+D30.8_48,4.991589,-8.646498,pancreatic A cell
+D30.8_49,16.07596,6.4668407,type B pancreatic cell
+D30.8_50,-3.6664143,12.906817,mesenchymal cell
+D30.8_51,16.602938,4.582203,type B pancreatic cell
+D30.8_52,5.9979005,-5.984047,pancreatic A cell
+D30.8_53,5.323647,-5.5827823,pancreatic A cell
+D30.8_54,5.6286807,-6.163932,pancreatic A cell
+D30.8_55,4.570217,17.987997,pancreatic D cell
+D30.8_57,-3.0712538,13.370956,mesenchymal cell
+D30.8_59,16.506414,4.191817,type B pancreatic cell
+D30.8_60,-3.356129,13.265138,mesenchymal cell
+D30.8_62,16.150898,6.646525,type B pancreatic cell
+D30.8_63,-5.8931108,-4.3434253,pancreatic acinar cell
+D30.8_64,6.528441,-4.8008885,pancreatic A cell
+D30.8_65,-5.437721,-4.2573953,pancreatic acinar cell
+D30.8_66,3.8720899,17.223768,pancreatic D cell
+D30.8_67,6.873053,-5.9099083,pancreatic A cell
+D30.8_68,16.37204,4.6264052,type B pancreatic cell
+D30.8_69,-5.695576,-5.088038,pancreatic acinar cell
+D30.8_70,5.725532,-6.355457,pancreatic A cell
+D30.8_71,4.723159,-6.7637916,pancreatic A cell
+D30.8_73,16.548336,4.482442,type B pancreatic cell
+D30.8_74,15.681425,4.118541,type B pancreatic cell
+D30.8_75,5.8607283,-7.121372,pancreatic A cell
+D30.8_76,5.5249023,-6.058341,pancreatic A cell
+D30.8_77,5.83539,-6.425106,pancreatic A cell
+D30.8_78,5.7792172,-6.450662,pancreatic A cell
+D30.8_79,4.8146567,-7.7499456,pancreatic A cell
+D30.8_80,16.230648,4.7742705,type B pancreatic cell
+D30.8_81,-4.7103176,-4.5054717,pancreatic acinar cell
+D30.8_82,3.845172,6.0975375,pancreatic ductal cell
+D30.8_83,5.49258,-7.045953,pancreatic A cell
+D30.8_84,-5.3784504,-4.3985887,pancreatic acinar cell
+D30.8_85,16.152502,4.092042,type B pancreatic cell
+D30.8_86,3.7892065,17.482021,pancreatic D cell
+D30.8_87,-0.99714684,12.605822,endothelial cell
+D30.8_88,3.2861574,17.419004,pancreatic D cell
+D30.8_89,5.532805,-8.674865,pancreatic A cell
+D30.8_90,5.174188,-6.5969715,pancreatic A cell
+D30.8_91,-3.3677413,12.984784,mesenchymal cell
+D30.8_92,4.964154,-6.815981,pancreatic A cell
+D30.8_93,3.324702,5.73572,pancreatic ductal cell
+D30.8_94,-3.1678293,13.35591,mesenchymal cell

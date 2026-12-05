@@ -1,0 +1,14 @@
+{
+  "trials": 3,
+  "seed": 20261125,
+  "clusters": 10,
+  "R": 0.08,
+  "sigma": 0.04,
+  "n_values": [500, 1000, 3000],
+  "d_values": [0.03, 0.06, 0.12],
+  "w_k_values": [11, 31, 63],
+  "w_lambda": 8,
+  "w_directions": 1,
+  "timing_repeats": 1,
+  "maxcov_n_limit": 1000
+}

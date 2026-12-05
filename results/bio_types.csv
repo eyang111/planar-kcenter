@@ -1,0 +1,20 @@
+dataset,type_name,count,frac,margin_rt
+pbmc3k_umap,"CD4 T cells",1144,0.433662,0.194629
+pbmc3k_umap,"B cells",342,0.129644,0.354049
+pbmc3k_umap,"CD14+ Monocytes",480,0.181956,0.144079
+pbmc3k_umap,"NK cells",154,0.0583776,0.119068
+pbmc3k_umap,"CD8 T cells",316,0.119788,0.0890967
+pbmc3k_umap,"FCGR3A+ Monocytes",150,0.0568613,0.111438
+pbmc3k_umap,"Dendritic cells",37,0.0140258,0.187948
+pbmc3k_umap,"Megakaryocytes",15,0.00568613,0.121634
+zheng68k_tsne,"CD8+ Cytotoxic T",20773,0.302906,0.0292694
+zheng68k_tsne,"CD8+/CD45RA+ Naive Cytotoxic",16666,0.243019,0.0222307
+zheng68k_tsne,"CD4+/CD45RO+ Memory",3061,0.0446347,0.0073964
+zheng68k_tsne,"CD19+ B",5908,0.0861488,0.102244
+zheng68k_tsne,"CD4+/CD25 T Reg",6187,0.0902171,0.0197775
+zheng68k_tsne,"CD56+ NK",8776,0.127969,0.1341
+zheng68k_tsne,"CD4+ T Helper2",97,0.00141443,0.00374006
+zheng68k_tsne,"CD4+/CD45RA+/CD25- Naive T",1873,0.0273116,0.0079825
+zheng68k_tsne,"CD34+",277,0.00403914,0.0196855
+zheng68k_tsne,"Dendritic",2099,0.030607,0.0416164
+zheng68k_tsne,"CD14+ Monocyte",2862,0.0417329,0.0181483

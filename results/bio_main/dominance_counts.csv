@@ -1,0 +1,1625 @@
+panel,algorithm,baseline,objective,sum,size
+complete16,CLUSTERFUCKS family,centroid,all_six,8,48
+complete16,CLUSTERFUCKS family,centroid,gini_runtime,32,48
+complete16,CLUSTERFUCKS family,centroid,hausdorff_recall,23,48
+complete16,CLUSTERFUCKS family,centroid,hausdorff_runtime,27,48
+complete16,CLUSTERFUCKS family,centroid,primary_three,16,48
+complete16,CLUSTERFUCKS family,centroid,rare_runtime,43,48
+complete16,CLUSTERFUCKS family,centroid,recall_runtime,26,48
+complete16,CLUSTERFUCKS family,hopper,all_six,10,48
+complete16,CLUSTERFUCKS family,hopper,gini_runtime,24,48
+complete16,CLUSTERFUCKS family,hopper,hausdorff_recall,37,48
+complete16,CLUSTERFUCKS family,hopper,hausdorff_runtime,36,48
+complete16,CLUSTERFUCKS family,hopper,primary_three,23,48
+complete16,CLUSTERFUCKS family,hopper,rare_runtime,40,48
+complete16,CLUSTERFUCKS family,hopper,recall_runtime,28,48
+complete16,CLUSTERFUCKS family,scValue,all_six,25,48
+complete16,CLUSTERFUCKS family,scValue,gini_runtime,32,48
+complete16,CLUSTERFUCKS family,scValue,hausdorff_recall,31,48
+complete16,CLUSTERFUCKS family,scValue,hausdorff_runtime,48,48
+complete16,CLUSTERFUCKS family,scValue,primary_three,31,48
+complete16,CLUSTERFUCKS family,scValue,rare_runtime,48,48
+complete16,CLUSTERFUCKS family,scValue,recall_runtime,31,48
+complete16,CLUSTERFUCKS family,treehopper,all_six,0,48
+complete16,CLUSTERFUCKS family,treehopper,gini_runtime,0,48
+complete16,CLUSTERFUCKS family,treehopper,hausdorff_recall,41,48
+complete16,CLUSTERFUCKS family,treehopper,hausdorff_runtime,0,48
+complete16,CLUSTERFUCKS family,treehopper,primary_three,0,48
+complete16,CLUSTERFUCKS family,treehopper,rare_runtime,0,48
+complete16,CLUSTERFUCKS family,treehopper,recall_runtime,0,48
+complete16,CLUSTERFUCKS-AM,centroid,all_six,1,48
+complete16,CLUSTERFUCKS-AM,centroid,gini_runtime,9,48
+complete16,CLUSTERFUCKS-AM,centroid,hausdorff_recall,4,48
+complete16,CLUSTERFUCKS-AM,centroid,hausdorff_runtime,5,48
+complete16,CLUSTERFUCKS-AM,centroid,primary_three,4,48
+complete16,CLUSTERFUCKS-AM,centroid,rare_runtime,25,48
+complete16,CLUSTERFUCKS-AM,centroid,recall_runtime,12,48
+complete16,CLUSTERFUCKS-AM,hopper,all_six,2,48
+complete16,CLUSTERFUCKS-AM,hopper,gini_runtime,4,48
+complete16,CLUSTERFUCKS-AM,hopper,hausdorff_recall,10,48
+complete16,CLUSTERFUCKS-AM,hopper,hausdorff_runtime,13,48
+complete16,CLUSTERFUCKS-AM,hopper,primary_three,5,48
+complete16,CLUSTERFUCKS-AM,hopper,rare_runtime,17,48
+complete16,CLUSTERFUCKS-AM,hopper,recall_runtime,10,48
+complete16,CLUSTERFUCKS-AM,scValue,all_six,14,48
+complete16,CLUSTERFUCKS-AM,scValue,gini_runtime,29,48
+complete16,CLUSTERFUCKS-AM,scValue,hausdorff_recall,21,48
+complete16,CLUSTERFUCKS-AM,scValue,hausdorff_runtime,48,48
+complete16,CLUSTERFUCKS-AM,scValue,primary_three,21,48
+complete16,CLUSTERFUCKS-AM,scValue,rare_runtime,44,48
+complete16,CLUSTERFUCKS-AM,scValue,recall_runtime,21,48
+complete16,CLUSTERFUCKS-AM,treehopper,all_six,0,48
+complete16,CLUSTERFUCKS-AM,treehopper,gini_runtime,0,48
+complete16,CLUSTERFUCKS-AM,treehopper,hausdorff_recall,26,48
+complete16,CLUSTERFUCKS-AM,treehopper,hausdorff_runtime,0,48
+complete16,CLUSTERFUCKS-AM,treehopper,primary_three,0,48
+complete16,CLUSTERFUCKS-AM,treehopper,rare_runtime,0,48
+complete16,CLUSTERFUCKS-AM,treehopper,recall_runtime,0,48
+complete16,CLUSTERFUCKS-AM (zero offset),centroid,all_six,3,48
+complete16,CLUSTERFUCKS-AM (zero offset),centroid,gini_runtime,10,48
+complete16,CLUSTERFUCKS-AM (zero offset),centroid,hausdorff_recall,10,48
+complete16,CLUSTERFUCKS-AM (zero offset),centroid,hausdorff_runtime,11,48
+complete16,CLUSTERFUCKS-AM (zero offset),centroid,primary_three,9,48
+complete16,CLUSTERFUCKS-AM (zero offset),centroid,rare_runtime,20,48
+complete16,CLUSTERFUCKS-AM (zero offset),centroid,recall_runtime,13,48
+complete16,CLUSTERFUCKS-AM (zero offset),hopper,all_six,0,48
+complete16,CLUSTERFUCKS-AM (zero offset),hopper,gini_runtime,1,48
+complete16,CLUSTERFUCKS-AM (zero offset),hopper,hausdorff_recall,9,48
+complete16,CLUSTERFUCKS-AM (zero offset),hopper,hausdorff_runtime,0,48
+complete16,CLUSTERFUCKS-AM (zero offset),hopper,primary_three,0,48
+complete16,CLUSTERFUCKS-AM (zero offset),hopper,rare_runtime,2,48
+complete16,CLUSTERFUCKS-AM (zero offset),hopper,recall_runtime,1,48
+complete16,CLUSTERFUCKS-AM (zero offset),scValue,all_six,16,48
+complete16,CLUSTERFUCKS-AM (zero offset),scValue,gini_runtime,30,48
+complete16,CLUSTERFUCKS-AM (zero offset),scValue,hausdorff_recall,23,48
+complete16,CLUSTERFUCKS-AM (zero offset),scValue,hausdorff_runtime,48,48
+complete16,CLUSTERFUCKS-AM (zero offset),scValue,primary_three,23,48
+complete16,CLUSTERFUCKS-AM (zero offset),scValue,rare_runtime,43,48
+complete16,CLUSTERFUCKS-AM (zero offset),scValue,recall_runtime,23,48
+complete16,CLUSTERFUCKS-AM (zero offset),treehopper,all_six,0,48
+complete16,CLUSTERFUCKS-AM (zero offset),treehopper,gini_runtime,0,48
+complete16,CLUSTERFUCKS-AM (zero offset),treehopper,hausdorff_recall,29,48
+complete16,CLUSTERFUCKS-AM (zero offset),treehopper,hausdorff_runtime,0,48
+complete16,CLUSTERFUCKS-AM (zero offset),treehopper,primary_three,0,48
+complete16,CLUSTERFUCKS-AM (zero offset),treehopper,rare_runtime,0,48
+complete16,CLUSTERFUCKS-AM (zero offset),treehopper,recall_runtime,0,48
+complete16,CLUSTERFUCKS-AM-bio,centroid,all_six,3,48
+complete16,CLUSTERFUCKS-AM-bio,centroid,gini_runtime,10,48
+complete16,CLUSTERFUCKS-AM-bio,centroid,hausdorff_recall,13,48
+complete16,CLUSTERFUCKS-AM-bio,centroid,hausdorff_runtime,13,48
+complete16,CLUSTERFUCKS-AM-bio,centroid,primary_three,9,48
+complete16,CLUSTERFUCKS-AM-bio,centroid,rare_runtime,22,48
+complete16,CLUSTERFUCKS-AM-bio,centroid,recall_runtime,14,48
+complete16,CLUSTERFUCKS-AM-bio,hopper,all_six,3,48
+complete16,CLUSTERFUCKS-AM-bio,hopper,gini_runtime,7,48
+complete16,CLUSTERFUCKS-AM-bio,hopper,hausdorff_recall,24,48
+complete16,CLUSTERFUCKS-AM-bio,hopper,hausdorff_runtime,6,48
+complete16,CLUSTERFUCKS-AM-bio,hopper,primary_three,5,48
+complete16,CLUSTERFUCKS-AM-bio,hopper,rare_runtime,8,48
+complete16,CLUSTERFUCKS-AM-bio,hopper,recall_runtime,7,48
+complete16,CLUSTERFUCKS-AM-bio,scValue,all_six,18,48
+complete16,CLUSTERFUCKS-AM-bio,scValue,gini_runtime,28,48
+complete16,CLUSTERFUCKS-AM-bio,scValue,hausdorff_recall,23,48
+complete16,CLUSTERFUCKS-AM-bio,scValue,hausdorff_runtime,48,48
+complete16,CLUSTERFUCKS-AM-bio,scValue,primary_three,23,48
+complete16,CLUSTERFUCKS-AM-bio,scValue,rare_runtime,45,48
+complete16,CLUSTERFUCKS-AM-bio,scValue,recall_runtime,23,48
+complete16,CLUSTERFUCKS-AM-bio,treehopper,all_six,0,48
+complete16,CLUSTERFUCKS-AM-bio,treehopper,gini_runtime,0,48
+complete16,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_recall,32,48
+complete16,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_runtime,0,48
+complete16,CLUSTERFUCKS-AM-bio,treehopper,primary_three,0,48
+complete16,CLUSTERFUCKS-AM-bio,treehopper,rare_runtime,0,48
+complete16,CLUSTERFUCKS-AM-bio,treehopper,recall_runtime,0,48
+complete16,CLUSTERFUCKS-L,centroid,all_six,3,48
+complete16,CLUSTERFUCKS-L,centroid,gini_runtime,25,48
+complete16,CLUSTERFUCKS-L,centroid,hausdorff_recall,7,48
+complete16,CLUSTERFUCKS-L,centroid,hausdorff_runtime,19,48
+complete16,CLUSTERFUCKS-L,centroid,primary_three,7,48
+complete16,CLUSTERFUCKS-L,centroid,rare_runtime,41,48
+complete16,CLUSTERFUCKS-L,centroid,recall_runtime,22,48
+complete16,CLUSTERFUCKS-L,hopper,all_six,9,48
+complete16,CLUSTERFUCKS-L,hopper,gini_runtime,22,48
+complete16,CLUSTERFUCKS-L,hopper,hausdorff_recall,22,48
+complete16,CLUSTERFUCKS-L,hopper,hausdorff_runtime,35,48
+complete16,CLUSTERFUCKS-L,hopper,primary_three,21,48
+complete16,CLUSTERFUCKS-L,hopper,rare_runtime,37,48
+complete16,CLUSTERFUCKS-L,hopper,recall_runtime,26,48
+complete16,CLUSTERFUCKS-L,scValue,all_six,15,48
+complete16,CLUSTERFUCKS-L,scValue,gini_runtime,29,48
+complete16,CLUSTERFUCKS-L,scValue,hausdorff_recall,25,48
+complete16,CLUSTERFUCKS-L,scValue,hausdorff_runtime,48,48
+complete16,CLUSTERFUCKS-L,scValue,primary_three,25,48
+complete16,CLUSTERFUCKS-L,scValue,rare_runtime,47,48
+complete16,CLUSTERFUCKS-L,scValue,recall_runtime,25,48
+complete16,CLUSTERFUCKS-L,treehopper,all_six,0,48
+complete16,CLUSTERFUCKS-L,treehopper,gini_runtime,0,48
+complete16,CLUSTERFUCKS-L,treehopper,hausdorff_recall,32,48
+complete16,CLUSTERFUCKS-L,treehopper,hausdorff_runtime,0,48
+complete16,CLUSTERFUCKS-L,treehopper,primary_three,0,48
+complete16,CLUSTERFUCKS-L,treehopper,rare_runtime,0,48
+complete16,CLUSTERFUCKS-L,treehopper,recall_runtime,0,48
+complete16,CLUSTERFUCKS-W,centroid,all_six,0,48
+complete16,CLUSTERFUCKS-W,centroid,gini_runtime,0,48
+complete16,CLUSTERFUCKS-W,centroid,hausdorff_recall,12,48
+complete16,CLUSTERFUCKS-W,centroid,hausdorff_runtime,0,48
+complete16,CLUSTERFUCKS-W,centroid,primary_three,0,48
+complete16,CLUSTERFUCKS-W,centroid,rare_runtime,0,48
+complete16,CLUSTERFUCKS-W,centroid,recall_runtime,0,48
+complete16,CLUSTERFUCKS-W,hopper,all_six,0,48
+complete16,CLUSTERFUCKS-W,hopper,gini_runtime,0,48
+complete16,CLUSTERFUCKS-W,hopper,hausdorff_recall,18,48
+complete16,CLUSTERFUCKS-W,hopper,hausdorff_runtime,0,48
+complete16,CLUSTERFUCKS-W,hopper,primary_three,0,48
+complete16,CLUSTERFUCKS-W,hopper,rare_runtime,0,48
+complete16,CLUSTERFUCKS-W,hopper,recall_runtime,0,48
+complete16,CLUSTERFUCKS-W,scValue,all_six,13,48
+complete16,CLUSTERFUCKS-W,scValue,gini_runtime,30,48
+complete16,CLUSTERFUCKS-W,scValue,hausdorff_recall,19,48
+complete16,CLUSTERFUCKS-W,scValue,hausdorff_runtime,48,48
+complete16,CLUSTERFUCKS-W,scValue,primary_three,19,48
+complete16,CLUSTERFUCKS-W,scValue,rare_runtime,47,48
+complete16,CLUSTERFUCKS-W,scValue,recall_runtime,19,48
+complete16,CLUSTERFUCKS-W,treehopper,all_six,0,48
+complete16,CLUSTERFUCKS-W,treehopper,gini_runtime,0,48
+complete16,CLUSTERFUCKS-W,treehopper,hausdorff_recall,28,48
+complete16,CLUSTERFUCKS-W,treehopper,hausdorff_runtime,0,48
+complete16,CLUSTERFUCKS-W,treehopper,primary_three,0,48
+complete16,CLUSTERFUCKS-W,treehopper,rare_runtime,0,48
+complete16,CLUSTERFUCKS-W,treehopper,recall_runtime,0,48
+complete16,GeoSketch,centroid,all_six,0,48
+complete16,GeoSketch,centroid,gini_runtime,0,48
+complete16,GeoSketch,centroid,hausdorff_recall,0,48
+complete16,GeoSketch,centroid,hausdorff_runtime,0,48
+complete16,GeoSketch,centroid,primary_three,0,48
+complete16,GeoSketch,centroid,rare_runtime,0,48
+complete16,GeoSketch,centroid,recall_runtime,0,48
+complete16,GeoSketch,hopper,all_six,0,48
+complete16,GeoSketch,hopper,gini_runtime,0,48
+complete16,GeoSketch,hopper,hausdorff_recall,0,48
+complete16,GeoSketch,hopper,hausdorff_runtime,0,48
+complete16,GeoSketch,hopper,primary_three,0,48
+complete16,GeoSketch,hopper,rare_runtime,0,48
+complete16,GeoSketch,hopper,recall_runtime,0,48
+complete16,GeoSketch,scValue,all_six,14,48
+complete16,GeoSketch,scValue,gini_runtime,31,48
+complete16,GeoSketch,scValue,hausdorff_recall,22,48
+complete16,GeoSketch,scValue,hausdorff_runtime,48,48
+complete16,GeoSketch,scValue,primary_three,22,48
+complete16,GeoSketch,scValue,rare_runtime,43,48
+complete16,GeoSketch,scValue,recall_runtime,22,48
+complete16,GeoSketch,treehopper,all_six,0,48
+complete16,GeoSketch,treehopper,gini_runtime,0,48
+complete16,GeoSketch,treehopper,hausdorff_recall,0,48
+complete16,GeoSketch,treehopper,hausdorff_runtime,0,48
+complete16,GeoSketch,treehopper,primary_three,0,48
+complete16,GeoSketch,treehopper,rare_runtime,0,48
+complete16,GeoSketch,treehopper,recall_runtime,0,48
+complete16,centroid,centroid,all_six,0,48
+complete16,centroid,centroid,gini_runtime,0,48
+complete16,centroid,centroid,hausdorff_recall,0,48
+complete16,centroid,centroid,hausdorff_runtime,0,48
+complete16,centroid,centroid,primary_three,0,48
+complete16,centroid,centroid,rare_runtime,0,48
+complete16,centroid,centroid,recall_runtime,0,48
+complete16,centroid,hopper,all_six,0,48
+complete16,centroid,hopper,gini_runtime,6,48
+complete16,centroid,hopper,hausdorff_recall,25,48
+complete16,centroid,hopper,hausdorff_runtime,21,48
+complete16,centroid,hopper,primary_three,11,48
+complete16,centroid,hopper,rare_runtime,13,48
+complete16,centroid,hopper,recall_runtime,11,48
+complete16,centroid,scValue,all_six,15,48
+complete16,centroid,scValue,gini_runtime,30,48
+complete16,centroid,scValue,hausdorff_recall,21,48
+complete16,centroid,scValue,hausdorff_runtime,48,48
+complete16,centroid,scValue,primary_three,21,48
+complete16,centroid,scValue,rare_runtime,45,48
+complete16,centroid,scValue,recall_runtime,21,48
+complete16,centroid,treehopper,all_six,0,48
+complete16,centroid,treehopper,gini_runtime,0,48
+complete16,centroid,treehopper,hausdorff_recall,29,48
+complete16,centroid,treehopper,hausdorff_runtime,0,48
+complete16,centroid,treehopper,primary_three,0,48
+complete16,centroid,treehopper,rare_runtime,0,48
+complete16,centroid,treehopper,recall_runtime,0,48
+complete16,farthest,centroid,all_six,1,48
+complete16,farthest,centroid,gini_runtime,29,48
+complete16,farthest,centroid,hausdorff_recall,7,48
+complete16,farthest,centroid,hausdorff_runtime,11,48
+complete16,farthest,centroid,primary_three,7,48
+complete16,farthest,centroid,rare_runtime,42,48
+complete16,farthest,centroid,recall_runtime,21,48
+complete16,farthest,hopper,all_six,48,48
+complete16,farthest,hopper,gini_runtime,48,48
+complete16,farthest,hopper,hausdorff_recall,0,48
+complete16,farthest,hopper,hausdorff_runtime,48,48
+complete16,farthest,hopper,primary_three,48,48
+complete16,farthest,hopper,rare_runtime,48,48
+complete16,farthest,hopper,recall_runtime,48,48
+complete16,farthest,scValue,all_six,19,48
+complete16,farthest,scValue,gini_runtime,29,48
+complete16,farthest,scValue,hausdorff_recall,25,48
+complete16,farthest,scValue,hausdorff_runtime,48,48
+complete16,farthest,scValue,primary_three,25,48
+complete16,farthest,scValue,rare_runtime,45,48
+complete16,farthest,scValue,recall_runtime,25,48
+complete16,farthest,treehopper,all_six,6,48
+complete16,farthest,treehopper,gini_runtime,11,48
+complete16,farthest,treehopper,hausdorff_recall,32,48
+complete16,farthest,treehopper,hausdorff_runtime,16,48
+complete16,farthest,treehopper,primary_three,10,48
+complete16,farthest,treehopper,rare_runtime,14,48
+complete16,farthest,treehopper,recall_runtime,10,48
+complete16,hopper,centroid,all_six,1,48
+complete16,hopper,centroid,gini_runtime,14,48
+complete16,hopper,centroid,hausdorff_recall,7,48
+complete16,hopper,centroid,hausdorff_runtime,11,48
+complete16,hopper,centroid,primary_three,7,48
+complete16,hopper,centroid,rare_runtime,24,48
+complete16,hopper,centroid,recall_runtime,11,48
+complete16,hopper,hopper,all_six,0,48
+complete16,hopper,hopper,gini_runtime,0,48
+complete16,hopper,hopper,hausdorff_recall,0,48
+complete16,hopper,hopper,hausdorff_runtime,0,48
+complete16,hopper,hopper,primary_three,0,48
+complete16,hopper,hopper,rare_runtime,0,48
+complete16,hopper,hopper,recall_runtime,0,48
+complete16,hopper,scValue,all_six,19,48
+complete16,hopper,scValue,gini_runtime,29,48
+complete16,hopper,scValue,hausdorff_recall,25,48
+complete16,hopper,scValue,hausdorff_runtime,48,48
+complete16,hopper,scValue,primary_three,25,48
+complete16,hopper,scValue,rare_runtime,45,48
+complete16,hopper,scValue,recall_runtime,25,48
+complete16,hopper,treehopper,all_six,0,48
+complete16,hopper,treehopper,gini_runtime,0,48
+complete16,hopper,treehopper,hausdorff_recall,32,48
+complete16,hopper,treehopper,hausdorff_runtime,0,48
+complete16,hopper,treehopper,primary_three,0,48
+complete16,hopper,treehopper,rare_runtime,0,48
+complete16,hopper,treehopper,recall_runtime,0,48
+complete16,scValue,centroid,all_six,0,48
+complete16,scValue,centroid,gini_runtime,0,48
+complete16,scValue,centroid,hausdorff_recall,0,48
+complete16,scValue,centroid,hausdorff_runtime,0,48
+complete16,scValue,centroid,primary_three,0,48
+complete16,scValue,centroid,rare_runtime,0,48
+complete16,scValue,centroid,recall_runtime,0,48
+complete16,scValue,hopper,all_six,0,48
+complete16,scValue,hopper,gini_runtime,0,48
+complete16,scValue,hopper,hausdorff_recall,0,48
+complete16,scValue,hopper,hausdorff_runtime,0,48
+complete16,scValue,hopper,primary_three,0,48
+complete16,scValue,hopper,rare_runtime,0,48
+complete16,scValue,hopper,recall_runtime,0,48
+complete16,scValue,scValue,all_six,0,48
+complete16,scValue,scValue,gini_runtime,0,48
+complete16,scValue,scValue,hausdorff_recall,0,48
+complete16,scValue,scValue,hausdorff_runtime,0,48
+complete16,scValue,scValue,primary_three,0,48
+complete16,scValue,scValue,rare_runtime,0,48
+complete16,scValue,scValue,recall_runtime,0,48
+complete16,scValue,treehopper,all_six,0,48
+complete16,scValue,treehopper,gini_runtime,0,48
+complete16,scValue,treehopper,hausdorff_recall,0,48
+complete16,scValue,treehopper,hausdorff_runtime,0,48
+complete16,scValue,treehopper,primary_three,0,48
+complete16,scValue,treehopper,rare_runtime,0,48
+complete16,scValue,treehopper,recall_runtime,0,48
+complete16,treehopper,centroid,all_six,0,48
+complete16,treehopper,centroid,gini_runtime,19,48
+complete16,treehopper,centroid,hausdorff_recall,3,48
+complete16,treehopper,centroid,hausdorff_runtime,4,48
+complete16,treehopper,centroid,primary_three,3,48
+complete16,treehopper,centroid,rare_runtime,43,48
+complete16,treehopper,centroid,recall_runtime,19,48
+complete16,treehopper,hopper,all_six,0,48
+complete16,treehopper,hopper,gini_runtime,15,48
+complete16,treehopper,hopper,hausdorff_recall,0,48
+complete16,treehopper,hopper,hausdorff_runtime,0,48
+complete16,treehopper,hopper,primary_three,0,48
+complete16,treehopper,hopper,rare_runtime,38,48
+complete16,treehopper,hopper,recall_runtime,20,48
+complete16,treehopper,scValue,all_six,14,48
+complete16,treehopper,scValue,gini_runtime,25,48
+complete16,treehopper,scValue,hausdorff_recall,21,48
+complete16,treehopper,scValue,hausdorff_runtime,48,48
+complete16,treehopper,scValue,primary_three,21,48
+complete16,treehopper,scValue,rare_runtime,46,48
+complete16,treehopper,scValue,recall_runtime,21,48
+complete16,treehopper,treehopper,all_six,0,48
+complete16,treehopper,treehopper,gini_runtime,0,48
+complete16,treehopper,treehopper,hausdorff_recall,0,48
+complete16,treehopper,treehopper,hausdorff_runtime,0,48
+complete16,treehopper,treehopper,primary_three,0,48
+complete16,treehopper,treehopper,rare_runtime,0,48
+complete16,treehopper,treehopper,recall_runtime,0,48
+complete16,uniform-sample,centroid,all_six,0,48
+complete16,uniform-sample,centroid,gini_runtime,6,48
+complete16,uniform-sample,centroid,hausdorff_recall,0,48
+complete16,uniform-sample,centroid,hausdorff_runtime,0,48
+complete16,uniform-sample,centroid,primary_three,0,48
+complete16,uniform-sample,centroid,rare_runtime,20,48
+complete16,uniform-sample,centroid,recall_runtime,8,48
+complete16,uniform-sample,hopper,all_six,0,48
+complete16,uniform-sample,hopper,gini_runtime,8,48
+complete16,uniform-sample,hopper,hausdorff_recall,0,48
+complete16,uniform-sample,hopper,hausdorff_runtime,0,48
+complete16,uniform-sample,hopper,primary_three,0,48
+complete16,uniform-sample,hopper,rare_runtime,21,48
+complete16,uniform-sample,hopper,recall_runtime,5,48
+complete16,uniform-sample,scValue,all_six,1,48
+complete16,uniform-sample,scValue,gini_runtime,15,48
+complete16,uniform-sample,scValue,hausdorff_recall,1,48
+complete16,uniform-sample,scValue,hausdorff_runtime,19,48
+complete16,uniform-sample,scValue,primary_three,1,48
+complete16,uniform-sample,scValue,rare_runtime,27,48
+complete16,uniform-sample,scValue,recall_runtime,1,48
+complete16,uniform-sample,treehopper,all_six,0,48
+complete16,uniform-sample,treehopper,gini_runtime,8,48
+complete16,uniform-sample,treehopper,hausdorff_recall,0,48
+complete16,uniform-sample,treehopper,hausdorff_runtime,0,48
+complete16,uniform-sample,treehopper,primary_three,0,48
+complete16,uniform-sample,treehopper,rare_runtime,16,48
+complete16,uniform-sample,treehopper,recall_runtime,9,48
+original8_adaptive_shared,CLUSTERFUCKS family,centroid,all_six,4,24
+original8_adaptive_shared,CLUSTERFUCKS family,centroid,gini_runtime,16,24
+original8_adaptive_shared,CLUSTERFUCKS family,centroid,hausdorff_recall,13,24
+original8_adaptive_shared,CLUSTERFUCKS family,centroid,hausdorff_runtime,15,24
+original8_adaptive_shared,CLUSTERFUCKS family,centroid,primary_three,8,24
+original8_adaptive_shared,CLUSTERFUCKS family,centroid,rare_runtime,22,24
+original8_adaptive_shared,CLUSTERFUCKS family,centroid,recall_runtime,14,24
+original8_adaptive_shared,CLUSTERFUCKS family,hopper,all_six,8,24
+original8_adaptive_shared,CLUSTERFUCKS family,hopper,gini_runtime,15,24
+original8_adaptive_shared,CLUSTERFUCKS family,hopper,hausdorff_recall,19,24
+original8_adaptive_shared,CLUSTERFUCKS family,hopper,hausdorff_runtime,19,24
+original8_adaptive_shared,CLUSTERFUCKS family,hopper,primary_three,13,24
+original8_adaptive_shared,CLUSTERFUCKS family,hopper,rare_runtime,22,24
+original8_adaptive_shared,CLUSTERFUCKS family,hopper,recall_runtime,16,24
+original8_adaptive_shared,CLUSTERFUCKS family,scValue,all_six,7,24
+original8_adaptive_shared,CLUSTERFUCKS family,scValue,gini_runtime,9,24
+original8_adaptive_shared,CLUSTERFUCKS family,scValue,hausdorff_recall,11,24
+original8_adaptive_shared,CLUSTERFUCKS family,scValue,hausdorff_runtime,24,24
+original8_adaptive_shared,CLUSTERFUCKS family,scValue,primary_three,11,24
+original8_adaptive_shared,CLUSTERFUCKS family,scValue,rare_runtime,24,24
+original8_adaptive_shared,CLUSTERFUCKS family,scValue,recall_runtime,11,24
+original8_adaptive_shared,CLUSTERFUCKS family,treehopper,all_six,0,24
+original8_adaptive_shared,CLUSTERFUCKS family,treehopper,gini_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS family,treehopper,hausdorff_recall,21,24
+original8_adaptive_shared,CLUSTERFUCKS family,treehopper,hausdorff_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS family,treehopper,primary_three,0,24
+original8_adaptive_shared,CLUSTERFUCKS family,treehopper,rare_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS family,treehopper,recall_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,centroid,all_six,0,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,centroid,gini_runtime,6,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,centroid,hausdorff_recall,3,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,centroid,hausdorff_runtime,4,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,centroid,primary_three,3,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,centroid,rare_runtime,12,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,centroid,recall_runtime,7,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,hopper,all_six,2,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,hopper,gini_runtime,4,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,hopper,hausdorff_recall,6,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,hopper,hausdorff_runtime,5,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,hopper,primary_three,3,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,hopper,rare_runtime,7,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,hopper,recall_runtime,6,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,scValue,all_six,4,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,scValue,gini_runtime,8,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,scValue,hausdorff_recall,7,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,scValue,hausdorff_runtime,24,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,scValue,primary_three,7,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,scValue,rare_runtime,21,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,scValue,recall_runtime,7,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,all_six,0,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,gini_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,hausdorff_recall,14,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,hausdorff_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,primary_three,0,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,rare_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,recall_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,all_six,2,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,gini_runtime,5,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,hausdorff_recall,8,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,hausdorff_runtime,8,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,primary_three,5,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,rare_runtime,13,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,recall_runtime,8,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,all_six,3,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,gini_runtime,4,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,hausdorff_recall,15,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,hausdorff_runtime,5,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,primary_three,3,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,rare_runtime,6,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,recall_runtime,3,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,all_six,5,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,gini_runtime,7,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,hausdorff_recall,6,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,hausdorff_runtime,24,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,primary_three,6,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,rare_runtime,21,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,recall_runtime,6,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,all_six,0,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,gini_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_recall,16,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,primary_three,0,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,rare_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,recall_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-L,centroid,all_six,2,24
+original8_adaptive_shared,CLUSTERFUCKS-L,centroid,gini_runtime,15,24
+original8_adaptive_shared,CLUSTERFUCKS-L,centroid,hausdorff_recall,5,24
+original8_adaptive_shared,CLUSTERFUCKS-L,centroid,hausdorff_runtime,12,24
+original8_adaptive_shared,CLUSTERFUCKS-L,centroid,primary_three,5,24
+original8_adaptive_shared,CLUSTERFUCKS-L,centroid,rare_runtime,20,24
+original8_adaptive_shared,CLUSTERFUCKS-L,centroid,recall_runtime,13,24
+original8_adaptive_shared,CLUSTERFUCKS-L,hopper,all_six,6,24
+original8_adaptive_shared,CLUSTERFUCKS-L,hopper,gini_runtime,14,24
+original8_adaptive_shared,CLUSTERFUCKS-L,hopper,hausdorff_recall,12,24
+original8_adaptive_shared,CLUSTERFUCKS-L,hopper,hausdorff_runtime,18,24
+original8_adaptive_shared,CLUSTERFUCKS-L,hopper,primary_three,12,24
+original8_adaptive_shared,CLUSTERFUCKS-L,hopper,rare_runtime,22,24
+original8_adaptive_shared,CLUSTERFUCKS-L,hopper,recall_runtime,16,24
+original8_adaptive_shared,CLUSTERFUCKS-L,scValue,all_six,3,24
+original8_adaptive_shared,CLUSTERFUCKS-L,scValue,gini_runtime,8,24
+original8_adaptive_shared,CLUSTERFUCKS-L,scValue,hausdorff_recall,8,24
+original8_adaptive_shared,CLUSTERFUCKS-L,scValue,hausdorff_runtime,24,24
+original8_adaptive_shared,CLUSTERFUCKS-L,scValue,primary_three,8,24
+original8_adaptive_shared,CLUSTERFUCKS-L,scValue,rare_runtime,24,24
+original8_adaptive_shared,CLUSTERFUCKS-L,scValue,recall_runtime,8,24
+original8_adaptive_shared,CLUSTERFUCKS-L,treehopper,all_six,0,24
+original8_adaptive_shared,CLUSTERFUCKS-L,treehopper,gini_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-L,treehopper,hausdorff_recall,17,24
+original8_adaptive_shared,CLUSTERFUCKS-L,treehopper,hausdorff_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-L,treehopper,primary_three,0,24
+original8_adaptive_shared,CLUSTERFUCKS-L,treehopper,rare_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-L,treehopper,recall_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,centroid,all_six,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,centroid,gini_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,centroid,hausdorff_recall,7,24
+original8_adaptive_shared,CLUSTERFUCKS-W,centroid,hausdorff_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,centroid,primary_three,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,centroid,rare_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,centroid,recall_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,hopper,all_six,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,hopper,gini_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,hopper,hausdorff_recall,9,24
+original8_adaptive_shared,CLUSTERFUCKS-W,hopper,hausdorff_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,hopper,primary_three,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,hopper,rare_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,hopper,recall_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,scValue,all_six,2,24
+original8_adaptive_shared,CLUSTERFUCKS-W,scValue,gini_runtime,9,24
+original8_adaptive_shared,CLUSTERFUCKS-W,scValue,hausdorff_recall,5,24
+original8_adaptive_shared,CLUSTERFUCKS-W,scValue,hausdorff_runtime,24,24
+original8_adaptive_shared,CLUSTERFUCKS-W,scValue,primary_three,5,24
+original8_adaptive_shared,CLUSTERFUCKS-W,scValue,rare_runtime,23,24
+original8_adaptive_shared,CLUSTERFUCKS-W,scValue,recall_runtime,5,24
+original8_adaptive_shared,CLUSTERFUCKS-W,treehopper,all_six,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,treehopper,gini_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,treehopper,hausdorff_recall,14,24
+original8_adaptive_shared,CLUSTERFUCKS-W,treehopper,hausdorff_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,treehopper,primary_three,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,treehopper,rare_runtime,0,24
+original8_adaptive_shared,CLUSTERFUCKS-W,treehopper,recall_runtime,0,24
+original8_adaptive_shared,centroid,centroid,all_six,0,24
+original8_adaptive_shared,centroid,centroid,gini_runtime,0,24
+original8_adaptive_shared,centroid,centroid,hausdorff_recall,0,24
+original8_adaptive_shared,centroid,centroid,hausdorff_runtime,0,24
+original8_adaptive_shared,centroid,centroid,primary_three,0,24
+original8_adaptive_shared,centroid,centroid,rare_runtime,0,24
+original8_adaptive_shared,centroid,centroid,recall_runtime,0,24
+original8_adaptive_shared,centroid,hopper,all_six,0,24
+original8_adaptive_shared,centroid,hopper,gini_runtime,4,24
+original8_adaptive_shared,centroid,hopper,hausdorff_recall,12,24
+original8_adaptive_shared,centroid,hopper,hausdorff_runtime,9,24
+original8_adaptive_shared,centroid,hopper,primary_three,4,24
+original8_adaptive_shared,centroid,hopper,rare_runtime,6,24
+original8_adaptive_shared,centroid,hopper,recall_runtime,4,24
+original8_adaptive_shared,centroid,scValue,all_six,2,24
+original8_adaptive_shared,centroid,scValue,gini_runtime,9,24
+original8_adaptive_shared,centroid,scValue,hausdorff_recall,5,24
+original8_adaptive_shared,centroid,scValue,hausdorff_runtime,24,24
+original8_adaptive_shared,centroid,scValue,primary_three,5,24
+original8_adaptive_shared,centroid,scValue,rare_runtime,21,24
+original8_adaptive_shared,centroid,scValue,recall_runtime,5,24
+original8_adaptive_shared,centroid,treehopper,all_six,0,24
+original8_adaptive_shared,centroid,treehopper,gini_runtime,0,24
+original8_adaptive_shared,centroid,treehopper,hausdorff_recall,12,24
+original8_adaptive_shared,centroid,treehopper,hausdorff_runtime,0,24
+original8_adaptive_shared,centroid,treehopper,primary_three,0,24
+original8_adaptive_shared,centroid,treehopper,rare_runtime,0,24
+original8_adaptive_shared,centroid,treehopper,recall_runtime,0,24
+original8_adaptive_shared,hopper,centroid,all_six,1,24
+original8_adaptive_shared,hopper,centroid,gini_runtime,8,24
+original8_adaptive_shared,hopper,centroid,hausdorff_recall,3,24
+original8_adaptive_shared,hopper,centroid,hausdorff_runtime,5,24
+original8_adaptive_shared,hopper,centroid,primary_three,3,24
+original8_adaptive_shared,hopper,centroid,rare_runtime,12,24
+original8_adaptive_shared,hopper,centroid,recall_runtime,5,24
+original8_adaptive_shared,hopper,hopper,all_six,0,24
+original8_adaptive_shared,hopper,hopper,gini_runtime,0,24
+original8_adaptive_shared,hopper,hopper,hausdorff_recall,0,24
+original8_adaptive_shared,hopper,hopper,hausdorff_runtime,0,24
+original8_adaptive_shared,hopper,hopper,primary_three,0,24
+original8_adaptive_shared,hopper,hopper,rare_runtime,0,24
+original8_adaptive_shared,hopper,hopper,recall_runtime,0,24
+original8_adaptive_shared,hopper,scValue,all_six,6,24
+original8_adaptive_shared,hopper,scValue,gini_runtime,9,24
+original8_adaptive_shared,hopper,scValue,hausdorff_recall,8,24
+original8_adaptive_shared,hopper,scValue,hausdorff_runtime,24,24
+original8_adaptive_shared,hopper,scValue,primary_three,8,24
+original8_adaptive_shared,hopper,scValue,rare_runtime,21,24
+original8_adaptive_shared,hopper,scValue,recall_runtime,8,24
+original8_adaptive_shared,hopper,treehopper,all_six,0,24
+original8_adaptive_shared,hopper,treehopper,gini_runtime,0,24
+original8_adaptive_shared,hopper,treehopper,hausdorff_recall,15,24
+original8_adaptive_shared,hopper,treehopper,hausdorff_runtime,0,24
+original8_adaptive_shared,hopper,treehopper,primary_three,0,24
+original8_adaptive_shared,hopper,treehopper,rare_runtime,0,24
+original8_adaptive_shared,hopper,treehopper,recall_runtime,0,24
+original8_adaptive_shared,scValue,centroid,all_six,0,24
+original8_adaptive_shared,scValue,centroid,gini_runtime,0,24
+original8_adaptive_shared,scValue,centroid,hausdorff_recall,0,24
+original8_adaptive_shared,scValue,centroid,hausdorff_runtime,0,24
+original8_adaptive_shared,scValue,centroid,primary_three,0,24
+original8_adaptive_shared,scValue,centroid,rare_runtime,0,24
+original8_adaptive_shared,scValue,centroid,recall_runtime,0,24
+original8_adaptive_shared,scValue,hopper,all_six,0,24
+original8_adaptive_shared,scValue,hopper,gini_runtime,0,24
+original8_adaptive_shared,scValue,hopper,hausdorff_recall,0,24
+original8_adaptive_shared,scValue,hopper,hausdorff_runtime,0,24
+original8_adaptive_shared,scValue,hopper,primary_three,0,24
+original8_adaptive_shared,scValue,hopper,rare_runtime,0,24
+original8_adaptive_shared,scValue,hopper,recall_runtime,0,24
+original8_adaptive_shared,scValue,scValue,all_six,0,24
+original8_adaptive_shared,scValue,scValue,gini_runtime,0,24
+original8_adaptive_shared,scValue,scValue,hausdorff_recall,0,24
+original8_adaptive_shared,scValue,scValue,hausdorff_runtime,0,24
+original8_adaptive_shared,scValue,scValue,primary_three,0,24
+original8_adaptive_shared,scValue,scValue,rare_runtime,0,24
+original8_adaptive_shared,scValue,scValue,recall_runtime,0,24
+original8_adaptive_shared,scValue,treehopper,all_six,0,24
+original8_adaptive_shared,scValue,treehopper,gini_runtime,0,24
+original8_adaptive_shared,scValue,treehopper,hausdorff_recall,0,24
+original8_adaptive_shared,scValue,treehopper,hausdorff_runtime,0,24
+original8_adaptive_shared,scValue,treehopper,primary_three,0,24
+original8_adaptive_shared,scValue,treehopper,rare_runtime,0,24
+original8_adaptive_shared,scValue,treehopper,recall_runtime,0,24
+original8_adaptive_shared,treehopper,centroid,all_six,0,24
+original8_adaptive_shared,treehopper,centroid,gini_runtime,10,24
+original8_adaptive_shared,treehopper,centroid,hausdorff_recall,1,24
+original8_adaptive_shared,treehopper,centroid,hausdorff_runtime,1,24
+original8_adaptive_shared,treehopper,centroid,primary_three,1,24
+original8_adaptive_shared,treehopper,centroid,rare_runtime,20,24
+original8_adaptive_shared,treehopper,centroid,recall_runtime,12,24
+original8_adaptive_shared,treehopper,hopper,all_six,0,24
+original8_adaptive_shared,treehopper,hopper,gini_runtime,10,24
+original8_adaptive_shared,treehopper,hopper,hausdorff_recall,0,24
+original8_adaptive_shared,treehopper,hopper,hausdorff_runtime,0,24
+original8_adaptive_shared,treehopper,hopper,primary_three,0,24
+original8_adaptive_shared,treehopper,hopper,rare_runtime,18,24
+original8_adaptive_shared,treehopper,hopper,recall_runtime,11,24
+original8_adaptive_shared,treehopper,scValue,all_six,3,24
+original8_adaptive_shared,treehopper,scValue,gini_runtime,7,24
+original8_adaptive_shared,treehopper,scValue,hausdorff_recall,6,24
+original8_adaptive_shared,treehopper,scValue,hausdorff_runtime,24,24
+original8_adaptive_shared,treehopper,scValue,primary_three,6,24
+original8_adaptive_shared,treehopper,scValue,rare_runtime,22,24
+original8_adaptive_shared,treehopper,scValue,recall_runtime,6,24
+original8_adaptive_shared,treehopper,treehopper,all_six,0,24
+original8_adaptive_shared,treehopper,treehopper,gini_runtime,0,24
+original8_adaptive_shared,treehopper,treehopper,hausdorff_recall,0,24
+original8_adaptive_shared,treehopper,treehopper,hausdorff_runtime,0,24
+original8_adaptive_shared,treehopper,treehopper,primary_three,0,24
+original8_adaptive_shared,treehopper,treehopper,rare_runtime,0,24
+original8_adaptive_shared,treehopper,treehopper,recall_runtime,0,24
+selected7_maxcov,CLUSTERFUCKS family,centroid,all_six,2,21
+selected7_maxcov,CLUSTERFUCKS family,centroid,gini_runtime,17,21
+selected7_maxcov,CLUSTERFUCKS family,centroid,hausdorff_recall,9,21
+selected7_maxcov,CLUSTERFUCKS family,centroid,hausdorff_runtime,9,21
+selected7_maxcov,CLUSTERFUCKS family,centroid,primary_three,5,21
+selected7_maxcov,CLUSTERFUCKS family,centroid,rare_runtime,18,21
+selected7_maxcov,CLUSTERFUCKS family,centroid,recall_runtime,10,21
+selected7_maxcov,CLUSTERFUCKS family,hopper,all_six,7,21
+selected7_maxcov,CLUSTERFUCKS family,hopper,gini_runtime,16,21
+selected7_maxcov,CLUSTERFUCKS family,hopper,hausdorff_recall,16,21
+selected7_maxcov,CLUSTERFUCKS family,hopper,hausdorff_runtime,17,21
+selected7_maxcov,CLUSTERFUCKS family,hopper,primary_three,12,21
+selected7_maxcov,CLUSTERFUCKS family,hopper,rare_runtime,19,21
+selected7_maxcov,CLUSTERFUCKS family,hopper,recall_runtime,14,21
+selected7_maxcov,CLUSTERFUCKS family,scValue,all_six,12,21
+selected7_maxcov,CLUSTERFUCKS family,scValue,gini_runtime,16,21
+selected7_maxcov,CLUSTERFUCKS family,scValue,hausdorff_recall,15,21
+selected7_maxcov,CLUSTERFUCKS family,scValue,hausdorff_runtime,21,21
+selected7_maxcov,CLUSTERFUCKS family,scValue,primary_three,15,21
+selected7_maxcov,CLUSTERFUCKS family,scValue,rare_runtime,21,21
+selected7_maxcov,CLUSTERFUCKS family,scValue,recall_runtime,15,21
+selected7_maxcov,CLUSTERFUCKS family,treehopper,all_six,0,21
+selected7_maxcov,CLUSTERFUCKS family,treehopper,gini_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS family,treehopper,hausdorff_recall,19,21
+selected7_maxcov,CLUSTERFUCKS family,treehopper,hausdorff_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS family,treehopper,primary_three,0,21
+selected7_maxcov,CLUSTERFUCKS family,treehopper,rare_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS family,treehopper,recall_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-AM,centroid,all_six,0,21
+selected7_maxcov,CLUSTERFUCKS-AM,centroid,gini_runtime,6,21
+selected7_maxcov,CLUSTERFUCKS-AM,centroid,hausdorff_recall,2,21
+selected7_maxcov,CLUSTERFUCKS-AM,centroid,hausdorff_runtime,3,21
+selected7_maxcov,CLUSTERFUCKS-AM,centroid,primary_three,2,21
+selected7_maxcov,CLUSTERFUCKS-AM,centroid,rare_runtime,12,21
+selected7_maxcov,CLUSTERFUCKS-AM,centroid,recall_runtime,6,21
+selected7_maxcov,CLUSTERFUCKS-AM,hopper,all_six,2,21
+selected7_maxcov,CLUSTERFUCKS-AM,hopper,gini_runtime,3,21
+selected7_maxcov,CLUSTERFUCKS-AM,hopper,hausdorff_recall,5,21
+selected7_maxcov,CLUSTERFUCKS-AM,hopper,hausdorff_runtime,8,21
+selected7_maxcov,CLUSTERFUCKS-AM,hopper,primary_three,3,21
+selected7_maxcov,CLUSTERFUCKS-AM,hopper,rare_runtime,9,21
+selected7_maxcov,CLUSTERFUCKS-AM,hopper,recall_runtime,5,21
+selected7_maxcov,CLUSTERFUCKS-AM,scValue,all_six,8,21
+selected7_maxcov,CLUSTERFUCKS-AM,scValue,gini_runtime,14,21
+selected7_maxcov,CLUSTERFUCKS-AM,scValue,hausdorff_recall,11,21
+selected7_maxcov,CLUSTERFUCKS-AM,scValue,hausdorff_runtime,21,21
+selected7_maxcov,CLUSTERFUCKS-AM,scValue,primary_three,11,21
+selected7_maxcov,CLUSTERFUCKS-AM,scValue,rare_runtime,20,21
+selected7_maxcov,CLUSTERFUCKS-AM,scValue,recall_runtime,11,21
+selected7_maxcov,CLUSTERFUCKS-AM,treehopper,all_six,0,21
+selected7_maxcov,CLUSTERFUCKS-AM,treehopper,gini_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-AM,treehopper,hausdorff_recall,11,21
+selected7_maxcov,CLUSTERFUCKS-AM,treehopper,hausdorff_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-AM,treehopper,primary_three,0,21
+selected7_maxcov,CLUSTERFUCKS-AM,treehopper,rare_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-AM,treehopper,recall_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),centroid,all_six,0,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),centroid,gini_runtime,6,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),centroid,hausdorff_recall,4,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),centroid,hausdorff_runtime,5,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),centroid,primary_three,3,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),centroid,rare_runtime,9,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),centroid,recall_runtime,5,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),hopper,all_six,0,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),hopper,gini_runtime,1,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),hopper,hausdorff_recall,4,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),hopper,hausdorff_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),hopper,primary_three,0,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),hopper,rare_runtime,1,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),hopper,recall_runtime,1,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),scValue,all_six,9,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),scValue,gini_runtime,15,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),scValue,hausdorff_recall,11,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),scValue,hausdorff_runtime,21,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),scValue,primary_three,11,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),scValue,rare_runtime,19,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),scValue,recall_runtime,11,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),treehopper,all_six,0,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),treehopper,gini_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),treehopper,hausdorff_recall,14,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),treehopper,hausdorff_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),treehopper,primary_three,0,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),treehopper,rare_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-AM (zero offset),treehopper,recall_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,centroid,all_six,2,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,centroid,gini_runtime,5,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,centroid,hausdorff_recall,4,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,centroid,hausdorff_runtime,7,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,centroid,primary_three,4,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,centroid,rare_runtime,11,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,centroid,recall_runtime,6,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,hopper,all_six,2,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,hopper,gini_runtime,5,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,hopper,hausdorff_recall,11,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,hopper,hausdorff_runtime,5,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,hopper,primary_three,4,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,hopper,rare_runtime,5,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,hopper,recall_runtime,5,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,scValue,all_six,8,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,scValue,gini_runtime,13,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,scValue,hausdorff_recall,9,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,scValue,hausdorff_runtime,21,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,scValue,primary_three,9,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,scValue,rare_runtime,20,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,scValue,recall_runtime,9,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,treehopper,all_six,0,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,treehopper,gini_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_recall,14,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,treehopper,primary_three,0,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,treehopper,rare_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-AM-bio,treehopper,recall_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-L,centroid,all_six,0,21
+selected7_maxcov,CLUSTERFUCKS-L,centroid,gini_runtime,15,21
+selected7_maxcov,CLUSTERFUCKS-L,centroid,hausdorff_recall,2,21
+selected7_maxcov,CLUSTERFUCKS-L,centroid,hausdorff_runtime,7,21
+selected7_maxcov,CLUSTERFUCKS-L,centroid,primary_three,2,21
+selected7_maxcov,CLUSTERFUCKS-L,centroid,rare_runtime,16,21
+selected7_maxcov,CLUSTERFUCKS-L,centroid,recall_runtime,9,21
+selected7_maxcov,CLUSTERFUCKS-L,hopper,all_six,6,21
+selected7_maxcov,CLUSTERFUCKS-L,hopper,gini_runtime,14,21
+selected7_maxcov,CLUSTERFUCKS-L,hopper,hausdorff_recall,11,21
+selected7_maxcov,CLUSTERFUCKS-L,hopper,hausdorff_runtime,16,21
+selected7_maxcov,CLUSTERFUCKS-L,hopper,primary_three,11,21
+selected7_maxcov,CLUSTERFUCKS-L,hopper,rare_runtime,18,21
+selected7_maxcov,CLUSTERFUCKS-L,hopper,recall_runtime,14,21
+selected7_maxcov,CLUSTERFUCKS-L,scValue,all_six,6,21
+selected7_maxcov,CLUSTERFUCKS-L,scValue,gini_runtime,14,21
+selected7_maxcov,CLUSTERFUCKS-L,scValue,hausdorff_recall,11,21
+selected7_maxcov,CLUSTERFUCKS-L,scValue,hausdorff_runtime,21,21
+selected7_maxcov,CLUSTERFUCKS-L,scValue,primary_three,11,21
+selected7_maxcov,CLUSTERFUCKS-L,scValue,rare_runtime,21,21
+selected7_maxcov,CLUSTERFUCKS-L,scValue,recall_runtime,11,21
+selected7_maxcov,CLUSTERFUCKS-L,treehopper,all_six,0,21
+selected7_maxcov,CLUSTERFUCKS-L,treehopper,gini_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-L,treehopper,hausdorff_recall,16,21
+selected7_maxcov,CLUSTERFUCKS-L,treehopper,hausdorff_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-L,treehopper,primary_three,0,21
+selected7_maxcov,CLUSTERFUCKS-L,treehopper,rare_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-L,treehopper,recall_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-W,centroid,all_six,0,21
+selected7_maxcov,CLUSTERFUCKS-W,centroid,gini_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-W,centroid,hausdorff_recall,6,21
+selected7_maxcov,CLUSTERFUCKS-W,centroid,hausdorff_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-W,centroid,primary_three,0,21
+selected7_maxcov,CLUSTERFUCKS-W,centroid,rare_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-W,centroid,recall_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-W,hopper,all_six,0,21
+selected7_maxcov,CLUSTERFUCKS-W,hopper,gini_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-W,hopper,hausdorff_recall,8,21
+selected7_maxcov,CLUSTERFUCKS-W,hopper,hausdorff_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-W,hopper,primary_three,0,21
+selected7_maxcov,CLUSTERFUCKS-W,hopper,rare_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-W,hopper,recall_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-W,scValue,all_six,5,21
+selected7_maxcov,CLUSTERFUCKS-W,scValue,gini_runtime,14,21
+selected7_maxcov,CLUSTERFUCKS-W,scValue,hausdorff_recall,8,21
+selected7_maxcov,CLUSTERFUCKS-W,scValue,hausdorff_runtime,21,21
+selected7_maxcov,CLUSTERFUCKS-W,scValue,primary_three,8,21
+selected7_maxcov,CLUSTERFUCKS-W,scValue,rare_runtime,21,21
+selected7_maxcov,CLUSTERFUCKS-W,scValue,recall_runtime,8,21
+selected7_maxcov,CLUSTERFUCKS-W,treehopper,all_six,0,21
+selected7_maxcov,CLUSTERFUCKS-W,treehopper,gini_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-W,treehopper,hausdorff_recall,12,21
+selected7_maxcov,CLUSTERFUCKS-W,treehopper,hausdorff_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-W,treehopper,primary_three,0,21
+selected7_maxcov,CLUSTERFUCKS-W,treehopper,rare_runtime,0,21
+selected7_maxcov,CLUSTERFUCKS-W,treehopper,recall_runtime,0,21
+selected7_maxcov,GeoSketch,centroid,all_six,0,21
+selected7_maxcov,GeoSketch,centroid,gini_runtime,0,21
+selected7_maxcov,GeoSketch,centroid,hausdorff_recall,0,21
+selected7_maxcov,GeoSketch,centroid,hausdorff_runtime,0,21
+selected7_maxcov,GeoSketch,centroid,primary_three,0,21
+selected7_maxcov,GeoSketch,centroid,rare_runtime,0,21
+selected7_maxcov,GeoSketch,centroid,recall_runtime,0,21
+selected7_maxcov,GeoSketch,hopper,all_six,0,21
+selected7_maxcov,GeoSketch,hopper,gini_runtime,0,21
+selected7_maxcov,GeoSketch,hopper,hausdorff_recall,0,21
+selected7_maxcov,GeoSketch,hopper,hausdorff_runtime,0,21
+selected7_maxcov,GeoSketch,hopper,primary_three,0,21
+selected7_maxcov,GeoSketch,hopper,rare_runtime,0,21
+selected7_maxcov,GeoSketch,hopper,recall_runtime,0,21
+selected7_maxcov,GeoSketch,scValue,all_six,6,21
+selected7_maxcov,GeoSketch,scValue,gini_runtime,15,21
+selected7_maxcov,GeoSketch,scValue,hausdorff_recall,9,21
+selected7_maxcov,GeoSketch,scValue,hausdorff_runtime,21,21
+selected7_maxcov,GeoSketch,scValue,primary_three,9,21
+selected7_maxcov,GeoSketch,scValue,rare_runtime,19,21
+selected7_maxcov,GeoSketch,scValue,recall_runtime,9,21
+selected7_maxcov,GeoSketch,treehopper,all_six,0,21
+selected7_maxcov,GeoSketch,treehopper,gini_runtime,0,21
+selected7_maxcov,GeoSketch,treehopper,hausdorff_recall,0,21
+selected7_maxcov,GeoSketch,treehopper,hausdorff_runtime,0,21
+selected7_maxcov,GeoSketch,treehopper,primary_three,0,21
+selected7_maxcov,GeoSketch,treehopper,rare_runtime,0,21
+selected7_maxcov,GeoSketch,treehopper,recall_runtime,0,21
+selected7_maxcov,centroid,centroid,all_six,0,21
+selected7_maxcov,centroid,centroid,gini_runtime,0,21
+selected7_maxcov,centroid,centroid,hausdorff_recall,0,21
+selected7_maxcov,centroid,centroid,hausdorff_runtime,0,21
+selected7_maxcov,centroid,centroid,primary_three,0,21
+selected7_maxcov,centroid,centroid,rare_runtime,0,21
+selected7_maxcov,centroid,centroid,recall_runtime,0,21
+selected7_maxcov,centroid,hopper,all_six,0,21
+selected7_maxcov,centroid,hopper,gini_runtime,2,21
+selected7_maxcov,centroid,hopper,hausdorff_recall,11,21
+selected7_maxcov,centroid,hopper,hausdorff_runtime,9,21
+selected7_maxcov,centroid,hopper,primary_three,5,21
+selected7_maxcov,centroid,hopper,rare_runtime,5,21
+selected7_maxcov,centroid,hopper,recall_runtime,5,21
+selected7_maxcov,centroid,scValue,all_six,5,21
+selected7_maxcov,centroid,scValue,gini_runtime,15,21
+selected7_maxcov,centroid,scValue,hausdorff_recall,8,21
+selected7_maxcov,centroid,scValue,hausdorff_runtime,21,21
+selected7_maxcov,centroid,scValue,primary_three,8,21
+selected7_maxcov,centroid,scValue,rare_runtime,20,21
+selected7_maxcov,centroid,scValue,recall_runtime,8,21
+selected7_maxcov,centroid,treehopper,all_six,0,21
+selected7_maxcov,centroid,treehopper,gini_runtime,0,21
+selected7_maxcov,centroid,treehopper,hausdorff_recall,13,21
+selected7_maxcov,centroid,treehopper,hausdorff_runtime,0,21
+selected7_maxcov,centroid,treehopper,primary_three,0,21
+selected7_maxcov,centroid,treehopper,rare_runtime,0,21
+selected7_maxcov,centroid,treehopper,recall_runtime,0,21
+selected7_maxcov,farthest,centroid,all_six,1,21
+selected7_maxcov,farthest,centroid,gini_runtime,15,21
+selected7_maxcov,farthest,centroid,hausdorff_recall,3,21
+selected7_maxcov,farthest,centroid,hausdorff_runtime,4,21
+selected7_maxcov,farthest,centroid,primary_three,3,21
+selected7_maxcov,farthest,centroid,rare_runtime,17,21
+selected7_maxcov,farthest,centroid,recall_runtime,9,21
+selected7_maxcov,farthest,hopper,all_six,21,21
+selected7_maxcov,farthest,hopper,gini_runtime,21,21
+selected7_maxcov,farthest,hopper,hausdorff_recall,0,21
+selected7_maxcov,farthest,hopper,hausdorff_runtime,21,21
+selected7_maxcov,farthest,hopper,primary_three,21,21
+selected7_maxcov,farthest,hopper,rare_runtime,21,21
+selected7_maxcov,farthest,hopper,recall_runtime,21,21
+selected7_maxcov,farthest,scValue,all_six,10,21
+selected7_maxcov,farthest,scValue,gini_runtime,14,21
+selected7_maxcov,farthest,scValue,hausdorff_recall,12,21
+selected7_maxcov,farthest,scValue,hausdorff_runtime,21,21
+selected7_maxcov,farthest,scValue,primary_three,12,21
+selected7_maxcov,farthest,scValue,rare_runtime,20,21
+selected7_maxcov,farthest,scValue,recall_runtime,12,21
+selected7_maxcov,farthest,treehopper,all_six,3,21
+selected7_maxcov,farthest,treehopper,gini_runtime,5,21
+selected7_maxcov,farthest,treehopper,hausdorff_recall,14,21
+selected7_maxcov,farthest,treehopper,hausdorff_runtime,6,21
+selected7_maxcov,farthest,treehopper,primary_three,4,21
+selected7_maxcov,farthest,treehopper,rare_runtime,5,21
+selected7_maxcov,farthest,treehopper,recall_runtime,4,21
+selected7_maxcov,hopper,centroid,all_six,1,21
+selected7_maxcov,hopper,centroid,gini_runtime,8,21
+selected7_maxcov,hopper,centroid,hausdorff_recall,3,21
+selected7_maxcov,hopper,centroid,hausdorff_runtime,4,21
+selected7_maxcov,hopper,centroid,primary_three,3,21
+selected7_maxcov,hopper,centroid,rare_runtime,9,21
+selected7_maxcov,hopper,centroid,recall_runtime,5,21
+selected7_maxcov,hopper,hopper,all_six,0,21
+selected7_maxcov,hopper,hopper,gini_runtime,0,21
+selected7_maxcov,hopper,hopper,hausdorff_recall,0,21
+selected7_maxcov,hopper,hopper,hausdorff_runtime,0,21
+selected7_maxcov,hopper,hopper,primary_three,0,21
+selected7_maxcov,hopper,hopper,rare_runtime,0,21
+selected7_maxcov,hopper,hopper,recall_runtime,0,21
+selected7_maxcov,hopper,scValue,all_six,10,21
+selected7_maxcov,hopper,scValue,gini_runtime,14,21
+selected7_maxcov,hopper,scValue,hausdorff_recall,12,21
+selected7_maxcov,hopper,scValue,hausdorff_runtime,21,21
+selected7_maxcov,hopper,scValue,primary_three,12,21
+selected7_maxcov,hopper,scValue,rare_runtime,20,21
+selected7_maxcov,hopper,scValue,recall_runtime,12,21
+selected7_maxcov,hopper,treehopper,all_six,0,21
+selected7_maxcov,hopper,treehopper,gini_runtime,0,21
+selected7_maxcov,hopper,treehopper,hausdorff_recall,14,21
+selected7_maxcov,hopper,treehopper,hausdorff_runtime,0,21
+selected7_maxcov,hopper,treehopper,primary_three,0,21
+selected7_maxcov,hopper,treehopper,rare_runtime,0,21
+selected7_maxcov,hopper,treehopper,recall_runtime,0,21
+selected7_maxcov,maxcov,centroid,all_six,0,21
+selected7_maxcov,maxcov,centroid,gini_runtime,0,21
+selected7_maxcov,maxcov,centroid,hausdorff_recall,2,21
+selected7_maxcov,maxcov,centroid,hausdorff_runtime,0,21
+selected7_maxcov,maxcov,centroid,primary_three,0,21
+selected7_maxcov,maxcov,centroid,rare_runtime,0,21
+selected7_maxcov,maxcov,centroid,recall_runtime,0,21
+selected7_maxcov,maxcov,hopper,all_six,0,21
+selected7_maxcov,maxcov,hopper,gini_runtime,0,21
+selected7_maxcov,maxcov,hopper,hausdorff_recall,6,21
+selected7_maxcov,maxcov,hopper,hausdorff_runtime,0,21
+selected7_maxcov,maxcov,hopper,primary_three,0,21
+selected7_maxcov,maxcov,hopper,rare_runtime,0,21
+selected7_maxcov,maxcov,hopper,recall_runtime,0,21
+selected7_maxcov,maxcov,scValue,all_six,2,21
+selected7_maxcov,maxcov,scValue,gini_runtime,6,21
+selected7_maxcov,maxcov,scValue,hausdorff_recall,5,21
+selected7_maxcov,maxcov,scValue,hausdorff_runtime,16,21
+selected7_maxcov,maxcov,scValue,primary_three,4,21
+selected7_maxcov,maxcov,scValue,rare_runtime,13,21
+selected7_maxcov,maxcov,scValue,recall_runtime,4,21
+selected7_maxcov,maxcov,treehopper,all_six,0,21
+selected7_maxcov,maxcov,treehopper,gini_runtime,0,21
+selected7_maxcov,maxcov,treehopper,hausdorff_recall,12,21
+selected7_maxcov,maxcov,treehopper,hausdorff_runtime,0,21
+selected7_maxcov,maxcov,treehopper,primary_three,0,21
+selected7_maxcov,maxcov,treehopper,rare_runtime,0,21
+selected7_maxcov,maxcov,treehopper,recall_runtime,0,21
+selected7_maxcov,scValue,centroid,all_six,0,21
+selected7_maxcov,scValue,centroid,gini_runtime,0,21
+selected7_maxcov,scValue,centroid,hausdorff_recall,0,21
+selected7_maxcov,scValue,centroid,hausdorff_runtime,0,21
+selected7_maxcov,scValue,centroid,primary_three,0,21
+selected7_maxcov,scValue,centroid,rare_runtime,0,21
+selected7_maxcov,scValue,centroid,recall_runtime,0,21
+selected7_maxcov,scValue,hopper,all_six,0,21
+selected7_maxcov,scValue,hopper,gini_runtime,0,21
+selected7_maxcov,scValue,hopper,hausdorff_recall,0,21
+selected7_maxcov,scValue,hopper,hausdorff_runtime,0,21
+selected7_maxcov,scValue,hopper,primary_three,0,21
+selected7_maxcov,scValue,hopper,rare_runtime,0,21
+selected7_maxcov,scValue,hopper,recall_runtime,0,21
+selected7_maxcov,scValue,scValue,all_six,0,21
+selected7_maxcov,scValue,scValue,gini_runtime,0,21
+selected7_maxcov,scValue,scValue,hausdorff_recall,0,21
+selected7_maxcov,scValue,scValue,hausdorff_runtime,0,21
+selected7_maxcov,scValue,scValue,primary_three,0,21
+selected7_maxcov,scValue,scValue,rare_runtime,0,21
+selected7_maxcov,scValue,scValue,recall_runtime,0,21
+selected7_maxcov,scValue,treehopper,all_six,0,21
+selected7_maxcov,scValue,treehopper,gini_runtime,0,21
+selected7_maxcov,scValue,treehopper,hausdorff_recall,0,21
+selected7_maxcov,scValue,treehopper,hausdorff_runtime,0,21
+selected7_maxcov,scValue,treehopper,primary_three,0,21
+selected7_maxcov,scValue,treehopper,rare_runtime,0,21
+selected7_maxcov,scValue,treehopper,recall_runtime,0,21
+selected7_maxcov,treehopper,centroid,all_six,0,21
+selected7_maxcov,treehopper,centroid,gini_runtime,10,21
+selected7_maxcov,treehopper,centroid,hausdorff_recall,0,21
+selected7_maxcov,treehopper,centroid,hausdorff_runtime,0,21
+selected7_maxcov,treehopper,centroid,primary_three,0,21
+selected7_maxcov,treehopper,centroid,rare_runtime,18,21
+selected7_maxcov,treehopper,centroid,recall_runtime,8,21
+selected7_maxcov,treehopper,hopper,all_six,0,21
+selected7_maxcov,treehopper,hopper,gini_runtime,6,21
+selected7_maxcov,treehopper,hopper,hausdorff_recall,0,21
+selected7_maxcov,treehopper,hopper,hausdorff_runtime,0,21
+selected7_maxcov,treehopper,hopper,primary_three,0,21
+selected7_maxcov,treehopper,hopper,rare_runtime,18,21
+selected7_maxcov,treehopper,hopper,recall_runtime,9,21
+selected7_maxcov,treehopper,scValue,all_six,6,21
+selected7_maxcov,treehopper,scValue,gini_runtime,11,21
+selected7_maxcov,treehopper,scValue,hausdorff_recall,10,21
+selected7_maxcov,treehopper,scValue,hausdorff_runtime,21,21
+selected7_maxcov,treehopper,scValue,primary_three,10,21
+selected7_maxcov,treehopper,scValue,rare_runtime,20,21
+selected7_maxcov,treehopper,scValue,recall_runtime,10,21
+selected7_maxcov,treehopper,treehopper,all_six,0,21
+selected7_maxcov,treehopper,treehopper,gini_runtime,0,21
+selected7_maxcov,treehopper,treehopper,hausdorff_recall,0,21
+selected7_maxcov,treehopper,treehopper,hausdorff_runtime,0,21
+selected7_maxcov,treehopper,treehopper,primary_three,0,21
+selected7_maxcov,treehopper,treehopper,rare_runtime,0,21
+selected7_maxcov,treehopper,treehopper,recall_runtime,0,21
+selected7_maxcov,uniform-sample,centroid,all_six,0,21
+selected7_maxcov,uniform-sample,centroid,gini_runtime,3,21
+selected7_maxcov,uniform-sample,centroid,hausdorff_recall,0,21
+selected7_maxcov,uniform-sample,centroid,hausdorff_runtime,0,21
+selected7_maxcov,uniform-sample,centroid,primary_three,0,21
+selected7_maxcov,uniform-sample,centroid,rare_runtime,9,21
+selected7_maxcov,uniform-sample,centroid,recall_runtime,3,21
+selected7_maxcov,uniform-sample,hopper,all_six,0,21
+selected7_maxcov,uniform-sample,hopper,gini_runtime,4,21
+selected7_maxcov,uniform-sample,hopper,hausdorff_recall,0,21
+selected7_maxcov,uniform-sample,hopper,hausdorff_runtime,0,21
+selected7_maxcov,uniform-sample,hopper,primary_three,0,21
+selected7_maxcov,uniform-sample,hopper,rare_runtime,10,21
+selected7_maxcov,uniform-sample,hopper,recall_runtime,0,21
+selected7_maxcov,uniform-sample,scValue,all_six,0,21
+selected7_maxcov,uniform-sample,scValue,gini_runtime,5,21
+selected7_maxcov,uniform-sample,scValue,hausdorff_recall,0,21
+selected7_maxcov,uniform-sample,scValue,hausdorff_runtime,6,21
+selected7_maxcov,uniform-sample,scValue,primary_three,0,21
+selected7_maxcov,uniform-sample,scValue,rare_runtime,13,21
+selected7_maxcov,uniform-sample,scValue,recall_runtime,0,21
+selected7_maxcov,uniform-sample,treehopper,all_six,0,21
+selected7_maxcov,uniform-sample,treehopper,gini_runtime,3,21
+selected7_maxcov,uniform-sample,treehopper,hausdorff_recall,0,21
+selected7_maxcov,uniform-sample,treehopper,hausdorff_runtime,0,21
+selected7_maxcov,uniform-sample,treehopper,primary_three,0,21
+selected7_maxcov,uniform-sample,treehopper,rare_runtime,8,21
+selected7_maxcov,uniform-sample,treehopper,recall_runtime,4,21
+selected8,CLUSTERFUCKS family,centroid,all_six,3,24
+selected8,CLUSTERFUCKS family,centroid,gini_runtime,19,24
+selected8,CLUSTERFUCKS family,centroid,hausdorff_recall,11,24
+selected8,CLUSTERFUCKS family,centroid,hausdorff_runtime,12,24
+selected8,CLUSTERFUCKS family,centroid,primary_three,7,24
+selected8,CLUSTERFUCKS family,centroid,rare_runtime,20,24
+selected8,CLUSTERFUCKS family,centroid,recall_runtime,12,24
+selected8,CLUSTERFUCKS family,hopper,all_six,9,24
+selected8,CLUSTERFUCKS family,hopper,gini_runtime,18,24
+selected8,CLUSTERFUCKS family,hopper,hausdorff_recall,19,24
+selected8,CLUSTERFUCKS family,hopper,hausdorff_runtime,20,24
+selected8,CLUSTERFUCKS family,hopper,primary_three,14,24
+selected8,CLUSTERFUCKS family,hopper,rare_runtime,22,24
+selected8,CLUSTERFUCKS family,hopper,recall_runtime,16,24
+selected8,CLUSTERFUCKS family,scValue,all_six,12,24
+selected8,CLUSTERFUCKS family,scValue,gini_runtime,16,24
+selected8,CLUSTERFUCKS family,scValue,hausdorff_recall,15,24
+selected8,CLUSTERFUCKS family,scValue,hausdorff_runtime,24,24
+selected8,CLUSTERFUCKS family,scValue,primary_three,15,24
+selected8,CLUSTERFUCKS family,scValue,rare_runtime,24,24
+selected8,CLUSTERFUCKS family,scValue,recall_runtime,15,24
+selected8,CLUSTERFUCKS family,treehopper,all_six,0,24
+selected8,CLUSTERFUCKS family,treehopper,gini_runtime,0,24
+selected8,CLUSTERFUCKS family,treehopper,hausdorff_recall,22,24
+selected8,CLUSTERFUCKS family,treehopper,hausdorff_runtime,0,24
+selected8,CLUSTERFUCKS family,treehopper,primary_three,0,24
+selected8,CLUSTERFUCKS family,treehopper,rare_runtime,0,24
+selected8,CLUSTERFUCKS family,treehopper,recall_runtime,0,24
+selected8,CLUSTERFUCKS-AM,centroid,all_six,0,24
+selected8,CLUSTERFUCKS-AM,centroid,gini_runtime,6,24
+selected8,CLUSTERFUCKS-AM,centroid,hausdorff_recall,2,24
+selected8,CLUSTERFUCKS-AM,centroid,hausdorff_runtime,3,24
+selected8,CLUSTERFUCKS-AM,centroid,primary_three,2,24
+selected8,CLUSTERFUCKS-AM,centroid,rare_runtime,12,24
+selected8,CLUSTERFUCKS-AM,centroid,recall_runtime,6,24
+selected8,CLUSTERFUCKS-AM,hopper,all_six,2,24
+selected8,CLUSTERFUCKS-AM,hopper,gini_runtime,4,24
+selected8,CLUSTERFUCKS-AM,hopper,hausdorff_recall,5,24
+selected8,CLUSTERFUCKS-AM,hopper,hausdorff_runtime,8,24
+selected8,CLUSTERFUCKS-AM,hopper,primary_three,3,24
+selected8,CLUSTERFUCKS-AM,hopper,rare_runtime,9,24
+selected8,CLUSTERFUCKS-AM,hopper,recall_runtime,6,24
+selected8,CLUSTERFUCKS-AM,scValue,all_six,8,24
+selected8,CLUSTERFUCKS-AM,scValue,gini_runtime,14,24
+selected8,CLUSTERFUCKS-AM,scValue,hausdorff_recall,11,24
+selected8,CLUSTERFUCKS-AM,scValue,hausdorff_runtime,24,24
+selected8,CLUSTERFUCKS-AM,scValue,primary_three,11,24
+selected8,CLUSTERFUCKS-AM,scValue,rare_runtime,22,24
+selected8,CLUSTERFUCKS-AM,scValue,recall_runtime,11,24
+selected8,CLUSTERFUCKS-AM,treehopper,all_six,0,24
+selected8,CLUSTERFUCKS-AM,treehopper,gini_runtime,0,24
+selected8,CLUSTERFUCKS-AM,treehopper,hausdorff_recall,14,24
+selected8,CLUSTERFUCKS-AM,treehopper,hausdorff_runtime,0,24
+selected8,CLUSTERFUCKS-AM,treehopper,primary_three,0,24
+selected8,CLUSTERFUCKS-AM,treehopper,rare_runtime,0,24
+selected8,CLUSTERFUCKS-AM,treehopper,recall_runtime,0,24
+selected8,CLUSTERFUCKS-AM (zero offset),centroid,all_six,0,24
+selected8,CLUSTERFUCKS-AM (zero offset),centroid,gini_runtime,6,24
+selected8,CLUSTERFUCKS-AM (zero offset),centroid,hausdorff_recall,4,24
+selected8,CLUSTERFUCKS-AM (zero offset),centroid,hausdorff_runtime,5,24
+selected8,CLUSTERFUCKS-AM (zero offset),centroid,primary_three,3,24
+selected8,CLUSTERFUCKS-AM (zero offset),centroid,rare_runtime,9,24
+selected8,CLUSTERFUCKS-AM (zero offset),centroid,recall_runtime,5,24
+selected8,CLUSTERFUCKS-AM (zero offset),hopper,all_six,0,24
+selected8,CLUSTERFUCKS-AM (zero offset),hopper,gini_runtime,1,24
+selected8,CLUSTERFUCKS-AM (zero offset),hopper,hausdorff_recall,5,24
+selected8,CLUSTERFUCKS-AM (zero offset),hopper,hausdorff_runtime,0,24
+selected8,CLUSTERFUCKS-AM (zero offset),hopper,primary_three,0,24
+selected8,CLUSTERFUCKS-AM (zero offset),hopper,rare_runtime,1,24
+selected8,CLUSTERFUCKS-AM (zero offset),hopper,recall_runtime,1,24
+selected8,CLUSTERFUCKS-AM (zero offset),scValue,all_six,9,24
+selected8,CLUSTERFUCKS-AM (zero offset),scValue,gini_runtime,15,24
+selected8,CLUSTERFUCKS-AM (zero offset),scValue,hausdorff_recall,11,24
+selected8,CLUSTERFUCKS-AM (zero offset),scValue,hausdorff_runtime,24,24
+selected8,CLUSTERFUCKS-AM (zero offset),scValue,primary_three,11,24
+selected8,CLUSTERFUCKS-AM (zero offset),scValue,rare_runtime,21,24
+selected8,CLUSTERFUCKS-AM (zero offset),scValue,recall_runtime,11,24
+selected8,CLUSTERFUCKS-AM (zero offset),treehopper,all_six,0,24
+selected8,CLUSTERFUCKS-AM (zero offset),treehopper,gini_runtime,0,24
+selected8,CLUSTERFUCKS-AM (zero offset),treehopper,hausdorff_recall,15,24
+selected8,CLUSTERFUCKS-AM (zero offset),treehopper,hausdorff_runtime,0,24
+selected8,CLUSTERFUCKS-AM (zero offset),treehopper,primary_three,0,24
+selected8,CLUSTERFUCKS-AM (zero offset),treehopper,rare_runtime,0,24
+selected8,CLUSTERFUCKS-AM (zero offset),treehopper,recall_runtime,0,24
+selected8,CLUSTERFUCKS-AM-bio,centroid,all_six,2,24
+selected8,CLUSTERFUCKS-AM-bio,centroid,gini_runtime,5,24
+selected8,CLUSTERFUCKS-AM-bio,centroid,hausdorff_recall,5,24
+selected8,CLUSTERFUCKS-AM-bio,centroid,hausdorff_runtime,7,24
+selected8,CLUSTERFUCKS-AM-bio,centroid,primary_three,4,24
+selected8,CLUSTERFUCKS-AM-bio,centroid,rare_runtime,11,24
+selected8,CLUSTERFUCKS-AM-bio,centroid,recall_runtime,6,24
+selected8,CLUSTERFUCKS-AM-bio,hopper,all_six,3,24
+selected8,CLUSTERFUCKS-AM-bio,hopper,gini_runtime,6,24
+selected8,CLUSTERFUCKS-AM-bio,hopper,hausdorff_recall,13,24
+selected8,CLUSTERFUCKS-AM-bio,hopper,hausdorff_runtime,6,24
+selected8,CLUSTERFUCKS-AM-bio,hopper,primary_three,5,24
+selected8,CLUSTERFUCKS-AM-bio,hopper,rare_runtime,6,24
+selected8,CLUSTERFUCKS-AM-bio,hopper,recall_runtime,6,24
+selected8,CLUSTERFUCKS-AM-bio,scValue,all_six,8,24
+selected8,CLUSTERFUCKS-AM-bio,scValue,gini_runtime,13,24
+selected8,CLUSTERFUCKS-AM-bio,scValue,hausdorff_recall,9,24
+selected8,CLUSTERFUCKS-AM-bio,scValue,hausdorff_runtime,24,24
+selected8,CLUSTERFUCKS-AM-bio,scValue,primary_three,9,24
+selected8,CLUSTERFUCKS-AM-bio,scValue,rare_runtime,21,24
+selected8,CLUSTERFUCKS-AM-bio,scValue,recall_runtime,9,24
+selected8,CLUSTERFUCKS-AM-bio,treehopper,all_six,0,24
+selected8,CLUSTERFUCKS-AM-bio,treehopper,gini_runtime,0,24
+selected8,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_recall,17,24
+selected8,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_runtime,0,24
+selected8,CLUSTERFUCKS-AM-bio,treehopper,primary_three,0,24
+selected8,CLUSTERFUCKS-AM-bio,treehopper,rare_runtime,0,24
+selected8,CLUSTERFUCKS-AM-bio,treehopper,recall_runtime,0,24
+selected8,CLUSTERFUCKS-L,centroid,all_six,1,24
+selected8,CLUSTERFUCKS-L,centroid,gini_runtime,17,24
+selected8,CLUSTERFUCKS-L,centroid,hausdorff_recall,4,24
+selected8,CLUSTERFUCKS-L,centroid,hausdorff_runtime,10,24
+selected8,CLUSTERFUCKS-L,centroid,primary_three,4,24
+selected8,CLUSTERFUCKS-L,centroid,rare_runtime,18,24
+selected8,CLUSTERFUCKS-L,centroid,recall_runtime,11,24
+selected8,CLUSTERFUCKS-L,hopper,all_six,8,24
+selected8,CLUSTERFUCKS-L,hopper,gini_runtime,16,24
+selected8,CLUSTERFUCKS-L,hopper,hausdorff_recall,13,24
+selected8,CLUSTERFUCKS-L,hopper,hausdorff_runtime,19,24
+selected8,CLUSTERFUCKS-L,hopper,primary_three,13,24
+selected8,CLUSTERFUCKS-L,hopper,rare_runtime,21,24
+selected8,CLUSTERFUCKS-L,hopper,recall_runtime,16,24
+selected8,CLUSTERFUCKS-L,scValue,all_six,6,24
+selected8,CLUSTERFUCKS-L,scValue,gini_runtime,14,24
+selected8,CLUSTERFUCKS-L,scValue,hausdorff_recall,11,24
+selected8,CLUSTERFUCKS-L,scValue,hausdorff_runtime,24,24
+selected8,CLUSTERFUCKS-L,scValue,primary_three,11,24
+selected8,CLUSTERFUCKS-L,scValue,rare_runtime,24,24
+selected8,CLUSTERFUCKS-L,scValue,recall_runtime,11,24
+selected8,CLUSTERFUCKS-L,treehopper,all_six,0,24
+selected8,CLUSTERFUCKS-L,treehopper,gini_runtime,0,24
+selected8,CLUSTERFUCKS-L,treehopper,hausdorff_recall,19,24
+selected8,CLUSTERFUCKS-L,treehopper,hausdorff_runtime,0,24
+selected8,CLUSTERFUCKS-L,treehopper,primary_three,0,24
+selected8,CLUSTERFUCKS-L,treehopper,rare_runtime,0,24
+selected8,CLUSTERFUCKS-L,treehopper,recall_runtime,0,24
+selected8,CLUSTERFUCKS-W,centroid,all_six,0,24
+selected8,CLUSTERFUCKS-W,centroid,gini_runtime,0,24
+selected8,CLUSTERFUCKS-W,centroid,hausdorff_recall,6,24
+selected8,CLUSTERFUCKS-W,centroid,hausdorff_runtime,0,24
+selected8,CLUSTERFUCKS-W,centroid,primary_three,0,24
+selected8,CLUSTERFUCKS-W,centroid,rare_runtime,0,24
+selected8,CLUSTERFUCKS-W,centroid,recall_runtime,0,24
+selected8,CLUSTERFUCKS-W,hopper,all_six,0,24
+selected8,CLUSTERFUCKS-W,hopper,gini_runtime,0,24
+selected8,CLUSTERFUCKS-W,hopper,hausdorff_recall,9,24
+selected8,CLUSTERFUCKS-W,hopper,hausdorff_runtime,0,24
+selected8,CLUSTERFUCKS-W,hopper,primary_three,0,24
+selected8,CLUSTERFUCKS-W,hopper,rare_runtime,0,24
+selected8,CLUSTERFUCKS-W,hopper,recall_runtime,0,24
+selected8,CLUSTERFUCKS-W,scValue,all_six,5,24
+selected8,CLUSTERFUCKS-W,scValue,gini_runtime,14,24
+selected8,CLUSTERFUCKS-W,scValue,hausdorff_recall,8,24
+selected8,CLUSTERFUCKS-W,scValue,hausdorff_runtime,24,24
+selected8,CLUSTERFUCKS-W,scValue,primary_three,8,24
+selected8,CLUSTERFUCKS-W,scValue,rare_runtime,23,24
+selected8,CLUSTERFUCKS-W,scValue,recall_runtime,8,24
+selected8,CLUSTERFUCKS-W,treehopper,all_six,0,24
+selected8,CLUSTERFUCKS-W,treehopper,gini_runtime,0,24
+selected8,CLUSTERFUCKS-W,treehopper,hausdorff_recall,14,24
+selected8,CLUSTERFUCKS-W,treehopper,hausdorff_runtime,0,24
+selected8,CLUSTERFUCKS-W,treehopper,primary_three,0,24
+selected8,CLUSTERFUCKS-W,treehopper,rare_runtime,0,24
+selected8,CLUSTERFUCKS-W,treehopper,recall_runtime,0,24
+selected8,GeoSketch,centroid,all_six,0,24
+selected8,GeoSketch,centroid,gini_runtime,0,24
+selected8,GeoSketch,centroid,hausdorff_recall,0,24
+selected8,GeoSketch,centroid,hausdorff_runtime,0,24
+selected8,GeoSketch,centroid,primary_three,0,24
+selected8,GeoSketch,centroid,rare_runtime,0,24
+selected8,GeoSketch,centroid,recall_runtime,0,24
+selected8,GeoSketch,hopper,all_six,0,24
+selected8,GeoSketch,hopper,gini_runtime,0,24
+selected8,GeoSketch,hopper,hausdorff_recall,0,24
+selected8,GeoSketch,hopper,hausdorff_runtime,0,24
+selected8,GeoSketch,hopper,primary_three,0,24
+selected8,GeoSketch,hopper,rare_runtime,0,24
+selected8,GeoSketch,hopper,recall_runtime,0,24
+selected8,GeoSketch,scValue,all_six,6,24
+selected8,GeoSketch,scValue,gini_runtime,15,24
+selected8,GeoSketch,scValue,hausdorff_recall,9,24
+selected8,GeoSketch,scValue,hausdorff_runtime,24,24
+selected8,GeoSketch,scValue,primary_three,9,24
+selected8,GeoSketch,scValue,rare_runtime,20,24
+selected8,GeoSketch,scValue,recall_runtime,9,24
+selected8,GeoSketch,treehopper,all_six,0,24
+selected8,GeoSketch,treehopper,gini_runtime,0,24
+selected8,GeoSketch,treehopper,hausdorff_recall,0,24
+selected8,GeoSketch,treehopper,hausdorff_runtime,0,24
+selected8,GeoSketch,treehopper,primary_three,0,24
+selected8,GeoSketch,treehopper,rare_runtime,0,24
+selected8,GeoSketch,treehopper,recall_runtime,0,24
+selected8,centroid,centroid,all_six,0,24
+selected8,centroid,centroid,gini_runtime,0,24
+selected8,centroid,centroid,hausdorff_recall,0,24
+selected8,centroid,centroid,hausdorff_runtime,0,24
+selected8,centroid,centroid,primary_three,0,24
+selected8,centroid,centroid,rare_runtime,0,24
+selected8,centroid,centroid,recall_runtime,0,24
+selected8,centroid,hopper,all_six,0,24
+selected8,centroid,hopper,gini_runtime,5,24
+selected8,centroid,hopper,hausdorff_recall,13,24
+selected8,centroid,hopper,hausdorff_runtime,12,24
+selected8,centroid,hopper,primary_three,7,24
+selected8,centroid,hopper,rare_runtime,8,24
+selected8,centroid,hopper,recall_runtime,7,24
+selected8,centroid,scValue,all_six,5,24
+selected8,centroid,scValue,gini_runtime,15,24
+selected8,centroid,scValue,hausdorff_recall,8,24
+selected8,centroid,scValue,hausdorff_runtime,24,24
+selected8,centroid,scValue,primary_three,8,24
+selected8,centroid,scValue,rare_runtime,22,24
+selected8,centroid,scValue,recall_runtime,8,24
+selected8,centroid,treehopper,all_six,0,24
+selected8,centroid,treehopper,gini_runtime,0,24
+selected8,centroid,treehopper,hausdorff_recall,15,24
+selected8,centroid,treehopper,hausdorff_runtime,0,24
+selected8,centroid,treehopper,primary_three,0,24
+selected8,centroid,treehopper,rare_runtime,0,24
+selected8,centroid,treehopper,recall_runtime,0,24
+selected8,farthest,centroid,all_six,1,24
+selected8,farthest,centroid,gini_runtime,15,24
+selected8,farthest,centroid,hausdorff_recall,3,24
+selected8,farthest,centroid,hausdorff_runtime,4,24
+selected8,farthest,centroid,primary_three,3,24
+selected8,farthest,centroid,rare_runtime,18,24
+selected8,farthest,centroid,recall_runtime,10,24
+selected8,farthest,hopper,all_six,24,24
+selected8,farthest,hopper,gini_runtime,24,24
+selected8,farthest,hopper,hausdorff_recall,0,24
+selected8,farthest,hopper,hausdorff_runtime,24,24
+selected8,farthest,hopper,primary_three,24,24
+selected8,farthest,hopper,rare_runtime,24,24
+selected8,farthest,hopper,recall_runtime,24,24
+selected8,farthest,scValue,all_six,10,24
+selected8,farthest,scValue,gini_runtime,14,24
+selected8,farthest,scValue,hausdorff_recall,12,24
+selected8,farthest,scValue,hausdorff_runtime,24,24
+selected8,farthest,scValue,primary_three,12,24
+selected8,farthest,scValue,rare_runtime,22,24
+selected8,farthest,scValue,recall_runtime,12,24
+selected8,farthest,treehopper,all_six,4,24
+selected8,farthest,treehopper,gini_runtime,7,24
+selected8,farthest,treehopper,hausdorff_recall,17,24
+selected8,farthest,treehopper,hausdorff_runtime,8,24
+selected8,farthest,treehopper,primary_three,6,24
+selected8,farthest,treehopper,rare_runtime,7,24
+selected8,farthest,treehopper,recall_runtime,6,24
+selected8,hopper,centroid,all_six,1,24
+selected8,hopper,centroid,gini_runtime,8,24
+selected8,hopper,centroid,hausdorff_recall,3,24
+selected8,hopper,centroid,hausdorff_runtime,4,24
+selected8,hopper,centroid,primary_three,3,24
+selected8,hopper,centroid,rare_runtime,9,24
+selected8,hopper,centroid,recall_runtime,5,24
+selected8,hopper,hopper,all_six,0,24
+selected8,hopper,hopper,gini_runtime,0,24
+selected8,hopper,hopper,hausdorff_recall,0,24
+selected8,hopper,hopper,hausdorff_runtime,0,24
+selected8,hopper,hopper,primary_three,0,24
+selected8,hopper,hopper,rare_runtime,0,24
+selected8,hopper,hopper,recall_runtime,0,24
+selected8,hopper,scValue,all_six,10,24
+selected8,hopper,scValue,gini_runtime,14,24
+selected8,hopper,scValue,hausdorff_recall,12,24
+selected8,hopper,scValue,hausdorff_runtime,24,24
+selected8,hopper,scValue,primary_three,12,24
+selected8,hopper,scValue,rare_runtime,22,24
+selected8,hopper,scValue,recall_runtime,12,24
+selected8,hopper,treehopper,all_six,0,24
+selected8,hopper,treehopper,gini_runtime,0,24
+selected8,hopper,treehopper,hausdorff_recall,17,24
+selected8,hopper,treehopper,hausdorff_runtime,0,24
+selected8,hopper,treehopper,primary_three,0,24
+selected8,hopper,treehopper,rare_runtime,0,24
+selected8,hopper,treehopper,recall_runtime,0,24
+selected8,scValue,centroid,all_six,0,24
+selected8,scValue,centroid,gini_runtime,0,24
+selected8,scValue,centroid,hausdorff_recall,0,24
+selected8,scValue,centroid,hausdorff_runtime,0,24
+selected8,scValue,centroid,primary_three,0,24
+selected8,scValue,centroid,rare_runtime,0,24
+selected8,scValue,centroid,recall_runtime,0,24
+selected8,scValue,hopper,all_six,0,24
+selected8,scValue,hopper,gini_runtime,0,24
+selected8,scValue,hopper,hausdorff_recall,0,24
+selected8,scValue,hopper,hausdorff_runtime,0,24
+selected8,scValue,hopper,primary_three,0,24
+selected8,scValue,hopper,rare_runtime,0,24
+selected8,scValue,hopper,recall_runtime,0,24
+selected8,scValue,scValue,all_six,0,24
+selected8,scValue,scValue,gini_runtime,0,24
+selected8,scValue,scValue,hausdorff_recall,0,24
+selected8,scValue,scValue,hausdorff_runtime,0,24
+selected8,scValue,scValue,primary_three,0,24
+selected8,scValue,scValue,rare_runtime,0,24
+selected8,scValue,scValue,recall_runtime,0,24
+selected8,scValue,treehopper,all_six,0,24
+selected8,scValue,treehopper,gini_runtime,0,24
+selected8,scValue,treehopper,hausdorff_recall,0,24
+selected8,scValue,treehopper,hausdorff_runtime,0,24
+selected8,scValue,treehopper,primary_three,0,24
+selected8,scValue,treehopper,rare_runtime,0,24
+selected8,scValue,treehopper,recall_runtime,0,24
+selected8,treehopper,centroid,all_six,0,24
+selected8,treehopper,centroid,gini_runtime,10,24
+selected8,treehopper,centroid,hausdorff_recall,0,24
+selected8,treehopper,centroid,hausdorff_runtime,0,24
+selected8,treehopper,centroid,primary_three,0,24
+selected8,treehopper,centroid,rare_runtime,19,24
+selected8,treehopper,centroid,recall_runtime,9,24
+selected8,treehopper,hopper,all_six,0,24
+selected8,treehopper,hopper,gini_runtime,6,24
+selected8,treehopper,hopper,hausdorff_recall,0,24
+selected8,treehopper,hopper,hausdorff_runtime,0,24
+selected8,treehopper,hopper,primary_three,0,24
+selected8,treehopper,hopper,rare_runtime,19,24
+selected8,treehopper,hopper,recall_runtime,9,24
+selected8,treehopper,scValue,all_six,6,24
+selected8,treehopper,scValue,gini_runtime,11,24
+selected8,treehopper,scValue,hausdorff_recall,10,24
+selected8,treehopper,scValue,hausdorff_runtime,24,24
+selected8,treehopper,scValue,primary_three,10,24
+selected8,treehopper,scValue,rare_runtime,22,24
+selected8,treehopper,scValue,recall_runtime,10,24
+selected8,treehopper,treehopper,all_six,0,24
+selected8,treehopper,treehopper,gini_runtime,0,24
+selected8,treehopper,treehopper,hausdorff_recall,0,24
+selected8,treehopper,treehopper,hausdorff_runtime,0,24
+selected8,treehopper,treehopper,primary_three,0,24
+selected8,treehopper,treehopper,rare_runtime,0,24
+selected8,treehopper,treehopper,recall_runtime,0,24
+selected8,uniform-sample,centroid,all_six,0,24
+selected8,uniform-sample,centroid,gini_runtime,3,24
+selected8,uniform-sample,centroid,hausdorff_recall,0,24
+selected8,uniform-sample,centroid,hausdorff_runtime,0,24
+selected8,uniform-sample,centroid,primary_three,0,24
+selected8,uniform-sample,centroid,rare_runtime,9,24
+selected8,uniform-sample,centroid,recall_runtime,3,24
+selected8,uniform-sample,hopper,all_six,0,24
+selected8,uniform-sample,hopper,gini_runtime,5,24
+selected8,uniform-sample,hopper,hausdorff_recall,0,24
+selected8,uniform-sample,hopper,hausdorff_runtime,0,24
+selected8,uniform-sample,hopper,primary_three,0,24
+selected8,uniform-sample,hopper,rare_runtime,10,24
+selected8,uniform-sample,hopper,recall_runtime,0,24
+selected8,uniform-sample,scValue,all_six,0,24
+selected8,uniform-sample,scValue,gini_runtime,5,24
+selected8,uniform-sample,scValue,hausdorff_recall,0,24
+selected8,uniform-sample,scValue,hausdorff_runtime,6,24
+selected8,uniform-sample,scValue,primary_three,0,24
+selected8,uniform-sample,scValue,rare_runtime,13,24
+selected8,uniform-sample,scValue,recall_runtime,0,24
+selected8,uniform-sample,treehopper,all_six,0,24
+selected8,uniform-sample,treehopper,gini_runtime,4,24
+selected8,uniform-sample,treehopper,hausdorff_recall,0,24
+selected8,uniform-sample,treehopper,hausdorff_runtime,0,24
+selected8,uniform-sample,treehopper,primary_three,0,24
+selected8,uniform-sample,treehopper,rare_runtime,8,24
+selected8,uniform-sample,treehopper,recall_runtime,4,24
+selected8_adaptive_shared,CLUSTERFUCKS family,centroid,all_six,3,24
+selected8_adaptive_shared,CLUSTERFUCKS family,centroid,gini_runtime,18,24
+selected8_adaptive_shared,CLUSTERFUCKS family,centroid,hausdorff_recall,10,24
+selected8_adaptive_shared,CLUSTERFUCKS family,centroid,hausdorff_runtime,12,24
+selected8_adaptive_shared,CLUSTERFUCKS family,centroid,primary_three,6,24
+selected8_adaptive_shared,CLUSTERFUCKS family,centroid,rare_runtime,20,24
+selected8_adaptive_shared,CLUSTERFUCKS family,centroid,recall_runtime,12,24
+selected8_adaptive_shared,CLUSTERFUCKS family,hopper,all_six,9,24
+selected8_adaptive_shared,CLUSTERFUCKS family,hopper,gini_runtime,18,24
+selected8_adaptive_shared,CLUSTERFUCKS family,hopper,hausdorff_recall,18,24
+selected8_adaptive_shared,CLUSTERFUCKS family,hopper,hausdorff_runtime,20,24
+selected8_adaptive_shared,CLUSTERFUCKS family,hopper,primary_three,14,24
+selected8_adaptive_shared,CLUSTERFUCKS family,hopper,rare_runtime,22,24
+selected8_adaptive_shared,CLUSTERFUCKS family,hopper,recall_runtime,16,24
+selected8_adaptive_shared,CLUSTERFUCKS family,scValue,all_six,11,24
+selected8_adaptive_shared,CLUSTERFUCKS family,scValue,gini_runtime,14,24
+selected8_adaptive_shared,CLUSTERFUCKS family,scValue,hausdorff_recall,15,24
+selected8_adaptive_shared,CLUSTERFUCKS family,scValue,hausdorff_runtime,24,24
+selected8_adaptive_shared,CLUSTERFUCKS family,scValue,primary_three,15,24
+selected8_adaptive_shared,CLUSTERFUCKS family,scValue,rare_runtime,24,24
+selected8_adaptive_shared,CLUSTERFUCKS family,scValue,recall_runtime,15,24
+selected8_adaptive_shared,CLUSTERFUCKS family,treehopper,all_six,0,24
+selected8_adaptive_shared,CLUSTERFUCKS family,treehopper,gini_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS family,treehopper,hausdorff_recall,22,24
+selected8_adaptive_shared,CLUSTERFUCKS family,treehopper,hausdorff_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS family,treehopper,primary_three,0,24
+selected8_adaptive_shared,CLUSTERFUCKS family,treehopper,rare_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS family,treehopper,recall_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,centroid,all_six,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,centroid,gini_runtime,6,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,centroid,hausdorff_recall,2,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,centroid,hausdorff_runtime,3,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,centroid,primary_three,2,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,centroid,rare_runtime,12,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,centroid,recall_runtime,6,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,hopper,all_six,2,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,hopper,gini_runtime,4,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,hopper,hausdorff_recall,5,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,hopper,hausdorff_runtime,8,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,hopper,primary_three,3,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,hopper,rare_runtime,9,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,hopper,recall_runtime,6,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,scValue,all_six,8,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,scValue,gini_runtime,14,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,scValue,hausdorff_recall,11,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,scValue,hausdorff_runtime,24,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,scValue,primary_three,11,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,scValue,rare_runtime,22,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,scValue,recall_runtime,11,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,all_six,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,gini_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,hausdorff_recall,14,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,hausdorff_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,primary_three,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,rare_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM,treehopper,recall_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,all_six,2,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,gini_runtime,5,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,hausdorff_recall,5,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,hausdorff_runtime,7,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,primary_three,4,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,rare_runtime,11,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,centroid,recall_runtime,6,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,all_six,3,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,gini_runtime,6,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,hausdorff_recall,13,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,hausdorff_runtime,6,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,primary_three,5,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,rare_runtime,6,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,hopper,recall_runtime,6,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,all_six,8,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,gini_runtime,13,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,hausdorff_recall,9,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,hausdorff_runtime,24,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,primary_three,9,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,rare_runtime,21,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,scValue,recall_runtime,9,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,all_six,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,gini_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_recall,17,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,hausdorff_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,primary_three,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,rare_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-AM-bio,treehopper,recall_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,centroid,all_six,1,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,centroid,gini_runtime,17,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,centroid,hausdorff_recall,4,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,centroid,hausdorff_runtime,10,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,centroid,primary_three,4,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,centroid,rare_runtime,18,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,centroid,recall_runtime,11,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,hopper,all_six,8,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,hopper,gini_runtime,16,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,hopper,hausdorff_recall,13,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,hopper,hausdorff_runtime,19,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,hopper,primary_three,13,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,hopper,rare_runtime,21,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,hopper,recall_runtime,16,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,scValue,all_six,6,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,scValue,gini_runtime,14,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,scValue,hausdorff_recall,11,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,scValue,hausdorff_runtime,24,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,scValue,primary_three,11,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,scValue,rare_runtime,24,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,scValue,recall_runtime,11,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,treehopper,all_six,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,treehopper,gini_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,treehopper,hausdorff_recall,19,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,treehopper,hausdorff_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,treehopper,primary_three,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,treehopper,rare_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-L,treehopper,recall_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,centroid,all_six,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,centroid,gini_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,centroid,hausdorff_recall,6,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,centroid,hausdorff_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,centroid,primary_three,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,centroid,rare_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,centroid,recall_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,hopper,all_six,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,hopper,gini_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,hopper,hausdorff_recall,9,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,hopper,hausdorff_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,hopper,primary_three,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,hopper,rare_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,hopper,recall_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,scValue,all_six,5,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,scValue,gini_runtime,14,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,scValue,hausdorff_recall,8,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,scValue,hausdorff_runtime,24,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,scValue,primary_three,8,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,scValue,rare_runtime,23,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,scValue,recall_runtime,8,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,treehopper,all_six,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,treehopper,gini_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,treehopper,hausdorff_recall,14,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,treehopper,hausdorff_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,treehopper,primary_three,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,treehopper,rare_runtime,0,24
+selected8_adaptive_shared,CLUSTERFUCKS-W,treehopper,recall_runtime,0,24
+selected8_adaptive_shared,centroid,centroid,all_six,0,24
+selected8_adaptive_shared,centroid,centroid,gini_runtime,0,24
+selected8_adaptive_shared,centroid,centroid,hausdorff_recall,0,24
+selected8_adaptive_shared,centroid,centroid,hausdorff_runtime,0,24
+selected8_adaptive_shared,centroid,centroid,primary_three,0,24
+selected8_adaptive_shared,centroid,centroid,rare_runtime,0,24
+selected8_adaptive_shared,centroid,centroid,recall_runtime,0,24
+selected8_adaptive_shared,centroid,hopper,all_six,0,24
+selected8_adaptive_shared,centroid,hopper,gini_runtime,5,24
+selected8_adaptive_shared,centroid,hopper,hausdorff_recall,13,24
+selected8_adaptive_shared,centroid,hopper,hausdorff_runtime,12,24
+selected8_adaptive_shared,centroid,hopper,primary_three,7,24
+selected8_adaptive_shared,centroid,hopper,rare_runtime,8,24
+selected8_adaptive_shared,centroid,hopper,recall_runtime,7,24
+selected8_adaptive_shared,centroid,scValue,all_six,5,24
+selected8_adaptive_shared,centroid,scValue,gini_runtime,15,24
+selected8_adaptive_shared,centroid,scValue,hausdorff_recall,8,24
+selected8_adaptive_shared,centroid,scValue,hausdorff_runtime,24,24
+selected8_adaptive_shared,centroid,scValue,primary_three,8,24
+selected8_adaptive_shared,centroid,scValue,rare_runtime,22,24
+selected8_adaptive_shared,centroid,scValue,recall_runtime,8,24
+selected8_adaptive_shared,centroid,treehopper,all_six,0,24
+selected8_adaptive_shared,centroid,treehopper,gini_runtime,0,24
+selected8_adaptive_shared,centroid,treehopper,hausdorff_recall,15,24
+selected8_adaptive_shared,centroid,treehopper,hausdorff_runtime,0,24
+selected8_adaptive_shared,centroid,treehopper,primary_three,0,24
+selected8_adaptive_shared,centroid,treehopper,rare_runtime,0,24
+selected8_adaptive_shared,centroid,treehopper,recall_runtime,0,24
+selected8_adaptive_shared,hopper,centroid,all_six,1,24
+selected8_adaptive_shared,hopper,centroid,gini_runtime,8,24
+selected8_adaptive_shared,hopper,centroid,hausdorff_recall,3,24
+selected8_adaptive_shared,hopper,centroid,hausdorff_runtime,4,24
+selected8_adaptive_shared,hopper,centroid,primary_three,3,24
+selected8_adaptive_shared,hopper,centroid,rare_runtime,9,24
+selected8_adaptive_shared,hopper,centroid,recall_runtime,5,24
+selected8_adaptive_shared,hopper,hopper,all_six,0,24
+selected8_adaptive_shared,hopper,hopper,gini_runtime,0,24
+selected8_adaptive_shared,hopper,hopper,hausdorff_recall,0,24
+selected8_adaptive_shared,hopper,hopper,hausdorff_runtime,0,24
+selected8_adaptive_shared,hopper,hopper,primary_three,0,24
+selected8_adaptive_shared,hopper,hopper,rare_runtime,0,24
+selected8_adaptive_shared,hopper,hopper,recall_runtime,0,24
+selected8_adaptive_shared,hopper,scValue,all_six,10,24
+selected8_adaptive_shared,hopper,scValue,gini_runtime,14,24
+selected8_adaptive_shared,hopper,scValue,hausdorff_recall,12,24
+selected8_adaptive_shared,hopper,scValue,hausdorff_runtime,24,24
+selected8_adaptive_shared,hopper,scValue,primary_three,12,24
+selected8_adaptive_shared,hopper,scValue,rare_runtime,22,24
+selected8_adaptive_shared,hopper,scValue,recall_runtime,12,24
+selected8_adaptive_shared,hopper,treehopper,all_six,0,24
+selected8_adaptive_shared,hopper,treehopper,gini_runtime,0,24
+selected8_adaptive_shared,hopper,treehopper,hausdorff_recall,17,24
+selected8_adaptive_shared,hopper,treehopper,hausdorff_runtime,0,24
+selected8_adaptive_shared,hopper,treehopper,primary_three,0,24
+selected8_adaptive_shared,hopper,treehopper,rare_runtime,0,24
+selected8_adaptive_shared,hopper,treehopper,recall_runtime,0,24
+selected8_adaptive_shared,scValue,centroid,all_six,0,24
+selected8_adaptive_shared,scValue,centroid,gini_runtime,0,24
+selected8_adaptive_shared,scValue,centroid,hausdorff_recall,0,24
+selected8_adaptive_shared,scValue,centroid,hausdorff_runtime,0,24
+selected8_adaptive_shared,scValue,centroid,primary_three,0,24
+selected8_adaptive_shared,scValue,centroid,rare_runtime,0,24
+selected8_adaptive_shared,scValue,centroid,recall_runtime,0,24
+selected8_adaptive_shared,scValue,hopper,all_six,0,24
+selected8_adaptive_shared,scValue,hopper,gini_runtime,0,24
+selected8_adaptive_shared,scValue,hopper,hausdorff_recall,0,24
+selected8_adaptive_shared,scValue,hopper,hausdorff_runtime,0,24
+selected8_adaptive_shared,scValue,hopper,primary_three,0,24
+selected8_adaptive_shared,scValue,hopper,rare_runtime,0,24
+selected8_adaptive_shared,scValue,hopper,recall_runtime,0,24
+selected8_adaptive_shared,scValue,scValue,all_six,0,24
+selected8_adaptive_shared,scValue,scValue,gini_runtime,0,24
+selected8_adaptive_shared,scValue,scValue,hausdorff_recall,0,24
+selected8_adaptive_shared,scValue,scValue,hausdorff_runtime,0,24
+selected8_adaptive_shared,scValue,scValue,primary_three,0,24
+selected8_adaptive_shared,scValue,scValue,rare_runtime,0,24
+selected8_adaptive_shared,scValue,scValue,recall_runtime,0,24
+selected8_adaptive_shared,scValue,treehopper,all_six,0,24
+selected8_adaptive_shared,scValue,treehopper,gini_runtime,0,24
+selected8_adaptive_shared,scValue,treehopper,hausdorff_recall,0,24
+selected8_adaptive_shared,scValue,treehopper,hausdorff_runtime,0,24
+selected8_adaptive_shared,scValue,treehopper,primary_three,0,24
+selected8_adaptive_shared,scValue,treehopper,rare_runtime,0,24
+selected8_adaptive_shared,scValue,treehopper,recall_runtime,0,24
+selected8_adaptive_shared,treehopper,centroid,all_six,0,24
+selected8_adaptive_shared,treehopper,centroid,gini_runtime,10,24
+selected8_adaptive_shared,treehopper,centroid,hausdorff_recall,0,24
+selected8_adaptive_shared,treehopper,centroid,hausdorff_runtime,0,24
+selected8_adaptive_shared,treehopper,centroid,primary_three,0,24
+selected8_adaptive_shared,treehopper,centroid,rare_runtime,19,24
+selected8_adaptive_shared,treehopper,centroid,recall_runtime,9,24
+selected8_adaptive_shared,treehopper,hopper,all_six,0,24
+selected8_adaptive_shared,treehopper,hopper,gini_runtime,6,24
+selected8_adaptive_shared,treehopper,hopper,hausdorff_recall,0,24
+selected8_adaptive_shared,treehopper,hopper,hausdorff_runtime,0,24
+selected8_adaptive_shared,treehopper,hopper,primary_three,0,24
+selected8_adaptive_shared,treehopper,hopper,rare_runtime,19,24
+selected8_adaptive_shared,treehopper,hopper,recall_runtime,9,24
+selected8_adaptive_shared,treehopper,scValue,all_six,6,24
+selected8_adaptive_shared,treehopper,scValue,gini_runtime,11,24
+selected8_adaptive_shared,treehopper,scValue,hausdorff_recall,10,24
+selected8_adaptive_shared,treehopper,scValue,hausdorff_runtime,24,24
+selected8_adaptive_shared,treehopper,scValue,primary_three,10,24
+selected8_adaptive_shared,treehopper,scValue,rare_runtime,22,24
+selected8_adaptive_shared,treehopper,scValue,recall_runtime,10,24
+selected8_adaptive_shared,treehopper,treehopper,all_six,0,24
+selected8_adaptive_shared,treehopper,treehopper,gini_runtime,0,24
+selected8_adaptive_shared,treehopper,treehopper,hausdorff_recall,0,24
+selected8_adaptive_shared,treehopper,treehopper,hausdorff_runtime,0,24
+selected8_adaptive_shared,treehopper,treehopper,primary_three,0,24
+selected8_adaptive_shared,treehopper,treehopper,rare_runtime,0,24
+selected8_adaptive_shared,treehopper,treehopper,recall_runtime,0,24
