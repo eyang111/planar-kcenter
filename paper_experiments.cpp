@@ -807,11 +807,12 @@ static void runAdversaries() {
            << rC.centers.size() << ',' << rW.centers.size() << ',' << cCls.size() << '\n';
     };
     {
+        constexpr double pentagonRadius = 0.95;
         // Bare 5-pentagon + hub (OPT = 1): all 5 vertices are > d apart.
         vector<Point> p5 = {{0.0, 0.0}};
         for (int k = 0; k < 5; ++k) {
             double a = 3.14159265358979323846 + k * 2.0 * 3.14159265358979323846 / 5.0;
-            p5.push_back({0.95 * cos(a), 0.95 * sin(a)});
+            p5.push_back({pentagonRadius * cos(a), pentagonRadius * sin(a)});
         }
         runMisGadget("pentagon_bare", p5);
 
@@ -823,8 +824,8 @@ static void runAdversaries() {
         for (int k = 0; k < 5; ++k) {
             double a = 3.14159265358979323846 + k * 2.0 * 3.14159265358979323846 / 5.0;
             for (int j = 0; j < 25; ++j) {
-                double rx = 0.95 * cos(a) + 0.02 * (uniform01(r) - 0.5);
-                double ry = 0.95 * sin(a) + 0.02 * (uniform01(r) - 0.5);
+                double rx = pentagonRadius * cos(a) + 0.02 * (uniform01(r) - 0.5);
+                double ry = pentagonRadius * sin(a) + 0.02 * (uniform01(r) - 0.5);
                 if (rx * rx + ry * ry <= 0.999) p5w.push_back({rx, ry});
             }
         }
