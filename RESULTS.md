@@ -1,6 +1,6 @@
 # Geometric covering results
 
-We want to cover a cloud of points with as few representatives as possible. The representatives have to come from the cloud, and every point has to be within distance $d$ of one of them. Now imagine the cloud is a single, densely sampled disk. If $d$ is a little bigger than the disk's radius, we can get away with one point near the middle. Gonzalez keeps picking the point farthest from its current centers. Once it has a reason to visit the disk, that rule can send it straight to the rim. The middle was right there.
+For the biological experiments, see [BIO_RESULTS.md](BIO_RESULTS.md). Here, we investigate the geometry before worrying about what the points represent. We want to cover a cloud of points with as few representatives as possible. The representatives have to come from the cloud, and every point has to be within distance $d$ of one of them. Now imagine the cloud is a single, densely sampled disk. If $d$ is a little bigger than the disk's radius, we can get away with one point near the middle. Gonzalez keeps picking the point farthest from its current centers. Once it has a reason to visit the disk, that rule can send it straight to the rim. The middle was right there.
 
 The CLUSTERFUCKS started with a different question. Given the leftmost point we still have to cover, where would we put a center if we had a choice? AM looks one radius to the right. W looks at several local candidates and gives extra credit for covering points near the left edge of what's left. Centroid gathers the nearby uncovered points and looks for a representative close to their centroid. All three use the fact that we can see the coordinates.
 
@@ -534,3 +534,6 @@ We measure peak resident memory in standalone processes with `/usr/bin/time -l`.
 ### Reproducing the figures
 
 The figures use saved measurements in `results/`. The implementation and validation batches use `make paper-exp`, `make ls-controls`, `make rho-planted`, and `make karger-bench`. Their plotting scripts are `plot_hard_input_gallery.py`, `plot_ls_controls.py`, `plot_rho_planted.py`, `plot_karger_bakeoff.py`, and `plot_paper_exp.py`. The exponential-disk commands are listed with that experiment. [Environment, archive checks, and full commands](REPRODUCIBILITY.md)
+
+## Acknowledgements
+We thank the points for remaining stationary throughout these experiments.
