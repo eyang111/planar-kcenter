@@ -1672,6 +1672,8 @@ static void runPlantedClutter(const string& output, int trials) {
     }
 }
 
+static void runLS3for2();
+
 static void runLSControls() {
     filesystem::create_directories("results/paper");
     cout << "[LS-Controls] Running full 16-method causal LS matrix on 237 LP/202 ILP + 4 untouched TSPLIB + 3-for-2 LS adversary...\n";
@@ -1775,6 +1777,12 @@ static void runLSControls() {
     }
 
     // 3. 3-for-2 local-optimum adversaries (G = 20 disjoint gadgets, exact OPT = 40, strict 2-for-1 local opt = 60 = 1.5x)
+    runLS3for2();
+    cout << "[LS-Controls] Done!\n";
+}
+
+static void runLS3for2() {
+    filesystem::create_directories("results/paper");
     //    (a) 1D chain: traps Hopper+LS and trapped_MIS+LS; W sweeps right through it (1.0x).
     //    (b) 2D peanut-tripod: traps independent-set sweeps (CLUSTERFUCKS-W+LS, centroid+LS, maxcov+LS) at 1.50x (0 swaps),
     //        while greedySC+LS (20 swaps), hopper+LS (58 swaps), CLUSTERFUCKS-L, and CLUSTERFUCKS-AM reach 1.00x.
@@ -1794,8 +1802,11 @@ static void runLSControls() {
             throw runtime_error("3-for-2 trapped cover was NOT a strict 2-for-1 local optimum for " + gname);
         fa << gname << ',' << G << ',' << (2 * G) << ",trapped_MIS+LS," << trappedAfterLS.size() << ','
            << ((double)trappedAfterLS.size() / (2 * G)) << ',' << trappedSwaps << '\n';
+        uint32_t rseed = seedFor("ls-3for2:" + gname);
         struct ASpec { string name; bool checkSep; function<vector<int>(int*)> fn; };
         vector<ASpec> aSpecs = {
+            {"random", true, [&](int*) { mt19937 r(rseed); return randomGreedyR(aPts, d, r).centers; }},
+            {"random+LS", false, [&](int* sw) { mt19937 r(rseed); return localSearch2to1(aPts, randomGreedyR(aPts, d, r).centers, d, sw); }},
             {"hopper", true, [&](int*) { return farthestFirstHopperR(aPts, d).centers; }},
             {"hopper+LS", false, [&](int* sw) { return localSearch2to1(aPts, farthestFirstHopperR(aPts, d).centers, d, sw); }},
             {"maxcov", true, [&](int*) { return gridMaxCoverageR(aPts, d, false).centers; }},
@@ -1879,7 +1890,7 @@ static void runLSControls() {
         }
         eval3for2("peanut_tripod_2d", pPts, optCenters, trappedCenters);
     }
-    cout << "[LS-Controls] Done!\n";
+    cout << "[LS-3for2] Done!\n";
 }
 
 // ----------------------------------------------------------------- Experiment G
@@ -2175,6 +2186,11 @@ int main(int argc, char** argv) {
     if (argc == 2 && (string(argv[1]) == "rho-planted" || string(argv[1]) == "rho-planted-scale")) {
         prepareCLUSTERFUCKS_W(63);
         runRhoPlanted(string(argv[1]) == "rho-planted-scale");
+        return 0;
+    }
+    if (argc == 2 && string(argv[1]) == "ls-3for2") {
+        prepareCLUSTERFUCKS_W(63);
+        runLS3for2();
         return 0;
     }
     if (argc == 2 && string(argv[1]) == "ls-controls") {

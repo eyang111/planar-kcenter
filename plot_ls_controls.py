@@ -1,200 +1,188 @@
-"""Publication figure: Causal Initialization vs. 2-for-1 Local Search Controls
-+ 2D Peanut-Tripod Champion Adversary (results/plots/ls_controls_and_3for2.{png,pdf}).
+"""Publication figure: Local-search controls (202 exact + 12 held-out TSPLIB)
+and quality vs. runtime across all 8 +LS methods plus hollow raw W.
+Writes results/plots/ls_controls_and_3for2.{png,pdf}.
 """
 from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.gridspec as gridspec
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 import numpy as np
 import pandas as pd
-from plot_labels import color
+from plot_labels import color as pl_color, scatter_algorithm
+
+BLK = "#000000"
+DARK = "#222222"
+GRAY = "#666666"
+LGRAY = "#bbbbbb"
 
 plt.rcParams.update({
-    "font.size": 7.6,
-    "axes.titlesize": 8.2,
+    "font.family": "sans-serif",
+    "font.sans-serif": ["DejaVu Sans", "Helvetica", "Arial"],
+    "mathtext.fontset": "dejavusans",
+    "pdf.fonttype": 42,
+    "font.size": 7.5,
+    "axes.titlesize": 7.8,
+    "axes.titleweight": "normal",
     "axes.labelsize": 7.5,
-    "xtick.labelsize": 7.1,
-    "ytick.labelsize": 7.2,
-    "legend.fontsize": 6.9,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
+    "xtick.labelsize": 6.8,
+    "ytick.labelsize": 6.8,
+    "xtick.direction": "in",
+    "ytick.direction": "in",
+    "xtick.major.size": 2.8,
+    "ytick.major.size": 2.8,
+    "xtick.major.width": 0.6,
+    "ytick.major.width": 0.6,
+    "axes.spines.top": True,
+    "axes.spines.right": True,
+    "axes.edgecolor": DARK,
+    "axes.linewidth": 0.65,
+    "xtick.color": BLK,
+    "ytick.color": BLK,
+    "text.color": BLK,
+    "legend.frameon": True,
+    "legend.edgecolor": "#888888",
+    "legend.facecolor": "white",
+    "legend.framealpha": 0.96,
+    "legend.fancybox": False,
+    "savefig.facecolor": "white",
+    "figure.facecolor": "white",
 })
-
-# Sorted monotonically by exact-OPT +LS ratio (worst at bottom, best at top)
-BASE_ORDER = [
-    "hopper",
-    "random",
-    "CLUSTERFUCKS-L",
-    "maxcov",
-    "CLUSTERFUCKS-AM",
-    "greedySC",
-    "centroid",
-    "CLUSTERFUCKS-W",
-]
-
-SHORT_LABEL = {
-    "hopper": "Hopper",
-    "hopper+LS": "Hopper+LS",
-    "random": "random",
-    "maxcov": "maxcov",
-    "maxcov+LS": "maxcov+LS",
-    "greedySC": "greedySC",
-    "greedySC+LS": "greedySC+LS",
-    "centroid": "centroid",
-    "centroid+LS": "centroid+LS",
-    "CLUSTERFUCKS-L": "L",
-    "CLUSTERFUCKS-AM": "AM",
-    "CLUSTERFUCKS-W": "W",
-    "CLUSTERFUCKS-W+LS": "W+LS",
-}
-
-COLORS_RAW = color("Uniform")
-COLORS_LS = color("centroid")
-COLORS_HARD_RAW = color("CLUSTERFUCKS-W11")
-COLORS_HARD_LS = color("Hopper+LS")
-COLORS_TSP_LS = color("CLUSTERFUCKS-W")
 
 
 def main():
-    lp_df = pd.read_csv("results/paper/ls_controls_lp.csv")
-    tsp_df = pd.read_csv("results/paper/ls_controls_tsplib.csv")
-    adv_df = pd.read_csv("results/paper/ls_3for2_adversary.csv")
+    lp = pd.read_csv("results/paper/ls_controls_lp.csv")
+    ts = pd.read_csv("results/paper/ls_controls_tsplib.csv")
+    ex = lp[lp["opt"] > 0]
 
-    lp_df["solved"] = lp_df["opt"] > 0
-    lp_df["ratio_to_lp"] = lp_df["centers"] / lp_df["lp"]
-    lp_df["ratio_to_opt"] = np.where(lp_df["solved"], lp_df["centers"] / lp_df["opt"], np.nan)
+    algs = [
+        "CLUSTERFUCKS-W", "centroid", "greedySC", "CLUSTERFUCKS-AM",
+        "maxcov", "CLUSTERFUCKS-L", "random", "hopper",
+    ]
+    short = {
+        "CLUSTERFUCKS-W": "W", "centroid": "centroid", "greedySC": "greedySC",
+        "CLUSTERFUCKS-AM": "AM", "maxcov": "maxcov", "CLUSTERFUCKS-L": "L",
+        "random": "random", "hopper": "Hopper",
+    }
+    alg_col = {a: pl_color(a) for a in algs}
+    c_w = alg_col["CLUSTERFUCKS-W"]
 
-    # Drawn at exact 7.0in (= text width on 0.75in margins) with compact height and unified 3-panel row alignment
-    fig = plt.figure(figsize=(7.0, 2.82), layout="constrained")
-    fig.get_layout_engine().set(w_pad=0.06, h_pad=0.05, wspace=0.07)
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.22, 1.04, 1.18])
-    ax0 = fig.add_subplot(gs[0, 0])
-    ax1 = fig.add_subplot(gs[0, 1], sharey=ax0)
-    ax2 = fig.add_subplot(gs[0, 2], sharey=ax0)
+    hop = ts[ts["algorithm"] == "hopper"].set_index(["dataset", "d"])["centers"]
+    ts["rel"] = ts.apply(lambda r: r["centers"] / hop.loc[(r["dataset"], r["d"])], axis=1)
 
-    # Subtle alternating row bands across all three panels so every algorithm tracks horizontally at a glance
-    for idx in range(len(BASE_ORDER)):
-        if idx % 2 == 1:
-            for ax in (ax0, ax1, ax2):
-                ax.axhspan(idx - 0.46, idx + 0.46, color="#f1f5f9", zorder=0, lw=0)
+    fig = plt.figure(figsize=(7.0, 2.48), dpi=240)
+    gs = gridspec.GridSpec(
+        1, 3, figure=fig, width_ratios=[1.12, 1.02, 1.40],
+        wspace=0.28, left=0.10, right=0.985, top=0.78, bottom=0.19,
+    )
 
-    def row_halo(idx):
-        return dict(boxstyle="round,pad=0.06", fc="#f1f5f9" if idx % 2 == 1 else "white", ec="none", alpha=0.95)
+    leg_handles = [
+        Line2D([0], [0], marker="o", color="w", markerfacecolor="w",
+               markeredgecolor=DARK, markeredgewidth=0.9, markersize=5.0, label="raw"),
+        Line2D([0], [0], marker="o", color="w", markerfacecolor=DARK,
+               markersize=5.2, label="+LS (method color)"),
+    ]
+    leg = fig.legend(
+        handles=leg_handles, loc="upper center", bbox_to_anchor=(0.52, 0.98),
+        ncol=2, fontsize=6.8, frameon=True, handletextpad=0.35, columnspacing=1.2, borderpad=0.35,
+    )
+    leg.get_frame().set_linewidth(0.55)
 
-    halo = dict(boxstyle="round,pad=0.05", fc="white", ec="none", alpha=0.92)
+    ax_a = fig.add_subplot(gs[0, 0])
+    ax_b = fig.add_subplot(gs[0, 1], sharey=ax_a)
+    ax_c = fig.add_subplot(gs[0, 2])
 
-    # ---------------- Panel A: 202 Exact-OPT Instances (Raw -> +LS) ----------------
-    sol = lp_df[lp_df["solved"]].groupby("algorithm")["ratio_to_opt"].mean()
+    ys = np.arange(len(algs))[::-1]
+    ax_a.axvline(1.0, color=GRAY, ls="--", lw=0.7, zorder=1)
+    ax_b.axvline(1.0, color=GRAY, ls="--", lw=0.7, zorder=1)
 
-    y = np.arange(len(BASE_ORDER))
-    ax0.axvline(1.0, color="#475569", ls="--", lw=0.9, alpha=0.65, zorder=1)
-    ax0.axvline(sol["CLUSTERFUCKS-W"], color=COLORS_TSP_LS, ls=":", lw=1.05, alpha=0.85, zorder=1)
+    for i, a in enumerate(algs):
+        y = ys[i]
+        col = alg_col[a]
+        raw = ex[ex["algorithm"] == a]["opt_ratio"].mean()
+        ls = ex[ex["algorithm"] == a + "+LS"]["opt_ratio"].mean()
+        ax_a.plot([ls, raw], [y, y], color=LGRAY, lw=1.15, zorder=2)
+        ax_a.scatter([raw], [y], s=18, facecolor="white", edgecolor=DARK, lw=0.75, zorder=3)
+        ax_a.scatter([ls], [y], s=24, color=col, edgecolor=BLK, lw=0.35, zorder=4)
+        ax_a.text(0.96, y, f"{ls:.3f}", fontsize=6.3, color=BLK, ha="right", va="center")
 
-    for idx, base in enumerate(BASE_ORDER):
-        r_sol, l_sol = sol[base], sol[base + "+LS"]
-        rh = row_halo(idx)
-        ax0.plot([l_sol, r_sol], [idx, idx], color="#93c5fd", lw=2.3, zorder=2)
-        ax0.scatter([r_sol], [idx], color=COLORS_RAW, edgecolor="#475569", linewidth=0.5, s=26, zorder=3,
-                    label="Raw cover" if idx == 0 else None)
-        ax0.scatter([l_sol], [idx], color=COLORS_LS, s=32, zorder=4,
-                    label="After +LS (2-for-1)" if idx == 0 else None)
-        ax0.text(l_sol - 0.032, idx, f"{l_sol:.3f}", va="center", ha="right",
-                 fontsize=7.0, color=COLORS_LS, fontweight="bold", zorder=5, bbox=rh)
-        if abs(r_sol - l_sol) > 0.06:
-            ax0.text(r_sol + 0.032, idx, f"{r_sol:.2f}", va="center", ha="left",
-                     fontsize=6.7, color="#475569", zorder=5, bbox=rh)
+        tr = ts[ts["algorithm"] == a]["rel"].mean()
+        tl = ts[ts["algorithm"] == a + "+LS"]["rel"].mean()
+        ax_b.plot([tl, tr], [y, y], color=LGRAY, lw=1.15, zorder=2)
+        ax_b.scatter([tr], [y], s=18, facecolor="white", edgecolor=DARK, lw=0.75, zorder=3)
+        ax_b.scatter([tl], [y], s=24, color=col, edgecolor=BLK, lw=0.35, zorder=4)
+        ax_b.text(tl - 0.032, y, f"{tl:.3f}", fontsize=6.3, color=BLK, ha="right", va="center")
 
-    ax0.text(sol["CLUSTERFUCKS-W"] + 0.025, -0.78, "raw W (1.109)", fontsize=6.7,
-             color="#00543D", va="center", ha="left", zorder=5, bbox=halo)
-    ax0.set_yticks(y)
-    ax0.set_yticklabels([SHORT_LABEL[b] for b in BASE_ORDER], fontsize=7.5, fontweight="bold")
-    ax0.set_ylim(-1.05, 7.60)
-    ax0.set_xlim(0.75, 1.82)
-    ax0.set_xticks([1.0, 1.25, 1.5, 1.75])
-    ax0.set_xlabel("Mean centers / OPT")
-    ax0.set_title("A. Small Suite (202 Exact)", fontweight="bold", pad=5)
-    ax0.grid(axis="x", alpha=0.22, zorder=0)
+    ax_a.set_yticks(ys)
+    ax_a.set_yticklabels([short[a] for a in algs], fontsize=7.1)
+    ax_a.set_xlim(0.75, 1.70)
+    ax_a.set_ylim(-0.6, 7.6)
+    ax_a.grid(True, axis="x", color="#e0e0e0", ls=":", lw=0.55)
+    ax_a.set_xlabel("Mean $|C| / \\mathrm{OPT}$ (202 exact)")
+    ax_a.set_title("(a) Small suite (202 exact)", fontsize=7.8, pad=5)
 
-    # ---------------- Panel B: 4 Held-Out TSPLIB Sets (same aligned rows) ----------------
-    hop = tsp_df[tsp_df["algorithm"] == "hopper"][["dataset", "d", "centers"]].rename(columns={"centers": "hop_c"})
-    tm = tsp_df.merge(hop, on=["dataset", "d"])
-    tm["vs_hop"] = tm["centers"] / tm["hop_c"]
-    tsum = tm.groupby("algorithm")["vs_hop"].mean()
+    plt.setp(ax_b.get_yticklabels(), visible=False)
+    ax_b.set_xlim(0.46, 1.12)
+    ax_b.grid(True, axis="x", color="#e0e0e0", ls=":", lw=0.55)
+    ax_b.set_xlabel("Mean $|C| / \\mathrm{Hopper}$ (12 TSPLIB)")
+    ax_b.set_title("(b) Held-out TSPLIB", fontsize=7.8, pad=5)
 
-    ax1.axvline(1.0, color="#64748b", ls="--", lw=0.9, alpha=0.65, zorder=1)
-    for idx, base in enumerate(BASE_ORDER):
-        rv, lv = tsum[base], tsum[base + "+LS"]
-        rh = row_halo(idx)
-        ax1.plot([lv, rv], [idx, idx], color="#93c5fd", lw=2.3, zorder=2)
-        ax1.scatter([rv], [idx], color=COLORS_RAW, edgecolor="#475569", linewidth=0.5, s=26, zorder=3)
-        ax1.scatter([lv], [idx], color=COLORS_LS, s=32, zorder=4)
-        ax1.text(lv - 0.026, idx, f"{lv:.3f}", va="center", ha="right",
-                 fontsize=7.0, color=COLORS_LS, fontweight="bold", zorder=5, bbox=rh)
-        if abs(rv - lv) > 0.04:
-            ax1.text(rv + 0.026, idx, f"{rv:.2f}", va="center", ha="left",
-                     fontsize=6.7, color="#475569", zorder=5, bbox=rh)
+    # (c) Quality vs. runtime across all 8 +LS methods + hollow raw W
+    rw_ms = ex[ex["algorithm"] == "CLUSTERFUCKS-W"]["ms"].mean()
+    rw_opt = ex[ex["algorithm"] == "CLUSTERFUCKS-W"]["opt_ratio"].mean()
+    lw_ms = ex[ex["algorithm"] == "CLUSTERFUCKS-W+LS"]["ms"].mean()
+    lw_opt = ex[ex["algorithm"] == "CLUSTERFUCKS-W+LS"]["opt_ratio"].mean()
+    ax_c.annotate(
+        "", xy=(lw_ms, lw_opt), xytext=(rw_ms, rw_opt),
+        arrowprops=dict(arrowstyle="-|>,head_length=0.30,head_width=0.15",
+                        color=c_w, lw=1.0, shrinkA=3, shrinkB=3),
+        zorder=4,
+    )
+    ax_c.scatter([rw_ms], [rw_opt], s=24, facecolor="white", edgecolor=c_w, lw=1.1, zorder=6)
+    ax_c.text(rw_ms * 0.88, rw_opt + 0.004, "raw W", fontsize=6.2, color=c_w, ha="right", va="bottom")
 
-    plt.setp(ax1.get_yticklabels(), visible=False)
-    ax1.set_xlim(0.45, 1.24)
-    ax1.set_xticks([0.6, 0.8, 1.0, 1.2])
-    ax1.set_xlabel("Mean centers / Hopper")
-    ax1.set_title("B. Held-Out TSPLIB (12 pairs)", fontweight="bold", pad=5)
-    ax1.grid(axis="x", alpha=0.22, zorder=0)
-
-    # ---------------- Panel C: 2D Peanut-Tripod (same aligned rows, Raw -> +LS) ----------------
-    pt = adv_df[adv_df["gadget"] == "peanut_tripod_2d"].set_index("algorithm")
-
-    ax2.axvline(1.0, color=COLORS_TSP_LS, ls="--", lw=0.9, alpha=0.75, zorder=1)
-    ax2.axvline(1.5, color=COLORS_HARD_LS, ls=":", lw=1.05, alpha=0.80, zorder=1)
-    stuck_labeled = False
-    for idx, base in enumerate(BASE_ORDER):
-        rh = row_halo(idx)
-        if base not in pt.index or (base + "+LS") not in pt.index:
-            ax2.text(1.50, idx, "not run", va="center", ha="center",
-                     fontsize=6.5, color="#94a3b8", style="italic", zorder=4, bbox=rh)
-            continue
-        rv = float(pt.loc[base, "ratio_to_opt"])
-        lv = float(pt.loc[base + "+LS", "ratio_to_opt"])
-        sw = int(pt.loc[base + "+LS", "swaps"])
-        stuck = lv >= 1.49 and sw == 0
-
-        if stuck:
-            ax2.scatter([lv], [idx], color=COLORS_HARD_LS, marker="D", s=34, zorder=5,
-                        label="Stuck in +LS (0 swaps)" if not stuck_labeled else None)
-            stuck_labeled = True
-            ax2.text(lv + 0.09, idx, "1.50x (0 sw)", va="center", ha="left",
-                     fontsize=6.9, color=COLORS_HARD_LS, fontweight="bold", zorder=6, bbox=rh)
-        elif abs(rv - lv) < 1e-6:
-            ax2.scatter([lv], [idx], color=COLORS_LS, s=32, zorder=4)
-            ax2.text(lv + 0.09, idx, "1.00x (raw)", va="center", ha="left",
-                     fontsize=6.8, color="#1e3a8a", zorder=6, bbox=rh)
+    pts_c = {}
+    for a in algs:
+        ms_v = ex[ex["algorithm"] == a + "+LS"]["ms"].mean()
+        opt_v = ex[ex["algorithm"] == a + "+LS"]["opt_ratio"].mean()
+        pts_c[a] = (ms_v, opt_v)
+        if a == "hopper":
+            scatter_algorithm(ax_c, [ms_v], [opt_v], "hopper", marker_scale=0.72, zorder=7)
         else:
-            ax2.plot([lv, rv], [idx, idx], color="#93c5fd", lw=2.3, zorder=2)
-            ax2.scatter([rv], [idx], color=COLORS_RAW, edgecolor="#475569", linewidth=0.5, s=26, zorder=3)
-            ax2.scatter([lv], [idx], color=COLORS_LS, s=32, zorder=4)
-            ax2.text(rv + 0.09, idx, f"{rv:.2f}→1.00 ({sw} sw)", va="center", ha="left",
-                     fontsize=6.7, color="#334155", zorder=6, bbox=rh)
+            ax_c.scatter([ms_v], [opt_v], s=28, color=alg_col[a], edgecolor=BLK, lw=0.4, zorder=7)
 
-    plt.setp(ax2.get_yticklabels(), visible=False)
-    ax2.set_xlim(0.75, 4.05)
-    ax2.set_xticks([1.0, 1.5, 2.0, 2.5, 3.0])
-    ax2.set_xlabel("Centers / OPT (OPT = 40)")
-    ax2.set_title("C. Peanut-Tripod Trap", fontweight="bold", pad=5)
-    ax2.grid(axis="x", alpha=0.22, zorder=0)
+    lbl_pos = {
+        "CLUSTERFUCKS-W":  (pts_c["CLUSTERFUCKS-W"][0] * 1.18, pts_c["CLUSTERFUCKS-W"][1] - 0.002, "left", "center", "W+LS"),
+        "centroid":        (0.062, pts_c["centroid"][1] - 0.008, "left", "top", "centroid+LS"),
+        "greedySC":        (pts_c["greedySC"][0] * 0.84, pts_c["greedySC"][1] + 0.005, "right", "bottom", "greedySC+LS"),
+        "CLUSTERFUCKS-AM": (pts_c["CLUSTERFUCKS-AM"][0] * 1.18, pts_c["CLUSTERFUCKS-AM"][1] - 0.002, "left", "top", "AM+LS"),
+        "maxcov":          (pts_c["maxcov"][0] * 1.16, pts_c["maxcov"][1] + 0.003, "left", "bottom", "maxcov+LS"),
+        "CLUSTERFUCKS-L":  (pts_c["CLUSTERFUCKS-L"][0] * 1.20, pts_c["CLUSTERFUCKS-L"][1] + 0.002, "left", "center", "L+LS"),
+        "random":          (pts_c["random"][0], pts_c["random"][1] + 0.006, "center", "bottom", "random+LS"),
+        "hopper":          (pts_c["hopper"][0] * 1.16, pts_c["hopper"][1] + 0.004, "left", "bottom", "Hopper+LS"),
+    }
+    for a, (tx, ty, ha, va, txt) in lbl_pos.items():
+        ax_c.text(
+            tx, ty, txt, fontsize=6.0,
+            color=alg_col[a] if a in ("CLUSTERFUCKS-W", "centroid", "greedySC") else DARK,
+            ha=ha, va=va,
+        )
 
-    # Single unified legend across the bottom so zero boxes block data in any panel
-    h0, l0 = ax0.get_legend_handles_labels()
-    h2, l2 = ax2.get_legend_handles_labels()
-    fig.legend(h0 + h2, l0 + l2, loc="outside lower center", ncol=3,
-               frameon=True, framealpha=0.96, edgecolor="#cbd5e1",
-               fontsize=7.0, handletextpad=0.35, columnspacing=1.2, borderpad=0.32)
+    ax_c.set_xscale("log")
+    ax_c.set_xlim(0.055, 32.0)
+    ax_c.set_ylim(1.052, 1.152)
+    ax_c.set_xlabel("Mean runtime (ms)")
+    ax_c.set_ylabel("$|C| / \\mathrm{OPT}$")
+    ax_c.set_title("(c) Quality vs. runtime (202 exact)", fontsize=7.8, pad=5)
+    ax_c.grid(True, color="#e0e0e0", ls=":", lw=0.55)
 
     out_dir = Path("results/plots")
     out_dir.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
-        fig.savefig(out_dir / f"ls_controls_and_3for2.{ext}", dpi=240 if ext == "png" else None)
+        fig.savefig(out_dir / f"ls_controls_and_3for2.{ext}", dpi=240, bbox_inches="tight")
     plt.close(fig)
-    print("Saved results/plots/ls_controls_and_3for2.{png,pdf}")
+    print("Wrote results/plots/ls_controls_and_3for2.{png,pdf}")
 
 
 if __name__ == "__main__":

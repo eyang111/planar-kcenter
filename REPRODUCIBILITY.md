@@ -70,9 +70,11 @@ make exponential-disks-example
 Rebuild the hard-input and exponential-disk figures from the archive:
 
 ```sh
+.venv/bin/python plot_selectcenter_strip.py
 .venv/bin/python plot_hard_input_gallery.py
 .venv/bin/python plot_ls_controls.py
 .venv/bin/python plot_rho_planted.py
+.venv/bin/python plot_theorem23_proof.py
 .venv/bin/python plot_karger_bakeoff.py
 .venv/bin/python plot_paper_exp.py exponential-disks --plots-only
 make plot-exponential-disks-example

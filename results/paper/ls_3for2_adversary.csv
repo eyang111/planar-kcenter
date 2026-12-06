@@ -1,5 +1,7 @@
 gadget,gadgets,opt,algorithm,centers,ratio_to_opt,swaps
 chain_1d,20,40,trapped_MIS+LS,60,1.5,0
+chain_1d,20,40,random,67,1.675,0
+chain_1d,20,40,random+LS,56,1.4,11
 chain_1d,20,40,hopper,63,1.575,0
 chain_1d,20,40,hopper+LS,56,1.4,7
 chain_1d,20,40,maxcov,40,1,0
@@ -15,6 +17,8 @@ chain_1d,20,40,centroid+LS,40,1,0
 chain_1d,20,40,CLUSTERFUCKS-W,40,1,0
 chain_1d,20,40,CLUSTERFUCKS-W+LS,40,1,0
 peanut_tripod_2d,20,40,trapped_MIS+LS,60,1.5,0
+peanut_tripod_2d,20,40,random,107,2.675,0
+peanut_tripod_2d,20,40,random+LS,40,1,67
 peanut_tripod_2d,20,40,hopper,98,2.45,0
 peanut_tripod_2d,20,40,hopper+LS,40,1,58
 peanut_tripod_2d,20,40,maxcov,60,1.5,0
