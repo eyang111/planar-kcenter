@@ -78,8 +78,6 @@ By spacing the disks exponentially far apart, we can construct an input on which
 
 ![Exponential-disk construction and center-count sweeps](results/plots/exponential_disks_m10_dr1.20_1x3.png)
 
-![Exponential-disk construction and center-count sweeps](results/plots/exponential_disks_m10_dr1.20_1x3.png)
-
 But does the algorithm with the nicest theoretical guarantee also perform best in practice? Not necessarily. On finite samples and more general inputs, CLUSTERFUCKS-W and centroid often produce better covers while maintaining near-linear runtime. [See experimental results](RESULTS.md)
 
 ## Can local search make the sweep even better?
