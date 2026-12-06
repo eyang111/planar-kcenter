@@ -1,14 +1,23 @@
 # Biological sketching results
 
-For the geometric experiments, see [RESULTS.md](RESULTS.md). We evaluate eight planar single-cell embeddings in our main benchmark: CellBench, SCAtlasHCL, Muraro pancreas, MacParland liver, PBMC3k UMAP, PBMC3k t-SNE, Zheng68k t-SNE, and Tabula Sapiens bone marrow. The matched-budget comparison uses the controlled optimized wrapper and all 11 methods. [Biological supplement](BIO_SUPPLEMENTARY.md)
+For the geometric experiments, see [RESULTS.md](RESULTS.md). Here, we're clusterfucking some actual cells. Our main benchmark covers eight planar single-cell embeddings: CellBench, SCAtlasHCL, Muraro pancreas, MacParland liver, PBMC3k UMAP, PBMC3k t-SNE, Zheng68k t-SNE, and Tabula Sapiens bone marrow. The goal is not just to cover cells efficiently, but to see whether the resulting sketches retain anything biologically useful. [Biological supplement](BIO_SUPPLEMENTARY.md)
 
 ## Does better coverage mean better biological prediction?
 
 So far, we have primarily evaluated the CLUSTERFUCKS based on geometric coverage and runtime. However, does better geometric coverage actually translate into better biological prediction?
 
-We proved that CLUSTERFUCKS-AM with offset $d$ uses one center per separated random disk and achieves perfect macro recall with high probability as the sample size increases, when each disk corresponds to a cell type. After benchmarking offsets of $d$ and $2d/3$ on real embeddings, I found that biology does not give a shit about my proof. Across the MacParland, Muraro, and SCAtlasHCL offset experiments, the $2d/3$ offset achieves higher mean macro recall under both fallback rules. We therefore introduce CLUSTERFUCKS-AM-bio, which uses an offset of $2d/3$ and falls back to the leftmost uncovered point. [Separated-disk covering proof](PROOFS.md#clusterfucks-am-optimality-on-multiple-separated-disks) · [Perfect-recall proof](BIO_PROOFS.md#optimally-clusterfucking-cells-with-clusterfucks-am) · [Offset comparison](results/am_offset_factorial/equal_cohort_means.csv)
+We proved that CLUSTERFUCKS-AM with offset $d$ uses one center per separated random disk and achieves perfect macro recall with high probability as the sample size increases, when each disk corresponds to a cell type.
+[Separated-disk covering proof](PROOFS.md#clusterfucks-am-optimality-on-multiple-separated-disks) · [Perfect-recall proof](BIO_PROOFS.md#optimally-clusterfucking-cells-with-clusterfucks-am)
 
-We select centers from 80% of the cells without using cell-type labels and predict the labels of the remaining 20% using 1-NN classification.
+After benchmarking offsets of $d$ and $2d/3$ on real embeddings, I found that biology does not give a shit about my proof. Across the MacParland, Muraro, and SCAtlasHCL offset experiments, the $2d/3$ offset achieves higher mean macro recall under both fallback rules. We therefore introduce CLUSTERFUCKS-AM-bio, which uses an offset of $2d/3$ and falls back to the leftmost uncovered point.
+
+**Does AM-bio have an optimality proof?** No.
+
+**Can it tell apart a T cell from a Megakaryocyte?** No.
+
+**Does it give a shit about biology?** Technically, no. Emotionally, yes.
+
+In the following experiments, we select centers from 80% of the cells without using cell-type labels and predict the labels of the remaining 20% using 1-NN classification.
 
 **PBMC3k UMAP.** At $d=0.06$, CLUSTERFUCKS-W and centroid use approximately 38 centers, compared to 55 for Hopper, while achieving comparable macro recall. CLUSTERFUCKS-AM-bio uses 47.3 centers and achieves 93.2% macro recall, preserving both rarest cell types on all 20 splits.
 
@@ -245,3 +254,6 @@ The CLUSTERFUCKS were designed to cover points. They turn out to be good at biol
 Better geometric coverage can save centers without improving label transfer. Near one representative per type, an omitted population can wipe out recall for the whole type. The synthetic controls and real-data recall decomposition show how that can happen even when the sketch reduces the worst-case distance to a representative.
 
 CLUSTERFUCKS-AM's performance on 50D PCA was a surprise for an algorithm designed to cover planar disks. Across these experiments, the choice of center-selection strategy depends on population geometry, sketch budget, and whether we care most about coverage, prediction, or speed.
+
+## Acknowledgements
+CLUSTERFUCKS-AM-bio would like to thank the cells in the eight embeddings for their patience.
