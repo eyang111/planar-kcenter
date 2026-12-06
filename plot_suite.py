@@ -98,10 +98,8 @@ def plot_placements():
             ax.scatter(points[:, 0], points[:, 1], s=0.2, c="#bbbbbb")
             for x, y in centers:
                 ax.add_patch(plt.Circle((x, y), d, fill=False, lw=0.45, color="#222222"))
-            if is_beetle(name):
-                scatter_algorithm(ax, *centers.T, name, zorder=4, label="_nolegend_")
-            else:
-                ax.scatter(*centers.T, s=7, c=color(name), marker=line_style_kwargs(name)["marker"], zorder=4)
+            options = {} if is_beetle(name) else {"s": 7}
+            scatter_algorithm(ax, *centers.T, name, zorder=4, label="_nolegend_", **options)
             ax.set_aspect("equal")
             ax.set_xlim(lower[0], upper[0])
             ax.set_ylim(lower[1], upper[1])

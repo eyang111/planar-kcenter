@@ -8,7 +8,7 @@ from matplotlib.patches import Circle
 import numpy as np
 import pandas as pd
 from plot_labels import algorithm_legend, plot_algorithm, scatter_algorithm
-from plot_labels import HOPPER_GONZALEZ, algorithm_order, color, display_name, line_style_kwargs, marker, read_csv, AM, AM_BIO
+from plot_labels import HOPPER_GONZALEZ, algorithm_order, color, display_name, line_style_kwargs, read_csv, AM, AM_BIO
 
 PLOTS = Path("results/plots")
 PLOTS.mkdir(parents=True, exist_ok=True)
@@ -686,12 +686,11 @@ def plot_exponential_disk_example():
         sample = background[background.disk.eq(disk)]
         ax.scatter(sample.x - disk_x, sample.y, s=7, color="#94a3b8", alpha=0.40, rasterized=True)
         ax.add_patch(Circle((0, 0), radius, fill=False, edgecolor="#64748b", linewidth=0.7))
-        for order, method, symbol in (("gonzalez_order", "Gonzalez", marker("Gonzalez")),
-                                      ("am_order", AM, marker(AM)),
-                                      ("am_bio_order", AM_BIO, marker(AM_BIO))):
+        for order, method in (("gonzalez_order", "Hopper"), ("am_order", AM), ("am_bio_order", AM_BIO)):
             centers = points[points[order].gt(0)]
-            ax.scatter(centers.x - disk_x, centers.y, s=45 if symbol == "^" else 30, marker=symbol, facecolors="none",
-                       edgecolors=color(method), linewidths=0.75, label=display_name(method))
+            scatter_algorithm(ax, centers.x - disk_x, centers.y, method,
+                              marker_scale=COMPACT_BEETLE_SCALE if method == "Hopper" else 1,
+                              label=HOPPER_GONZALEZ if method == "Hopper" else display_name(method))
         ax.set(xlim=(-1.15 * radius, 1.15 * radius), ylim=(-1.15 * radius, 1.15 * radius),
                aspect="equal", title=f"Disk {disk + 1} · x = {disk_x:g}")
         ax.title.set_fontweight("normal")
