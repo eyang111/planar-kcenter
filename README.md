@@ -6,7 +6,7 @@ We study the fixed-radius discrete covering problem: given a set of points $P$ a
 
 We introduce **CLUSTERFUCKS (CLUSTERing via Fixed-offset Uncovered Candidate K-center Selection)**, a family of geometric sweep algorithms, and a centroid-based sweep. Instead of repeatedly searching the entire point set for the best center, our algorithms exploit local geometric information to construct a cover.
 
-Our algorithms were designed for planar covering, but they also turn out to be surprisingly effective at biological sketching, even in higher-dimensional representations of single-cell data.
+Our algorithms were designed for [planar covering](RESULTS.md), but they also turn out to be surprisingly effective at [biological sketching](BIO_RESULTS.md), even in higher-dimensional representations of single-cell data.
 
 ## Explore the project
 
@@ -17,8 +17,8 @@ Our algorithms were designed for planar covering, but they also turn out to be s
 | [PROOFS.md](PROOFS.md) | Theoretical guarantees and geometric constructions |
 | [BIO_PROOFS.md](BIO_PROOFS.md) | Theoretical connections between covering and biological sketching |
 | [BIO_SUPPLEMENTARY.md](BIO_SUPPLEMENTARY.md) | Additional biological experiments and analysis |
-| [REPRODUCIBILITY.md](REPRODUCIBILITY.md) | Instructions for reproducing the experiments and figures |
 | [Full benchmark tables](results/summary.md) | Detailed numerical results |
+| [REPRODUCIBILITY.md](REPRODUCIBILITY.md) | Detailed instructions for reproducing the experiments |
 
 ## Why sweep instead of searching globally?
 
@@ -84,7 +84,7 @@ But does the algorithm with the nicest theoretical guarantee also perform best i
 
 After constructing a cover, we can sometimes replace two centers with one without leaving any points uncovered. Does the initial choice of centers still matter if we apply the same local search to every algorithm?
 
-It does. Across 202 instances with certified optima, CLUSTERFUCKS-W improves from $1.109\times\mathrm{OPT}$ to $1.064\times\mathrm{OPT}$ with local search. W+LS also beats greedy set cover with local search on all 12 held-out TSPLIB instances.
+It does. Across 202 instances with certified optima, CLUSTERFUCKS-W improves from $1.109\times\mathrm{OPT}$ to $1.064\times\mathrm{OPT}$ with local search. W+LS also beats greedy set cover with local search on all 12 held-out TSPLIB instances. On certified planted instances with 250,000 points, W+LS achieves an average of $1.004\times\mathrm{OPT}$.
 
 ![Local-search comparisons](results/plots/ls_controls_and_3for2.png)
 
@@ -94,7 +94,7 @@ Of course, local search cannot fix everything. We investigate when our algorithm
 
 If our algorithms can cover a dataset with fewer representatives, can they also make better use of a fixed sketch budget?
 
-Across eight planar single-cell embeddings and three sketch budgets, CLUSTERFUCKS-AM-bio achieves the highest mean macro recall and rare-type preservation among the evaluated methods, without access to cell-type labels.
+Across eight planar single-cell embeddings and three sketch budgets, CLUSTERFUCKS-AM-bio achieves the highest mean macro recall (average recall across cell types) and rare-type preservation among the evaluated methods, without access to cell-type labels during selection.
 
 ![Biological sketching results](results/bio_main/publication/optimized_matched_budget.png)
 
@@ -145,7 +145,7 @@ make plot-suite
 
 Rerunning experiments can overwrite existing measurements. Use a separate checkout or output directory to preserve the committed results.
 
-See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for detailed instructions, dataset sources, environment requirements, and experiment-specific commands.
+See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for dataset preparation and experiment-specific commands.
 
 ## Code overview
 
