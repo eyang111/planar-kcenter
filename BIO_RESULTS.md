@@ -17,11 +17,11 @@ After benchmarking offsets of $d$ and $2d/3$ on real embeddings, I found that bi
 
 **Does it give a shit about biology?** Technically, no. Emotionally, yes.
 
-In the following experiments, we select centers from 80% of the cells without using cell-type labels and predict the labels of the remaining 20% using 1-NN classification.
+For these two examples, we use 20 splits on PBMC3k UMAP and 10 on Zheng68k t-SNE. We select centers from 80% of the cells without using cell-type labels and predict the labels of the remaining 20% using 1-NN classification.
 
 **PBMC3k UMAP.** At $d=0.06$, CLUSTERFUCKS-W and centroid use approximately 38 centers, compared to 55 for Hopper, while achieving comparable macro recall. CLUSTERFUCKS-AM-bio uses 47.3 centers and achieves 93.2% macro recall, preserving both rarest cell types on all 20 splits.
 
-Interestingly, uniformly sampling 40 cells from the same dataset achieves only 74.6% macro recall and fails to preserve megakaryocytes and dendritic cells in 78% and 56% of splits, respectively. Thus, even at comparable sketch sizes, geometric selection preserves considerably more cell-type information than uniform sampling.
+Interestingly, uniformly sampling 40 cells from the same dataset achieves only 74.6% macro recall and fails to preserve megakaryocytes and dendritic cells in 78% and 56% of draws, respectively, across 200 draws (10 per split). Thus, even at comparable sketch sizes, geometric selection preserves considerably more cell-type information than uniform sampling.
 
 **Zheng68k t-SNE.** We observe a similar reduction in center count on the larger Zheng68k dataset, although the differences in macro recall are much smaller. At $d=0.03$, centroid uses 318.3 centers and achieves 49.5% macro recall, compared to Hopper's 418.8 centers and 48.7% recall. W uses even fewer centers (313.5), but its recall drops to 45.5%.
 
@@ -35,7 +35,7 @@ For the eight-embedding benchmark, we select representatives in five stratified 
 
 - **Macro recall** averages the fraction of correctly classified held-out cells within each type, giving every type present in the test split equal weight. **Accuracy** gives every held-out cell equal weight.
 - **Hausdorff distance** is the maximum distance from any cell in the full embedding to its nearest sketch representative. **Construction time** measures the work of selecting the sketch, including any radius trials and top-up. We use the median of the timed constructions for each split.
-- **Gini** measures inequality in sketch cell-type proportions, including zeros for absent types. Lower Gini means a more even composition. **Rare-type preservation** is the fraction of the two least abundant training types represented in the sketch.
+- **Gini** measures inequality in sketch cell-type proportions, including zeros for absent types. Lower Gini means a more even composition. **Rare-type preservation** is the fraction of the two least abundant types in the full embedding represented in the sketch.
 
 We test fixed radii of 0.03, 0.06, and 0.12. [Fixed-radius results](results/bio_main/fixed_runs.csv)
 
@@ -49,13 +49,13 @@ At $d=0.06$, CLUSTERFUCKS-AM-bio uses fewer centers than Hopper on seven of eigh
 
 We compare all 11 methods at budgets of 32, 64, and 128. For the radius-based methods, the optimized wrapper tries preset radii, takes the largest cover that fits the budget, and fills the remaining slots by farthest-first selection. [Controlled results](results/bio_main/optimized_panel_comparison/metric_means.csv) 路 [Protocols and timing audit](BIO_SUPPLEMENTARY.md#protocols-and-reproducibility)
 
-Averaging held-out macro recall equally across all three budgets and eight embeddings, CLUSTERFUCKS-AM-bio fucks up the least (74.43%), while Treehopper fucks up the most (71.15%). Meanwhile, scValue sees the training cell-type labels and still manages to fuck up more than AM-bio (72.42%). AM-bio leads at budgets 32 and 64. Hopper leads at 128.
+Averaging held-out macro recall equally across all three budgets and eight embeddings, CLUSTERFUCKS-AM-bio achieves the highest recall (74.43%), while Treehopper achieves the lowest (71.15%). Meanwhile, scValue sees the training cell-type labels but still achieves lower recall than AM-bio (72.42%). AM-bio leads at budgets 32 and 64. Hopper leads at 128.
 
 Across all three budgets, our methods lead five of the six aggregate metrics. L has the lowest Hausdorff distance and Gini, CLUSTERFUCKS-AM-bio has the highest macro recall and rare-type preservation, and centroid-best4 has the highest accuracy. Treehopper remains the fastest.
 
 ![Figure 2. Controlled optimized benchmark.](results/bio_main/publication/optimized_matched_budget.png)
 
-**Figure 2. Matched-budget sketching performance across eight biological embeddings.** (a) Held-out macro recall, (b) Hausdorff distance to the full embedding, (c) sketch construction time (log scale), and (d) fraction of the two rarest training cell types represented in the sketch. For each budget, we average over five train/test splits per embedding and weight all eight embeddings equally. Construction times are averaged using the median runtime of each split. [Vector PDF](results/bio_main/publication/optimized_matched_budget.pdf)
+**Figure 2. Matched-budget sketching performance across eight biological embeddings.** (a) Held-out macro recall, (b) Hausdorff distance to the full embedding, (c) sketch construction time (log scale), and (d) fraction of the two rarest cell types in the full embedding represented in the sketch. For each budget, we average over five train/test splits per embedding and weight all eight embeddings equally. Construction times are averaged using the median runtime of each split. [Vector PDF](results/bio_main/publication/optimized_matched_budget.pdf)
 
 AM-bio selects an average of 19.5, 44.8, and 77.5 native representatives at budgets 32, 64, and 128, respectively. This comparison measures the complete pipeline, including farthest-first top-up. The adaptive and fully native comparisons below let us ask how much the cover's own placements contribute. [Run data and native counts](results/bio_main/optimized_panel_comparison/runs.csv)
 
@@ -77,13 +77,13 @@ L and AM-bio each beat exact Hopper on both Hausdorff distance and runtime in 21
 
 Treehopper is considerably harder to beat on runtime. CLUSTERFUCKS-AM-bio reduces Hausdorff distance by 19.61% on average, but Treehopper is faster in every setting.
 
-![Figure 3. Aggregate pairwise tradeoffs across the eight selected embeddings.](results/bio_main/publication/optimized_pareto_aggregate.png)
+![Figure 3. Aggregate pairwise tradeoffs across the eight embeddings.](results/bio_main/publication/optimized_pareto_aggregate.png)
 
 **Figure 3. Aggregate pairwise tradeoffs.** Each point gives one algorithm's equal-weight mean across 24 embedding鈥揵udget settings in the controlled optimized benchmark. Each setting contributes its five-split mean. All eleven algorithms are shown. Dashed lines connect the Pareto frontier of the unrounded aggregate means for each objective pair. CLUSTERFUCKS-AM-bio is the sole frontier member for recall and rare-type preservation. Construction time uses a logarithmic axis. [Vector PDF](results/bio_main/publication/optimized_pareto_aggregate.pdf) 路 [Budget-specific panels](BIO_SUPPLEMENTARY.md#budget-specific-pairwise-tradeoffs)
 
 A method dominates another if it is at least as good on every objective and strictly better on at least one. The primary objectives are lower Hausdorff distance, lower construction time, and higher macro recall. The secondary objectives are lower Gini, higher rare-type preservation, and higher accuracy. [Frontier counts](results/bio_main/optimized_panel_comparison/frontier_counts.csv)
 
-Treehopper and CLUSTERFUCKS-L are on the three-objective frontier in all 24 settings. Treehopper's impressive Pareto frontier membership is largely attributable to how quickly it fucks up. On Hausdorff distance and recall alone, Treehopper is nondominated in 1 of 24 settings and L in 12. [Pairwise counts and results by setting](results/bio_main/optimized_panel_comparison/primary_dominance.csv)
+Treehopper and CLUSTERFUCKS-L are on the three-objective frontier in all 24 settings. Treehopper's consistent Pareto frontier membership is largely attributable to its speed rather than its coverage or recall. On Hausdorff distance and recall alone, Treehopper is nondominated in 1 of 24 settings and L in 12. [Pairwise counts and results by setting](results/bio_main/optimized_panel_comparison/primary_dominance.csv)
 
 CLUSTERFUCKS-AM-bio gains 2.01 points of macro recall over scValue and 1.49 points over Hopper. By the ratio of means, scValue takes 109.8脳 as long to construct a sketch as AM-bio and has 2.63脳 the Hausdorff distance. [scValue comparisons](results/bio_main/optimized_panel_comparison/pairwise_summary.csv)
 
@@ -125,7 +125,7 @@ Being state of the art does not confer immunity to clusterfucking.
 
 ## When does geometric sketching work?
 
-Why are the CLUSTERFUCKS so good at preserving rare cell types without knowing anything about biology? If a cell lies more than $d$ from every cell of another type, any valid $d$-cover must include a representative of its type. In PBMC3k UMAP and Zheng68k t-SNE, centroid, CLUSTERFUCKS-W, and Hopper preserve the type in all 62 type鈥搑adius settings that satisfy this margin condition. The CLUSTERFUCKS often need fewer centers than farthest-first to cover the same set of points. They may simply be wasting fewer centers on common ones. [Rare-type margin proof](BIO_PROOFS.md#cell-type-preservation) 路 [Margin validation](BIO_SUPPLEMENTARY.md#rare-type-margin-validation)
+Why are the CLUSTERFUCKS so good at preserving rare cell types without knowing anything about biology? If a cell in the point set being covered lies more than $d$ from every cell of another type in that set, any valid $d$-cover with centers drawn from that set must include a representative of its type. On the full PBMC3k UMAP and Zheng68k t-SNE embeddings, centroid, CLUSTERFUCKS-W, and Hopper preserve the type in all 62 type鈥搑adius settings that satisfy this margin condition. The CLUSTERFUCKS often need fewer centers than farthest-first to cover the same set of points. They may simply be wasting fewer centers on common ones. [Rare-type margin proof](BIO_PROOFS.md#cell-type-preservation) 路 [Margin validation](BIO_SUPPLEMENTARY.md#rare-type-margin-validation)
 
 ### Near one representative per cell type
 
@@ -175,7 +175,7 @@ We use six cloud seeds per setting and three stratified 80/20 splits per seed. A
 
 ### Where the representatives go
 
-Does omission also explain the recall gaps on real embeddings? We compare matched sketches from the 16-embedding adaptive benchmark, focusing on budgets near one representative per type.
+Does omission also explain the recall gaps on real embeddings? We compare matched sketches from a separate adaptive analysis covering 16 embeddings, focusing on budgets near one representative per type.
 
 Rare-type representation asks whether a type gets any representative. Held-out recall also depends on where those representatives land and which labels win near a boundary.
 
@@ -243,7 +243,7 @@ In contrast, W and W11's mean recall drops from approximately 88% at 10D to 60鈥
 
 The difference between AM and W is particularly interesting. Both restrict their target offsets to low-dimensional directions, yet their biological performance deteriorates very differently as dimensionality increases. One possible explanation is that AM's much smaller candidate neighborhood limits how aggressively it moves centers to optimize local coverage.
 
-Across both the planar and PCA benchmarks, every CLUSTERFUCKS variant completely clusterfucks scValue on Hausdorff distance and recorded runtime. More surprisingly, scValue often fails to preserve rare cell types despite knowing exactly which cells belong to those types. At 50D and `k = 16`, AM achieves 95% rare-type preservation compared to 15% for scValue, while also achieving higher macro recall.
+Across both the planar and PCA benchmarks, every CLUSTERFUCKS variant outperforms scValue on Hausdorff distance and recorded runtime in every setting. More surprisingly, scValue often fails to preserve rare cell types despite knowing exactly which cells belong to those types. At 50D and `k = 16`, AM achieves 95% rare-type preservation compared to 15% for scValue, while also achieving higher macro recall.
 
 [PCA design, full tables, and clusterfuck summaries](BIO_SUPPLEMENTARY.md#high-dimensional-benchmark-details)
 
