@@ -15,6 +15,8 @@ from plot_labels import algorithm_legend, color as pl_color, plot_algorithm
 C_W = pl_color("CLUSTERFUCKS-W")
 C_CEN = pl_color("centroid")
 C_HOP = pl_color("hopper")
+C_RND = pl_color("random")
+C_GSC = pl_color("greedySC")
 
 BLK = "#000000"
 DARK = "#222222"
@@ -148,10 +150,12 @@ def main():
     ax_d.axhline(1.0, color=LGRAY, ls=":", lw=0.7, zorder=1)
 
     g_hop = sc250[sc250["algorithm"] == "hopper"].groupby("rho")["ratio_to_opt"].mean().sort_index()
-    plot_algorithm(ax_d, g_hop.index, g_hop.values, "hopper", marker_scale=0.68, linewidth=1.25, label="Hopper", zorder=3)
+    plot_algorithm(ax_d, g_hop.index, g_hop.values, "hopper", marker_scale=0.68, linewidth=1.25, label="Hopper (raw)", zorder=3)
 
     for alg, lbl, col, ls, mk, ms, z in [
-        ("centroid+LS", "centroid+LS", C_CEN, "--", "s", 4.5, 4),
+        ("centroid+LS", "centroid+LS", C_CEN, "--", "s", 4.4, 4),
+        ("random+LS", "random+LS", C_RND, "-.", "v", 4.3, 4.4),
+        ("greedySC+LS", "greedySC+LS", C_GSC, ":", "D", 3.6, 4.7),
         ("CLUSTERFUCKS-W+LS", "W+LS", C_W, "-", "^", 4.3, 5),
     ]:
         g = sc250[sc250["algorithm"] == alg].groupby("rho")["ratio_to_opt"].mean().sort_index()
@@ -162,11 +166,11 @@ def main():
         )
 
     ax_d.set_xlim(0.10, 0.32)
-    ax_d.set_ylim(0.85, 3.55)
+    ax_d.set_ylim(0.85, 3.98)
     ax_d.set_xticks([0.12, 0.20, 0.30])
     ax_d.set_yticks([1.0, 1.5, 2.0, 2.5, 3.0, 3.5])
     ax_d.grid(True, color="#d8d8d8", ls=":", lw=0.55)
-    leg = algorithm_legend(ax_d, sort=False, loc="upper right", fontsize=6.0, handlelength=1.5, borderpad=0.30, labelspacing=0.22)
+    leg = algorithm_legend(ax_d, sort=False, loc="upper right", fontsize=5.7, handlelength=1.45, borderpad=0.26, labelspacing=0.18)
     leg.get_frame().set_linewidth(0.55)
     ax_d.set_xlabel("Geometric slack $\\rho$")
     ax_d.set_ylabel("$|C| / \\mathrm{OPT}$")

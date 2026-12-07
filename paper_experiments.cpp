@@ -2182,7 +2182,112 @@ static void runRhoPlanted(bool scaleOnly = false) {
     cout << "[Rho-Planted] Done!\n";
 }
 
+// Append random, random+LS, and hopper+LS controls on the exact same n=100k & 250k instances
+static void runRhoScaleExtra() {
+    cout << "[Rho-Planted] Appending random, random+LS, and hopper+LS controls at n=100k & 250k...\n";
+    ofstream fs("results/paper/rho_planted_scale.csv", ios::app);
+    fs << setprecision(8);
+    const double d = 1.0;
+    for (int kS : {100, 250}) {
+        int pd = 1000;
+        for (const string& regime : {"skew_blob", "bridge_rim"}) {
+            for (double rho : {0.12, 0.20, 0.30}) {
+                double alpha = 0.50;
+                for (int t = 0; t < 5; ++t) {
+                    uint32_t bSeed = seedFor("rho_scale_base:" + regime + ":k" + to_string(kS) + ":t" + to_string(t));
+                    uint32_t cSeed = seedFor("rho_scale_clut:" + regime + ":k" + to_string(kS) +
+                                             ":r" + to_string((int)llround(rho * 100)) + ":t" + to_string(t));
+                    uint32_t rSeed = seedFor("rho_scale_rand:" + regime + ":k" + to_string(kS) +
+                                             ":r" + to_string((int)llround(rho * 100)) + ":t" + to_string(t));
+                    auto inst = generateRhoPlanted(regime, kS, pd, d, rho, alpha, bSeed, cSeed, true);
+                    auto emit = [&](const string& name, bool checkSep, const vector<int>& c, double elapsed) {
+                        if (!verifyCover(inst.points, c, d, checkSep))
+                            throw runtime_error("INVALID scale extra cover: " + name);
+                        if ((int)c.size() < kS)
+                            throw runtime_error("Scale extra cover below OPT: " + name);
+                        fs << regime << ',' << inst.points.size() << ',' << kS << ',' << rho << ',' << alpha
+                           << ",1," << t << ',' << inst.meanFeasibleCount << ',' << (inst.minWitnessDist / d) << ','
+                           << name << ',' << c.size() << ',' << ((double)c.size() / kS) << ',' << elapsed << '\n';
+                    };
+                    {
+                        auto t0 = Clock::now();
+                        mt19937 r(rSeed);
+                        auto c = randomGreedyR(inst.points, d, r).centers;
+                        double msBase = ms(t0);
+                        emit("random", true, c, msBase);
+                        auto t1 = Clock::now();
+                        auto cLS = localSearch2to1(inst.points, c, d);
+                        emit("random+LS", false, cLS, msBase + ms(t1));
+                    }
+                    {
+                        auto t0 = Clock::now();
+                        auto c = farthestFirstHopperR(inst.points, d).centers;
+                        double msBase = ms(t0);
+                        auto t1 = Clock::now();
+                        auto cLS = localSearch2to1(inst.points, c, d);
+                        emit("hopper+LS", false, cLS, msBase + ms(t1));
+                    }
+                }
+            }
+        }
+        cout << "  extra controls n=" << (kS * pd) << " done!\n";
+    }
+}
+
+// Append greedySC and greedySC+LS on the exact same n=250k instances (2 trials per cell)
+static void runRhoScaleGreedy250k() {
+    cout << "[Rho-Planted] Running greedySC & greedySC+LS at n=250k (2 trials/cell)...\n";
+    ofstream fs("results/paper/rho_planted_scale.csv", ios::app);
+    fs << setprecision(8);
+    const double d = 1.0;
+    const int kS = 250, pd = 1000;
+    const double alpha = 0.50;
+    for (const string& regime : {"skew_blob", "bridge_rim"}) {
+        for (double rho : {0.12, 0.20, 0.30}) {
+            for (int t = 0; t < 2; ++t) {
+                uint32_t bSeed = seedFor("rho_scale_base:" + regime + ":k" + to_string(kS) + ":t" + to_string(t));
+                uint32_t cSeed = seedFor("rho_scale_clut:" + regime + ":k" + to_string(kS) +
+                                         ":r" + to_string((int)llround(rho * 100)) + ":t" + to_string(t));
+                auto inst = generateRhoPlanted(regime, kS, pd, d, rho, alpha, bSeed, cSeed, true);
+                auto t0 = Clock::now();
+                auto c = gridMaxCoverageR(inst.points, d, true).centers;
+                double msGsc = ms(t0);
+                if (!verifyCover(inst.points, c, d, false))
+                    throw runtime_error("INVALID scale 250k greedySC cover");
+                if ((int)c.size() < kS)
+                    throw runtime_error("Scale 250k greedySC below certified OPT");
+                fs << regime << ',' << inst.points.size() << ',' << kS << ',' << rho << ',' << alpha
+                   << ",1," << t << ',' << inst.meanFeasibleCount << ',' << (inst.minWitnessDist / d) << ','
+                   << "greedySC," << c.size() << ',' << ((double)c.size() / kS) << ',' << msGsc << '\n';
+                auto t1 = Clock::now();
+                auto cLS = localSearch2to1(inst.points, c, d);
+                double msGscLS = msGsc + ms(t1);
+                if (!verifyCover(inst.points, cLS, d, false))
+                    throw runtime_error("INVALID scale 250k greedySC+LS cover");
+                if ((int)cLS.size() < kS)
+                    throw runtime_error("Scale 250k greedySC+LS below certified OPT");
+                fs << regime << ',' << inst.points.size() << ',' << kS << ',' << rho << ',' << alpha
+                   << ",1," << t << ',' << inst.meanFeasibleCount << ',' << (inst.minWitnessDist / d) << ','
+                   << "greedySC+LS," << cLS.size() << ',' << ((double)cLS.size() / kS) << ',' << msGscLS << '\n';
+                fs.flush();
+                cout << "  " << regime << " rho=" << rho << " t=" << t
+                     << " gSC=" << c.size() << " gSC+LS=" << cLS.size()
+                     << " (" << ((double)cLS.size() / kS) << "x) in " << (msGscLS / 1000.0) << "s\n" << flush;
+            }
+        }
+    }
+    cout << "[Rho-Planted] n=250k greedySC+LS done!\n";
+}
+
 int main(int argc, char** argv) {
+    if (argc == 2 && string(argv[1]) == "rho-scale-greedy250k") {
+        runRhoScaleGreedy250k();
+        return 0;
+    }
+    if (argc == 2 && string(argv[1]) == "rho-scale-extra") {
+        runRhoScaleExtra();
+        return 0;
+    }
     if (argc == 2 && (string(argv[1]) == "rho-planted" || string(argv[1]) == "rho-planted-scale")) {
         prepareCLUSTERFUCKS_W(63);
         runRhoPlanted(string(argv[1]) == "rho-planted-scale");

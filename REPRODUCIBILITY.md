@@ -61,7 +61,7 @@ Generate the LP bounds before the paper experiments and local-search controls.
 
 ```sh
 make ls-controls
-make rho-planted
+make rho-planted    # runs rho-planted, rho-scale-extra, and rho-scale-greedy250k
 make karger-bench
 make exponential-disks
 make exponential-disks-example

@@ -74,6 +74,8 @@ ls-controls: $(PAPER_TARGET)
 
 rho-planted: $(PAPER_TARGET)
 	./$(PAPER_TARGET) rho-planted
+	./$(PAPER_TARGET) rho-scale-extra
+	./$(PAPER_TARGET) rho-scale-greedy250k
 exponential-disks: $(PAPER_TARGET)
 	./$(PAPER_TARGET) exponential-disks
 

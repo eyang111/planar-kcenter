@@ -117,7 +117,7 @@ def main():
 
     # (a) L
     ax = axes[0]
-    base(ax, "(a) Shift-Left (L)", "leftmost in $B(q, d/2)$")
+    base(ax, "(a) Right-Shift (L)", "leftmost in $B(q, d/2)$")
     ax.add_patch(Circle(q_L, 0.5, facecolor=to_rgba(C_L, 0.14), edgecolor=C_L, lw=0.85, zorder=3))
     ax.annotate("", xy=(0.94, 0.0), xytext=(0.07, 0.0), arrowprops=dict(arrowstyle="->", color=BLK, lw=0.75))
     ax.text(0.32, -0.18, "$+d$", fontsize=6.8, color=BLK, ha="center", va="top")
