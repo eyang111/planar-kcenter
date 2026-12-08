@@ -837,6 +837,23 @@ def plot_exponential_construction(ax, example, m, zoom_disk=2):
         representatives = points[points[order].gt(0)]
         scatter_algorithm(zoom, representatives.x - disk_x, representatives.y, method,
                           marker_scale=COMPACT_BEETLE_SCALE if method == "Hopper" else 0.85, zorder=3)
+    # Also plot the exact CLUSTERFUCKS-W center on this disk (K=63, lambda=8).
+    pts_xy = points[["x", "y"]].to_numpy()
+    d_val = float(points["d"].iloc[0])
+    pool = np.array([(i / 40.0, j / 40.0) for i in range(41) for j in range(-40, 41) if i * i + j * j <= 1600])
+    targets = [np.array([0.6, 0.0])]
+    near = np.sum((pool - targets[0]) ** 2, axis=1)
+    while len(targets) < 63:
+        far = int(np.argmax(near))
+        targets.append(pool[far])
+        near = np.minimum(near, np.sum((pool - targets[-1]) ** 2, axis=1))
+    p0 = pts_xy[np.lexsort((pts_xy[:, 1], pts_xy[:, 0]))[0]]
+    in_bd = np.where(np.sum((pts_xy - p0) ** 2, axis=1) <= d_val * d_val)[0]
+    cands = sorted({int(in_bd[np.argmin(np.sum((pts_xy[in_bd] - (p0 + d_val * t)) ** 2, axis=1))]) for t in targets})
+    w_u = 1.0 + 8.0 * np.maximum(0.0, 1.0 - (pts_xy[:, 0] - p0[0]) / d_val)
+    best_c = max(cands, key=lambda idx: float(w_u[np.sum((pts_xy - pts_xy[idx]) ** 2, axis=1) <= d_val * d_val].sum()))
+    scatter_algorithm(zoom, [pts_xy[best_c, 0] - disk_x], [pts_xy[best_c, 1]], "CLUSTERFUCKS-W",
+                      marker_scale=0.85, zorder=4)
     limit = 1.13 * radius
     zoom.set(xlim=(-limit, limit), ylim=(-limit, limit), aspect="equal")
     zoom.set_axis_off()
@@ -889,7 +906,9 @@ def plot_exponential_disks_compact(*, m=10, sample_size_ratios=(1.20, 1.30), rad
             sample_ax.set_ylim(0.88, largest + 0.15)
             for ax in (sample_ax, radius_ax):
                 ax.tick_params(labelsize=8)
-            algorithm_legend(fig, *sample_ax.get_legend_handles_labels(), loc="outside upper center",
+            handles, labels = sample_ax.get_legend_handles_labels()
+            labels = [lbl.replace("CLUSTERFUCKS-", "") for lbl in labels]
+            algorithm_legend(fig, handles, labels, loc="outside upper center",
                              ncols=3, fontsize=8, frameon=False, columnspacing=1.4)
             save_fig(fig, f"exponential_disks_m{m}_dr{ratio:.2f}_1x{columns}")
 

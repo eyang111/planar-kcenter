@@ -133,9 +133,9 @@ def main():
             ax.set_yticks([])
 
         if idx == 2:
-            ax.text(1.65, 4.15, "$\\leftarrow$ needle\n($\\rho \\leq .05$)", fontsize=5.3,
+            ax.text(1.65, 4.15, "$\\leftarrow$ tiny core\n($\\rho \\leq .05$)", fontsize=5.3,
                     color=DARK, ha="left", va="center", linespacing=1.1)
-            ax.text(3.78, 2.38, "red: gSC better\ngreen: W+LS better\nblank: tie",
+            ax.text(3.78, 2.38, "red: gSC better\ngreen: W+LS better\nblank: $|\\Delta| < 0.05$",
                     fontsize=4.9, color=DARK, ha="center", va="center", linespacing=1.25)
 
         ax.set_xticks(range(len(rhos)))

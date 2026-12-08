@@ -104,14 +104,20 @@ def main():
         ls = ex[ex["algorithm"] == a + "+LS"]["opt_ratio"].mean()
         ax_a.plot([ls, raw], [y, y], color=LGRAY, lw=1.15, zorder=2)
         ax_a.scatter([raw], [y], s=18, facecolor="white", edgecolor=DARK, lw=0.75, zorder=3)
-        ax_a.scatter([ls], [y], s=24, color=col, edgecolor=BLK, lw=0.35, zorder=4)
+        if a == "hopper":
+            scatter_algorithm(ax_a, [ls], [y], "hopper", marker_scale=0.60, zorder=5)
+        else:
+            ax_a.scatter([ls], [y], s=24, color=col, edgecolor=BLK, lw=0.35, zorder=4)
         ax_a.text(0.96, y, f"{ls:.3f}", fontsize=6.3, color=BLK, ha="right", va="center")
 
         tr = ts[ts["algorithm"] == a]["rel"].mean()
         tl = ts[ts["algorithm"] == a + "+LS"]["rel"].mean()
         ax_b.plot([tl, tr], [y, y], color=LGRAY, lw=1.15, zorder=2)
         ax_b.scatter([tr], [y], s=18, facecolor="white", edgecolor=DARK, lw=0.75, zorder=3)
-        ax_b.scatter([tl], [y], s=24, color=col, edgecolor=BLK, lw=0.35, zorder=4)
+        if a == "hopper":
+            scatter_algorithm(ax_b, [tl], [y], "hopper", marker_scale=0.60, zorder=5)
+        else:
+            ax_b.scatter([tl], [y], s=24, color=col, edgecolor=BLK, lw=0.35, zorder=4)
         ax_b.text(tl - 0.032, y, f"{tl:.3f}", fontsize=6.3, color=BLK, ha="right", va="center")
 
     ax_a.set_yticks(ys)
