@@ -4,7 +4,7 @@ How much can we improve a greedy covering algorithm by being a little smarter ab
 
 We study the fixed-radius discrete covering problem: given a set of points $P$ and a radius $d$, select as few centers from $P$ as possible such that every point is within distance $d$ of a selected center.
 
-We introduce **CLUSTERFUCKS (CLUSTERing via Fixed-offset Uncovered Candidate K-center Selection)**, a family of geometric sweep algorithms, and a centroid-based sweep. Instead of repeatedly searching the entire point set for the best center, our algorithms exploit local geometric information to construct a cover.
+We introduce **CLUSTERFUKS (Clustering via Fixed-offset Uncovered k-center Selection), pronounced "cluster-fooks"**, a family of geometric sweep algorithms, and a centroid-based sweep. Instead of repeatedly searching the entire point set for the best center, our algorithms exploit local geometric information to construct a cover.
 
 Our algorithms were designed for [planar covering](RESULTS.md), but they also turn out to be surprisingly effective at [biological sketching](BIO_RESULTS.md), even in higher-dimensional representations of single-cell data.
 
@@ -36,13 +36,13 @@ All our sweep algorithms start with the leftmost uncovered point $p$ and differ 
 
 | Algorithm | Center-selection strategy |
 |---|---|
-| `CLUSTERFUCKS-L` | Select the leftmost uncovered candidate near a fixed-offset target. |
-| `CLUSTERFUCKS-M` | Select the candidate near the target that covers the most uncovered points. |
-| `CLUSTERFUCKS-M-p` | Restrict M to candidates that also cover $p$. |
-| `CLUSTERFUCKS-AM` | Adapt the size of the candidate neighborhood to the input size and maximize coverage within it. |
-| `CLUSTERFUCKS-AM-bio` | Use a shorter offset and a different fallback rule for biological sketching. |
-| `CLUSTERFUCKS-W` | Maximize weighted local coverage, prioritizing points near the sweep frontier. |
-| `CLUSTERFUCKS-W11` | Use 11 targets instead of the default 63 in W. |
+| `CLUSTERFUKS-L` | Select the leftmost uncovered candidate near a fixed-offset target. |
+| `CLUSTERFUKS-M` | Select the candidate near the target that covers the most uncovered points. |
+| `CLUSTERFUKS-M-p` | Restrict M to candidates that also cover $p$. |
+| `CLUSTERFUKS-AM` | Adapt the size of the candidate neighborhood to the input size and maximize coverage within it. |
+| `CLUSTERFUKS-AM-bio` | Use a shorter offset and a different fallback rule for biological sketching. |
+| `CLUSTERFUKS-W` | Maximize weighted local coverage, prioritizing points near the sweep frontier. |
+| `CLUSTERFUKS-W11` | Use 11 targets instead of the default 63 in W. |
 | `centroid` | Select the uncovered candidate closest to the centroid of a local uncovered neighborhood. |
 | `centroid-g1`, `centroid-g2` | Use centroid neighborhood radii of $d$ and $2d$, respectively, instead of the default $1.5d$. |
 
@@ -74,17 +74,17 @@ Using spatial grids, our main sweep algorithms achieve expected $O(n\log n)$ run
 
 Consider a collection of well-separated disks of radius $R<d$. Ideally, we would like to cover each disk with a single center.
 
-By spacing the disks exponentially far apart, we can construct an input on which Gonzalez asymptotically uses nearly four times as many centers as necessary for $R<d<\sqrt{2}R$, while CLUSTERFUCKS-AM finds an optimal cover with high probability. [See proof](PROOFS.md#clusterfucks-am-asymptotic-separation-from-gonzalez)
+By spacing the disks exponentially far apart, we can construct an input on which Gonzalez asymptotically uses nearly four times as many centers as necessary for $R<d<\sqrt{2}R$, while CLUSTERFUKS-AM finds an optimal cover with high probability. [See proof](PROOFS.md#clusterfuks-am-asymptotic-separation-from-gonzalez)
 
 ![Exponential-disk construction and center-count sweeps](results/plots/exponential_disks_m10_dr1.20_1x3.png)
 
-But does the algorithm with the nicest theoretical guarantee also perform best in practice? Not necessarily. On finite samples and more general inputs, CLUSTERFUCKS-W and centroid often produce better covers while maintaining near-linear runtime. [See experimental results](RESULTS.md)
+But does the algorithm with the nicest theoretical guarantee also perform best in practice? Not necessarily. On finite samples and more general inputs, CLUSTERFUKS-W and centroid often produce better covers while maintaining near-linear runtime. [See experimental results](RESULTS.md)
 
 ## Can local search make the sweep even better?
 
 After constructing a cover, we can sometimes replace two centers with one without leaving any points uncovered. Does the initial choice of centers still matter if we apply the same local search to every algorithm?
 
-It does. Across 202 instances with certified optima, CLUSTERFUCKS-W improves from $1.109\times\mathrm{OPT}$ to $1.064\times\mathrm{OPT}$ with local search. W+LS also beats greedy set cover with local search on all 12 held-out TSPLIB instances. On certified planted instances with 250,000 points, W+LS achieves an average of $1.004\times\mathrm{OPT}$.
+It does. Across 202 instances with certified optima, CLUSTERFUKS-W improves from $1.109\times\mathrm{OPT}$ to $1.064\times\mathrm{OPT}$ with local search. W+LS also beats greedy set cover with local search on all 12 held-out TSPLIB instances. On certified planted instances with 250,000 points, W+LS achieves an average of $1.004\times\mathrm{OPT}$.
 
 ![Local-search comparisons](results/plots/ls_controls_and_3for2.png)
 
@@ -94,11 +94,11 @@ Of course, local search cannot fix everything. We investigate when our algorithm
 
 If our algorithms can cover a dataset with fewer representatives, can they also make better use of a fixed sketch budget?
 
-Across eight planar single-cell embeddings and three sketch budgets, CLUSTERFUCKS-AM-bio achieves the highest mean macro recall (average recall across cell types) and rare-type preservation among the evaluated methods, without access to cell-type labels during selection.
+Across eight planar single-cell embeddings and three sketch budgets, CLUSTERFUKS-AM-bio achieves the highest mean macro recall (average recall across cell types) and rare-type preservation among the evaluated methods, without access to cell-type labels during selection.
 
 ![Biological sketching results](results/bio_main/publication/optimized_matched_budget.png)
 
-Interestingly, better geometric coverage does not necessarily translate into better biological prediction. Even more surprisingly, CLUSTERFUCKS-AM achieves the highest mean macro recall in our 50-dimensional PBMC3k PCA benchmark, despite being designed to cover planar disks.
+Interestingly, better geometric coverage does not necessarily translate into better biological prediction. Even more surprisingly, CLUSTERFUKS-AM achieves the highest mean macro recall in our 50-dimensional PBMC3k PCA benchmark, despite being designed to cover planar disks.
 
 We explore these results and the relationship between geometric coverage and biological prediction in [BIO_RESULTS.md](BIO_RESULTS.md).
 

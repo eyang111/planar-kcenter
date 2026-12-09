@@ -18,16 +18,16 @@ needed to cover all points with radius $r$.
 
 In particular, if $r^*$ is the optimal radius for a given
 $k$, running any of our algorithms with $d=2r^*$ gives a
-cover with at most $k$ centers. Therefore, the standard 2-approximation guarantee applies to all the CLUSTERFUCKS and Centroid variants. $\square$
+cover with at most $k$ centers. Therefore, the standard 2-approximation guarantee applies to all the CLUSTERFUKS and Centroid variants. $\square$
 
-## CLUSTERFUCKS-AM: Optimality on Random Disks
+## CLUSTERFUKS-AM: Optimality on Random Disks
 
 **Theorem 2 (Asymptotic optimality on a random disk).**
 Suppose we have $n$ points sampled independently and
 uniformly from a disk of radius $R$, where $R<d<2R$
 and $R$ and $d$ are fixed.
 
-CLUSTERFUCKS-AM with offset $d$ and
+CLUSTERFUKS-AM with offset $d$ and
 
 $$
 \delta=2d\sqrt{\frac{\log n}{n}}
@@ -259,11 +259,11 @@ Thus, at least one of AM's candidates covers the entire
 cluster. Since AM chooses the candidate that covers
 the most points, it covers all points in one iteration.
 
-Therefore, CLUSTERFUCKS-AM with offset $d$ converges
+Therefore, CLUSTERFUKS-AM with offset $d$ converges
 to the optimal one-center solution w.h.p. for any
 fixed $R<d<2R$.
 
-## CLUSTERFUCKS-AM: Runtime Analysis
+## CLUSTERFUKS-AM: Runtime Analysis
 
 The reason we chose an adaptive $\delta$ was to reduce
 the number of candidates we need to evaluate without
@@ -271,7 +271,7 @@ sacrificing optimality. We now show that our choice of
 $\delta$ achieves this.
 
 **Lemma 1 (Candidate count).**
-Under the assumptions of Theorem 2, CLUSTERFUCKS-AM
+Under the assumptions of Theorem 2, CLUSTERFUKS-AM
 considers $O(\log n)$ candidate centers in its first
 iteration w.h.p.
 
@@ -311,7 +311,7 @@ The possible fallback to $p$ adds at most one
 candidate. $\square$
 
 **Theorem 3 (Runtime).**
-Under the assumptions of Theorem 2, CLUSTERFUCKS-AM
+Under the assumptions of Theorem 2, CLUSTERFUKS-AM
 runs in $O(n\log n)$ time w.h.p. using linear scans
 for candidate retrieval and coverage evaluation.
 
@@ -336,14 +336,14 @@ evaluate while still finding an optimal solution w.h.p.
 on uniformly sampled disks.
 
 
-## CLUSTERFUCKS-AM: Optimality on Multiple Separated Disks
+## CLUSTERFUKS-AM: Optimality on Multiple Separated Disks
 
 **Theorem 4 (Asymptotic optimality on separated random disks).**
 Suppose we have $m$ disks $D_1,\ldots,D_m$ with fixed radii $R_1,\ldots,R_m$, where $\frac{d}{2}<R_i<d$ for every $i$, and the distance between any two disks is strictly greater than $d$.
 
 Each disk $D_i$ contains $n_i$ points sampled independently and uniformly, where $n=\sum_{i=1}^m n_i$ and $n_i=\Theta(n)$ for every $i$.
 
-For fixed $m$ and $d$, CLUSTERFUCKS-AM with offset $d$ and
+For fixed $m$ and $d$, CLUSTERFUKS-AM with offset $d$ and
 
 $$
 \delta=2d\sqrt{\frac{\log n}{n}}
@@ -401,14 +401,14 @@ different disks, any valid cover requires at least
 $m$ centers. Therefore, AM attains the optimal
 solution w.h.p. $\square$
 
-## CLUSTERFUCKS-AM: Asymptotic Separation from Gonzalez
+## CLUSTERFUKS-AM: Asymptotic Separation from Gonzalez
 
-**Theorem 5 (Gonzalez gets clusterfucked fourfold on exponentially spaced disks).**
+**Theorem 5 (Gonzalez gets clusterfuked fourfold on exponentially spaced disks).**
 Suppose we have $m$ disks of radius $R$ arranged horizontally,
 with consecutive center-to-center distances $5R,10R,20R,\ldots$,
 under the assumptions of Theorem 4.
 
-Then w.h.p. as $n\to\infty$, CLUSTERFUCKS-AM with offset $d$
+Then w.h.p. as $n\to\infty$, CLUSTERFUKS-AM with offset $d$
 uses exactly $m$ centers (OPT), while Gonzalez uses at least
 $4m-3$ centers if $R<d<\sqrt{2}R$, and at least $2m-1$ centers
 if $\sqrt{2}R<d<2R$.
@@ -515,6 +515,6 @@ $$
 \frac{4m-3}{m}=4-\frac{3}{m}
 $$
 
-times as many centers as CLUSTERFUCKS-AM w.h.p.
+times as many centers as CLUSTERFUKS-AM w.h.p.
 By choosing $m$ sufficiently large and then taking $n\to\infty$,
 we can make this lower bound arbitrarily close to four.

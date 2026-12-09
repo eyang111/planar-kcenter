@@ -2,7 +2,7 @@
 
 For the biological experiments, see [BIO_RESULTS.md](BIO_RESULTS.md). Here, we investigate the geometry before worrying about what the points represent. We want to cover a cloud of points with as few representatives as possible. The representatives have to come from the cloud, and every point has to be within distance $d$ of one of them. Now imagine the cloud is a single, densely sampled disk. If $d$ is a little bigger than the disk's radius, we can get away with one point near the middle. Gonzalez keeps picking the point farthest from its current centers. Once it has a reason to visit the disk, that rule can send it straight to the rim. The middle was right there.
 
-The CLUSTERFUCKS started with a different question. Given the leftmost point we still have to cover, where would we put a center if we had a choice? AM looks one radius to the right. W looks at several local candidates and gives extra credit for covering points near the left edge of what's left. Centroid gathers the nearby uncovered points and looks for a representative close to their centroid. All three use the fact that we can see the coordinates.
+The CLUSTERFUKS started with a different question. Given the leftmost point we still have to cover, where would we put a center if we had a choice? AM looks one radius to the right. W looks at several local candidates and gives extra credit for covering points near the left edge of what's left. Centroid gathers the nearby uncovered points and looks for a representative close to their centroid. All three use the fact that we can see the coordinates.
 
 We can prove that AM finds the right place to look on separated random disks. How much does that buy us at the sample sizes we actually run? Once the disks overlap or give way to messier point clouds, we'd also like to know which mistakes we can undo, how much work that takes, and whether we'd pick the same method if we had a fixed budget of centers.
 
@@ -16,12 +16,12 @@ We arrange $m$ disks of radius $R$ horizontally, with exponentially
 increasing center-to-center distances $5R,10R,20R,\ldots$.
 
 Under the separated uniform-disk assumptions, Theorems 4 and 5 give
-$m$ centers for CLUSTERFUCKS-AM with high probability as $n\to\infty$ with fixed $m$.
+$m$ centers for CLUSTERFUKS-AM with high probability as $n\to\infty$ with fixed $m$.
 Gonzalez needs at least $4m-3$ centers for $R<d<\sqrt{2}R$ and at
 least $2m-1$ centers for $\sqrt{2}R<d<2R$ with high probability. The backward scan
 does not change the event used in the AM proof. On that event,
 the target circle already contains a candidate that covers the disk.
-[Proofs](PROOFS.md#clusterfucks-am-asymptotic-separation-from-gonzalez)
+[Proofs](PROOFS.md#clusterfuks-am-asymptotic-separation-from-gonzalez)
 
 ![Exponential-disk geometry and selected centers for Gonzalez and both AM variants](results/plots/exponential_disks_example.png)
 
@@ -56,7 +56,7 @@ points per disk, Gonzalez uses 29–34 centers at $d/R=1.40$
 and 19–21 at $d/R=1.45$. Two opposite boundary centers suffice
 to cover a disk once $d>\sqrt{2}R$.
 
-| Points per disk | Gonzalez below $4m-3$, $d/R<\sqrt{2}$ | Gonzalez below $2m-1$, $d/R>\sqrt{2}$ | CLUSTERFUCKS-AM achieves OPT | CLUSTERFUCKS-AM-bio achieves OPT |
+| Points per disk | Gonzalez below $4m-3$, $d/R<\sqrt{2}$ | Gonzalez below $2m-1$, $d/R>\sqrt{2}$ | CLUSTERFUKS-AM achieves OPT | CLUSTERFUKS-AM-bio achieves OPT |
 |---:|---:|---:|---:|---:|
 | 100 | 196/450 | 66/360 | 439/810 (54.2%) | 588/810 (72.6%) |
 | 500 | 106/450 | 0/360 | 519/810 (64.1%) | 597/810 (73.7%) |
@@ -82,7 +82,7 @@ at least 500 points per disk fall below the bound.
 
 AM reaches OPT in 54.2% of trials at 100 points per disk and 82.6% at 20,000. Near $d=R$, even 20,000 points per disk can leave AM looking in the wrong place. At $d/R=1.20$ with ten disks, it finds OPT in only 13 of 30 trials. Meanwhile, W and centroid each find OPT in all 90 dense trials at that radius across the three disk counts.
 
-| $d/R$ at 20,000 points per disk | CLUSTERFUCKS-AM achieves OPT | CLUSTERFUCKS-AM-bio achieves OPT |
+| $d/R$ at 20,000 points per disk | CLUSTERFUKS-AM achieves OPT | CLUSTERFUKS-AM-bio achieves OPT |
 |---:|---:|---:|
 | 1.05 | 35/90 | 0/90 |
 | 1.10 | 50/90 | 0/90 |
@@ -176,12 +176,12 @@ We pair LS with four baselines (random, Hopper, Max Coverage, and greedy set cov
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `random` / `random+LS` | `1.531` / `1.114` | `3.22` / `1.33` | `0.0` / `17.7` | `0.04` / `0.34` | `1.020` / `0.745` | `0.26` / `4.11` | --- |
 | `hopper` / `hopper+LS` | `1.604` / `1.135` | `3.22` / `1.44` | `0.0` / `18.1` | `0.36` / `0.63` | `1.000` / `0.761` | `3.92` / `7.45` | `2.45×` / `1.00×` (`58` sw) |
-| `CLUSTERFUCKS-L` / `L+LS` | `1.409` / `1.108` | `3.22` / `1.44` | `0.0` / `12.1` | `0.11` / `0.36` | `0.861` / `0.765` | `0.64` / `3.96` | `1.00×` / `1.00×` (`0` sw) |
-| `CLUSTERFUCKS-AM` / `AM+LS` | `1.296` / `1.101` | `1.89` / `1.38` | `0.0` / `8.5` | `0.14` / `0.37` | `0.942` / `0.738` | `1.31` / `4.96` | `1.00×` / `1.00×` (`0` sw) |
+| `CLUSTERFUKS-L` / `L+LS` | `1.409` / `1.108` | `3.22` / `1.44` | `0.0` / `12.1` | `0.11` / `0.36` | `0.861` / `0.765` | `0.64` / `3.96` | `1.00×` / `1.00×` (`0` sw) |
+| `CLUSTERFUKS-AM` / `AM+LS` | `1.296` / `1.101` | `1.89` / `1.38` | `0.0` / `8.5` | `0.14` / `0.37` | `0.942` / `0.738` | `1.31` / `4.96` | `1.00×` / `1.00×` (`0` sw) |
 | `maxcov` / `maxcov+LS` | `1.261` / `1.105` | `1.75` / `1.50` | `0.0` / `7.5` | `1.62` / `1.82` | `0.942` / `0.736` | `157.3` / `157.2` | `1.50×` / `1.50×` (`0` sw) |
 | `greedySC` / `greedySC+LS` | `1.230` / `1.084` | `1.75` / `1.44` | `0.0` / `7.1` | `13.87` / `14.03` | `0.891` / `0.741` | `971.8` / `973.9` | `1.50×` / `1.00×` (`20` sw) |
 | `centroid` / `centroid+LS` | `1.149` / `1.082` | `1.53` / `1.30` | `0.0` / `3.7` | `0.09` / `0.28` | `0.746` / `0.688` | `0.68` / `3.23` | `1.50×` / `1.50×` (`0` sw) |
-| `CLUSTERFUCKS-W` / `W+LS` | `1.109` / **`1.064`** | `1.62` / **`1.25`** | `0.0` / `1.9` | `0.24` / `0.39` | `0.737` / **`0.681`** | `2.24` / `4.76` | `1.50×` / `1.50×` (`0` sw) |
+| `CLUSTERFUKS-W` / `W+LS` | `1.109` / **`1.064`** | `1.62` / **`1.25`** | `0.0` / `1.9` | `0.24` / `0.39` | `0.737` / **`0.681`** | `2.24` / `4.76` | `1.50×` / `1.50×` (`0` sw) |
 
 On the 202 certified instances, W+LS beats greedy set cover with LS on the mean (1.064× versus 1.084× OPT) and on the worst case (1.25× versus 1.44×). It wins 85 instances, ties 78, and loses 39. The mean times are 0.39 and 14.0 ms. On the 35 timeouts, W+LS also has the smallest ratio to the LP bound at 1.188×, followed by centroid+LS at 1.221×, raw W at 1.228×, and greedy set cover with LS at 1.247×.
 
@@ -206,15 +206,15 @@ A separate counterbalanced 12-method batch compares LS with four orientations fo
 | `hopper` | 1.663 | 1.604 | 0.40 | 1.000 | 3.94 |
 | `hopper-best4` (4-start) | 1.606 | 1.547 | 1.54 | 0.962 | 15.54 |
 | `maxcov` | 1.347 | 1.261 | 2.11 | 0.942 | 154.46 |
-| `CLUSTERFUCKS-L` (BLMS-style) | 1.464 | 1.409 | 0.11 | 0.861 | 0.80 |
+| `CLUSTERFUKS-L` (BLMS-style) | 1.464 | 1.409 | 0.11 | 0.861 | 0.80 |
 | `centroid` | 1.211 | 1.149 | 0.10 | 0.746 | 0.55 |
 | `centroid-best4` | 1.180 | 1.118 | 0.43 | 0.721 | 3.19 |
 | `centroid + 2-for-1 LS` | **1.143** | **1.082** | 0.32 | **0.688** | **2.85** |
 | `centroid-best4 + 2-for-1 LS` | **1.134** | **1.072** | 0.60 | - | - |
-| `CLUSTERFUCKS-W` | 1.168 | 1.109 | 0.25 | 0.737 | 2.17 |
-| `CLUSTERFUCKS-W-best4` | 1.132 | 1.074 | 1.03 | 0.711 | 9.70 |
-| `CLUSTERFUCKS-W + 2-for-1 LS` | **1.122** | **1.064** | 0.42 | **0.681** | 4.67 |
-| `CLUSTERFUCKS-W-best4 + 2-for-1 LS` | **1.107** | **1.049** | 1.21 | - | - |
+| `CLUSTERFUKS-W` | 1.168 | 1.109 | 0.25 | 0.737 | 2.17 |
+| `CLUSTERFUKS-W-best4` | 1.132 | 1.074 | 1.03 | 0.711 | 9.70 |
+| `CLUSTERFUKS-W + 2-for-1 LS` | **1.122** | **1.064** | 0.42 | **0.681** | 4.67 |
+| `CLUSTERFUKS-W-best4 + 2-for-1 LS` | **1.107** | **1.049** | 1.21 | - | - |
 
 For centroid, repairing the first cover pays off more than giving the sweep four chances to get it right. A single pass with LS cuts the excess over exact OPT by 45%, from 1.149× to 1.082×. Four orientations get to 1.118× and take longer on average (0.43 versus 0.32 ms). W shows the same pattern. The repair gets to 1.064× compared with 1.074× for W-best4, and runs 2.4× as fast (0.42 versus 1.03 ms). Combining both brings W down to 1.049× at 1.21 ms.
 
@@ -445,7 +445,7 @@ The real inputs are PBMC3k PCA from 2D to 50D and 40,000 PBMC68k cells from 2D t
 
 [Fixed-radius high-dimensional trials](results/highd_fixed_d.csv) · [PBMC3k PCA sketching trials](results/highd_bio_pca.csv)
 
-| Dataset (calibrated to Hopper `target_k`) | `D` | `hopper` | `treehopper` | `CLUSTERFUCKS-L-pc` | `centroid-pc` | `centroid-pc-best4` |
+| Dataset (calibrated to Hopper `target_k`) | `D` | `hopper` | `treehopper` | `CLUSTERFUKS-L-pc` | `centroid-pc` | `centroid-pc-best4` |
 |---|---:|---:|---:|---:|---:|---:|
 | `pbmc3k_pca` (`n = 2,638`, `k = 50`) | 2 / 10 / 50 | 1.00 / 1.00 / 1.00 | 1.43 / 1.50 / 1.22 | 0.86 / 1.00 / 0.92 | 0.84 / 0.80 / 0.66 | 0.82 / 0.70 / 0.56 |
 | `pbmc3k_pca` (`n = 2,638`, `k = 128`) | 2 / 10 / 50 | 1.00 / 1.00 / 1.00 | 1.16 / 1.35 / 1.12 | 0.90 / 0.94 / 0.88 | 0.81 / 0.77 / 0.69 | 0.78 / 0.69 / 0.69 |
@@ -482,12 +482,12 @@ If we have a fixed budget, the centers we pick before top-up still matter. On PB
 | `farthest` | Gonzalez farthest-first until all points are within `d` (grid + lazy max-heap, same traversal as Hopper started at index 0) |
 | `hopper` | Hopper (DeMeo & Berger 2020) runs exact Gonzalez with both metric triangle-inequality pruning rules over Voronoi cells (same centers as `farthest`) |
 | `treehopper`, `treehopper32` | Treehopper (DeMeo & Berger 2020) uses PC-tree median splits into `P = 8` or `32` leaves, farthest-first inside each leaf, hopping in the largest-radius leaf (centers not separated across leaves, designed for high-D sketching, evaluated here on 2D embeddings) |
-| `CLUSTERFUCKS-L`, `CLUSTERFUCKS-M` | Leftmost uncovered `p`, candidate within `delta = 0.5d` of `p + (d, 0)` (leftmost / max coverage) |
-| `CLUSTERFUCKS-M-p` | `CLUSTERFUCKS-M` restricted to candidates within `d` of `p` |
-| `CLUSTERFUCKS-AM` | Max coverage among uncovered candidates within $\delta=2d\sqrt{\log(n)/n}$ of $p+(d,0)$. If the circle has no uncovered candidates, scan backward from the target in $x$ order and take the first uncovered point within $d$ of $p$, falling back to $p$. |
-| `CLUSTERFUCKS-AM-bio` | Same adaptive $\delta$ and candidate scoring, offset $2d/3$, and original fallback to $p$. |
-| `CLUSTERFUCKS-W`, `CLUSTERFUCKS-W11` | `K = 63` or `11` half-disk targets in `B(p, d)`, left-weighted (`lambda = 8`) coverage over `B(p, 2d)` on shared `Grid` |
-| `CLUSTERFUCKS-W-best4` | `CLUSTERFUCKS-W` over 0/90/180/270-degree rotations, keeping the fewest centers |
+| `CLUSTERFUKS-L`, `CLUSTERFUKS-M` | Leftmost uncovered `p`, candidate within `delta = 0.5d` of `p + (d, 0)` (leftmost / max coverage) |
+| `CLUSTERFUKS-M-p` | `CLUSTERFUKS-M` restricted to candidates within `d` of `p` |
+| `CLUSTERFUKS-AM` | Max coverage among uncovered candidates within $\delta=2d\sqrt{\log(n)/n}$ of $p+(d,0)$. If the circle has no uncovered candidates, scan backward from the target in $x$ order and take the first uncovered point within $d$ of $p$, falling back to $p$. |
+| `CLUSTERFUKS-AM-bio` | Same adaptive $\delta$ and candidate scoring, offset $2d/3$, and original fallback to $p$. |
+| `CLUSTERFUKS-W`, `CLUSTERFUKS-W11` | `K = 63` or `11` half-disk targets in `B(p, d)`, left-weighted (`lambda = 8`) coverage over `B(p, 2d)` on shared `Grid` |
+| `CLUSTERFUKS-W-best4` | `CLUSTERFUKS-W` over 0/90/180/270-degree rotations, keeping the fewest centers |
 | `centroid` | At the leftmost uncovered point `p`, choose the center in `B(p, d)` closest to centroid of uncovered points in `B(p, 1.5d)` |
 | `centroid-g1`, `centroid-g2` | `centroid` with gather radius `1.0d` or `2.0d` |
 | `centroid-best4` | `centroid` over 0/90/180/270-degree rotations, keeping the fewest centers |
@@ -509,13 +509,13 @@ The LP and exact OPT columns give mean ratios on the 237 bounded and 202 certifi
 | `hopper` | 1.663 | 1.604 | 13.4 / 0 | - | `n^1.09 d^-0.41` | 120 (10.73 ms) | 123 (19.09 ms) | 177 (27.43 ms) |
 | `treehopper` (`P=8`) | - | - | 63.9 / 0 | 19% | `n^1.05 d^-1.32` | 153 (2.53 ms) | 166 (4.34 ms) | 221 (3.95 ms) |
 | `treehopper32` (`P=32`) | - | - | 18.4 / 0 | 52% | `n^1.05 d^-0.75` | 205 (2.21 ms) | 214 (3.75 ms) | 269 (2.53 ms) |
-| `CLUSTERFUCKS-L` | 1.464 | 1.409 | 10.8 / 0 | - | `n^1.06 d^-0.42` | 103 (2.92 ms) | 114 (5.31 ms) | 173 (3.68 ms) |
-| `CLUSTERFUCKS-M-p` | 1.299 | 1.227 | 232.2 / 0 | - | `n^1.66 d^0.55` | 100 (31.63 ms) | 105 (78.79 ms) | 162 (92.20 ms) |
-| `CLUSTERFUCKS-AM` | 1.371 | 1.296 | 14.9 / 0 | - | `n^1.09 d^-0.26` | 112 (5.59 ms) | 114 (9.48 ms) | 183 (7.21 ms) |
-| `CLUSTERFUCKS-AM-bio` | 1.503 | 1.412 | 16.6 / 0 | - | `n^1.10 d^-0.28` | 125 (6.11 ms) | 134 (10.28 ms) | 184 (7.75 ms) |
-| `CLUSTERFUCKS-W11` | 1.210 | 1.149 | 20.1 / 4 | 48% | `n^1.00 d^-0.16` | 92 (3.79 ms) | 95 (6.81 ms) | 143 (4.98 ms) |
-| `CLUSTERFUCKS-W` | 1.168 | 1.109 | 63.6 / 21 | 28% | `n^1.04 d^0.01` | 91 (6.76 ms) | 99 (12.01 ms) | 137 (8.52 ms) |
-| `CLUSTERFUCKS-W-best4` | 1.132 | 1.074 | 253.3 / 86 | 28% | `n^1.03 d^0.01` | 89 (27.23 ms) | 96 (46.61 ms) | 137 (36.50 ms) |
+| `CLUSTERFUKS-L` | 1.464 | 1.409 | 10.8 / 0 | - | `n^1.06 d^-0.42` | 103 (2.92 ms) | 114 (5.31 ms) | 173 (3.68 ms) |
+| `CLUSTERFUKS-M-p` | 1.299 | 1.227 | 232.2 / 0 | - | `n^1.66 d^0.55` | 100 (31.63 ms) | 105 (78.79 ms) | 162 (92.20 ms) |
+| `CLUSTERFUKS-AM` | 1.371 | 1.296 | 14.9 / 0 | - | `n^1.09 d^-0.26` | 112 (5.59 ms) | 114 (9.48 ms) | 183 (7.21 ms) |
+| `CLUSTERFUKS-AM-bio` | 1.503 | 1.412 | 16.6 / 0 | - | `n^1.10 d^-0.28` | 125 (6.11 ms) | 134 (10.28 ms) | 184 (7.75 ms) |
+| `CLUSTERFUKS-W11` | 1.210 | 1.149 | 20.1 / 4 | 48% | `n^1.00 d^-0.16` | 92 (3.79 ms) | 95 (6.81 ms) | 143 (4.98 ms) |
+| `CLUSTERFUKS-W` | 1.168 | 1.109 | 63.6 / 21 | 28% | `n^1.04 d^0.01` | 91 (6.76 ms) | 99 (12.01 ms) | 137 (8.52 ms) |
+| `CLUSTERFUKS-W-best4` | 1.132 | 1.074 | 253.3 / 86 | 28% | `n^1.03 d^0.01` | 89 (27.23 ms) | 96 (46.61 ms) | 137 (36.50 ms) |
 | `centroid` | 1.211 | 1.149 | 7.2 / 0 | 63% | `n^1.02 d^-0.17` | 89 (2.84 ms) | 99 (5.28 ms) | 138 (3.81 ms) |
 | `centroid-best4` | 1.180 | 1.118 | 28.4 / 0 | 63% | `n^1.00 d^-0.16` | 87 (11.88 ms) | 91 (20.99 ms) | 134 (17.80 ms) |
 
@@ -525,7 +525,7 @@ W and centroid share a grid implementation. Centroid and centroid-strip agree on
 
 We measure peak resident memory in standalone processes with `/usr/bin/time -l`. On the 100,000-point uniform run, Max Coverage's peak is 410.62 MB, compared with 4.88 MB for centroid and 5.16 MB for W. [Memory measurements](results/memory.csv)
 
-| Dataset | `n` | `d` | `random` | `CLUSTERFUCKS-L` | `treehopper` | `centroid` | `CLUSTERFUCKS-W` | `farthest` | `hopper` | `maxcov` |
+| Dataset | `n` | `d` | `random` | `CLUSTERFUKS-L` | `treehopper` | `centroid` | `CLUSTERFUKS-W` | `farthest` | `hopper` | `maxcov` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `uniform` | 100,000 | 0.06 | 5.25 MB | 3.77 MB | 4.42 MB | 4.88 MB | 5.16 MB | 11.73 MB | 12.66 MB | 410.62 MB |
 | `uniform` | 300,000 | 0.015 | 12.55 MB | 7.81 MB | 9.81 MB | 11.42 MB | 11.80 MB | 28.02 MB | 32.28 MB | - |

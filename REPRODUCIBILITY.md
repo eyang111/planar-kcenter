@@ -244,8 +244,9 @@ Pass a saved viewer response to `fetch_data.py --scatlashcl PORTAL_JSON` for off
 
 The expanded adaptive comparison uses the original eight embeddings, SCAtlasHCL, and seven
 additional embeddings. The original aggregates are still under `results/bio_panel/`.
-`CLUSTERFUCKS-AM-bio` is the canonical result label. The suite and plot readers
-accept the previous spelling, and CLUSTERFUCKS-AM-bio keeps its historical seed keys.
+`CLUSTERFUKS-AM-bio` is the canonical documentation label (the underlying C++ CLI,
+plotting scripts, and archived CSVs in `results/` retain the legacy `CLUSTERFUCKS-*`
+identifiers so `saved_inputs/results.sha256` stays reproducible).
 
 [Dataset sources, label fields, and input hashes](results/bio_geometry/sources.csv)
 record the exact inputs. Set `SOURCE` to a local directory with the MacParland GEO
