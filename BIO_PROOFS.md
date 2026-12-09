@@ -24,7 +24,7 @@ Then for any radius $d < r_T$, every valid $d$-cover $S \subseteq P$ contains at
 **Proof:**
 Let $x^* \in T$ be a point attaining $r_T$, so $\|x^* - y\|_2 \ge r_T$ for all $y \in P \setminus T$. Since $S$ is a $d$-cover, some point $c \in S$ must satisfy $\|x^* - c\|_2 \le d < r_T$. Hence $c$ cannot lie in $P \setminus T$, and since $c \in S \subseteq P$ we must have $c \in T$. Therefore, $S \cap T \neq \varnothing$. $\square$
 
-**Remark.** This bound requires no assumptions about the distribution or geometry of the clusters, no minimum size requirement on $T$, and holds for any $d$-cover (`CLUSTERFUCKS-L`, `CLUSTERFUCKS-AM`, `CLUSTERFUCKS-W`, `centroid`, `Hopper`, etc.). At a fixed sketch size $k$, any covering algorithm with smaller covering radius $d$ satisfies the sufficient condition $d < r_T$ for more rare populations. Together with Lemma 2 below, this explains why geometric covers preserve rare populations that uniform sampling can miss.
+**Remark.** This bound requires no assumptions about the distribution or geometry of the clusters, no minimum size requirement on $T$, and holds for any $d$-cover (`CLUSTERFUKS-L`, `CLUSTERFUKS-AM`, `CLUSTERFUKS-W`, `centroid`, `Hopper`, etc.). At a fixed sketch size $k$, any covering algorithm with smaller covering radius $d$ satisfies the sufficient condition $d < r_T$ for more rare populations. Together with Lemma 2 below, this explains why geometric covers preserve rare populations that uniform sampling can miss.
 
 ## Uniform Sampling Misses Rare Cell Types
 
@@ -73,14 +73,14 @@ Thus, if $mk=O(n)$, the probability of missing $T$ is bounded below by a positiv
 Note that $mk/n$ is the expected number of points from $T$ in a uniform random sample. Therefore, under the assumptions above, even if we increase the dataset size, uniform sampling can still miss a cell type with nonvanishing probability if the expected number of sampled points from that type remains bounded.
 
 
-## Optimally Clusterfucking Cells with CLUSTERFUCKS-AM
+## Optimally Clusterfuking Cells with CLUSTERFUKS-AM
 
-We now return to the separated random disk model from Theorem 4, where each disk represents a distinct cell type. Under this model, we show that CLUSTERFUCKS-AM achieves both geometric and biological optimality without using cell-type labels during representative selection.
+We now return to the separated random disk model from Theorem 4, where each disk represents a distinct cell type. Under this model, we show that CLUSTERFUKS-AM achieves both geometric and biological optimality without using cell-type labels during representative selection.
 
 As in our experiments, we select representatives from the training set and evaluate macro recall using $1$-NN classification on held-out cells. Let $n$ be the number of training points, and assume every cell type is present in the held-out set. For fixed-budget comparisons with $k=m$, we retain only the first $m$ representatives if AM selects more than $m$.
 
-**Theorem 7 (CLUSTERFUCKS-AM achieves perfect macro recall on separated random disks).**
-Suppose each disk in Theorem 4 represents a distinct cell type. Then CLUSTERFUCKS-AM with offset $d$ achieves perfect macro recall under $1$-NN classification of held-out cells using exactly one representative per cell type w.h.p. as $n\to\infty$.
+**Theorem 7 (CLUSTERFUKS-AM achieves perfect macro recall on separated random disks).**
+Suppose each disk in Theorem 4 represents a distinct cell type. Then CLUSTERFUKS-AM with offset $d$ achieves perfect macro recall under $1$-NN classification of held-out cells using exactly one representative per cell type w.h.p. as $n\to\infty$.
 
 **Proof:**
 By Theorem 4, AM selects exactly one center per disk and covers all training points with radius $d$ w.h.p.
@@ -96,8 +96,8 @@ Therefore, every held-out cell is correctly classified by $1$-NN, giving perfect
 
 We now show that AM achieves higher expected macro recall than uniform sampling at the same sketch budget, regardless of the relative sizes of the cell populations.
 
-**Theorem 8 (Uniform sampling gets asymptotically clusterfucked on separated random disks).**
-Under the separated random disk model from Theorem 7, with $m\geq 2$ cell types and sketch budget $k=m$, CLUSTERFUCKS-AM achieves a constant asymptotic advantage in expected macro recall over uniform sampling, i.e., as $n\to\infty$,
+**Theorem 8 (Uniform sampling gets asymptotically clusterfuked on separated random disks).**
+Under the separated random disk model from Theorem 7, with $m\geq 2$ cell types and sketch budget $k=m$, CLUSTERFUKS-AM achieves a constant asymptotic advantage in expected macro recall over uniform sampling, i.e., as $n\to\infty$,
 
 $$
 \mathbb{E}[\mathrm{MR}_{\mathrm{AM}}]
